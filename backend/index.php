@@ -1,0 +1,6 @@
+<!-- HI -->
+
+
+<?php 
+echo "Bonjouuur";
+?>
