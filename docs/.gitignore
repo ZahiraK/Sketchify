@@ -1,0 +1,31 @@
+# --- Global ---
+.DS_Store
+node_modules/
+/vendor/
+*.log
+.env
+
+# --- Frontend (React) ---
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+frontend/.env.local
+
+# --- Backend (Laravel) ---
+backend/vendor/
+backend/node_modules/
+backend/public/hot/
+backend/public/storage
+backend/storage/*.key
+backend/.env
+backend/.phpunit.result.cache
+
+# --- Python (IA) ---
+ai-service/__pycache__/
+ai-service/venv/
+ai-service/.pytest_cache/
+*.pyc
+
+# --- IDE ---
+.vscode/
+.idea/
