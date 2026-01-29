@@ -63,26 +63,3 @@ Zahira KTAIB - Lead Developer
 Aya El Assri - Lead Developer
 
 Projet réalisé dans le cadre de la formation Développement Web Full Stack - Cité des Métiers et des Compétences (2025-2026).
-
----
-
-### 4. Connecter à GitHub (Le Push Final)
-
-1.  Allez sur [GitHub.com](https://github.com) et créez un **Nouveau Repository** nommé `SketchBoard`. (Ne cochez *pas* "Add a README file").
-2.  Copiez l'URL du dépôt (ex: `https://github.com/zahira/SketchBoard.git`).
-3.  Revenez dans votre terminal et lancez :
-
-```bash
-# Ajouter tous les fichiers créés
-git add .
-
-# Faire le premier commit
-git commit -m "Initial commit: Project structure and documentation"
-
-# Lier votre dossier local au serveur GitHub (remplacez l'URL par la vôtre)
-git remote add origin https://github.com/VOTRE_PSEUDO/SketchBoard.git
-
-# Envoyer le code
-git push -u origin master
-# (ou 'main' selon votre configuration git)
-````
