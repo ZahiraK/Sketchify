@@ -1,4 +1,4 @@
-# 🎨 SketchBoard - Platforme de Numérisation & Marketplace pour Artistes
+# 🎨 Skitchify - Platforme de Numérisation & Marketplace pour Artistes
 
 > **Version :** 1.0 (MVP)
 > **Stack :** React.js | Laravel | Python (IA) | AWS S3 | Stripe
