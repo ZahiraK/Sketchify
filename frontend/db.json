@@ -1,0 +1,97 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "ZahiraDev",
+      "email": "zahira@mail.com",
+      "password_hash": "hashed_password_123",
+      "is_artist": true,
+      "is_admin": false,
+      "bio": "Full Stack Developer & Artist",
+      "avatar_url": "https://i.pravatar.cc/150?u=zahira",
+      "social_links": {
+        "instagram": "@zahira_art"
+      },
+      "stripe_account_id": null,
+      "balance": 0,
+      "stripe_customer_id": null,
+      "default_payment_method_id": null,
+      "account_plan": "free",
+      "storage_limit_mb": 500,
+      "storage_used_mb": 0,
+      "is_verified": true,
+      "created_at": "2026-02-01T10:00:00Z",
+      "updated_at": "2026-02-01T10:00:00Z"
+    },
+    {
+      "id": "admin_99",
+      "username": "AdminMaster",
+      "email": "admin@sketchify.com",
+      "password_hash": "admin123",
+      "is_artist": false,
+      "is_admin": true,
+      "bio": "System Administrator",
+      "avatar_url": null,
+      "social_links": null,
+      "balance": 0,
+      "account_plan": "free",
+      "storage_limit_mb": 9999,
+      "storage_used_mb": 0,
+      "is_verified": true,
+      "created_at": "2026-02-03T21:00:00Z"
+    },
+    {
+      "id": "0a74",
+      "username": "Google_User_99",
+      "email": "zahira.google@mail.com",
+      "password_hash": null,
+      "is_artist": false,
+      "is_admin": false,
+      "balance": 0,
+      "is_verified": true,
+      "created_at": "2026-02-03T21:29:33.806Z"
+    },
+    {
+      "id": "383b",
+      "username": "Apple_User_824",
+      "email": "zahira.apple@icloud.com",
+      "password_hash": null,
+      "is_artist": false,
+      "is_admin": false,
+      "balance": 0,
+      "is_verified": true,
+      "created_at": "2026-02-03T21:29:49.065Z"
+    },
+    {
+      "id": "b4f3",
+      "username": "Zahira",
+      "email": "zahira@gmail.com",
+      "password_hash": "hashed_password_123",
+      "is_artist": false,
+      "is_admin": false,
+      "balance": 0,
+      "is_verified": false,
+      "created_at": "2026-02-03T21:46:53.067Z"
+    }
+  ],
+  "verification_tokens": [
+    {
+      "id": "1",
+      "email": "new.user@mail.com",
+      "code": "482911",
+      "expires_at": "2026-02-03T22:00:00Z"
+    },
+    {
+      "id": "c611",
+      "email": "zahira@gmail.com",
+      "code": "895745",
+      "expires_at": "2026-02-03T20:45:46.463Z"
+    },
+    {
+      "id": "14f5",
+      "email": "zahira@gmail.com",
+      "code": "293487",
+      "expires_at": "2026-02-03T22:01:53.085Z"
+    }
+  ]
+}
