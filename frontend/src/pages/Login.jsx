@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
   loginUser,
   registerUser,
   socialLogin,
+  verifyEmail,
+  forgotPassword,
+  resendVerificationCode,
   clearError,
 } from "../features/authSlice";
 
@@ -23,6 +27,7 @@ const InputField = ({
   onChange,
   maxLength,
   styleClass,
+  errorMsg,
 }) => (
   <div className="mb-4">
     <label className="block text-dark text-xs font-semibold mb-1.5 ml-1">
@@ -36,9 +41,20 @@ const InputField = ({
         onChange={onChange}
         maxLength={maxLength}
         placeholder={placeholder}
-        className={`w-full px-5 py-3 rounded-xl border border-gray-200 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm text-dark placeholder-gray-400 bg-white shadow-sm ${styleClass || ""}`}
+        className={`w-full px-5 py-3 rounded-xl border outline-none transition-all text-sm text-dark placeholder-gray-400 bg-white shadow-sm 
+        ${
+          errorMsg
+            ? "border-red-500 focus:ring-red-100"
+            : "border-gray-200 focus:border-primary focus:ring-primary/10"
+        } 
+        ${styleClass || ""}`}
       />
     </div>
+    {errorMsg && (
+      <p className="text-red-500 text-[10px] mt-1 ml-1 font-medium">
+        {errorMsg}
+      </p>
+    )}
   </div>
 );
 
@@ -82,9 +98,10 @@ const Login = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const { loading, error, user } = useSelector((state) => state.auth);
 
-  // SOCIAL HANDLERS 
+  // SOCIAL HANDLERS
   const handleGoogleLogin = () => {
     dispatch(
       socialLogin({
@@ -113,39 +130,66 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (view === "login")
+    dispatch(clearError());
+
+    if (view === "login") {
       dispatch(
         loginUser({ email: formData.email, password: formData.password }),
       );
-    else if (view === "register") dispatch(registerUser(formData));
-    else if (view === "forgot") {
-      alert(`Reset link sent to ${formData.email}`);
-      switchView("login");
+    } else if (view === "register") {
+      dispatch(registerUser(formData));
     } else if (view === "verify") {
-      if (formData.code.length === 6)
-        alert("🎉 Account Verified! Welcome to Sketchify.");
-      else alert("Please enter a valid 6-digit code.");
+      // VERIFICATION
+      if (formData.code.length === 6) {
+        dispatch(verifyEmail({ email: user?.email, code: formData.code }))
+          .unwrap()
+          .then(() => {
+            toast.success("Account Verified! Welcome to Sketchify.", {
+              duration: 4000,
+            });
+            switchView("login"); // Go to login after success
+          })
+          .catch((err) => {
+            toast.error(err || "Verification failed. Please try again.");
+          });
+      } else {
+        toast.error("Please enter a valid 6-digit code.");
+      }
+    } else if (view === "forgot") {
+      dispatch(forgotPassword(formData.email))
+        .unwrap()
+        .then(() => {
+          toast.success(`Reset link sent to ${formData.email}`);
+          switchView("login");
+        })
+        .catch((err) => {
+          toast.error(err?.general || "Failed to send reset link.");
+        });
     }
   };
 
   useEffect(() => {
+    if (error?.general) {
+      toast.error(error.general);
+    }
+  }, [error]);
+
+  useEffect(() => {
     if (user) {
       if (!user.is_verified) {
-        switchView("verify");
+        setView("verify"); // Force view to verify if not verified
       } else {
         // Verified! Check Role and Redirect
         if (user.is_admin) {
-          console.log("Redirecting to Admin...");
           navigate("/admin");
         } else {
-          console.log("Redirecting to User Feed...");
           navigate("/user");
         }
       }
     }
   }, [user, navigate]);
 
-  // UI Helpers
+  // UI Helpers (Headers etc...) - Keep as is
   const getHeader = () =>
     view === "login" ? (
       <>
@@ -164,14 +208,16 @@ const Login = () => {
         Reset <span className="text-primary">Password</span>
       </>
     );
+
   const getSubHeader = () =>
     view === "login"
       ? "Please enter your details"
       : view === "register"
         ? "Start your creative journey"
         : view === "verify"
-          ? `We sent a code to ${formData.email}`
+          ? `We sent a code to ${user?.email || "your email"}`
           : "Enter your email for a link";
+
   const getButtonText = () =>
     loading
       ? "Processing..."
@@ -200,12 +246,13 @@ const Login = () => {
               into a digital legacy and global marketplace.
             </p>
           </div>
+          {/* Images Grid (Hidden on mobile) */}
           <div className="hidden md:block w-full h-[250px]">
             <div className="grid grid-cols-2 gap-4 h-full">
               <div className="rounded-[18px] overflow-hidden h-full shadow-lg">
                 <img
                   src={artistPainting}
-                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                  className="w-full h-full object-cover hover:scale-105 transition-transform"
                   alt="art"
                 />
               </div>
@@ -213,14 +260,14 @@ const Login = () => {
                 <div className="h-1/2 rounded-[18px] overflow-hidden shadow-lg">
                   <img
                     src={sketchbook}
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover hover:scale-105 transition-transform"
                     alt="book"
                   />
                 </div>
                 <div className="h-1/2 rounded-[18px] overflow-hidden shadow-lg">
                   <img
                     src={handsDrawing}
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                    className="w-full h-full object-cover hover:scale-105 transition-transform"
                     alt="hands"
                   />
                 </div>
@@ -236,9 +283,11 @@ const Login = () => {
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-dark mb-1">{getHeader()}</h2>
             <p className="text-gray-400 text-xs font-light">{getSubHeader()}</p>
-            {error && (
+
+            {/* GENERAL ERROR */}
+            {error?.general && (
               <p className="text-red-500 text-xs mt-2 bg-red-50 py-1 rounded border border-red-100">
-                {error}
+                {error.general}
               </p>
             )}
           </div>
@@ -252,6 +301,7 @@ const Login = () => {
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
+                errorMsg={error?.username ? error.username[0] : null}
               />
             )}
             {view !== "verify" && (
@@ -262,6 +312,7 @@ const Login = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
+                errorMsg={error?.email ? error.email[0] : null}
               />
             )}
             {(view === "login" || view === "register") && (
@@ -272,6 +323,7 @@ const Login = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
+                errorMsg={error?.password ? error.password[0] : null}
               />
             )}
             {view === "verify" && (
@@ -284,9 +336,11 @@ const Login = () => {
                 onChange={handleChange}
                 maxLength={6}
                 styleClass="text-center text-lg tracking-[0.5em] font-bold text-primary"
+                errorMsg={error?.code ? error.code[0] : error?.message}
               />
             )}
 
+            {/* Forgot Password Link */}
             {view === "login" && (
               <div className="flex justify-end mb-6 mt-1">
                 <button
@@ -298,10 +352,23 @@ const Login = () => {
                 </button>
               </div>
             )}
+
+            {/* Resend Code Link */}
             {view === "verify" && (
               <div className="flex justify-end mb-6 mt-1">
                 <button
                   type="button"
+                  onClick={() => {
+                    // Dispatch the resend thunk
+                    dispatch(
+                      resendVerificationCode(user?.email || formData.email),
+                    )
+                      .unwrap()
+                      .then(() =>
+                        toast.success("New code sent! Check your email."),
+                      )
+                      .catch(() => toast.error("Failed to resend code."));
+                  }}
                   className="text-xs text-gray-400 hover:text-primary transition-colors font-medium cursor-pointer"
                 >
                   Resend Code
@@ -317,6 +384,7 @@ const Login = () => {
             </button>
           </form>
 
+          {/* Toggle Views (Login/Register/Back) */}
           <div className="text-center mt-6 text-sm text-gray-600">
             {view === "login" && (
               <>
@@ -350,6 +418,7 @@ const Login = () => {
             )}
           </div>
 
+          {/* Social Icons */}
           {(view === "login" || view === "register") && (
             <>
               <div className="relative flex items-center py-6">

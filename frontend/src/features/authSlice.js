@@ -1,119 +1,218 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
-const API_URL = "http://localhost:5000";
+// API
+const API_URL = "http://127.0.0.1:8000/api";
 
-// 1. ADVANCED REGISTER (Unique Check + Generate Code)
+// Helper function to extract error messages
+const getErrorPayload = (error) => {
+  // If Laravel sends specific field errors (e.g., "Email taken")
+  if (error.response && error.response.data.errors) {
+    return error.response.data.errors;
+  }
+  // If Laravel sends a generic message (e.g., "Server Error")
+  if (error.response && error.response.data.message) {
+    return { general: error.response.data.message };
+  }
+  // Network Error
+  return { general: error.message };
+};
+
+// -----------------------------------------------------
+// 1. REGISTER USER
+// -----------------------------------------------------
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (userData, { rejectWithValue }) => {
     try {
-      const existingUsers = await axios.get(`${API_URL}/users`);
-      const emailTaken = existingUsers.data.find((u) => u.email === userData.email);
-      const usernameTaken = existingUsers.data.find((u) => u.username === userData.username);
-
-      if (emailTaken) return rejectWithValue("Cet email est déjà utilisé.");
-      if (usernameTaken) return rejectWithValue("Ce nom d'utilisateur est déjà pris.");
-
-      const newUser = {
+      const response = await axios.post(`${API_URL}/register`, {
         username: userData.username,
         email: userData.email,
-        password_hash: userData.password, 
-        is_artist: false,
-        is_admin: false,
-        balance: 0.0,
-        is_verified: false, // 🚨 Unverified by default!
-        created_at: new Date().toISOString(),
-      };
-
-      const userResponse = await axios.post(`${API_URL}/users`, newUser);
-
-      // Generate a 6-digit Verification Code
-      const code = Math.floor(100000 + Math.random() * 900000).toString(); 
-      await axios.post(`${API_URL}/verification_tokens`, {
-        email: userData.email,
-        code: code,
-        expires_at: new Date(Date.now() + 15 * 60000).toISOString(),
+        password: userData.password,
       });
 
-      console.log(`📧 EMAIL SENT to ${userData.email}: Your code is ${code}`);
-      return userResponse.data;
+      const { user, token } = response.data;
+
+      // Save the VIP Pass (Token) to LocalStorage so users stay logged in
+      localStorage.setItem("token", token);
+
+      return user;
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(getErrorPayload(error));
     }
-  }
+  },
 );
 
-// 2. STANDARD LOGIN
+// -----------------------------------------------------
+// 2. LOGIN USER (Talks to Laravel /login)
+// -----------------------------------------------------
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (creds, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${API_URL}/users?email=${creds.email}&password_hash=${creds.password}`);
-      const user = response.data[0];
+      const response = await axios.post(`${API_URL}/login`, {
+        email: creds.email,
+        password: creds.password,
+      });
 
-      if (!user) return rejectWithValue("Email ou mot de passe incorrect.");
-      if (!user.is_verified) return rejectWithValue("Veuillez vérifier votre email avant de vous connecter.");
+      const { user, token } = response.data;
+
+      // Save token
+      localStorage.setItem("token", token);
+
+      return user;
+    } catch (error) {
+      return rejectWithValue(getErrorPayload(error));
+    }
+  },
+);
+
+// -----------------------------------------------------
+// 3. SOCIAL LOGIN (Talks to Laravel /social-login)
+// -----------------------------------------------------
+export const socialLogin = createAsyncThunk(
+  "auth/socialLogin",
+  async (providerData, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(`${API_URL}/social-login`, {
+        username: providerData.username,
+        email: providerData.email,
+      });
+
+      const { user, token } = response.data;
+      localStorage.setItem("token", token);
 
       return user;
     } catch (error) {
       return rejectWithValue(error.message);
     }
-  }
+  },
 );
 
-// 3. SOCIAL LOGIN (Google & Apple - Auto Verified)
-export const socialLogin = createAsyncThunk(
-  "auth/socialLogin",
-  async (providerData, { rejectWithValue }) => {
+// -----------------------------------------------------
+// 4. VERIFY EMAIL (Talks to Laravel /verify-email)
+// -----------------------------------------------------
+export const verifyEmail = createAsyncThunk(
+  "auth/verifyEmail",
+  async ({ email, code }, { rejectWithValue }) => {
     try {
-      const existingUser = await axios.get(`${API_URL}/users?email=${providerData.email}`);
-
-      if (existingUser.data.length > 0) {
-        return existingUser.data[0]; // USER EXISTS: Log in instantly
-      } else {
-        const newUser = {
-          username: providerData.username,
-          email: providerData.email,
-          password_hash: null,
-          is_artist: false,
-          is_admin: false,
-          balance: 0.0,
-          is_verified: true, // ✅ Auto-verified by Google/Apple!
-          created_at: new Date().toISOString(),
-        };
-
-        const createResponse = await axios.post(`${API_URL}/users`, newUser);
-        return createResponse.data;
-      }
+      const response = await axios.post(`${API_URL}/verify-email`, {
+        email,
+        code,
+      });
+      return response.data; // Returns { message: "Success" }
     } catch (error) {
+      if (error.response && error.response.data.message) {
+        return rejectWithValue(error.response.data.message);
+      }
       return rejectWithValue(error.message);
     }
-  }
+  },
 );
 
-// 4. REDUX STATE MANAGEMENT
+// -----------------------------------------------------
+// FORGOT PASSWORD (Sends email)
+// -----------------------------------------------------
+export const forgotPassword = createAsyncThunk(
+  "auth/forgotPassword",
+  async (email, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(`${API_URL}/forgot-password`, {
+        email,
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(getErrorPayload(error));
+    }
+  },
+);
+
+// -----------------------------------------------------
+// RESEND VERIFICATION CODE
+// -----------------------------------------------------
+export const resendVerificationCode = createAsyncThunk(
+  "auth/resendVerificationCode",
+  async (email, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(`${API_URL}/resend-verification`, {
+        email,
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(getErrorPayload(error));
+    }
+  },
+);
+
+// -----------------------------------------------------
+// SAVE NEW PASSWORD (Talks to Laravel /reset-password)
+// -----------------------------------------------------
+export const resetPassword = createAsyncThunk(
+  "auth/resetPassword",
+  async (data, { rejectWithValue }) => {
+    try {
+      const response = await axios.post(`${API_URL}/reset-password`, data);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(getErrorPayload(error));
+    }
+  },
+);
+
+// -----------------------------------------------------
+// 5. REDUX STATE
+// -----------------------------------------------------
 const authSlice = createSlice({
   name: "auth",
-  initialState: { user: null, loading: false, error: null },
+  initialState: {
+    user: null,
+    token: localStorage.getItem("token") || null,
+    loading: false,
+    error: null,
+  },
   reducers: {
-    logout: (state) => { state.user = null; },
-    clearError: (state) => { state.error = null; },
+    logout: (state) => {
+      state.user = null;
+      state.token = null;
+      localStorage.removeItem("token");
+    },
+    clearError: (state) => {
+      state.error = null;
+    },
   },
   extraReducers: (builder) => {
     builder
       // Register
-      .addCase(registerUser.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(registerUser.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
-      .addCase(registerUser.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
+      .addCase(registerUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       // Login
-      .addCase(loginUser.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(loginUser.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
-      .addCase(loginUser.rejected, (state, action) => { state.loading = false; state.error = action.payload; })
-      // Social Login
-      .addCase(socialLogin.pending, (state) => { state.loading = true; state.error = null; })
-      .addCase(socialLogin.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
-      .addCase(socialLogin.rejected, (state, action) => { state.loading = false; state.error = action.payload; });
+      .addCase(loginUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      // Social
+      .addCase(socialLogin.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.error = null;
+      });
   },
 });
 
