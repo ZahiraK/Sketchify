@@ -1,8 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axios from "axios";
-
-// API
-const API_URL = "http://127.0.0.1:8000/api";
+import axiosInstance from "../api/axios";
 
 // Helper function to extract error messages
 const getErrorPayload = (error) => {
@@ -25,7 +22,7 @@ export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (userData, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/register`, {
+      const response = await axiosInstance.post("/register", {
         username: userData.username,
         email: userData.email,
         password: userData.password,
@@ -50,7 +47,7 @@ export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (creds, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/login`, {
+      const response = await axiosInstance.post("/login", {
         email: creds.email,
         password: creds.password,
       });
@@ -74,7 +71,7 @@ export const socialLogin = createAsyncThunk(
   "auth/socialLogin",
   async (providerData, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/social-login`, {
+      const response = await axiosInstance.post("/social-login", {
         username: providerData.username,
         email: providerData.email,
       });
@@ -96,7 +93,7 @@ export const verifyEmail = createAsyncThunk(
   "auth/verifyEmail",
   async ({ email, code }, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/verify-email`, {
+      const response = await axiosInstance.post("/verify-email", {
         email,
         code,
       });
@@ -117,7 +114,7 @@ export const forgotPassword = createAsyncThunk(
   "auth/forgotPassword",
   async (email, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/forgot-password`, {
+      const response = await axiosInstance.post("/forgot-password", {
         email,
       });
       return response.data;
@@ -134,7 +131,7 @@ export const resendVerificationCode = createAsyncThunk(
   "auth/resendVerificationCode",
   async (email, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/resend-verification`, {
+      const response = await axiosInstance.post("/resend-verification", {
         email,
       });
       return response.data;
@@ -151,7 +148,7 @@ export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
   async (data, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/reset-password`, data);
+      const response = await axiosInstance.post("/reset-password", data);
       return response.data;
     } catch (error) {
       return rejectWithValue(getErrorPayload(error));
@@ -210,8 +207,11 @@ const authSlice = createSlice({
       })
       // Social
       .addCase(socialLogin.fulfilled, (state, action) => {
-        state.user = action.payload;
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
         state.error = null;
+        localStorage.setItem("token", action.payload.token);
       });
   },
 });

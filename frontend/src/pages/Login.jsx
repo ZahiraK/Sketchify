@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
-import { useGoogleLogin } from '@react-oauth/google';
-import axios from 'axios';
+import { useGoogleLogin } from "@react-oauth/google";
+import axios from "axios";
 import {
   loginUser,
   registerUser,
@@ -91,6 +91,7 @@ const Login = () => {
   const location = useLocation();
 
   const [view, setView] = useState(location.state?.view || "login");
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [formData, setFormData] = useState({
     username: "",
     email: "",
@@ -103,35 +104,67 @@ const Login = () => {
 
   const { loading, error, user } = useSelector((state) => state.auth);
 
+  useEffect(() => {
+    localStorage.removeItem("token");
+    dispatch(clearError());
+  }, [dispatch]);
+
   // SOCIAL HANDLERS
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       try {
-        // Fetch the user's real profile from Google
+        // 1. Fetch profile from Google
         const userInfo = await axios.get(
-          'https://www.googleapis.com/oauth2/v3/userinfo',
-          { headers: { Authorization: `Bearer ${tokenResponse.access_token}` } }
+          "https://www.googleapis.com/oauth2/v3/userinfo",
+          {
+            headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
+          },
         );
 
-        // 2. Extract email and name format
         const realEmail = userInfo.data.email;
-        const realName = userInfo.data.name.replace(/\s+/g, '_'); 
+        const realName = userInfo.data.name.replace(/\s+/g, "_");
 
-        // Send it to backend
+        // Lock the useEffect Bouncer
+        setIsRedirecting(true);
+
+        // Send to Laravel
         dispatch(
           socialLogin({
-            username: realName + "_" + Math.floor(Math.random() * 100), // Ensures uniqueness
+            username: realName + "_" + Math.floor(Math.random() * 100),
             email: realEmail,
-          })
-        ).unwrap()
-        .then(() => toast.success("Successfully logged in with Google!"))
-        .catch((err) => toast.error(err?.general || "Google login failed on our servers."));
+          }),
+        )
+          .unwrap()
+          .then((payload) => {
+            // Force save the token immediately
+            localStorage.setItem("token", payload.token);
+            toast.success("Welcome to Sketchify!");
 
+            // Find the user data (handle payload or payload.user)
+            const userData = payload.user || payload;
+
+            setTimeout(() => {
+              if (userData) {
+                const isAdmin =
+                  userData.is_admin === 1 || userData.is_admin === true;
+                const destination = isAdmin ? "/admin" : "/user";
+                navigate(destination, { replace: true });
+              } else {
+                // Safety fallback if data is missing
+                setIsRedirecting(false);
+                navigate("/auth");
+              }
+            }, 500);
+          })
+          .catch((err) => {
+            setIsRedirecting(false);
+            toast.error(err?.general || "Google login failed on our servers.");
+          });
       } catch (err) {
         toast.error("Failed to fetch Google user info.");
       }
     },
-    onError: () => toast.error('Google Login Popup Failed or Closed.'),
+    onError: () => toast.error("Google Login Popup Failed or Closed."),
   });
 
   const handleAppleLogin = () => {
@@ -170,7 +203,7 @@ const Login = () => {
             toast.success("Account Verified! Welcome to Sketchify.", {
               duration: 4000,
             });
-            switchView("login"); // Go to login after success
+            switchView("login"); 
           })
           .catch((err) => {
             toast.error(err || "Verification failed. Please try again.");
@@ -192,27 +225,23 @@ const Login = () => {
   };
 
   useEffect(() => {
-    if (error?.general) {
-      toast.error(error.general);
-    }
-  }, [error]);
-
-  useEffect(() => {
-    if (user) {
-      if (!user.is_verified) {
-        setView("verify"); // Force view to verify if not verified
+    // Only auto-redirect if we have a user and aren't in a manual Google flow
+    if (user && !isRedirecting) {
+      // Add optional chaining (?.) so it doesn't crash if user is null
+      if (user?.is_verified === 0 || user?.is_verified === false) {
+        setView("verify");
       } else {
-        // Verified! Check Role and Redirect
-        if (user.is_admin) {
-          navigate("/admin");
-        } else {
-          navigate("/user");
-        }
+        const isAdmin = user?.is_admin === 1 || user?.is_admin === true;
+        navigate(isAdmin ? "/admin" : "/user", { replace: true });
       }
     }
-  }, [user, navigate]);
+  }, [user, navigate, isRedirecting]);
 
-  // UI Helpers (Headers etc...) - Keep as is
+  useEffect(() => {
+    if (error?.general) toast.error(error.general);
+  }, [error]);
+
+  // UI Helpers 
   const getHeader = () =>
     view === "login" ? (
       <>

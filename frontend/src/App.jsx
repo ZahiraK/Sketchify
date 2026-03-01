@@ -1,5 +1,6 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+// 1. ADD 'Navigate' TO THIS IMPORT
+import { Routes, Route, Navigate } from "react-router-dom"; 
 import { Toaster } from "react-hot-toast";
 
 // Import all pages
@@ -8,6 +9,7 @@ import Login from "./pages/Login";
 import UserLanding from "./pages/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
 import ResetPassword from "./pages/ResetPassword";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -26,22 +28,12 @@ function App() {
             border: "1px solid #f3f4f6",
           },
           success: {
-            iconTheme: {
-              primary: "#6C63FF",
-              secondary: "#fff",
-            },
-            style: {
-              borderLeft: "4px solid #6C63FF",
-            },
+            iconTheme: { primary: "#6C63FF", secondary: "#fff" },
+            style: { borderLeft: "4px solid #6C63FF" },
           },
           error: {
-            iconTheme: {
-              primary: "#EF4444",
-              secondary: "#fff",
-            },
-            style: {
-              borderLeft: "4px solid #EF4444",
-            },
+            iconTheme: { primary: "#EF4444", secondary: "#fff" },
+            style: { borderLeft: "4px solid #EF4444" },
           },
         }}
       />
@@ -51,9 +43,15 @@ function App() {
         <Route path="/auth" element={<Login />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
-        {/* Connected Routes (Placeholders) */}
-        <Route path="/user" element={<UserLanding />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        {/* Connected Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/user" element={<UserLanding />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+        </Route>
+
+        {/* Redirect to auth */}
+        <Route path="*" element={<Navigate to="/auth" replace />} />
+        
       </Routes>
     </div>
   );

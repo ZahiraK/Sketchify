@@ -144,16 +144,25 @@ class AuthController extends Controller
             'username' => 'required|string'
         ]);
 
-        $user = User::firstOrCreate(
-            ['email' => $request->email],
-            [
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            $user = User::create([
+                'email' => $request->email,
                 'username' => $request->username,
-                'password' => Hash::make(uniqid()),
+                'password' => Hash::make(Str::random(24)),
                 'is_artist' => false,
                 'is_admin' => false,
-                'is_verified' => true
-            ]
-        );
+                'is_verified' => true,
+            ]);
+        } else {
+            // Force verification update for existing accounts
+            $user->is_verified = true;
+            $user->save();
+        }
+
+        // Refresh to ensure we send the 'is_verified' = 1 to React
+        $user->refresh();
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
