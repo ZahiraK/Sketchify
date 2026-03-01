@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useGoogleLogin } from '@react-oauth/google';
+import axios from 'axios';
 import {
   loginUser,
   registerUser,
@@ -102,14 +104,35 @@ const Login = () => {
   const { loading, error, user } = useSelector((state) => state.auth);
 
   // SOCIAL HANDLERS
-  const handleGoogleLogin = () => {
-    dispatch(
-      socialLogin({
-        username: "Google_User_" + Math.floor(Math.random() * 1000),
-        email: "zahira.google@mail.com",
-      }),
-    );
-  };
+  const handleGoogleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        // Fetch the user's real profile from Google
+        const userInfo = await axios.get(
+          'https://www.googleapis.com/oauth2/v3/userinfo',
+          { headers: { Authorization: `Bearer ${tokenResponse.access_token}` } }
+        );
+
+        // 2. Extract email and name format
+        const realEmail = userInfo.data.email;
+        const realName = userInfo.data.name.replace(/\s+/g, '_'); 
+
+        // Send it to backend
+        dispatch(
+          socialLogin({
+            username: realName + "_" + Math.floor(Math.random() * 100), // Ensures uniqueness
+            email: realEmail,
+          })
+        ).unwrap()
+        .then(() => toast.success("Successfully logged in with Google!"))
+        .catch((err) => toast.error(err?.general || "Google login failed on our servers."));
+
+      } catch (err) {
+        toast.error("Failed to fetch Google user info.");
+      }
+    },
+    onError: () => toast.error('Google Login Popup Failed or Closed.'),
+  });
 
   const handleAppleLogin = () => {
     dispatch(
