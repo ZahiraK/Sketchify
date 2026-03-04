@@ -1,6 +1,5 @@
 import React from "react";
-// 1. ADD 'Navigate' TO THIS IMPORT
-import { Routes, Route, Navigate } from "react-router-dom"; 
+import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 // Import all pages
@@ -8,6 +7,7 @@ import PublicLanding from "./pages/PublicLanding";
 import Login from "./pages/Login";
 import UserLanding from "./pages/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
+import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -47,11 +47,13 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserLanding />} />
           <Route path="/admin" element={<AdminDashboard />} />
+
+          <Route path="/become-artist" element={<ArtistOnboarding />} />
+          {/* <Route path="/artist/collection" element={<ArtistCollection />} /> */}
         </Route>
 
         {/* Redirect to auth */}
         <Route path="*" element={<Navigate to="/auth" replace />} />
-        
       </Routes>
     </div>
   );
