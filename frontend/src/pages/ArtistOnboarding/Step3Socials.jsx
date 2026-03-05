@@ -2,7 +2,7 @@ import React from "react";
 import { Instagram, Globe, PenTool } from "lucide-react";
 import toast from "react-hot-toast";
 
-const Step3Socials = ({ formData, setFormData, onBack }) => {
+const Step3Socials = ({ formData, setFormData, onComplete, onBack }) => {
   const XIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.25 2.25h6.634l4.717 6.233 5.643-6.233zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
@@ -113,15 +113,15 @@ const Step3Socials = ({ formData, setFormData, onBack }) => {
 
       {/* Complete Action */}
       <button
-        onClick={() => toast.success("Studio Setup Complete!")}
-        className="w-full bg-[#6366F1] text-white py-3.5 rounded-xl font-bold text-[14px] shadow-lg shadow-[#6366F1]/20 cursor-pointer hover:brightness-110 active:scale-[0.98] transition-all mb-4"
+        onClick={onComplete} 
+        className="w-full bg-[#6366F1] text-white py-3.5 rounded-xl font-bold cursor-pointer hover:brightness-110 transition-all"
       >
         Complete Studio Setup
       </button>
 
       <button
         onClick={onBack}
-        className="w-full text-[11px] font-bold text-[#CBD5E1] cursor-pointer hover:text-[#94A3B8] transition-colors tracking-widest uppercase"
+        className="w-full text-[11px] font-bold text-[#CBD5E1] cursor-pointer hover:text-[#94A3B8] transition-colors tracking-widest uppercase mt-4"
       >
         Back to previous Step
       </button>

@@ -31,7 +31,7 @@ class AuthController extends Controller
             'email.unique' => 'The email has already been taken.',
         ]);
 
-        // 1. Create User (Unverified)
+        // Create User (Unverified)
         $user = User::create([
             'username' => $request->username,
             'email' => $request->email,
@@ -41,17 +41,17 @@ class AuthController extends Controller
             'is_verified' => false,
         ]);
 
-        // 2. GENERATE CODE
+        // GENERATE CODE
         $code = (string) rand(100000, 999999);
 
-        // 3. SAVE CODE TO DB (Only once!)
+        // SAVE CODE TO DB (Only once!)
         VerificationToken::create([
             'email' => $request->email,
             'code' => $code,
             'expires_at' => Carbon::now()->addMinutes(15),
         ]);
 
-        // 4. SEND EMAIL
+        // SEND EMAIL
         try {
             Mail::to($request->email)->send(new VerificationCodeMail($code));
         } catch (\Exception $e) {
@@ -59,7 +59,7 @@ class AuthController extends Controller
             Log::error("Mail Error: " . $e->getMessage());
         }
 
-        // 5. Create Token & Return
+        // Create Token & Return
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -247,13 +247,13 @@ class AuthController extends Controller
         $code = (string) rand(100000, 999999);
 
         // Update existing token or create a new one
-        \App\Models\VerificationToken::updateOrCreate(
+        VerificationToken::updateOrCreate(
             ['email' => $request->email],
-            ['code' => $code, 'expires_at' => \Carbon\Carbon::now()->addMinutes(15)]
+            ['code' => $code, 'expires_at' => Carbon::now()->addMinutes(15)]
         );
 
         // Send the new email
-        \Illuminate\Support\Facades\Mail::to($request->email)->send(new \App\Mail\VerificationCodeMail($code));
+        Mail::to($request->email)->send(new VerificationCodeMail($code));
 
         return response()->json(['message' => 'A new verification code has been sent.']);
     }

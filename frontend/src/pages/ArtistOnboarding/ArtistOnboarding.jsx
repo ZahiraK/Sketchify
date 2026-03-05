@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import axios from "axios";
+import toast from "react-hot-toast";
 import HelpModal from "../../components/HelpModal";
 import Step1Profile from "./Step1Profile";
 import Step2Studio from "./Step2Studio";
@@ -12,10 +14,80 @@ const ArtistOnboarding = () => {
     location: "",
     style: "",
     bio: "",
+    profileImage: null,
     studioName: "",
+    brandColor: "#6366F1",
     mediums: [],
     socials: { instagram: "", twitter: "", behance: "", portfolio: "" },
   });
+
+  const canGoNext = () => {
+    if (step === 1) {
+      return (
+        formData.displayName.trim() !== "" &&
+        formData.location.trim() !== "" &&
+        formData.bio.length >= 10
+      );
+    }
+    if (step === 2) {
+      return formData.studioName.trim() !== "";
+    }
+    return true;
+  };
+
+  const handleComplete = async () => {
+    const data = new FormData();
+
+    // Append Text Data
+    data.append("displayName", formData.displayName);
+    data.append("location", formData.location);
+    data.append("bio", formData.bio);
+    data.append("studioName", formData.studioName);
+    data.append("brandColor", formData.brandColor);
+
+    // Append Arrays/Objects as JSON strings
+    data.append("mediums", JSON.stringify(formData.mediums));
+    data.append("socials", JSON.stringify(formData.socials));
+
+    // Append the Profile Picture File
+    if (formData.profileImage) {
+      data.append("avatar", formData.profileImage);
+    }
+
+try {
+    const response = await axios.post("http://127.0.0.1:8000/api/artist/onboarding", data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        "Authorization": `Bearer ${localStorage.getItem("token")}`, 
+      },
+    });
+    
+    toast.success("Studio setup complete!");
+    window.location.href = "/artist/collection"; 
+
+  } catch (error) {
+    if (error.response) {
+      // Handle Laravel Validation Errors (422)
+      if (error.response.status === 422) {
+        const validationErrors = error.response.data.errors;
+        const firstError = Object.values(validationErrors)[0][0]; // Get the first error message
+        console.error("Laravel says:", validationErrors);
+        toast.error(`Error: ${firstError}`);
+      } 
+      // Handle Login/Token Errors (401)
+      else if (error.response.status === 401) {
+        toast.error("Unauthorized: Please log in again. Your token is invalid or expired.");
+        console.error("Token being sent:", localStorage.getItem("token"));
+      } 
+      // Handle Other Server Errors (500)
+      else {
+        toast.error(`Server Error: ${error.response.status}`);
+      }
+    } else {
+      toast.error("Network error. Is Laravel running?");
+    }
+  }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 font-poppins text-dark">
@@ -71,7 +143,11 @@ const ArtistOnboarding = () => {
             <Step1Profile
               formData={formData}
               setFormData={setFormData}
-              onNext={() => setStep(2)}
+              onNext={() =>
+                canGoNext()
+                  ? setStep(2)
+                  : toast.error("Please fill in all required fields")
+              }
             />
           )}
           {step === 2 && (
@@ -86,6 +162,7 @@ const ArtistOnboarding = () => {
             <Step3Socials
               formData={formData}
               setFormData={setFormData}
+              onComplete={handleComplete}
               onBack={() => setStep(2)}
             />
           )}

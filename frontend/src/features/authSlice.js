@@ -79,7 +79,7 @@ export const socialLogin = createAsyncThunk(
       const { user, token } = response.data;
       localStorage.setItem("token", token);
 
-      return user;
+      return { user, token };
     } catch (error) {
       return rejectWithValue(error.message);
     }

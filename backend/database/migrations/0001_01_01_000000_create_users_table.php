@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->id();
 
             // Identity & Security
-            $table->string('username', 50)->unique(); // ✅ We use username, not name
+            $table->string('username', 50)->unique(); 
             $table->string('email', 100)->unique();
             $table->string('password');
 
@@ -43,7 +43,7 @@ return new class extends Migration {
             $table->timestamps();
         });
 
-        // Keep these required Laravel tables below
+        
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');

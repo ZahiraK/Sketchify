@@ -1,8 +1,8 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { logout } from '../features/authSlice';
-import { Palette, LogOut, ArrowRight } from 'lucide-react'; // Optional: npm install lucide-react
+import React from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { logout } from "../features/authSlice";
+import { Palette, LogOut, ArrowRight } from "lucide-react"; // Optional: npm install lucide-react
 
 const UserLanding = () => {
   const { user } = useSelector((state) => state.auth);
@@ -11,18 +11,22 @@ const UserLanding = () => {
 
   const handleLogout = () => {
     dispatch(logout());
-    localStorage.removeItem('token');
-    navigate('/'); 
+    localStorage.removeItem("token");
+    navigate("/");
   };
 
   const handleStartSelling = () => {
-    // This takes the user to the "Artist Application" form
-    navigate('/become-artist');
+    // Takes the user to the "Artist Application" form
+    navigate("/become-artist");
   };
 
-  const handleGoToDashboard = () => {
-    // If they are already an artist, take them to the Artist Dashboard
-    navigate('/artist/dashboard');
+  // const handleGoToDashboard = () => {
+  //   // If they are already an artist, take them to the Artist Dashboard
+  //   navigate('/artist/dashboard');
+  // };
+
+  const handleGoToCollection = () => {
+    navigate("/artist/collection");
   };
 
   return (
@@ -31,12 +35,15 @@ const UserLanding = () => {
       <header className="w-full py-6 px-10 flex justify-between items-center border-b border-gray-50">
         <h2 className="text-xl font-bold text-dark italic">Sketchfiy</h2>
         <div className="flex items-center gap-6">
-          <button onClick={handleLogout} className="text-gray-400 hover:text-red-500 transition-colors flex items-center gap-2 text-sm">
+          <button
+            onClick={handleLogout}
+            className="text-gray-400 hover:text-red-500 transition-colors flex items-center gap-2 text-sm"
+          >
             <LogOut size={16} /> Log Out
           </button>
           <div className="h-10 w-10 rounded-full bg-gray-200 overflow-hidden border border-gray-100">
-             {/* Profile Image placeholder */}
-             <img src="https://via.placeholder.com/40" alt="profile" />
+            {/* Profile Image placeholder */}
+            <img src="https://via.placeholder.com/40" alt="profile" />
           </div>
         </div>
       </header>
@@ -46,31 +53,33 @@ const UserLanding = () => {
         <div className="mb-10">
           <h1 className="text-5xl font-bold text-dark mb-4">
             Welcome back, <br />
-            <span className="text-primary">{user?.username || 'Sara'}.</span>
+            <span className="text-primary">{user?.username || "Sara"}.</span>
           </h1>
           <p className="text-gray-500 max-w-md mx-auto">
-            Ready to turn your physical sketchbooks into a digital legacy and global marketplace?
+            Ready to turn your physical sketchbooks into a digital legacy and
+            global marketplace?
           </p>
         </div>
 
         {/* LOGICAL BUTTON: The "Become an Artist" Trigger */}
         <div className="flex flex-col sm:flex-row gap-4">
           {user?.is_artist ? (
-            <button 
-              onClick={handleGoToDashboard}
+            <button
+              // onClick={handleGoToDashboard}
+              onClick={handleGoToCollection}
               className="bg-primary text-white px-8 py-4 rounded-full font-bold shadow-lg shadow-primary/30 hover:scale-105 transition-transform flex items-center gap-3"
             >
               Go to Artist Studio <ArrowRight size={20} />
             </button>
           ) : (
-            <button 
+            <button
               onClick={handleStartSelling}
               className="bg-dark text-white px-8 py-4 rounded-full font-bold hover:bg-opacity-90 transition-all flex items-center gap-3 border-2 border-dark"
             >
               <Palette size={20} /> Start Selling / Open Studio
             </button>
           )}
-          
+
           <button className="px-8 py-4 rounded-full font-bold text-dark border-2 border-gray-100 hover:bg-gray-50 transition-all">
             Continue Browsing
           </button>

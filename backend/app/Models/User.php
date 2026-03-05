@@ -20,13 +20,18 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'username',
+        'display_name',
         'email',
         'password',
+        'location',
         'is_artist',
         'is_admin',
         'bio',
         'avatar_url',
         'social_links',
+        'studio_name',
+        'brand_color',
+        'mediums',
         'balance',
         'account_plan',
         'storage_limit_mb',
@@ -64,7 +69,10 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'is_verified' => 'boolean',
             'social_links' => 'array',
+            'mediums' => 'array', 
             'balance' => 'decimal:2',
+            'storage_limit_mb' => 'integer',
+            'storage_used_mb' => 'integer',
         ];
     }
 }

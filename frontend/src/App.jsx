@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import UserLanding from "./pages/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
 import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
+import ArtistCollection from './pages/ArtistSudioDashboard/ArtistCollection'; 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -49,7 +50,7 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
-          {/* <Route path="/artist/collection" element={<ArtistCollection />} /> */}
+          <Route path="/artist/collection" element={<ArtistCollection />} />
         </Route>
 
         {/* Redirect to auth */}

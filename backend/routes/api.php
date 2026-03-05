@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Api\ArtistOnboardingController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -17,6 +18,9 @@ Route::post('/resend-verification', [AuthController::class, 'resendVerification'
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     
+    // The onboarding route
+    Route::post('/artist/onboarding', [ArtistOnboardingController::class, 'store']);
+
     // Get the current logged-in user
     Route::get('/user', function (Request $request) {
         return $request->user();
