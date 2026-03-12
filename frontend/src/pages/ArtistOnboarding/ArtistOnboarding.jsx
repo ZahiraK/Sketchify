@@ -18,7 +18,7 @@ const ArtistOnboarding = () => {
     studioName: "",
     brandColor: "#6366F1",
     mediums: [],
-    socials: { instagram: "", twitter: "", behance: "", portfolio: "" },
+    socials: { instagram: "", twitter: "", behance: "", portfolio: "", isPublic: true },
   });
 
   const canGoNext = () => {
