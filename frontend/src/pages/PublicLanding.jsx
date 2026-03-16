@@ -4532,7 +4532,7 @@ function FeaturedSketchbooksSection() {
       newLikedItems.add(index);
 
       setLikeMessage(
-        ' Like temporaire<br/><a href="#" class="underline text-blue-600 hover:text-blue-800">Connectez-vous</a> ou <a href="#" class="underline text-blue-600 hover:text-blue-800">inscrivez-vous</a> pour sauvegarder vos likes et personnaliser votre expérience.',
+        ' Like temporaire<br/><a href="#" onClick="window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">Connectez-vous</a> ou <a href="#" onClick="const state = {view: &quot;register&quot;}; sessionStorage.setItem(&quot;authState&quot;, JSON.stringify(state)); window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">inscrivez-vous</a> pour sauvegarder vos likes et personnaliser votre expérience.'
       );
 
       setTimeout(() => setLikeMessage(""), 5000);

@@ -27,6 +27,7 @@ class User extends Authenticatable
         'is_artist',
         'is_admin',
         'bio',
+        'art_style',
         'avatar_url',
         'social_links',
         'studio_name',
