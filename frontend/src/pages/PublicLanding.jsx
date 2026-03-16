@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import Header from "../components/Header";
 
 import Footer from "../components/Footer";
@@ -47,14 +49,18 @@ export function OurStory() {
               <div className="flex flex-wrap justify-center gap-4">
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-[#6567f1] text-white text-base font-bold hover:scale-105 transition-transform"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
                 >
                   Explore Our Work
                 </button>
 
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-white/10 backdrop-blur-md border border-white/20 text-white text-base font-bold hover:bg-white/20 transition-all"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
                 >
                   Meet Team
                 </button>
@@ -615,21 +621,27 @@ export function HelpCenter() {
                 <span>Popular:</span>
                 <button
                   className="text-[#6567f1] hover:underline"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
                 >
                   Track Order
                 </button>
                 ,
                 <button
                   className="text-[#6567f1] hover:underline"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
                 >
                   Subscription
                 </button>
                 ,
                 <button
                   className="text-[#6567f1] hover:underline"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "login" } })
+                  }
                 >
                   Artist Payouts
                 </button>
@@ -647,7 +659,7 @@ export function HelpCenter() {
               <button
                 key={c.title}
                 type="button"
-                onClick={() => (window.location.href = "/auth")}
+                onClick={() => navigate("/auth", { state: { view: "login" } })}
                 className="text-left flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 hover:shadow-md transition-shadow cursor-pointer group"
               >
                 <div className="w-12 h-12 flex items-center justify-center bg-[#6567f1]/10 text-[#6567f1] rounded-lg group-hover:bg-[#6567f1] group-hover:text-white transition-colors">
@@ -4156,6 +4168,7 @@ export function AccessibilityStatement() {
 }
 
 export default function PublicLanding() {
+  const navigate = useNavigate();
   return <Hero />;
 }
 
@@ -4182,6 +4195,7 @@ function Stat({ value, label }) {
 ========================================================= */
 
 function Hero() {
+  const navigate = useNavigate();
   return (
     <>
       <Header />
@@ -4238,13 +4252,17 @@ function Hero() {
               <div className="hero-actions">
                 <button
                   className="btn-outline"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
                 >
                   Watch live sessions
                 </button>
                 <button
                   className="btn-primary"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
                 >
                   Explore sketchbooks
                 </button>
@@ -4316,6 +4334,7 @@ function Stat({ value, label }) {
 ========================================================= */
 
 function HowItWorks() {
+  const navigate = useNavigate();
   return (
     <section className="py-20 px-4 overflow-hidden bg-white font-sans text-slate-900">
       <div className="max-w-6xl mx-auto">
@@ -4332,7 +4351,7 @@ function HowItWorks() {
 
           <button
             className="bg-[#6b6bff] text-white px-6 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
-            onClick={() => (window.location.href = "/auth")}
+            onClick={() => navigate("/auth", { state: { view: "login" } })}
           >
             See more
           </button>
@@ -4469,6 +4488,7 @@ function StepCard({ number, title, text, top, side }) {
 ========================================================= */
 
 function FeaturedSketchbooksSection() {
+  const navigate = useNavigate();
   const [likedItems, setLikedItems] = useState(new Set());
 
   const [likeMessage, setLikeMessage] = useState("");
@@ -4532,7 +4552,7 @@ function FeaturedSketchbooksSection() {
       newLikedItems.add(index);
 
       setLikeMessage(
-        ' Like temporaire<br/><a href="#" onClick="window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">Connectez-vous</a> ou <a href="#" onClick="const state = {view: &quot;register&quot;}; sessionStorage.setItem(&quot;authState&quot;, JSON.stringify(state)); window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">inscrivez-vous</a> pour sauvegarder vos likes et personnaliser votre expérience.'
+        ' Like temporaire<br/><a href="#" onClick="window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">Connectez-vous</a> ou <a href="#" onClick="const state = {view: &quot;register&quot;}; sessionStorage.setItem(&quot;authState&quot;, JSON.stringify(state)); window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">inscrivez-vous</a> pour sauvegarder vos likes et personnaliser votre expérience.',
       );
 
       setTimeout(() => setLikeMessage(""), 5000);
@@ -4551,7 +4571,7 @@ function FeaturedSketchbooksSection() {
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => (window.location.href = "/auth")}
+            onClick={() => navigate("/auth", { state: { view: "login" } })}
           >
             See more
           </button>
@@ -4585,7 +4605,9 @@ function FeaturedSketchbooksSection() {
 
                 <button
                   className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "login" } })
+                  }
                 >
                   <svg
                     className="w-4 h-4 text-gray-600"
@@ -4663,6 +4685,7 @@ function FeaturedSketchbooksSection() {
 ========================================================= */
 
 export function LiveSessions() {
+  const navigate = useNavigate();
   const sessions = [
     {
       image:
@@ -4730,7 +4753,7 @@ export function LiveSessions() {
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => (window.location.href = "/auth")}
+            onClick={() => navigate("/auth", { state: { view: "login" } })}
           >
             See more
           </button>
@@ -4754,12 +4777,16 @@ export function LiveSessions() {
                   src={session.image}
                   alt={session.title}
                   className="w-full h-full object-cover cursor-pointer"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "login" } })
+                  }
                 />
 
                 <div
                   className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded text-xs font-semibold cursor-pointer hover:bg-red-600"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "login" } })
+                  }
                 >
                   LIVE
                 </div>
@@ -4793,6 +4820,7 @@ export function LiveSessions() {
 ========================================================= */
 
 export function ForArtistsPlans() {
+  const navigate = useNavigate();
   const [billing, setBilling] = useState("monthly");
 
   const [selectedPlanId, setSelectedPlanId] = useState("pro");
@@ -4896,7 +4924,7 @@ export function ForArtistsPlans() {
 
             <button
               className="h-7 rounded-md bg-[#6b6bff] px-3 text-[11px] font-semibold text-white hover:opacity-90"
-              onClick={() => (window.location.href = "/auth")}
+              onClick={() => navigate("/auth", { state: { view: "login" } })}
             >
               View Plans
             </button>

@@ -51,11 +51,6 @@ function App() {
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
           
-          {/* <Route path="/artist" element={<DashboardLayout />}>
-            <Route path="dashboard" element={<Overview />} />
-            <Route path="collection" element={<Collection />} />
-            <Route path="settings" element={<Settings />} />
-          </Route> */}
         </Route>
 
         {/* Redirect to auth */}

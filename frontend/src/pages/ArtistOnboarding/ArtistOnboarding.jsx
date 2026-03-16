@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axiosInstance from "../../api/axiosInstance";
+import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import HelpModal from "../../components/HelpModal";
 import Step1Profile from "./Step1Profile";
