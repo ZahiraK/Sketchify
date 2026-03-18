@@ -1,0 +1,284 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreSketchbookRequest;
+use App\Http\Requests\UpdateSketchbookRequest;
+use App\Models\Sketchbook;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class SketchbookController extends Controller
+{
+    /**
+     * ─────────────────────────────────────────────────────────────────────────
+     * STORAGE DISK CONFIGURATION
+     * ─────────────────────────────────────────────────────────────────────────
+     * Currently set to 'public' (local storage at storage/app/public).
+     *
+     * To switch to Cloudflare R2 or AWS S3 later:
+     *   1. Set FILESYSTEM_DISK=s3 in your .env
+     *   2. Add R2/S3 credentials to .env
+     *   3. Change STORAGE_DISK below to 's3'
+     *   That's it — no other code changes needed.
+     * ─────────────────────────────────────────────────────────────────────────
+     */
+    private string $disk = 'public';
+
+    // ── LIST ─────────────────────────────────────────────────────────────────
+    /**
+     * GET /api/artist/sketchbooks
+     *
+     * Query params:
+     *  ?category=personal|professional|completed   → filter tabs
+     *  ?sort=recently_opened|newest|oldest|title   → sort dropdown
+     *  ?per_page=12                                → pagination
+     *
+     * Only returns NON-archived sketchbooks.
+     */
+    public function index(Request $request)
+    {
+        $query = Sketchbook::where('user_id', $request->user()->id)
+            ->where('is_archived', false)
+            ->withCount('pages');
+
+        // Category filter (All Works shows everything, others filter by category)
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        // Sort options
+        match ($request->get('sort', 'recently_opened')) {
+            'recently_opened' => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
+            'newest'          => $query->orderBy('created_at', 'desc'),
+            'oldest'          => $query->orderBy('created_at', 'asc'),
+            'title'           => $query->orderBy('title', 'asc'),
+            default           => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
+        };
+
+        $sketchbooks = $query->paginate($request->get('per_page', 12));
+
+        $sketchbooks->getCollection()->transform(
+            fn($s) => $this->formatSketchbook($s)
+        );
+
+        return response()->json($sketchbooks);
+    }
+
+    // ── STORE ────────────────────────────────────────────────────────────────
+    /**
+     * POST /api/artist/sketchbooks
+     */
+    public function store(StoreSketchbookRequest $request)
+    {
+        $user = $request->user();
+        $coverImageUrl = null;
+
+        if ($request->hasFile('cover_image')) {
+            // Stores to: storage/app/public/sketchbooks/{user_id}/covers/
+            // Accessible at: http://localhost:8000/storage/sketchbooks/{user_id}/covers/filename.jpg
+            $path = $request->file('cover_image')->store(
+                "sketchbooks/{$user->id}/covers",
+                $this->disk
+            );
+            $coverImageUrl = Storage::disk($this->disk)->url($path);
+        }
+
+        $sketchbook = Sketchbook::create([
+            'user_id'         => $user->id,
+            'title'           => $request->title,
+            'description'     => $request->description,
+            'category'        => $request->category,
+            'cover_image_url' => $coverImageUrl,
+            'cover_color'     => $request->cover_color ?? '#3B82F6',
+            'paper_brand'     => $request->paper_brand,
+            'paper_format'    => $request->paper_format,
+            'paper_type'      => $request->paper_type,
+            'technique_tags'  => $request->technique_tags,
+            'visibility'      => $request->visibility ?? 'private',
+            'is_for_sale'     => $request->boolean('is_for_sale', false),
+            'price'           => $request->price,
+            'license_type'    => $request->license_type ?? 'personal',
+        ]);
+
+        return response()->json([
+            'message'    => 'Sketchbook created successfully.',
+            'sketchbook' => $this->formatSketchbook($sketchbook->loadCount('pages')),
+        ], 201);
+    }
+
+    // ── SHOW ─────────────────────────────────────────────────────────────────
+    /**
+     * GET /api/artist/sketchbooks/{id}
+     * Also updates last_opened_at for "Sort by Recently Opened".
+     */
+    public function show(Request $request, int $id)
+    {
+        $sketchbook = Sketchbook::where('user_id', $request->user()->id)
+            ->withCount('pages')
+            ->findOrFail($id);
+
+        // Track when user last opened this sketchbook
+        $sketchbook->update(['last_opened_at' => now()]);
+
+        return response()->json([
+            'sketchbook' => $this->formatSketchbook($sketchbook),
+            'pages'      => $sketchbook->pages()
+                ->where('is_visible', true)
+                ->orderBy('order_index')
+                ->get()
+                ->map(fn($page) => [
+                    'id'          => $page->id,
+                    'order_index' => $page->order_index,
+                    'is_starred'  => $page->is_starred,
+                    'thumbnail'   => $page->image_url_thumbnail,
+                    'display'     => $page->display_image,
+                    'ai_status'   => $page->ai_status,
+                ]),
+        ]);
+    }
+
+    // ── UPDATE ───────────────────────────────────────────────────────────────
+    /**
+     * PUT /api/artist/sketchbooks/{id}
+     */
+    public function update(UpdateSketchbookRequest $request, int $id)
+    {
+        $sketchbook = Sketchbook::where('user_id', $request->user()->id)->findOrFail($id);
+
+        $data = $request->only([
+            'title', 'description', 'category', 'cover_color',
+            'paper_brand', 'paper_format', 'paper_type',
+            'technique_tags', 'visibility', 'is_for_sale', 'price', 'license_type',
+        ]);
+
+        // Replace cover image if a new one is uploaded
+        if ($request->hasFile('cover_image')) {
+            // Delete old cover from local storage
+            if ($sketchbook->cover_image_url) {
+                $oldPath = str_replace(
+                    Storage::disk($this->disk)->url(''),
+                    '',
+                    $sketchbook->cover_image_url
+                );
+                Storage::disk($this->disk)->delete($oldPath);
+            }
+
+            $path = $request->file('cover_image')->store(
+                "sketchbooks/{$request->user()->id}/covers",
+                $this->disk
+            );
+            $data['cover_image_url'] = Storage::disk($this->disk)->url($path);
+        }
+
+        $sketchbook->update($data);
+
+        return response()->json([
+            'message'    => 'Sketchbook updated.',
+            'sketchbook' => $this->formatSketchbook($sketchbook->loadCount('pages')),
+        ]);
+    }
+
+    // ── DESTROY ──────────────────────────────────────────────────────────────
+    /**
+     * DELETE /api/artist/sketchbooks/{id}
+     * Deletes sketchbook + all local files (cover + all page images).
+     */
+    public function destroy(Request $request, int $id)
+    {
+        $sketchbook = Sketchbook::where('user_id', $request->user()->id)
+            ->with('pages')
+            ->findOrFail($id);
+
+        // Delete all page image files from local storage
+        foreach ($sketchbook->pages as $page) {
+            foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
+                if ($page->$field) {
+                    $filePath = str_replace(
+                        Storage::disk($this->disk)->url(''),
+                        '',
+                        $page->$field
+                    );
+                    Storage::disk($this->disk)->delete($filePath);
+                }
+            }
+        }
+
+        // Delete cover image file from local storage
+        if ($sketchbook->cover_image_url) {
+            $filePath = str_replace(
+                Storage::disk($this->disk)->url(''),
+                '',
+                $sketchbook->cover_image_url
+            );
+            Storage::disk($this->disk)->delete($filePath);
+        }
+
+        $sketchbook->delete(); // Cascades to pages via FK ON DELETE CASCADE
+
+        return response()->json(['message' => 'Sketchbook deleted.']);
+    }
+
+    // ── ARCHIVED LIST ────────────────────────────────────────────────────────
+    /**
+     * GET /api/artist/sketchbooks/archived
+     * Returns archived sketchbooks for the "View Archive" button.
+     */
+    public function archived(Request $request)
+    {
+        $sketchbooks = Sketchbook::where('user_id', $request->user()->id)
+            ->where('is_archived', true)
+            ->withCount('pages')
+            ->orderBy('updated_at', 'desc')
+            ->paginate($request->get('per_page', 12));
+
+        $sketchbooks->getCollection()->transform(
+            fn($s) => $this->formatSketchbook($s)
+        );
+
+        return response()->json($sketchbooks);
+    }
+
+    // ── TOGGLE ARCHIVE ───────────────────────────────────────────────────────
+    /**
+     * PATCH /api/artist/sketchbooks/{id}/archive
+     * Moves a sketchbook to/from the archive.
+     */
+    public function toggleArchive(Request $request, int $id)
+    {
+        $sketchbook = Sketchbook::where('user_id', $request->user()->id)->findOrFail($id);
+        $sketchbook->update(['is_archived' => !$sketchbook->is_archived]);
+
+        $action = $sketchbook->is_archived ? 'archived' : 'unarchived';
+
+        return response()->json(['message' => "Sketchbook {$action}."]);
+    }
+
+    // ── FORMAT HELPER ────────────────────────────────────────────────────────
+    /**
+     * Shapes a sketchbook into the exact format the frontend card needs.
+     */
+    private function formatSketchbook(Sketchbook $sketchbook): array
+    {
+        return [
+            'id'             => $sketchbook->id,
+            'title'          => $sketchbook->title,
+            'description'    => $sketchbook->description,
+            'category'       => $sketchbook->category,
+            'cover'          => [
+                'image' => $sketchbook->cover_image_url,   // null = use color instead
+                'color' => $sketchbook->cover_color ?? '#3B82F6',
+            ],
+            'page_count'     => $sketchbook->pages_count ?? 0,
+            'visibility'     => $sketchbook->visibility,
+            'is_for_sale'    => $sketchbook->is_for_sale,
+            'price'          => $sketchbook->price,
+            'is_archived'    => $sketchbook->is_archived,
+            'technique_tags' => $sketchbook->technique_tags ?? [],
+            'last_opened_at' => $sketchbook->last_opened_at?->diffForHumans(), // "2 days ago"
+            'updated_at'     => $sketchbook->updated_at->diffForHumans(),      // "3 days ago"
+            'created_at'     => $sketchbook->created_at->toDateString(),
+        ];
+    }
+}

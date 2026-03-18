@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import UserLanding from "./pages/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
 import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
+import ArtistStudio from "./pages/ArtistStudio/ArtistStudio";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -50,6 +51,8 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
+
+          <Route path="/artist/*" element={<ArtistStudio />} />
           
         </Route>
 

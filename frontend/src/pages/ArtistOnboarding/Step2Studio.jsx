@@ -94,7 +94,7 @@ const Step2Studio = ({ formData, setFormData, onNext, onBack }) => {
         <h2 className="text-2xl font-bold text-[#000000] tracking-tight leading-none mb-2">
           Personalize your Studio
         </h2>
-        <p className="text-[#3D3D3D] text-[13px] font-semibold">
+        <p className="text-[#8895A6] text-[13px] font-semibold">
           Configure your workspace and global preferences.
         </p>
       </div>
@@ -174,7 +174,7 @@ const Step2Studio = ({ formData, setFormData, onNext, onBack }) => {
 
       <button
         onClick={onBack}
-        className="w-full text-[11px] font-bold text-[#3D3D3D] hover:text-[#6366F1] transition-colors tracking-widest uppercase cursor-pointer"
+        className="w-full text-[11px] font-bold text-[#8895A6] hover:text-[#6366F1] transition-colors tracking-widest uppercase cursor-pointer"
       >
         ← Go Back
       </button>

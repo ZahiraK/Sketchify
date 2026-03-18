@@ -18,13 +18,7 @@ const ArtistOnboarding = () => {
     studioName: "",
     brandColor: "#6366F1",
     mediums: [],
-    socials: {
-      instagram: "",
-      twitter: "",
-      behance: "",
-      portfolio: "",
-      isPublic: true,
-    },
+    socials: { instagram: "", twitter: "", behance: "", portfolio: "", isPublic: true },
   });
 
   const canGoNext = () => {
@@ -43,29 +37,21 @@ const ArtistOnboarding = () => {
 
   const handleComplete = async () => {
     const data = new FormData();
-
-    // Append Text Data
     data.append("displayName", formData.displayName);
     data.append("location", formData.location);
     data.append("bio", formData.bio);
     data.append("art_style", formData.style);
     data.append("studioName", formData.studioName);
     data.append("brandColor", formData.brandColor);
-
-    // Append Arrays/Objects as JSON strings
     data.append("mediums", JSON.stringify(formData.mediums));
     data.append("socials", JSON.stringify(formData.socials));
-
-    // Append the Profile Picture File
     if (formData.profileImage) {
       data.append("avatar", formData.profileImage);
     }
 
     try {
-      const response = await axiosInstance.post("/artist/onboarding", data, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      await axiosInstance.post("/artist/onboarding", data, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       toast.success("Studio setup complete!");
       window.location.href = "/artist/collection";
@@ -78,7 +64,6 @@ const ArtistOnboarding = () => {
           toast.error(`Error: ${firstError}`);
         } else if (error.response.status === 401) {
           toast.error("Unauthorized: Please log in again.");
-          console.error("Token being sent:", localStorage.getItem("token"));
         } else {
           toast.error(`Server Error: ${error.response.status}`);
         }
@@ -89,17 +74,17 @@ const ArtistOnboarding = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFFFFF] font-poppins text-[#000000]">
+    <div className="min-h-screen flex flex-col bg-[#FFFFFF] font-poppins text-[#0F172A]">
       <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
 
       {/* HEADER */}
       <header className="bg-white py-4 px-10 flex justify-between items-center border-b border-gray-100">
-        <h2 className="text-xl font-bold italic tracking-tight text-[#000000] cursor-pointer">
+        <h2 className="text-xl font-bold italic tracking-tight text-[#0F172A] cursor-pointer">
           Sketchfiy
         </h2>
         <button
           onClick={() => setIsHelpOpen(true)}
-          className="text-[#3D3D3D] text-sm hover:text-[#6366F1] cursor-pointer transition-colors font-semibold"
+          className="text-[#8895A6] text-sm hover:text-[#6366F1] cursor-pointer transition-colors font-semibold"
         >
           Help & Support
         </button>
@@ -112,29 +97,21 @@ const ArtistOnboarding = () => {
           <div className="flex items-center justify-between relative px-2">
             <div className="absolute top-1/2 left-0 w-full h-[1px] bg-gray-200 -z-10"></div>
             {[1, 2, 3].map((num) => (
-              <div
-                key={num}
-                className="flex flex-col items-center gap-2 bg-[#FFFFFF] px-2"
-              >
+              <div key={num} className="flex flex-col items-center gap-2 bg-[#FFFFFF] px-2">
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border transition-all
-                  ${
-                    step >= num
-                      ? "bg-[#6366F1] border-[#6366F1] text-white shadow-lg shadow-[#6366F1]/20"
-                      : "bg-white border-gray-200 text-[#3D3D3D]"
+                  ${step >= num
+                    ? "bg-[#6366F1] border-[#6366F1] text-white shadow-lg shadow-[#6366F1]/20"
+                    : "bg-white border-gray-200 text-[#8895A6]"
                   }`}
                 >
                   {step > num ? "✓" : num}
                 </div>
                 <span
                   className={`text-[10px] font-bold uppercase tracking-tighter transition-colors
-                  ${step >= num ? "text-[#6366F1]" : "text-[#3D3D3D]"}`}
+                  ${step >= num ? "text-[#6366F1]" : "text-[#8895A6]"}`}
                 >
-                  {num === 1
-                    ? "Profile Info"
-                    : num === 2
-                      ? "Studio Setup"
-                      : "Socials"}
+                  {num === 1 ? "Profile Info" : num === 2 ? "Studio Setup" : "Socials"}
                 </span>
               </div>
             ))}
@@ -171,32 +148,22 @@ const ArtistOnboarding = () => {
             />
           )}
 
-          <p className="text-center text-[11px] text-[#3D3D3D] mt-8 uppercase tracking-widest font-semibold">
+          <p className="text-center text-[11px] text-[#8895A6] mt-8 uppercase tracking-widest font-semibold">
             Step {step} of 3 :{" "}
-            {step === 1
-              ? "Artist Identity"
-              : step === 2
-                ? "Studio Config"
-                : "Social Connectivity"}
+            {step === 1 ? "Artist Identity" : step === 2 ? "Studio Config" : "Social Connectivity"}
           </p>
         </div>
       </main>
 
       {/* FOOTER */}
       <footer className="bg-white py-6 px-10 flex flex-col sm:flex-row justify-between items-center border-t border-gray-100 gap-4">
-        <p className="text-[11px] text-[#3D3D3D] font-medium tracking-tight">
+        <p className="text-[11px] text-[#8895A6] font-medium tracking-tight">
           2026 Sketchify. All rights reserved.
         </p>
-        <div className="flex gap-6 text-[11px] text-[#3D3D3D] font-medium">
-          <button className="hover:text-[#6366F1] transition-colors">
-            Terms Service
-          </button>
-          <button className="hover:text-[#6366F1] transition-colors">
-            Privacy policy
-          </button>
-          <button className="hover:text-[#6366F1] transition-colors">
-            Support
-          </button>
+        <div className="flex gap-6 text-[11px] text-[#8895A6] font-medium">
+          <button className="hover:text-[#6366F1] transition-colors">Terms Service</button>
+          <button className="hover:text-[#6366F1] transition-colors">Privacy policy</button>
+          <button className="hover:text-[#6366F1] transition-colors">Support</button>
         </div>
       </footer>
     </div>

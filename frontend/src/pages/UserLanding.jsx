@@ -26,7 +26,7 @@ const UserLanding = () => {
   // };
 
   const handleGoToCollection = () => {
-    navigate("/artist/collection");
+    navigate("/artist/sketchbooks");
   };
 
   return (

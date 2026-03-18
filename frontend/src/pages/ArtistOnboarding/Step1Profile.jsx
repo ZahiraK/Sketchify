@@ -1,14 +1,9 @@
 import React, { useState, useRef } from "react";
 import { Camera, Plus, Loader2 } from "lucide-react";
 
-// ─── Spam Detection Helpers ───────────────────────────────────────────────────
+// ─── Spam Detection ───────────────────────────────────────────────────────────
 
-const KEYBOARD_ROWS = [
-  "qwertyuiop",
-  "asdfghjkl",
-  "zxcvbnm",
-  "1234567890",
-];
+const KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890"];
 
 const isKeyboardRun = (value) => {
   const lower = value.toLowerCase().replace(/\s/g, "");
@@ -22,9 +17,8 @@ const isKeyboardRun = (value) => {
   return false;
 };
 
-const hasRepeatingChars = (value) => {
-  return /(.)\1{2,}/.test(value.toLowerCase().replace(/\s/g, ""));
-};
+const hasRepeatingChars = (value) =>
+  /(.)\1{2,}/.test(value.toLowerCase().replace(/\s/g, ""));
 
 const hasEnoughVowels = (value) => {
   const letters = value.replace(/\s/g, "");
@@ -33,9 +27,8 @@ const hasEnoughVowels = (value) => {
   return vowels / letters.length >= 0.2;
 };
 
-const hasTwoWords = (value) => {
-  return value.trim().split(/\s+/).filter(Boolean).length >= 2;
-};
+const hasTwoWords = (value) =>
+  value.trim().split(/\s+/).filter(Boolean).length >= 2;
 
 const localSpamCheck = (value, isName = false) => {
   if (hasRepeatingChars(value))
@@ -145,6 +138,7 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
     }
   };
 
+  // Shared input border class
   const inputClass = (hasError) =>
     `border-2 rounded-xl px-4 py-2 text-[13px] outline-none transition-all w-full
     ${hasError
@@ -154,11 +148,12 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
 
   return (
     <div className="flex flex-col animate-fadeIn">
+
       <div className="text-center mb-6">
-        <h2 className="text-[28px] font-bold text-[#000000] tracking-tight leading-none mb-2">
+        <h2 className="text-[28px] font-bold text-[#0F172A] tracking-tight leading-none mb-2">
           Set up your studio
         </h2>
-        <p className="text-[#3D3D3D] text-[14px] font-semibold">
+        <p className="text-[#8895A6] text-[14px] font-semibold">
           Tell the world a bit about yourself.
         </p>
       </div>
@@ -173,7 +168,7 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
           >
             {preview
               ? <img src={preview} alt="Preview" className="w-full h-full object-cover" />
-              : <Camera size={28} className="text-[#3D3D3D] group-hover:text-[#6366F1] transition-colors" />
+              : <Camera size={28} className="text-[#9DAABB] group-hover:text-[#6366F1] transition-colors" />
             }
           </div>
           <div className="absolute bottom-0 right-0 bg-[#6366F1] text-white p-1.5 rounded-full border-2 border-white shadow-sm pointer-events-none">
@@ -181,8 +176,10 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
           </div>
         </div>
         <div className="mt-2 text-center">
-          <p className="text-[12px] font-bold text-[#000000]">Profile Picture</p>
-          <p className="text-[10px] text-[#3D3D3D]">JPG or PNG (Max 2MB)</p>
+          {/* "Profile Picture" label: #0F172A */}
+          <p className="text-[12px] font-bold text-[#9DAABB]">Upload Profile Picture</p>
+          {/* Hint text: #8895A6 */}
+          <p className="text-[10px] text-[#8895A6]">JPG or PNG (Max 2MB)</p>
         </div>
       </div>
 
@@ -191,7 +188,8 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
 
         {/* Display Name */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12px] font-semibold text-[#000000] ml-1 uppercase tracking-wide">
+          {/* Field labels: #0F172A */}
+          <label className="text-[12px] font-semibold text-[#0F172A] ml-1 uppercase tracking-wide">
             Display Name
           </label>
           <div className="relative">
@@ -215,7 +213,7 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
 
         {/* Location */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[12px] font-semibold text-[#000000] ml-1 uppercase tracking-wide">
+          <label className="text-[12px] font-semibold text-[#0F172A] ml-1 uppercase tracking-wide">
             Region
           </label>
           <input
@@ -238,7 +236,7 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
 
       {/* Primary Art Style */}
       <div className="flex flex-col gap-1.5 mb-4">
-        <label className="text-[12px] font-semibold text-[#000000] ml-1 uppercase tracking-wide">
+        <label className="text-[12px] font-semibold text-[#0F172A] ml-1 uppercase tracking-wide">
           Primary Art Style
         </label>
         <select
@@ -258,7 +256,7 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
 
       {/* Bio */}
       <div className="flex flex-col gap-1.5 mb-8">
-        <label className="text-[12px] font-semibold text-[#000000] ml-1 uppercase tracking-wide">
+        <label className="text-[12px] font-semibold text-[#0F172A] ml-1 uppercase tracking-wide">
           Bio
         </label>
         <textarea
@@ -274,7 +272,6 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
         )}
       </div>
 
-     
       <button
         onClick={() => validate() && onNext()}
         disabled={checking.displayName}
