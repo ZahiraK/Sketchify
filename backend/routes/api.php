@@ -5,6 +5,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\ArtistOnboardingController;
 
+use App\Http\Controllers\Api\SketchbookController;
+use App\Http\Controllers\Api\SearchController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\NotificationController;
+
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -13,9 +18,6 @@ Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
-
-use App\Http\Controllers\Api\SketchbookController;
-use App\Http\Controllers\Api\DashboardController;
 
 
 // Protected Routes (Only logged-in users with a token can access)
@@ -33,9 +35,17 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Dashboard ────────────────────────────────────────────────────────────
     Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
 
+    // ── Search ───────────────────────────────────────────────────────────────
+    Route::get('artist/search', [SearchController::class, 'search']);
+
+    // ── Notifications
+    Route::get('artist/notifications', [NotificationController::class, 'index']);
+    Route::get('artist/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::patch('artist/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::patch('artist/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::delete('artist/notifications/{id}', [NotificationController::class, 'destroy']);
+
     // ── Sketchbooks ──────────────────────────────────────────────────────────
-    // NOTE: 'archived' MUST come before {id} — otherwise Laravel matches
-    // "archived" as an ID and throws a 404.
 
     Route::get('artist/sketchbooks/archived', [SketchbookController::class, 'archived']);
     Route::get('artist/sketchbooks', [SketchbookController::class, 'index']);
