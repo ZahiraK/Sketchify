@@ -8,7 +8,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axios";
 import { useSelector } from "react-redux";
 import DashboardStatCard from "../../components/ArtistStudio/DashboardStatCard";
@@ -34,12 +34,13 @@ const NAV = [
   { label: "Sketchbook",  icon: <BookOpen    size={16} />, to: "/artist/sketchbooks", active: false },
   { label: "Marketplace", icon: <ShoppingBag size={16} />, to: "#",                   active: false },
   { label: "AI Tools",    icon: <Cpu         size={16} />, to: "#",                   active: false },
-  { label: "Settings",    icon: <RefreshCw   size={16} />, to: "#",                   active: false },
+  { label: "Settings",    icon: <RefreshCw   size={16} />, to: "/artist/settings",    active: false },
   { label: "Support",     icon: <Users       size={16} />, to: "#",                   active: false },
 ];
 
 const ArtistDashboard = ({ brand = "#6366F1" }) => {
-  const user = useSelector((state) => state.auth?.user);
+  const user     = useSelector((state) => state.auth?.user);
+  const navigate = useNavigate();
 
   const [stats, setStats] = useState({
     total_sketchbooks: 24,
@@ -74,35 +75,9 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
   const brandLight     = `${brand}12`;
 
   return (
-    <div className="flex flex-1 min-h-0">
+    <>
 
-      {/* ── SIDEBAR — hidden on mobile, visible md+ ──────────────────────── */}
-      <aside className="hidden md:flex w-[210px] bg-white border-r border-gray-100 flex-col py-6 px-3 shrink-0 sticky top-[73px] h-[calc(100vh-73px)]">
-        <nav className="flex flex-col gap-1 flex-1">
-          {NAV.map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all"
-              style={item.active ? { backgroundColor: brand, color: "#fff", boxShadow: brandShadow } : { color: "#8895A6" }}
-              onMouseEnter={(e) => { if (!item.active) { e.currentTarget.style.backgroundColor = brandLight; e.currentTarget.style.color = brand; } }}
-              onMouseLeave={(e) => { if (!item.active) { e.currentTarget.style.backgroundColor = ""; e.currentTarget.style.color = "#8895A6"; } }}
-            >
-              {item.icon}
-              {item.label}
-            </Link>
-          ))}
-        </nav>
 
-        {/* Storage bar */}
-        <div className="rounded-xl p-4 mx-1" style={{ backgroundColor: brandLight }}>
-          <p className="text-[12px] font-bold text-[#0F172A] mb-2">Storage</p>
-          <div className="w-full h-2 bg-white rounded-full overflow-hidden mb-2">
-            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${storagePercent}%`, backgroundColor: brand }} />
-          </div>
-          <p className="text-[11px] text-[#8895A6] font-medium">{storage.used} GB of {storage.limit} GB used</p>
-        </div>
-      </aside>
 
       {/* ── MAIN CONTENT ─────────────────────────────────────────────────── */}
       <main className="flex-1 p-4 md:p-8 overflow-y-auto min-w-0">
@@ -190,7 +165,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
           <div className="bg-white rounded-2xl border border-gray-100 p-4 md:p-5 shadow-sm">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[13px] font-bold text-[#0F172A]">Monthly Sales</span>
-              <button className="text-[11px] font-semibold" style={{ color: brand }}>MORE</button>
+              <button onClick={() => navigate("/artist/sales")} className="text-[11px] font-semibold hover:underline" style={{ color: brand }}>MORE</button>
             </div>
             <div className="flex gap-1 mb-4 md:mb-5">
               <div className="h-[3px] w-8 rounded-full" style={{ backgroundColor: brand }} />
@@ -252,7 +227,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
           </div>
         </div>
       </main>
-    </div>
+    </>
   );
 };
 
