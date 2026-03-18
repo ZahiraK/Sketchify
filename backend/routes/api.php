@@ -4,11 +4,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\ArtistOnboardingController;
-
 use App\Http\Controllers\Api\SketchbookController;
 use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\SalesController;
+use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\SupportController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -35,8 +37,23 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Dashboard ────────────────────────────────────────────────────────────
     Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
 
+    // ── Sales ────────────────────────────────────────────────────────────────
+    Route::get('artist/sales', [SalesController::class, 'index']);
+    Route::get('artist/sales/transactions', [SalesController::class, 'transactions']);
+
+     // ── Support ──────────────────────────────────────────────────────────────
+    Route::post('artist/support/contact', [SupportController::class, 'contact']);
+    Route::post('artist/support', [SupportController::class, 'send']);
+
     // ── Search ───────────────────────────────────────────────────────────────
     Route::get('artist/search', [SearchController::class, 'search']);
+
+    // ── Settings ─────────────────────────────────────────────────────────────
+    Route::get('artist/settings', [SettingsController::class, 'index']);
+    Route::put('artist/settings/profile', [SettingsController::class, 'updateProfile']);
+    Route::put('artist/settings/studio', [SettingsController::class, 'updateStudio']);
+    Route::put('artist/settings/socials', [SettingsController::class, 'updateSocials']);
+    Route::put('artist/settings/password', [SettingsController::class, 'updatePassword']);
 
     // ── Notifications
     Route::get('artist/notifications', [NotificationController::class, 'index']);
