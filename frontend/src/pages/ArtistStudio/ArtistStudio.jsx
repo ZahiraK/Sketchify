@@ -1,35 +1,17 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
-import { Bell, Search } from "lucide-react";
+import { Search, Menu, X, BookOpen, LayoutDashboard, ShoppingBag, Cpu, Settings, LifeBuoy } from "lucide-react";
 import { useSelector } from "react-redux";
+import axiosInstance from "../../api/axios";
 import MySketchbooks from "./MySketchbooks";
 import ArtistDashboard from "./ArtistDashboard";
 import CreateSketchbook from "./CreateSketchbook";
-import SketchbookOverview from "./SketchbookOverview.jsx";
+import SketchbookOverview from "./SketchbookOverview";
+import ArchivedSketchbooks from "./ArchivedSketchbooks";
+import NotificationPanel, { NotificationBell } from "../../components/ArtistStudio/NotificationPanel";
+import SearchBar from "../../components/ArtistStudio/SearchBar";
 
-/**
- * Brand color system
- * ─────────────────
- * The artist's brand_color (stored in DB, e.g. "#6366F1") is injected
- * as a CSS variable --brand at the shell root div.
- *
- * Every child component uses `var(--brand)` via inline styles for:
- *   - Active nav underline & text
- *   - Buttons (bg, shadow)
- *   - Sidebar active item
- *   - Stat card icons
- *   - Storage bar
- *   - Bell dot
- *   - Sketchbook card hover border
- *
- * This means each artist sees their own color throughout their studio
- * with zero extra code — just change brand_color in the DB.
- *
- * Helper: generates a transparent version of the brand color for
- * backgrounds/shadows (e.g. active nav bg, card shadows).
- */
-
-// Converts hex to rgba string: hexToRgba("#6366F1", 0.1) → "rgba(99,102,241,0.1)"
+// ── Utility ───────────────────────────────────────────────────────────────────
 const hexToRgba = (hex, alpha = 1) => {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -37,98 +19,239 @@ const hexToRgba = (hex, alpha = 1) => {
   return `rgba(${r},${g},${b},${alpha})`;
 };
 
-// ── Shared Header ─────────────────────────────────────────────────────────────
-const StudioHeader = ({ showSidebar = false, brand = "#6366F1" }) => {
+// ── Mobile Drawer ─────────────────────────────────────────────────────────────
+// Slides in from the left on mobile when hamburger is tapped
+const MobileDrawer = ({ open, onClose, brand, user }) => {
   const location = useLocation();
-  const isSketchbooks = location.pathname.includes("sketchbooks");
-  const isDashboard = location.pathname.includes("dashboard");
-  const user = useSelector((state) => state.auth?.user);
+
+  const NAV = [
+    { label: "My Sketchbooks", to: "/artist/sketchbooks", icon: <BookOpen size={18} />      },
+    { label: "Dashboard",      to: "/artist/dashboard",   icon: <LayoutDashboard size={18} />},
+    { label: "Marketplace",    to: "#",                   icon: <ShoppingBag size={18} />    },
+    { label: "AI Tools",       to: "#",                   icon: <Cpu size={18} />            },
+    { label: "Settings",       to: "#",                   icon: <Settings size={18} />       },
+    { label: "Support",        to: "#",                   icon: <LifeBuoy size={18} />       },
+  ];
+
+  // Close drawer on route change
+  useEffect(() => { onClose(); }, [location.pathname]);
+
+  // Lock body scroll when drawer open
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   return (
-    <header className="bg-white border-b border-gray-100 py-4 flex items-center justify-between sticky top-0 z-20">
-      <div className="flex items-center">
-        {/* Logo block — always exactly w-[210px] to match sidebar width */}
-        <div className="w-[210px] px-6 flex-shrink-0">
-          <h1 className="text-[18px] font-bold text-[#0F172A] tracking-tight font-poppins">
-            Sketchfiy
-          </h1>
-          {/* Brand color dot next to "Artist Studio" */}
-          <div className="flex items-center gap-1.5">
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: brand }}
-            />
-            <p className="text-[11px] text-[#8895A6] font-medium">
-              Artist Studio
+    <>
+      {/* Backdrop */}
+      <div
+        className={`fixed inset-0 bg-black/40 z-30 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        onClick={onClose}
+      />
+
+      {/* Drawer panel */}
+      <div
+        className={`fixed top-0 left-0 h-full w-[280px] bg-white z-40 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Drawer header */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+          <div>
+            <h2 className="text-[17px] font-bold text-[#0F172A]">Sketchfiy</h2>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
+              <p className="text-[11px] text-[#8895A6] font-medium">Artist Studio</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+          >
+            <X size={16} className="text-[#8895A6]" />
+          </button>
+        </div>
+
+        {/* Artist info */}
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+          <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+            {user?.avatar_url
+              ? <img src={user.avatar_url} alt="avatar" className="w-full h-full object-cover" />
+              : <img src="https://i.pravatar.cc/40?img=5" alt="avatar" className="w-full h-full object-cover" />
+            }
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-[#0F172A] text-[14px] truncate">
+              {user?.display_name || user?.username || "Artist"}
             </p>
+            <p className="text-[#8895A6] text-[11px] truncate">{user?.email}</p>
           </div>
         </div>
 
         {/* Nav links */}
-        <nav className="flex items-center gap-8">
-          <Link
-            to="/artist/sketchbooks"
-            style={
-              isSketchbooks ? { color: brand, borderBottomColor: brand } : {}
-            }
-            className={`text-[14px] font-semibold transition-colors pb-0.5 ${
-              isSketchbooks
-                ? "border-b-2"
-                : "text-[#8895A6] hover:text-[#0F172A]"
-            }`}
-          >
-            My Sketchbooks
-          </Link>
-          <Link
-            to="/artist/dashboard"
-            style={
-              isDashboard ? { color: brand, borderBottomColor: brand } : {}
-            }
-            className={`text-[14px] font-semibold transition-colors pb-0.5 ${
-              isDashboard ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
-            }`}
-          >
-            Dashboard
-          </Link>
+        <nav className="flex flex-col gap-1 px-3 py-4 flex-1 overflow-y-auto">
+          {NAV.map((item) => {
+            const isActive = location.pathname === item.to ||
+              (item.to !== "#" && location.pathname.startsWith(item.to));
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-[14px] font-semibold transition-all"
+                style={
+                  isActive
+                    ? { backgroundColor: brand, color: "#fff", boxShadow: `0 4px 12px ${brand}30` }
+                    : { color: "#8895A6" }
+                }
+                onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.backgroundColor = `${brand}10`; e.currentTarget.style.color = brand; } }}
+                onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.backgroundColor = ""; e.currentTarget.style.color = "#8895A6"; } }}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
+
+        {/* Footer links */}
+        <div className="px-6 py-4 border-t border-gray-100 flex flex-col gap-3">
+          <Link
+            to="/home"
+            className="flex items-center gap-2 text-[13px] font-semibold text-[#8895A6] hover:text-[#0F172A] transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Home
+          </Link>
+          <p className="text-[11px] text-[#8895A6]">2026 Sketchify. All rights reserved.</p>
+        </div>
+      </div>
+    </>
+  );
+};
+
+// ── Shared Header ─────────────────────────────────────────────────────────────
+const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNotifOpen, unreadCount = 0 }) => {
+  const location      = useLocation();
+  const isSketchbooks = location.pathname === "/artist/sketchbooks";
+  const isDashboard   = location.pathname.includes("dashboard");
+  const user          = useSelector((state) => state.auth?.user);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  return (
+    <header className="bg-white border-b border-gray-100 sticky top-0 z-20">
+      <div className="flex items-center justify-between py-3 px-4 md:py-4 md:px-0">
+
+        {/* LEFT — hamburger (mobile) + logo */}
+        <div className="flex items-center">
+          {/* Hamburger — mobile only */}
+          <button
+            onClick={onMenuOpen}
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors mr-2"
+          >
+            <Menu size={20} className="text-[#0F172A]" />
+          </button>
+
+          {/* Logo — clicking returns to user landing page */}
+          <Link to="/home" className="md:w-[210px] md:px-6 flex-shrink-0 group">
+            <h1 className="text-[17px] md:text-[18px] font-bold text-[#0F172A] tracking-tight font-poppins group-hover:opacity-70 transition-opacity">
+              Sketchfiy
+            </h1>
+            <div className="hidden md:flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
+              <p className="text-[11px] text-[#8895A6] font-medium">Artist Studio</p>
+            </div>
+          </Link>
+
+          {/* Desktop nav — hidden on mobile */}
+          <nav className="hidden md:flex items-center gap-8">
+            <Link
+              to="/artist/sketchbooks"
+              style={isSketchbooks ? { color: brand, borderBottomColor: brand } : {}}
+              className={`text-[14px] font-semibold transition-colors pb-0.5 ${
+                isSketchbooks ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
+              }`}
+            >
+              My Sketchbooks
+            </Link>
+            <Link
+              to="/artist/dashboard"
+              style={isDashboard ? { color: brand, borderBottomColor: brand } : {}}
+              className={`text-[14px] font-semibold transition-colors pb-0.5 ${
+                isDashboard ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
+              }`}
+            >
+              Dashboard
+            </Link>
+          </nav>
+        </div>
+
+        {/* RIGHT */}
+        <div className="flex items-center gap-2 md:gap-4 md:pr-6">
+
+          {/* Search — desktop full SearchBar component */}
+          <div className="hidden md:block w-52">
+            <SearchBar brand={brand} placeholder="Search..." />
+          </div>
+
+          {/* Mobile search icon */}
+          <button
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
+            onClick={() => setSearchOpen((p) => !p)}
+          >
+            <Search size={18} className="text-[#8895A6]" />
+          </button>
+
+          {/* Bell with badge */}
+          <NotificationBell
+            brand={brand}
+            unreadCount={unreadCount}
+            onClick={onNotifOpen}
+          />
+
+          {/* Avatar */}
+          <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+            {user?.avatar_url
+              ? <img src={user.avatar_url}                alt="avatar" className="w-full h-full object-cover" />
+              : <img src="https://i.pravatar.cc/40?img=5" alt="avatar" className="w-full h-full object-cover" />
+            }
+          </div>
+        </div>
       </div>
 
-      {/* Right side */}
-      <div className="flex items-center gap-4 pr-6">
-        <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 w-52">
-          <Search size={14} className="text-[#9DAABB]" />
-          <input
-            placeholder="Search"
-            className="bg-transparent text-[13px] outline-none text-[#0F172A] placeholder:text-[#9DAABB] w-full font-poppins"
-          />
+      {/* Mobile search bar — expands below header when icon tapped */}
+      {searchOpen && (
+        <div className="md:hidden px-4 pb-3">
+          <SearchBar brand={brand} placeholder="Search sketchbooks..." />
         </div>
+      )}
 
-        {showSidebar && (
-          <button className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors relative">
-            <Bell size={16} className="text-[#8895A6]" />
-            {/* Bell dot uses brand color */}
-            <span
-              className="absolute top-1 right-1 w-2 h-2 rounded-full"
-              style={{ backgroundColor: brand }}
-            />
-          </button>
-        )}
-
-        <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm">
-          {user?.avatar_url ? (
-            <img
-              src={user.avatar_url}
-              alt="avatar"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <img
-              src="https://i.pravatar.cc/40?img=5"
-              alt="avatar"
-              className="w-full h-full object-cover"
-            />
-          )}
-        </div>
+      {/* Mobile active page indicator — shows current page name below header */}
+      <div className="md:hidden flex border-t border-gray-100">
+        <Link
+          to="/artist/sketchbooks"
+          className="flex-1 text-center py-2.5 text-[12px] font-semibold transition-colors border-b-2"
+          style={
+            isSketchbooks
+              ? { color: brand, borderBottomColor: brand }
+              : { color: "#8895A6", borderBottomColor: "transparent" }
+          }
+        >
+          My Sketchbooks
+        </Link>
+        <Link
+          to="/artist/dashboard"
+          className="flex-1 text-center py-2.5 text-[12px] font-semibold transition-colors border-b-2"
+          style={
+            isDashboard
+              ? { color: brand, borderBottomColor: brand }
+              : { color: "#8895A6", borderBottomColor: "transparent" }
+          }
+        >
+          Dashboard
+        </Link>
       </div>
     </header>
   );
@@ -136,41 +259,48 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1" }) => {
 
 // ── Shared Footer ─────────────────────────────────────────────────────────────
 const StudioFooter = ({ brand = "#6366F1" }) => (
-  <footer className="bg-white border-t border-gray-100 px-10 py-5 flex items-center justify-between font-poppins">
-    <p className="text-[11px] text-[#8895A6] font-medium">
-      2026 Sketchify. All rights reserved.
-    </p>
-    <div className="flex gap-6 text-[11px] text-[#8895A6] font-medium">
-      {["Terms Service", "Privacy policy", "Support"].map((label) => (
-        <button
-          key={label}
-          className="transition-colors hover:opacity-80"
-          style={{ color: "inherit" }}
-          onMouseEnter={(e) => (e.target.style.color = brand)}
-          onMouseLeave={(e) => (e.target.style.color = "")}
-        >
-          {label}
-        </button>
-      ))}
+  <footer className="bg-white border-t border-gray-100 font-poppins">
+    <div className="px-4 md:px-10 py-4 md:py-5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <p className="text-[11px] text-[#8895A6] font-medium">
+        2026 Sketchify. All rights reserved.
+      </p>
+      <div className="flex gap-4 md:gap-6 text-[11px] text-[#8895A6] font-medium">
+        {["Terms Service", "Privacy policy", "Support"].map((label) => (
+          <button
+            key={label}
+            className="transition-colors"
+            onMouseEnter={(e) => e.target.style.color = brand}
+            onMouseLeave={(e) => e.target.style.color = ""}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   </footer>
 );
 
 // ── Shell ─────────────────────────────────────────────────────────────────────
 const ArtistStudio = () => {
-  const location = useLocation();
+  const location    = useLocation();
+  const user        = useSelector((state) => state.auth?.user);
+  const brand       = user?.brand_color || "#6366F1";
   const isDashboard = location.pathname.includes("dashboard");
-  const user = useSelector((state) => state.auth?.user);
+  const [drawerOpen, setDrawerOpen]       = useState(false);
+  const [notifOpen, setNotifOpen]     = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-  // Use artist's brand color, fallback to Sketchify default
-  const brand = user?.brand_color || "#6366F1";
+  // Fetch unread count on mount so bell badge shows immediately
+  useEffect(() => {
+    axiosInstance.get("/artist/notifications")
+      .then((res) => setUnreadCount(res.data.unread_count ?? 0))
+      .catch(() => {});
+  }, []);
 
-  // Inject CSS variable + rgba variants at the root so ALL
-  // child components can use var(--brand) and var(--brand-light)
   const cssVars = {
-    "--brand": brand,
-    "--brand-light": hexToRgba(brand, 0.08),
-    "--brand-mid": hexToRgba(brand, 0.15),
+    "--brand":        brand,
+    "--brand-light":  hexToRgba(brand, 0.08),
+    "--brand-mid":    hexToRgba(brand, 0.15),
     "--brand-shadow": hexToRgba(brand, 0.25),
   };
 
@@ -179,19 +309,45 @@ const ArtistStudio = () => {
       className="min-h-screen bg-[#F6F7F9] font-poppins flex flex-col"
       style={cssVars}
     >
-      <StudioHeader showSidebar={isDashboard} brand={brand} />
+      {/* Mobile drawer */}
+      <MobileDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        brand={brand}
+        user={user}
+      />
 
+      {/* Shared header */}
+      <StudioHeader
+        showSidebar={isDashboard}
+        brand={brand}
+        onMenuOpen={() => setDrawerOpen(true)}
+        onNotifOpen={() => setNotifOpen(true)}
+        unreadCount={unreadCount}
+      />
+
+      {/* Page content */}
       <div className="flex-1 flex flex-col">
         <Routes>
-          <Route index element={<Navigate to="sketchbooks" replace />} />
-          <Route path="sketchbooks" element={<MySketchbooks brand={brand} />} />
-          <Route path="sketchbooks/create" element={<CreateSketchbook />} />
-          <Route path="sketchbooks/:id" element={<SketchbookOverview />} />
-          <Route path="dashboard" element={<ArtistDashboard brand={brand} />} />
-          <Route path="*" element={<Navigate to="sketchbooks" replace />} />
+          <Route index                        element={<Navigate to="sketchbooks" replace />} />
+          <Route path="sketchbooks"           element={<MySketchbooks brand={brand} />} />
+          <Route path="sketchbooks/create"    element={<CreateSketchbook />} />
+          <Route path="sketchbooks/archived"  element={<ArchivedSketchbooks brand={brand} />} />
+          <Route path="sketchbooks/:id"       element={<SketchbookOverview />} />
+          <Route path="dashboard"             element={<ArtistDashboard brand={brand} />} />
+          <Route path="*"                     element={<Navigate to="sketchbooks" replace />} />
         </Routes>
       </div>
 
+      {/* Notification panel */}
+      <NotificationPanel
+        open={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        brand={brand}
+        onUnreadCountChange={setUnreadCount}
+      />
+
+      {/* Shared footer */}
       <StudioFooter brand={brand} />
     </div>
   );
