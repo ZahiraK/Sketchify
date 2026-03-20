@@ -6,6 +6,7 @@ import {
   Link,
   useLocation,
   Outlet,
+  useOutletContext,
 } from "react-router-dom";
 import {
   Search,
@@ -40,6 +41,11 @@ const hexToRgba = (hex, alpha = 1) => {
   const b = parseInt(hex.slice(5, 7), 16);
   return `rgba(${r},${g},${b},${alpha})`;
 };
+
+// ── Studio Context — shares shell state (notifOpen etc) with nested pages ────────
+import { createContext, useContext } from "react";
+const StudioContext = createContext({});
+export const useStudio = () => useContext(StudioContext);
 
 // ── Mobile Drawer ─────────────────────────────────────────────────────────────
 // Slides in from the left on mobile when hamburger is tapped
@@ -385,6 +391,7 @@ const StudioFooter = ({ brand = "#6366F1" }) => (
 // Wraps dashboard, sales, settings with a persistent sidebar
 const DashboardLayout = ({ brand = "#6366F1" }) => {
   const location = useLocation();
+  const user = useSelector((state) => state.auth?.user);
   const brandLight = `${brand}12`;
   const brandShadow = `0 4px 14px ${brand}40`;
 
@@ -402,16 +409,20 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
     { label: "Marketplace", icon: <ShoppingBag size={16} />, to: "#" },
     { label: "AI Tools", icon: <Cpu size={16} />, to: "#" },
     { label: "Settings", icon: <Settings size={16} />, to: "/artist/settings" },
-    { label: "Support", icon: <LifeBuoy size={16} />, to: "#" },
+    { label: "Support", icon: <LifeBuoy size={16} />, to: "/artist/support" },
   ];
 
-  // storage from user — approximate display
-  const storageUsed = 6.5;
-  const storageLimit = 10;
-  const storagePercent = Math.min(
-    Math.round((storageUsed / storageLimit) * 100),
-    100,
-  );
+  // Storage from Redux user — storage_used_mb and storage_limit_mb are in MB
+  const storageUsedMb = user?.storage_used_mb ?? 0;
+  const storageLimitMb = user?.storage_limit_mb ?? 512;
+  const storageUsedGb =
+    storageUsedMb > 0 ? (storageUsedMb / 1024).toFixed(1) : "0.0";
+  const storageLimitGb =
+    storageLimitMb > 0 ? (storageLimitMb / 1024).toFixed(1) : "0.5";
+  const storagePercent =
+    storageLimitMb > 0
+      ? Math.min(Math.round((storageUsedMb / storageLimitMb) * 100), 100)
+      : 0;
 
   return (
     <div className="flex flex-1 min-h-0">
@@ -467,11 +478,14 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
           <div className="w-full h-2 bg-white rounded-full overflow-hidden mb-2">
             <div
               className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${storagePercent}%`, backgroundColor: brand }}
+              style={{
+                width: `${storagePercent}%`,
+                backgroundColor: storagePercent > 80 ? "#EF4444" : brand,
+              }}
             />
           </div>
           <p className="text-[11px] text-[#8895A6] font-medium">
-            {storageUsed} GB of {storageLimit} GB used
+            {storageUsedGb} GB of {storageLimitGb} GB
           </p>
         </div>
       </aside>
@@ -530,29 +544,39 @@ const ArtistStudio = () => {
 
       {/* Page content */}
       <div className="flex-1 flex flex-col">
-        <Routes>
-          <Route index element={<Navigate to="sketchbooks" replace />} />
-          <Route path="sketchbooks" element={<MySketchbooks brand={brand} />} />
-          <Route path="sketchbooks/create" element={<CreateSketchbook />} />
-          <Route
-            path="sketchbooks/archived"
-            element={<ArchivedSketchbooks brand={brand} />}
-          />
-          <Route path="sketchbooks/:id" element={<SketchbookOverview />} />
-          <Route element={<DashboardLayout brand={brand} />}>
+        <StudioContext.Provider
+          value={{ openNotifications: () => setNotifOpen(true) }}
+        >
+          <Routes>
+            <Route index element={<Navigate to="sketchbooks" replace />} />
             <Route
-              path="dashboard"
-              element={<ArtistDashboard brand={brand} />}
+              path="sketchbooks"
+              element={<MySketchbooks brand={brand} />}
             />
-            <Route path="sales" element={<SalesPage brand={brand} />} />
+            <Route path="sketchbooks/create" element={<CreateSketchbook />} />
             <Route
-              path="settings"
-              element={<SettingsPage brand={brand} onBrandChange={(c) => {}} />}
+              path="sketchbooks/archived"
+              element={<ArchivedSketchbooks brand={brand} />}
             />
-            <Route path="support" element={<SupportPage brand={brand} />} />
-          </Route>
-          <Route path="*" element={<Navigate to="sketchbooks" replace />} />
-        </Routes>
+            <Route path="sketchbooks/:id" element={<SketchbookOverview />} />
+            <Route element={<DashboardLayout brand={brand} />}>
+              <Route
+                path="dashboard"
+                element={<ArtistDashboard brand={brand} />}
+              />
+              <Route path="sales" element={<SalesPage brand={brand} />} />
+              <Route
+                path="settings"
+                element={
+                  <SettingsPage brand={brand} onBrandChange={(c) => {}} />
+                }
+              />
+              <Route path="support" element={<SupportPage brand={brand} />} />
+              <Route path="support" element={<SupportPage brand={brand} />} />
+            </Route>
+            <Route path="*" element={<Navigate to="sketchbooks" replace />} />
+          </Routes>
+        </StudioContext.Provider>
       </div>
 
       {/* Notification panel */}
