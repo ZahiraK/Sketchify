@@ -1,6 +1,9 @@
 import React from "react";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { fetchUser } from "./features/authSlice";
 
 // Import all pages
 import PublicLanding from "./pages/PublicLanding";
@@ -9,11 +12,19 @@ import UserLanding from "./pages/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
 import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
 import ArtistStudio from "./pages/ArtistStudio/ArtistStudio";
+import PublicProfile from "./pages/Profile/PublicProfile";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
+  const dispatch = useDispatch();
+  const token = useSelector((state) => state.auth.token);
+  useEffect(() => {
+    if (token) {
+      dispatch(fetchUser());
+    }
+  }, []);
   return (
     <div className="App">
       <Toaster
@@ -45,6 +56,8 @@ function App() {
         <Route path="/auth" element={<Login />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
+        <Route path="/profile/:username" element={<PublicProfile />} />
+
         {/* Connected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserLanding />} />
@@ -53,7 +66,6 @@ function App() {
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 
           <Route path="/artist/*" element={<ArtistStudio />} />
-          
         </Route>
 
         {/* Redirect to auth */}

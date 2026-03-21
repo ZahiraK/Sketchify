@@ -1,38 +1,25 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../api/axios";
 
-// Helper function to extract error messages
+// ── Helper ────────────────────────────────────────────────────────────────────
 const getErrorPayload = (error) => {
-  // If Laravel sends specific field errors (e.g., "Email taken")
-  if (error.response && error.response.data.errors) {
-    return error.response.data.errors;
-  }
-  // If Laravel sends a generic message (e.g., "Server Error")
-  if (error.response && error.response.data.message) {
-    return { general: error.response.data.message };
-  }
-  // Network Error
+  if (error.response?.data?.errors)  return error.response.data.errors;
+  if (error.response?.data?.message) return { general: error.response.data.message };
   return { general: error.message };
 };
 
-// -----------------------------------------------------
-// 1. REGISTER USER
-// -----------------------------------------------------
+// ── 1. REGISTER ───────────────────────────────────────────────────────────────
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (userData, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post("/register", {
         username: userData.username,
-        email: userData.email,
+        email:    userData.email,
         password: userData.password,
       });
-
       const { user, token } = response.data;
-
-      // Save the VIP Pass (Token) to LocalStorage so users stay logged in
       localStorage.setItem("token", token);
-
       return user;
     } catch (error) {
       return rejectWithValue(getErrorPayload(error));
@@ -40,23 +27,17 @@ export const registerUser = createAsyncThunk(
   },
 );
 
-// -----------------------------------------------------
-// 2. LOGIN USER (Talks to Laravel /login)
-// -----------------------------------------------------
+// ── 2. LOGIN ──────────────────────────────────────────────────────────────────
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (creds, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post("/login", {
-        email: creds.email,
+        email:    creds.email,
         password: creds.password,
       });
-
       const { user, token } = response.data;
-
-      // Save token
       localStorage.setItem("token", token);
-
       return user;
     } catch (error) {
       return rejectWithValue(getErrorPayload(error));
@@ -64,21 +45,17 @@ export const loginUser = createAsyncThunk(
   },
 );
 
-// -----------------------------------------------------
-// 3. SOCIAL LOGIN (Talks to Laravel /social-login)
-// -----------------------------------------------------
+// ── 3. SOCIAL LOGIN ───────────────────────────────────────────────────────────
 export const socialLogin = createAsyncThunk(
   "auth/socialLogin",
   async (providerData, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post("/social-login", {
         username: providerData.username,
-        email: providerData.email,
+        email:    providerData.email,
       });
-
       const { user, token } = response.data;
       localStorage.setItem("token", token);
-
       return { user, token };
     } catch (error) {
       return rejectWithValue(error.message);
@@ -86,37 +63,26 @@ export const socialLogin = createAsyncThunk(
   },
 );
 
-// -----------------------------------------------------
-// 4. VERIFY EMAIL (Talks to Laravel /verify-email)
-// -----------------------------------------------------
+// ── 4. VERIFY EMAIL ───────────────────────────────────────────────────────────
 export const verifyEmail = createAsyncThunk(
   "auth/verifyEmail",
   async ({ email, code }, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/verify-email", {
-        email,
-        code,
-      });
-      return response.data; // Returns { message: "Success" }
+      const response = await axiosInstance.post("/verify-email", { email, code });
+      return response.data;
     } catch (error) {
-      if (error.response && error.response.data.message) {
-        return rejectWithValue(error.response.data.message);
-      }
+      if (error.response?.data?.message) return rejectWithValue(error.response.data.message);
       return rejectWithValue(error.message);
     }
   },
 );
 
-// -----------------------------------------------------
-// FORGOT PASSWORD (Sends email)
-// -----------------------------------------------------
+// ── 5. FORGOT PASSWORD ────────────────────────────────────────────────────────
 export const forgotPassword = createAsyncThunk(
   "auth/forgotPassword",
   async (email, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/forgot-password", {
-        email,
-      });
+      const response = await axiosInstance.post("/forgot-password", { email });
       return response.data;
     } catch (error) {
       return rejectWithValue(getErrorPayload(error));
@@ -124,16 +90,12 @@ export const forgotPassword = createAsyncThunk(
   },
 );
 
-// -----------------------------------------------------
-// RESEND VERIFICATION CODE
-// -----------------------------------------------------
+// ── 6. RESEND VERIFICATION ────────────────────────────────────────────────────
 export const resendVerificationCode = createAsyncThunk(
   "auth/resendVerificationCode",
   async (email, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/resend-verification", {
-        email,
-      });
+      const response = await axiosInstance.post("/resend-verification", { email });
       return response.data;
     } catch (error) {
       return rejectWithValue(getErrorPayload(error));
@@ -141,9 +103,7 @@ export const resendVerificationCode = createAsyncThunk(
   },
 );
 
-// -----------------------------------------------------
-// SAVE NEW PASSWORD (Talks to Laravel /reset-password)
-// -----------------------------------------------------
+// ── 7. RESET PASSWORD ─────────────────────────────────────────────────────────
 export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
   async (data, { rejectWithValue }) => {
@@ -156,26 +116,42 @@ export const resetPassword = createAsyncThunk(
   },
 );
 
-// -----------------------------------------------------
-// 5. REDUX STATE
-// -----------------------------------------------------
+// ── 8. FETCH USER ON APP LOAD ─────────────────────────────────────────────────
+// Called on every app mount when a token exists in localStorage.
+// Restores the full user object (username, brand_color, storage, etc.)
+// so the studio works correctly after a page refresh.
+export const fetchUser = createAsyncThunk(
+  "auth/fetchUser",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.get("/user");
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(getErrorPayload(error));
+    }
+  },
+);
+
+// ── SLICE ─────────────────────────────────────────────────────────────────────
 const authSlice = createSlice({
   name: "auth",
   initialState: {
-    user: null,
-    token: localStorage.getItem("token") || null,
+    user:    null,
+    token:   localStorage.getItem("token") || null,
     loading: false,
-    error: null,
+    error:   null,
   },
   reducers: {
     logout: (state) => {
-      state.user = null;
+      state.user  = null;
       state.token = null;
       localStorage.removeItem("token");
     },
     clearError: (state) => {
       state.error = null;
     },
+    // Used to update user fields without a full re-fetch
+    // e.g. brand color change: dispatch(updateUser({ brand_color: "#EC4899" }))
     updateUser: (state, action) => {
       if (state.user) {
         state.user = { ...state.user, ...action.payload };
@@ -184,39 +160,40 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Register
-      .addCase(registerUser.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(registerUser.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-      })
-      .addCase(registerUser.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      // Login
-      .addCase(loginUser.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(loginUser.fulfilled, (state, action) => {
-        state.loading = false;
-        state.user = action.payload;
-      })
-      .addCase(loginUser.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-      // Social
+
+      // ── Register ────────────────────────────────────────────────────────────
+      .addCase(registerUser.pending,   (state) => { state.loading = true;  state.error = null; })
+      .addCase(registerUser.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
+      .addCase(registerUser.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
+
+      // ── Login ───────────────────────────────────────────────────────────────
+      .addCase(loginUser.pending,   (state) => { state.loading = true;  state.error = null; })
+      .addCase(loginUser.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
+      .addCase(loginUser.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
+
+      // ── Social Login ─────────────────────────────────────────────────────────
       .addCase(socialLogin.fulfilled, (state, action) => {
         state.loading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
-        state.error = null;
+        state.user    = action.payload.user;
+        state.token   = action.payload.token;
+        state.error   = null;
         localStorage.setItem("token", action.payload.token);
+      })
+
+      // ── Fetch User (on app load / refresh) ────────────────────────────────
+      .addCase(fetchUser.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user    = action.payload;
+      })
+      .addCase(fetchUser.rejected, (state) => {
+        // Token is invalid or expired — clear everything
+        state.loading = false;
+        state.user    = null;
+        state.token   = null;
+        localStorage.removeItem("token");
       });
   },
 });
