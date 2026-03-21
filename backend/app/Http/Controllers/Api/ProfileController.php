@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\Sketchbook;
+use App\Models\Follow;
+use App\Models\Review;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class ProfileController extends Controller
+{
+    /**
+     * GET /api/profile/:username
+     * Public — no auth required.
+     * Returns full profile data + stats + is_following status.
+     */
+    public function show(Request $request, string $username)
+    {
+        $artist = User::where('username', $username)
+            ->where('is_artist', true)
+            ->firstOrFail();
+
+        // Stats
+        $followersCount = DB::table('follows')->where('followed_id', $artist->id)->count();
+        $followingCount = DB::table('follows')->where('follower_id', $artist->id)->count();
+        $sketchbookCount = Sketchbook::where('user_id', $artist->id)
+            ->where('visibility', 'public')
+            ->where('is_archived', false)
+            ->count();
+        $totalLikes = DB::table('likes')
+            ->whereIn('sketchbook_id', function ($q) use ($artist) {
+                $q->select('id')->from('sketchbooks')->where('user_id', $artist->id);
+            })->count();
+        $avgRating = Review::whereHas('sketchbook', fn($q) => $q->where('user_id', $artist->id))
+            ->avg('rating');
+
+        // Is the authenticated user following this artist?
+        // We use auth()->user() directly — works even on public routes
+        // as long as the frontend sends the Bearer token
+        $isFollowing = false;
+        $isOwnProfile = false;
+        $viewer = auth('sanctum')->user();
+        if ($viewer) {
+            $isOwnProfile = $viewer->id === $artist->id;
+            $isFollowing = DB::table('follows')
+                ->where('follower_id', $viewer->id)
+                ->where('followed_id', $artist->id)
+                ->exists();
+        }
+
+        return response()->json([
+            'id' => $artist->id,
+            'username' => $artist->username,
+            'display_name' => $artist->display_name,
+            'bio' => $artist->bio,
+            'location' => $artist->location,
+            'avatar_url' => $artist->avatar_url,
+            'studio_name' => $artist->studio_name,
+            'brand_color' => $artist->brand_color ?? '#6366F1',
+            'art_style' => $artist->art_style,
+            'mediums' => $artist->mediums ?? [],
+            'social_links' => $artist->social_links ?? [],
+            'is_verified' => $artist->is_verified,
+            'account_plan' => $artist->account_plan,
+            'stats' => [
+                'followers' => $this->formatCount($followersCount),
+                'followers_count' => $followersCount,
+                'following' => $this->formatCount($followingCount),
+                'sketchbooks' => $sketchbookCount,
+                'total_likes' => $this->formatCount($totalLikes),
+                'avg_rating' => $avgRating ? round($avgRating, 1) : null,
+            ],
+            'is_following' => $isFollowing,
+            'is_own_profile' => $isOwnProfile,
+        ]);
+    }
+
+    /**
+     * GET /api/profile/:username/sketchbooks?page=1&tab=sketchbooks
+     * Public — returns paginated public sketchbooks.
+     * tab: sketchbooks | prints
+     */
+    public function sketchbooks(Request $request, string $username)
+    {
+        $artist = User::where('username', $username)->firstOrFail();
+
+        $query = Sketchbook::where('user_id', $artist->id)
+            ->where('visibility', 'public')
+            ->where('is_archived', false)
+            ->withCount('pages')
+            ->withCount('likes')
+            ->orderBy('last_opened_at', 'desc');
+
+        // Tab filter
+        if ($request->get('tab') === 'prints') {
+            $query->where('is_for_sale', true);
+        }
+
+        $sketchbooks = $query->paginate(15);
+
+        $sketchbooks->getCollection()->transform(fn($s) => [
+            'id' => $s->id,
+            'title' => $s->title,
+            'description' => $s->description,
+            'cover' => [
+                'image' => $s->cover_image_url,
+                'color' => $s->cover_color ?? '#3B82F6',
+            ],
+            'page_count' => $s->pages_count,
+            'likes_count' => $s->likes_count,
+            'price' => $s->price,
+            'is_for_sale' => $s->is_for_sale,
+            'category' => $s->category,
+            'updated_at' => $s->updated_at->diffForHumans(),
+        ]);
+
+        return response()->json($sketchbooks);
+    }
+
+    /**
+     * GET /api/profile/:username/reviews?page=1
+     * Public — returns paginated reviews for this artist's sketchbooks.
+     */
+    public function reviews(Request $request, string $username)
+    {
+        $artist = User::where('username', $username)->firstOrFail();
+
+        $reviews = Review::whereHas(
+            'sketchbook',
+            fn($q) =>
+            $q->where('user_id', $artist->id)->where('visibility', 'public')
+        )
+            ->with([
+                'reviewer:id,username,display_name,avatar_url',
+                'sketchbook:id,title',
+            ])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        $reviews->getCollection()->transform(fn($r) => [
+            'id' => $r->id,
+            'rating' => $r->rating,
+            'comment' => $r->comment,
+            'reviewer' => [
+                'username' => $r->reviewer->username,
+                'display_name' => $r->reviewer->display_name,
+                'avatar_url' => $r->reviewer->avatar_url,
+            ],
+            'sketchbook' => [
+                'id' => $r->sketchbook->id,
+                'title' => $r->sketchbook->title,
+            ],
+            'created_at' => $r->created_at->diffForHumans(),
+        ]);
+
+        return response()->json($reviews);
+    }
+
+    /**
+     * POST /api/profile/:username/follow
+     * Protected — toggles follow/unfollow.
+     */
+    public function follow(Request $request, string $username)
+    {
+        $artist = User::where('username', $username)
+            ->where('is_artist', true)
+            ->firstOrFail();
+
+        $viewer = $request->user();
+
+        // Can't follow yourself
+        if ($viewer->id === $artist->id) {
+            return response()->json(['message' => 'You cannot follow yourself.'], 422);
+        }
+
+        $existing = DB::table('follows')
+            ->where('follower_id', $viewer->id)
+            ->where('followed_id', $artist->id)
+            ->first();
+
+        if ($existing) {
+            // Unfollow
+            DB::table('follows')
+                ->where('follower_id', $viewer->id)
+                ->where('followed_id', $artist->id)
+                ->delete();
+
+            $isFollowing = false;
+        } else {
+            // Follow
+            DB::table('follows')->insert([
+                'follower_id' => $viewer->id,
+                'followed_id' => $artist->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Create notification for the artist
+            \App\Models\Notification::create([
+                'user_id' => $artist->id,
+                'type' => 'new_follower',
+                'data' => [
+                    'follower_id' => $viewer->id,
+                    'follower_name' => $viewer->display_name ?? $viewer->username,
+                    'follower_avatar' => $viewer->avatar_url,
+                ],
+            ]);
+
+            $isFollowing = true;
+        }
+
+        $followersCount = DB::table('follows')
+            ->where('followed_id', $artist->id)
+            ->count();
+
+        return response()->json([
+            'is_following' => $isFollowing,
+            'followers_count' => $followersCount,
+            'followers' => $this->formatCount($followersCount),
+        ]);
+    }
+
+    // ── Helper ────────────────────────────────────────────────────────────────
+    private function formatCount(int $count): string
+    {
+        if ($count >= 1_000_000)
+            return round($count / 1_000_000, 1) . 'M';
+        if ($count >= 1_000)
+            return round($count / 1_000, 1) . 'k';
+        return (string) $count;
+    }
+}

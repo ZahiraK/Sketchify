@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\SalesController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\SupportController;
+use App\Http\Controllers\Api\ProfileController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -21,6 +22,10 @@ Route::post('/forgot-password', [AuthController::class, 'sendResetLink']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
 
+// ── Public Profile Routes (no auth required) ──────────────────────────────────
+Route::get('profile/{username}', [ProfileController::class, 'show']);
+Route::get('profile/{username}/sketchbooks', [ProfileController::class, 'sketchbooks']);
+Route::get('profile/{username}/reviews', [ProfileController::class, 'reviews']);
 
 // Protected Routes (Only logged-in users with a token can access)
 Route::middleware('auth:sanctum')->group(function () {
@@ -41,7 +46,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('artist/sales', [SalesController::class, 'index']);
     Route::get('artist/sales/transactions', [SalesController::class, 'transactions']);
 
-     // ── Support ──────────────────────────────────────────────────────────────
+    // ── Support ──────────────────────────────────────────────────────────────
     Route::post('artist/support/contact', [SupportController::class, 'contact']);
     Route::post('artist/support', [SupportController::class, 'send']);
 
@@ -62,8 +67,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('artist/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
     Route::delete('artist/notifications/{id}', [NotificationController::class, 'destroy']);
 
-    // ── Sketchbooks ──────────────────────────────────────────────────────────
+    // ── Follow ──────────────────────────────────────────────────────────
+    Route::post('profile/{username}/follow', [ProfileController::class, 'follow']);
 
+    // ── Sketchbooks ──────────────────────────────────────────────────────────
     Route::get('artist/sketchbooks/archived', [SketchbookController::class, 'archived']);
     Route::get('artist/sketchbooks', [SketchbookController::class, 'index']);
     Route::post('artist/sketchbooks', [SketchbookController::class, 'store']);
