@@ -52,7 +52,7 @@ export default function Header() {
     } else {
       window.location.href = item.to;
     }
-    setOpen(false); // Close mobile menu after click
+    setOpen(false); 
   };
 
   const links = [

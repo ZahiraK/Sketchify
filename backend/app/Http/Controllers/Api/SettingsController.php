@@ -21,33 +21,33 @@ class SettingsController extends Controller
         return response()->json([
             'profile' => [
                 'display_name' => $user->display_name,
-                'username'     => $user->username,
-                'email'        => $user->email,
-                'bio'          => $user->bio,
-                'location'     => $user->location,
-                'avatar_url'   => $user->avatar_url,
-                'is_verified'  => $user->is_verified,
+                'username' => $user->username,
+                'email' => $user->email,
+                'bio' => $user->bio,
+                'location' => $user->location,
+                'avatar_url' => $user->avatar_url,
+                'is_verified' => $user->is_verified,
                 'account_plan' => $user->account_plan,
             ],
             'studio' => [
                 'studio_name' => $user->studio_name,
                 'brand_color' => $user->brand_color ?? '#6366F1',
-                'art_style'   => $user->art_style,
-                'mediums'     => $user->mediums ?? [],
+                'art_style' => $user->art_style,
+                'mediums' => $user->mediums ?? [],
             ],
             'socials' => $user->social_links ?? [
                 'instagram' => '',
-                'twitter'   => '',
-                'behance'   => '',
+                'twitter' => '',
+                'behance' => '',
                 'portfolio' => '',
-                'isPublic'  => true,
+                'isPublic' => true,
             ],
             'storage' => [
-                'used_mb'   => $user->storage_used_mb,
-                'limit_mb'  => $user->storage_limit_mb,
-                'used_gb'   => round($user->storage_used_mb / 1024, 2),
-                'limit_gb'  => round($user->storage_limit_mb / 1024, 2),
-                'percent'   => $user->storagePercent(),
+                'used_mb' => $user->storage_used_mb,
+                'limit_mb' => $user->storage_limit_mb,
+                'used_gb' => round($user->storage_used_mb / 1024, 2),
+                'limit_gb' => round($user->storage_limit_mb / 1024, 2),
+                'percent' => $user->storagePercent(),
             ],
         ]);
     }
@@ -62,10 +62,10 @@ class SettingsController extends Controller
 
         $request->validate([
             'display_name' => 'required|string|max:100',
-            'username'     => 'required|string|max:50|unique:users,username,' . $user->id,
-            'bio'          => 'nullable|string|max:500',
-            'location'     => 'nullable|string|max:100',
-            'avatar'       => 'nullable|image|max:2048',
+            'username' => 'required|string|max:50|unique:users,username,' . $user->id,
+            'bio' => 'nullable|string|max:500',
+            'location' => 'nullable|string|max:100',
+            'avatar' => 'nullable|image|max:2048',
         ]);
 
         $data = $request->only(['display_name', 'username', 'bio', 'location']);
@@ -93,12 +93,12 @@ class SettingsController extends Controller
 
         return response()->json([
             'message' => 'Profile updated successfully.',
-            'user'    => [
+            'user' => [
                 'display_name' => $user->display_name,
-                'username'     => $user->username,
-                'bio'          => $user->bio,
-                'location'     => $user->location,
-                'avatar_url'   => $user->avatar_url,
+                'username' => $user->username,
+                'bio' => $user->bio,
+                'location' => $user->location,
+                'avatar_url' => $user->avatar_url,
             ],
         ]);
     }
@@ -112,20 +112,20 @@ class SettingsController extends Controller
         $request->validate([
             'studio_name' => 'required|string|max:100',
             'brand_color' => 'required|string|regex:/^#[0-9A-Fa-f]{6}$/',
-            'art_style'   => 'nullable|string|max:100',
-            'mediums'     => 'nullable|array',
-            'mediums.*'   => 'string|max:50',
+            'art_style' => 'nullable|string|max:100',
+            'mediums' => 'nullable|array',
+            'mediums.*' => 'string|max:50',
         ]);
 
         $request->user()->update([
             'studio_name' => $request->studio_name,
             'brand_color' => $request->brand_color,
-            'art_style'   => $request->art_style,
-            'mediums'     => $request->mediums ?? [],
+            'art_style' => $request->art_style,
+            'mediums' => $request->mediums ?? [],
         ]);
 
         return response()->json([
-            'message'     => 'Studio settings updated.',
+            'message' => 'Studio settings updated.',
             'brand_color' => $request->brand_color,
         ]);
     }
@@ -138,19 +138,19 @@ class SettingsController extends Controller
     {
         $request->validate([
             'instagram' => ['nullable', 'string', 'regex:/^@?[\w.]{1,50}$/'],
-            'twitter'   => ['nullable', 'string', 'regex:/^@?[\w.]{1,50}$/'],
-            'behance'   => 'nullable|url|max:255',
+            'twitter' => ['nullable', 'string', 'regex:/^@?[\w.]{1,50}$/'],
+            'behance' => 'nullable|url|max:255',
             'portfolio' => 'nullable|url|max:255',
-            'isPublic'  => 'boolean',
+            'isPublic' => 'nullable|boolean',
         ]);
 
         $request->user()->update([
             'social_links' => [
-                'instagram' => $request->instagram ?? '',
-                'twitter'   => $request->twitter   ?? '',
-                'behance'   => $request->behance    ?? '',
-                'portfolio' => $request->portfolio  ?? '',
-                'isPublic'  => $request->boolean('isPublic', true),
+                'instagram' => $request->input('instagram') ?: null,
+                'twitter' => $request->input('twitter') ?: null,
+                'behance' => $request->input('behance') ?: null,
+                'portfolio' => $request->input('portfolio') ?: null,
+                'isPublic' => $request->boolean('isPublic', true),
             ],
         ]);
 
@@ -165,7 +165,7 @@ class SettingsController extends Controller
     {
         $request->validate([
             'current_password' => 'required|string',
-            'password'         => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
         ]);
 
         $user = $request->user();
@@ -174,7 +174,7 @@ class SettingsController extends Controller
         if (!Hash::check($request->current_password, $user->password)) {
             return response()->json([
                 'message' => 'Current password is incorrect.',
-                'errors'  => ['current_password' => ['Current password is incorrect.']],
+                'errors' => ['current_password' => ['Current password is incorrect.']],
             ], 422);
         }
 

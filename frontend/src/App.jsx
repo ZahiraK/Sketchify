@@ -5,8 +5,26 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { fetchUser } from "./features/authSlice";
 
-// Import all pages
+// Pages
 import PublicLanding from "./pages/PublicLanding";
+
+// Footer Pages
+import OurStory from "./pages/footerpages/OurStory";
+import ContactUs from "./pages/footerpages/ContactUs";
+import Careers from "./pages/footerpages/Careers";
+import PressMedia from "./pages/footerpages/PressMedia";
+import AffiliateProgram from "./pages/footerpages/AffiliateProgram";
+import Sustainability from "./pages/footerpages/Sustainability";
+import HelpCenter from "./pages/footerpages/HelpCenter";
+import PrivacyPolicy from "./pages/footerpages/PrivacyPolicy";
+import TermsOfService from "./pages/footerpages/TermsOfService";
+import CookiePolicy from "./pages/footerpages/CookiePolicy";
+import AccessibilityStatement from "./pages/footerpages/AccessibilityStatement";
+import ShippingPolicy from "./pages/footerpages/ShippingPolicy";
+import ShippingDeliveryPolicy from "./pages/footerpages/ShippingDeliveryPolicy";
+import SizeGuide from "./pages/footerpages/SizeGuide";
+
+// Auth Pages
 import Login from "./pages/Login";
 import UserLanding from "./pages/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -53,6 +71,22 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<PublicLanding />} />
+
+        <Route path="/our-story" element={<OurStory />} />
+        <Route path="/contact" element={<ContactUs />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/press" element={<PressMedia />} />
+        <Route path="/affiliate" element={<AffiliateProgram />} />
+        <Route path="/sustainability" element={<Sustainability />} />
+        <Route path="/help" element={<HelpCenter />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
+        <Route path="/cookies" element={<CookiePolicy />} />
+        <Route path="/accessibility" element={<AccessibilityStatement />} />
+        <Route path="/shipping" element={<ShippingPolicy />} />
+        <Route path="/shipping-delivery" element={<ShippingDeliveryPolicy />} />
+        <Route path="/size-guide" element={<SizeGuide />} />
+        
         <Route path="/auth" element={<Login />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 

@@ -24,8 +24,8 @@ class ProfileController extends Controller
             ->firstOrFail();
 
         // Stats
-        $followersCount = DB::table('follows')->where('followed_id', $artist->id)->count();
-        $followingCount = DB::table('follows')->where('follower_id', $artist->id)->count();
+        $followersCount  = DB::table('follows')->where('followed_id', $artist->id)->count();
+        $followingCount  = DB::table('follows')->where('follower_id', $artist->id)->count();
         $sketchbookCount = Sketchbook::where('user_id', $artist->id)
             ->where('visibility', 'public')
             ->where('is_archived', false)
@@ -37,43 +37,61 @@ class ProfileController extends Controller
         $avgRating = Review::whereHas('sketchbook', fn($q) => $q->where('user_id', $artist->id))
             ->avg('rating');
 
-        // Is the authenticated user following this artist?
-        // We use auth()->user() directly — works even on public routes
-        // as long as the frontend sends the Bearer token
-        $isFollowing = false;
+        $isFollowing  = false;
         $isOwnProfile = false;
         $viewer = auth('sanctum')->user();
         if ($viewer) {
             $isOwnProfile = $viewer->id === $artist->id;
-            $isFollowing = DB::table('follows')
+            $isFollowing  = DB::table('follows')
                 ->where('follower_id', $viewer->id)
                 ->where('followed_id', $artist->id)
                 ->exists();
         }
 
+        // ── Social links privacy guard ────────────────────────────────────────
+        // social_links is a JSON column cast to array. It contains the links
+        // plus an `isPublic` boolean set during onboarding / settings.
+        // We only expose the links to viewers when isPublic === true,
+        // OR when the viewer is the owner of the profile (so they can see their
+        // own links regardless, e.g. in the Edit Profile preview).
+        $rawSocials    = $artist->social_links ?? [];
+        $socialsPublic = (bool) ($rawSocials['isPublic'] ?? true);
+
+        if ($isOwnProfile || $socialsPublic) {
+            // Strip the isPublic flag — it's internal metadata, not a link
+            $exposedSocials = array_filter(
+                $rawSocials,
+                fn($key) => $key !== 'isPublic',
+                ARRAY_FILTER_USE_KEY
+            );
+        } else {
+            // Private — return an empty object so the frontend renders nothing
+            $exposedSocials = [];
+        }
+
         return response()->json([
-            'id' => $artist->id,
-            'username' => $artist->username,
+            'id'           => $artist->id,
+            'username'     => $artist->username,
             'display_name' => $artist->display_name,
-            'bio' => $artist->bio,
-            'location' => $artist->location,
-            'avatar_url' => $artist->avatar_url,
-            'studio_name' => $artist->studio_name,
-            'brand_color' => $artist->brand_color ?? '#6366F1',
-            'art_style' => $artist->art_style,
-            'mediums' => $artist->mediums ?? [],
-            'social_links' => $artist->social_links ?? [],
-            'is_verified' => $artist->is_verified,
+            'bio'          => $artist->bio,
+            'location'     => $artist->location,
+            'avatar_url'   => $artist->avatar_url,
+            'studio_name'  => $artist->studio_name,
+            'brand_color'  => $artist->brand_color ?? '#6366F1',
+            'art_style'    => $artist->art_style,
+            'mediums'      => $artist->mediums ?? [],
+            'social_links' => $exposedSocials,
+            'is_verified'  => $artist->is_verified,
             'account_plan' => $artist->account_plan,
-            'stats' => [
-                'followers' => $this->formatCount($followersCount),
+            'stats'        => [
+                'followers'       => $this->formatCount($followersCount),
                 'followers_count' => $followersCount,
-                'following' => $this->formatCount($followingCount),
-                'sketchbooks' => $sketchbookCount,
-                'total_likes' => $this->formatCount($totalLikes),
-                'avg_rating' => $avgRating ? round($avgRating, 1) : null,
+                'following'       => $this->formatCount($followingCount),
+                'sketchbooks'     => $sketchbookCount,
+                'total_likes'     => $this->formatCount($totalLikes),
+                'avg_rating'      => $avgRating ? round($avgRating, 1) : null,
             ],
-            'is_following' => $isFollowing,
+            'is_following'   => $isFollowing,
             'is_own_profile' => $isOwnProfile,
         ]);
     }
@@ -81,7 +99,6 @@ class ProfileController extends Controller
     /**
      * GET /api/profile/:username/sketchbooks?page=1&tab=sketchbooks
      * Public — returns paginated public sketchbooks.
-     * tab: sketchbooks | prints
      */
     public function sketchbooks(Request $request, string $username)
     {
@@ -94,7 +111,6 @@ class ProfileController extends Controller
             ->withCount('likes')
             ->orderBy('last_opened_at', 'desc');
 
-        // Tab filter
         if ($request->get('tab') === 'prints') {
             $query->where('is_for_sale', true);
         }
@@ -102,19 +118,19 @@ class ProfileController extends Controller
         $sketchbooks = $query->paginate(15);
 
         $sketchbooks->getCollection()->transform(fn($s) => [
-            'id' => $s->id,
-            'title' => $s->title,
+            'id'          => $s->id,
+            'title'       => $s->title,
             'description' => $s->description,
-            'cover' => [
+            'cover'       => [
                 'image' => $s->cover_image_url,
                 'color' => $s->cover_color ?? '#3B82F6',
             ],
-            'page_count' => $s->pages_count,
+            'page_count'  => $s->pages_count,
             'likes_count' => $s->likes_count,
-            'price' => $s->price,
+            'price'       => $s->price,
             'is_for_sale' => $s->is_for_sale,
-            'category' => $s->category,
-            'updated_at' => $s->updated_at->diffForHumans(),
+            'category'    => $s->category,
+            'updated_at'  => $s->updated_at->diffForHumans(),
         ]);
 
         return response()->json($sketchbooks);
@@ -130,8 +146,7 @@ class ProfileController extends Controller
 
         $reviews = Review::whereHas(
             'sketchbook',
-            fn($q) =>
-            $q->where('user_id', $artist->id)->where('visibility', 'public')
+            fn($q) => $q->where('user_id', $artist->id)->where('visibility', 'public')
         )
             ->with([
                 'reviewer:id,username,display_name,avatar_url',
@@ -141,16 +156,16 @@ class ProfileController extends Controller
             ->paginate(10);
 
         $reviews->getCollection()->transform(fn($r) => [
-            'id' => $r->id,
-            'rating' => $r->rating,
-            'comment' => $r->comment,
-            'reviewer' => [
-                'username' => $r->reviewer->username,
+            'id'         => $r->id,
+            'rating'     => $r->rating,
+            'comment'    => $r->comment,
+            'reviewer'   => [
+                'username'     => $r->reviewer->username,
                 'display_name' => $r->reviewer->display_name,
-                'avatar_url' => $r->reviewer->avatar_url,
+                'avatar_url'   => $r->reviewer->avatar_url,
             ],
             'sketchbook' => [
-                'id' => $r->sketchbook->id,
+                'id'    => $r->sketchbook->id,
                 'title' => $r->sketchbook->title,
             ],
             'created_at' => $r->created_at->diffForHumans(),
@@ -194,17 +209,17 @@ class ProfileController extends Controller
             DB::table('follows')->insert([
                 'follower_id' => $viewer->id,
                 'followed_id' => $artist->id,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at'  => now(),
+                'updated_at'  => now(),
             ]);
 
             // Create notification for the artist
             \App\Models\Notification::create([
                 'user_id' => $artist->id,
-                'type' => 'new_follower',
-                'data' => [
-                    'follower_id' => $viewer->id,
-                    'follower_name' => $viewer->display_name ?? $viewer->username,
+                'type'    => 'new_follower',
+                'data'    => [
+                    'follower_id'     => $viewer->id,
+                    'follower_name'   => $viewer->display_name ?? $viewer->username,
                     'follower_avatar' => $viewer->avatar_url,
                 ],
             ]);
@@ -217,19 +232,17 @@ class ProfileController extends Controller
             ->count();
 
         return response()->json([
-            'is_following' => $isFollowing,
+            'is_following'    => $isFollowing,
             'followers_count' => $followersCount,
-            'followers' => $this->formatCount($followersCount),
+            'followers'       => $this->formatCount($followersCount),
         ]);
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
     private function formatCount(int $count): string
     {
-        if ($count >= 1_000_000)
-            return round($count / 1_000_000, 1) . 'M';
-        if ($count >= 1_000)
-            return round($count / 1_000, 1) . 'k';
+        if ($count >= 1_000_000) return round($count / 1_000_000, 1) . 'M';
+        if ($count >= 1_000)     return round($count / 1_000, 1) . 'k';
         return (string) $count;
     }
 }

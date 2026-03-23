@@ -1,9 +1,16 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  MapPin, Star, Heart, MessageCircle,
-  CheckCircle, Loader2, Instagram,
-  Twitter, Globe, ExternalLink,
+  MapPin,
+  Star,
+  Heart,
+  MessageCircle,
+  CheckCircle,
+  Loader2,
+  Instagram,
+  Twitter,
+  Globe,
+  ExternalLink,
 } from "lucide-react";
 
 const ProfileHeader = ({
@@ -17,14 +24,25 @@ const ProfileHeader = ({
   const navigate = useNavigate();
 
   const handleMessage = () => {
-    if (!authUser) { navigate("/auth"); return; }
+    if (!authUser) {
+      navigate("/auth");
+      return;
+    }
     // TODO: navigate to messaging when built
   };
+
+  // social_links comes from the API already filtered:
+  //   - empty object  → profile owner set visibility to Private
+  //   - populated     → public (or viewer is the owner)
+  // The `isPublic` flag is stripped server-side, so we never receive it here.
+  // We simply check whether there are any non-empty link values to show the row.
+  const socials = profile.social_links ?? {};
+  const hasSocials = Object.values(socials).some((v) => v && v !== "");
 
   return (
     <div className="flex flex-col items-center text-center mb-8 md:mb-10">
 
-      {/* ── Avatar ────────────────────────────────────────────────────────── */}
+      {/* ── Avatar ──────────────────────────────────────────────────────── */}
       <div className="relative mb-4">
         <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden border-4 border-white shadow-xl">
           {profile.avatar_url ? (
@@ -49,7 +67,7 @@ const ProfileHeader = ({
         )}
       </div>
 
-      {/* ── Name + Art style ──────────────────────────────────────────────── */}
+      {/* ── Name + Art style ────────────────────────────────────────────── */}
       <h1 className="text-[22px] md:text-[28px] font-bold text-[#0F172A] tracking-tight mb-1">
         {profile.display_name}
       </h1>
@@ -59,14 +77,14 @@ const ProfileHeader = ({
         </p>
       )}
 
-      {/* ── Bio ───────────────────────────────────────────────────────────── */}
+      {/* ── Bio ─────────────────────────────────────────────────────────── */}
       {profile.bio && (
         <p className="text-[#8895A6] text-[13px] md:text-[14px] max-w-md leading-relaxed mb-2">
           {profile.bio}
         </p>
       )}
 
-      {/* ── Location ──────────────────────────────────────────────────────── */}
+      {/* ── Location ────────────────────────────────────────────────────── */}
       {profile.location && (
         <div className="flex items-center gap-1.5 text-[#8895A6] text-[12px] mb-4">
           <MapPin size={12} />
@@ -74,15 +92,68 @@ const ProfileHeader = ({
         </div>
       )}
 
-      {/* ── Action Buttons ────────────────────────────────────────────────── */}
+      {/* ── Social Links ────────────────────────────────────────────────── */}
+      {/* Only rendered when the API returned non-empty links.              */}
+      {/* If the artist set visibility to Private, the API returns {}       */}
+      {/* and this block is completely hidden for other viewers.            */}
+      {hasSocials && (
+        <div className="flex items-center gap-3 mt-1 mb-4">
+          {socials.instagram && (
+            <a
+              href={`https://instagram.com/${socials.instagram.replace("@", "")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+              aria-label="Instagram"
+            >
+              <Instagram size={15} className="text-[#8895A6]" />
+            </a>
+          )}
+          {socials.twitter && (
+            <a
+              href={`https://twitter.com/${socials.twitter.replace("@", "")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+              aria-label="X / Twitter"
+            >
+              <Twitter size={15} className="text-[#8895A6]" />
+            </a>
+          )}
+          {socials.portfolio && (
+            <a
+              href={socials.portfolio}
+              target="_blank"
+              rel="noreferrer"
+              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+              aria-label="Personal portfolio"
+            >
+              <Globe size={15} className="text-[#8895A6]" />
+            </a>
+          )}
+          {socials.behance && (
+            <a
+              href={socials.behance}
+              target="_blank"
+              rel="noreferrer"
+              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+              aria-label="Behance"
+            >
+              <ExternalLink size={15} className="text-[#8895A6]" />
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* ── Action Buttons ──────────────────────────────────────────────── */}
       <div className="flex items-center gap-3 mb-6">
         {profile.is_own_profile ? (
           <button
             onClick={() => navigate("/artist/settings")}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 text-[13px] font-bold transition-all"
             style={{ borderColor: brand, color: brand }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${brand}10`}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ""}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = `${brand}10`)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "")}
           >
             Edit Profile
           </button>
@@ -99,7 +170,7 @@ const ProfileHeader = ({
                   : { backgroundColor: brand, color: "#fff", boxShadow: `0 4px 14px ${brand}40` }
               }
               onMouseEnter={(e) => { if (!following) e.currentTarget.style.opacity = "0.88"; }}
-              onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
+              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
               {followLoading
                 ? <Loader2 size={14} className="animate-spin" />
@@ -120,7 +191,7 @@ const ProfileHeader = ({
         )}
       </div>
 
-      {/* ── Stats ─────────────────────────────────────────────────────────── */}
+      {/* ── Stats ───────────────────────────────────────────────────────── */}
       <div className="flex items-stretch justify-center gap-0 border border-gray-100 rounded-2xl overflow-hidden bg-white shadow-sm mt-2">
         <div className="flex flex-col items-center justify-center px-8 md:px-12 py-4">
           <p className="text-[22px] md:text-[26px] font-bold text-[#0F172A] leading-tight">
@@ -148,48 +219,6 @@ const ProfileHeader = ({
           </>
         )}
       </div>
-
-      {/* ── Social Links ──────────────────────────────────────────────────── */}
-      {profile.social_links && Object.values(profile.social_links).some((v) => v && v !== true && v !== false) && (
-        <div className="flex items-center gap-3 mt-5">
-          {profile.social_links.instagram && (
-            <a
-              href={`https://instagram.com/${profile.social_links.instagram.replace("@", "")}`}
-              target="_blank" rel="noreferrer"
-              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
-            >
-              <Instagram size={15} className="text-[#8895A6]" />
-            </a>
-          )}
-          {profile.social_links.twitter && (
-            <a
-              href={`https://twitter.com/${profile.social_links.twitter.replace("@", "")}`}
-              target="_blank" rel="noreferrer"
-              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
-            >
-              <Twitter size={15} className="text-[#8895A6]" />
-            </a>
-          )}
-          {profile.social_links.portfolio && (
-            <a
-              href={profile.social_links.portfolio}
-              target="_blank" rel="noreferrer"
-              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
-            >
-              <Globe size={15} className="text-[#8895A6]" />
-            </a>
-          )}
-          {profile.social_links.behance && (
-            <a
-              href={profile.social_links.behance}
-              target="_blank" rel="noreferrer"
-              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
-            >
-              <ExternalLink size={15} className="text-[#8895A6]" />
-            </a>
-          )}
-        </div>
-      )}
     </div>
   );
 };
