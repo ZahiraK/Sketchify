@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star } from "lucide-react";
+import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
-import FlipbookPreview from "../../components/ArtistStudio/CreateSketchbookWizard/FlipbookPreview";
 import ImageEditorModal from "../../components/ArtistStudio/CreateSketchbookWizard/ImageEditorModal";
 
 const fmt = (url) =>
@@ -52,13 +51,20 @@ const ShareMenu = ({ sketchbook, username, brand }) => {
 };
 
 // ── Page Slot ─────────────────────────────────────────────────────────────────
-const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover }) => {
+const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, dragStart, dragEnter, dragEnd }) => {
   const fileRef = useRef(null);
 
   if (page) {
     const imgSrc = fmt(page.thumbnail || page.display || page.image_url_original);
     return (
-      <div className="flex flex-col gap-1.5 group">
+      <div
+        className="flex flex-col gap-1.5 group cursor-grab active:cursor-grabbing"
+        draggable
+        onDragStart={() => dragStart(index)}
+        onDragEnter={() => dragEnter(index)}
+        onDragEnd={dragEnd}
+        onDragOver={(e) => e.preventDefault()}
+      >
         <div
           className="relative aspect-[3/4] rounded-xl overflow-hidden shadow-sm border-2 transition-all"
           style={{ borderColor: page.is_starred ? "#F59E0B" : "transparent" }}
@@ -70,6 +76,13 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover }) => {
               <span className="text-gray-300 text-[11px] font-bold">No image</span>
             </div>
           )}
+
+          {/* Drag handle */}
+          <div className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="bg-black/50 rounded-md p-1">
+              <GripVertical size={11} className="text-white" />
+            </div>
+          </div>
 
           {/* Cover badge */}
           {page.is_starred && (
@@ -120,7 +133,11 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover }) => {
 
   // Empty slot
   return (
-    <div className="flex flex-col gap-1.5">
+    <div
+      className="flex flex-col gap-1.5"
+      onDragEnter={() => dragEnter(index)}
+      onDragOver={(e) => e.preventDefault()}
+    >
       <div
         onClick={() => fileRef.current?.click()}
         className="aspect-[3/4] rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center cursor-pointer hover:border-gray-300 transition-all bg-white"
@@ -152,8 +169,10 @@ const SketchbookOverview = () => {
   const [pages, setPages]               = useState([]);
   const [loading, setLoading]           = useState(true);
   const [uploading, setUploading]       = useState(false);
-  const [showPreview, setShowPreview]   = useState(false);
   const [editingPage, setEditingPage]   = useState(null);
+
+  const dragItem     = useRef(null);
+  const dragOverItem = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -170,6 +189,36 @@ const SketchbookOverview = () => {
     };
     load();
   }, [id]);
+
+  const handleDragStart = (i) => { dragItem.current = i; };
+  const handleDragEnter = (i) => { dragOverItem.current = i; };
+
+  const handleDragEnd = async () => {
+    const from = dragItem.current;
+    const to = dragOverItem.current;
+    
+    dragItem.current = null;
+    dragOverItem.current = null;
+
+    if (from === null || to === null || from === to) return;
+    if (from >= pages.length || to >= pages.length) return; // Prevent dragging into empty slots for now
+
+    const next = [...pages];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+
+    // Optimistically update UI
+    setPages(next);
+
+    // Persist to backend
+    try {
+      const pageIds = next.map(p => p.id);
+      await axiosInstance.patch(`/artist/sketchbooks/${id}/pages/reorder`, { page_ids: pageIds });
+    } catch {
+      toast.error("Failed to save reordered pages");
+      // Revert if highly critical, but simple toast is fine for overview
+    }
+  };
 
   const handleUploadPages = async (files) => {
     if (!files?.length) return;
@@ -286,12 +335,6 @@ const SketchbookOverview = () => {
     }
   };
 
-  // Build preview pages format for FlipbookPreview (needs preview property)
-  const previewPages = pages.map((p) => ({
-    ...p,
-    preview: fmt(p.thumbnail || p.display || p.image_url_original),
-  }));
-
   // Editor page needs a preview property too
   const editorPage = editingPage
     ? { ...editingPage, preview: fmt(editingPage.thumbnail || editingPage.display || editingPage.image_url_original) }
@@ -362,11 +405,11 @@ const SketchbookOverview = () => {
           <div className="flex items-center gap-2 flex-wrap">
             {/* Flipbook preview */}
             <button
-              onClick={() => setShowPreview(true)}
+              onClick={() => navigate(`/profile/${user?.username}/sketchbook/${id}/read`)}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-bold border-2 border-gray-200 text-[#0F172A] hover:border-gray-300 transition-all"
             >
               <BookOpen size={14} />
-              Preview
+              Read in 3D
             </button>
             {/* Share */}
             <ShareMenu sketchbook={sketchbook} username={user?.username} brand={brand} />
@@ -429,20 +472,13 @@ const SketchbookOverview = () => {
               onUpload={handleSlotUpload}
               onEdit={page ? setEditingPage : undefined}
               onSetCover={page ? handleSetCover : undefined}
+              dragStart={handleDragStart}
+              dragEnter={handleDragEnter}
+              dragEnd={handleDragEnd}
             />
           ))}
         </div>
       </div>
-
-      {/* ── Flipbook Preview ─────────────────────────────────────────────────── */}
-      {showPreview && (
-        <FlipbookPreview
-          pages={previewPages}
-          format={sketchbook?.paper_format}
-          brand={brand}
-          onClose={() => setShowPreview(false)}
-        />
-      )}
 
       {/* ── Image Editor (for already-uploaded pages) ────────────────────────── */}
       {editingPage && editorPage && (

@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check } from 'lucide-react';
+import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check, User, Briefcase, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../api/axios';
 
 const CATEGORIES = [
-  { id: 'personal',     label: 'Personal',     emoji: '✏️' },
-  { id: 'professional', label: 'Professional', emoji: '💼' },
-  { id: 'completed',    label: 'Completed',    emoji: '✅' },
+  { id: 'personal',     label: 'Personal',     Icon: User },
+  { id: 'professional', label: 'Professional', Icon: Briefcase },
+  { id: 'completed',    label: 'Completed',    Icon: CheckCircle2 },
 ];
 
 const ALL_SUGGESTIONS = [
@@ -308,7 +308,7 @@ const EditSketchbookModal = ({ sketchbook, brand = '#6366F1', onClose, onSuccess
                         <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
                       )}
                     </div>
-                    <span>{cat.emoji}</span>
+                    <cat.Icon size={14} />
                     {cat.label}
                   </button>
                 ))}
@@ -371,30 +371,14 @@ const EditSketchbookModal = ({ sketchbook, brand = '#6366F1', onClose, onSuccess
                   <input
                     type="text"
                     value={tagInput}
-                    onChange={(e) => { setTagInput(e.target.value); setShowSuggestions(true); }}
+                    onChange={(e) => setTagInput(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(tagInput); }
                       if (e.key === 'Backspace' && !tagInput && data.technique_tags.length) removeTag(data.technique_tags[data.technique_tags.length - 1]);
                     }}
-                    onFocus={() => setShowSuggestions(true)}
-                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                     placeholder="Type and press enter…"
                     className="w-full bg-transparent text-[13px] outline-none font-medium text-[#0F172A] placeholder:text-gray-300"
                   />
-                  {showSuggestions && visibleSuggestions.length > 0 && (
-                    <div className="absolute top-full left-0 mt-2 w-52 bg-white border border-gray-100 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto">
-                      {visibleSuggestions.map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onMouseDown={(e) => { e.preventDefault(); addTag(t); }}
-                          className="w-full text-left px-4 py-2 text-[13px] font-medium text-[#0F172A] hover:bg-gray-50 transition-colors"
-                        >
-                          {t}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
               )}
             </div>

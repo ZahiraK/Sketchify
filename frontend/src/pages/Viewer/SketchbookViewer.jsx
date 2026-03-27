@@ -163,7 +163,7 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
   if (!allowComments) {
     return (
       <div className="flex-1 flex items-center justify-center p-6 text-center">
-        <p className="text-white/30 text-[13px]">Artist has disabled comments.</p>
+        <p className="text-slate-400 text-[13px]">Artist has disabled comments.</p>
       </div>
     );
   }
@@ -171,13 +171,13 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
   return (
     <div className="flex flex-col flex-1 min-h-0">
       <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3 min-h-0" style={{ scrollbarWidth: "thin" }}>
-        {loading && <p className="text-white/30 text-[13px] text-center py-4">Loading…</p>}
+        {loading && <p className="text-slate-400 text-[13px] text-center py-4">Loading…</p>}
         {!loading && comments.length === 0 && (
-          <p className="text-white/25 text-[13px] text-center py-8">No comments yet — be the first!</p>
+          <p className="text-slate-400 text-[13px] text-center py-8">No comments yet — be the first!</p>
         )}
         {comments.map((c) => (
           <div key={c.id} className="flex gap-2.5 items-start group">
-            <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-white/10">
+            <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-slate-200">
               {c.user.avatar_url
                 ? <img src={fmt(c.user.avatar_url)} alt="" className="w-full h-full object-cover" />
                 : <div className="w-full h-full flex items-center justify-center text-white text-[10px] font-bold" style={{ backgroundColor: brand }}>
@@ -187,20 +187,20 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 mb-0.5">
-                <p className="text-[12px] font-bold text-white/75 truncate">{c.user.display_name || c.user.username}</p>
-                <p className="text-[10px] text-white/25 flex-shrink-0">{c.created_at}</p>
+                <p className="text-[12px] font-bold text-slate-900 truncate">{c.user.display_name || c.user.username}</p>
+                <p className="text-[10px] text-slate-400 flex-shrink-0">{c.created_at}</p>
               </div>
-              <p className="text-[13px] text-white/50 leading-relaxed break-words">{c.body}</p>
+              <p className="text-[13px] text-slate-600 leading-relaxed break-words">{c.body}</p>
             </div>
             {(authUser?.username === c.user.username || authUser?.username === artist.username) && (
-              <button onClick={() => remove(c.id)} className="opacity-0 group-hover:opacity-100 text-white/20 hover:text-red-400 transition-all flex-shrink-0 mt-0.5">
+              <button onClick={() => remove(c.id)} className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition-all flex-shrink-0 mt-0.5">
                 <Trash2 size={12} />
               </button>
             )}
           </div>
         ))}
       </div>
-      <div className="border-t border-white/10 p-3 flex-shrink-0">
+      <div className="border-t border-slate-100 p-3 flex-shrink-0">
         {authUser ? (
           <form onSubmit={submit} className="flex gap-2 items-center">
             <input
@@ -208,7 +208,7 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
               onChange={(e) => setBody(e.target.value)}
               placeholder="Add a comment…"
               maxLength={500}
-              className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[13px] text-white placeholder-white/25 outline-none focus:border-white/25"
+              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-slate-300"
             />
             <button type="submit" disabled={submitting || !body.trim()}
               className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-40"
@@ -217,8 +217,8 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
             </button>
           </form>
         ) : (
-          <p className="text-[12px] text-white/30 text-center">
-            <span className="font-semibold text-white/55 underline cursor-pointer">Sign in</span> to comment
+          <p className="text-[12px] text-slate-500 text-center">
+            <span className="font-semibold text-slate-800 underline cursor-pointer">Sign in</span> to comment
           </p>
         )}
       </div>
@@ -228,8 +228,9 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
 
 // ── Page image helper ─────────────────────────────────────────────────────────
 const PageImg = ({ page, style }) => {
+  // Empty pages (like the back cover) are solid black
   if (!page) return (
-    <div style={{ background: "linear-gradient(160deg,#1c1c1c,#242424)", width: "100%", height: "100%", ...style }} />
+    <div style={{ backgroundColor: "#000000", width: "100%", height: "100%", ...style }} />
   );
   const src = fmt(page.display || page.thumbnail || page.image_url_original);
   return src
@@ -336,9 +337,10 @@ const RealBook = ({
   const flipShadow     = `${shadowPeak * -14}px 0 ${shadowPeak * 40}px rgba(0,0,0,${shadowPeak * 0.65})`;
 
   const SPINE = {
-    width: "20px", flexShrink: 0,
-    background: "linear-gradient(to right,rgba(0,0,0,0.8) 0%,rgba(80,80,80,0.35) 40%,rgba(80,80,80,0.35) 60%,rgba(0,0,0,0.8) 100%)",
+    width: "30px", flexShrink: 0,
+    background: "linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(20,20,20,0.6) 20%, rgba(60,60,60,0.2) 50%, rgba(20,20,20,0.6) 80%, rgba(0,0,0,0.9) 100%)",
     zIndex: 5, position: "relative",
+    boxShadow: "inset 0 0 10px rgba(0,0,0,0.8)",
   };
 
   const backFacePage  = isDraggingRight ? nextLeft : prevRight;
@@ -348,15 +350,18 @@ const RealBook = ({
     <div style={{ position: "relative", width: "100%", height: "100%", perspective: "2400px" }}
       onMouseMove={onMouseMove}
       onMouseLeave={() => { setHoverSide(null); setCurl(0); }}>
-      {/* Ambient shadow */}
-      <div style={{ position: "absolute", bottom: "-30px", left: "5%", right: "5%", height: "40px",
-        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, transparent 70%)",
-        filter: "blur(12px)", pointerEvents: "none", zIndex: 0 }} />
+      {/* Ambient table shadow */}
+      <div style={{ position: "absolute", bottom: "-40px", left: "2%", right: "2%", height: "50px",
+        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 75%)",
+        filter: "blur(18px)", pointerEvents: "none", zIndex: 0 }} />
 
-      {/* Book frame */}
+      {/* Book frame (Hardcover) */}
       <div ref={bookRef}
-        style={{ position: "relative", display: "flex", width: "100%", height: "100%", borderRadius: "4px",
-          boxShadow: "0 30px 80px rgba(0,0,0,0.85), 0 10px 30px rgba(0,0,0,0.6)",
+        style={{ position: "relative", display: "flex", width: "100%", height: "100%", borderRadius: "6px",
+          backgroundColor: brand,
+          padding: "6px 9px",
+          backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E\")",
+          boxShadow: "0 40px 80px rgba(0,0,0,0.9), 0 15px 30px rgba(0,0,0,0.7), inset 0 0 30px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.2)",
           transformStyle: "preserve-3d",
           cursor: isDragging ? "grabbing" : hoverSide === "right" && canGoForward ? "grab" : hoverSide === "left" && canGoBackward ? "grab" : "default",
           userSelect: "none" }}
@@ -367,32 +372,34 @@ const RealBook = ({
           startDrag(e, xRel < 0.5 ? "left" : "right");
         }}>
 
-        {/* Left page */}
+        {/* Left page stack */}
         <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "3px 0 0 3px",
-          boxShadow: "inset -8px 0 20px rgba(0,0,0,0.35)" }}>
+          backgroundColor: "#fefefe",
+          boxShadow: "inset -15px 0 35px rgba(0,0,0,0.5), -1px 1px 0 #e0e0e0, -2px 2px 0 #d4d4d4, -3px 3px 0 #c8c8c8" }}>
           {isDraggingLeft && (
             <div style={{ position: "absolute", inset: 0 }}>
               <PageImg page={prevLeft} />
             </div>
           )}
           <PageImg page={isDragging && !isDraggingLeft ? leftPage : leftPage} />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 90%, rgba(0,0,0,0.25) 100%)", pointerEvents: "none" }} />
-          <div style={{ position: "absolute", inset: 0, opacity: 0.06, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 85%, rgba(0,0,0,0.3) 100%)", pointerEvents: "none" }} />
+          <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
           {hoverSide === "left" && canGoBackward && !isDragging && (
-            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 44 + 8}px`, height: `${curl * 44 + 8}px`,
-              background: `conic-gradient(from 225deg, transparent 75deg, rgba(200,190,170,${curl * 0.5}) 75deg)`,
+            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 48 + 10}px`, height: `${curl * 48 + 10}px`,
+              background: `conic-gradient(from 225deg, transparent 75deg, rgba(200,190,170,${curl * 0.6}) 75deg)`,
               pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
           )}
         </div>
 
         {/* Spine */}
         <div style={SPINE}>
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 40%, rgba(255,255,255,0.04) 50%, transparent 60%)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%)" }} />
         </div>
 
-        {/* Right page */}
+        {/* Right page stack */}
         <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "0 3px 3px 0",
-          boxShadow: "inset 8px 0 20px rgba(0,0,0,0.35)" }}>
+          backgroundColor: "#fefefe",
+          boxShadow: "inset 15px 0 35px rgba(0,0,0,0.5), 1px 1px 0 #e0e0e0, 2px 2px 0 #d4d4d4, 3px 3px 0 #c8c8c8" }}>
           {isDraggingRight && (
             <div style={{ position: "absolute", inset: 0 }}>
               <PageImg page={nextRight} />
@@ -419,28 +426,29 @@ const RealBook = ({
             </div>
           )}
 
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to left, transparent 90%, rgba(0,0,0,0.25) 100%)", pointerEvents: "none" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to left, transparent 85%, rgba(0,0,0,0.3) 100%)", pointerEvents: "none" }} />
           {hoverSide === "right" && canGoForward && !isDragging && !isPaywalled && (
-            <div style={{ position: "absolute", bottom: 0, left: 0, width: `${curl * 44 + 8}px`, height: `${curl * 44 + 8}px`,
-              background: `conic-gradient(from 315deg, transparent 75deg, rgba(200,190,170,${curl * 0.5}) 75deg)`,
+            <div style={{ position: "absolute", bottom: 0, left: 0, width: `${curl * 48 + 10}px`, height: `${curl * 48 + 10}px`,
+              background: `conic-gradient(from 315deg, transparent 75deg, rgba(200,190,170,${curl * 0.6}) 75deg)`,
               pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
           )}
         </div>
 
-        {/* Flipping page */}
+        {/* Flipping page block */}
         {isDragging && (
           <div ref={flipRef}
             style={{
-              position: "absolute", top: 0, bottom: 0,
-              [isDraggingRight ? "left" : "right"]: "calc(50% + 10px)",
-              width: "calc(50% - 10px)",
+              // Explicitly align with the inner page boundaries instead of spanning the entire hardcover
+              position: "absolute", top: "6px", bottom: "6px",
+              [isDraggingRight ? "left" : "right"]: "calc(50% + 15px)",
+              width: "calc(50% - 24px)",
               transformOrigin: isDraggingRight ? "left center" : "right center",
               transform: `perspective(2400px) rotateY(${angle}deg)`,
               transformStyle: "preserve-3d", zIndex: 20, willChange: "transform",
               boxShadow: isDraggingRight ? flipShadow : flipShadow.replace("-14px", "14px"),
             }}>
             <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
-              overflow: "hidden", borderRadius: isDraggingRight ? "0 3px 3px 0" : "3px 0 0 3px" }}>
+              overflow: "hidden", borderRadius: isDraggingRight ? "0 3px 3px 0" : "3px 0 0 3px", backgroundColor: "#fefefe" }}>
               <PageImg page={frontFacePage} />
               <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
               <div style={{ position: "absolute", inset: 0,
@@ -449,7 +457,7 @@ const RealBook = ({
             </div>
             <div style={{ position: "absolute", inset: 0, transform: isDraggingRight ? "rotateY(180deg)" : "rotateY(-180deg)",
               backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", overflow: "hidden",
-              borderRadius: isDraggingRight ? "3px 0 0 3px" : "0 3px 3px 0" }}>
+              borderRadius: isDraggingRight ? "3px 0 0 3px" : "0 3px 3px 0", backgroundColor: "#fefefe" }}>
               <PageImg page={backFacePage} />
               <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
             </div>
@@ -531,29 +539,28 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const shareUrl = `${window.location.origin}/profile/${username}/sketchbook/${id}/read`;
 
   return (
-    <div className="fixed inset-0 z-50 flex" style={{ fontFamily: "Poppins, sans-serif", backgroundColor: "#0D0D0D" }}>
+    <div className="fixed inset-0 z-50 flex bg-slate-50" style={{ fontFamily: "Poppins, sans-serif" }}>
       {/* Book area */}
       <div className="flex-1 flex flex-col min-w-0 relative">
         {/* Top bar */}
-        <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 pointer-events-none"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.75), transparent)" }}>
+        <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 pointer-events-none">
           <div className="flex items-center gap-3 pointer-events-auto">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-white/15 flex-shrink-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 flex-shrink-0 bg-white">
               {artist.avatar_url
                 ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
+                : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white shadow-inner" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
               }
             </div>
             <div>
-              <p className="text-white font-bold text-[13px] drop-shadow leading-tight">{sketchbook.title}</p>
-              <p className="text-white/45 text-[11px]">by {artist.display_name}</p>
+              <p className="text-slate-900 font-bold text-[13px] leading-tight">{sketchbook.title}</p>
+              <p className="text-slate-500 text-[11px]">by {artist.display_name}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 pointer-events-auto">
             <button
               onClick={() => setPanelOpen((o) => !o)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold text-white transition-all"
-              style={{ backgroundColor: panelOpen ? brand : "rgba(255,255,255,0.09)" }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all border border-slate-200 shadow-sm"
+              style={panelOpen ? { backgroundColor: brand, color: "#fff", borderColor: brand } : { backgroundColor: "#fff", color: "#64748B" }}
             >
               <MessageCircle size={13} />
               <span className="hidden sm:inline">{panelOpen ? "Hide" : "Comments"}</span>
@@ -561,20 +568,19 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
             {/* Share button */}
             <button
               onClick={() => setShareOpen(true)}
-              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 transition-all"
-              style={{ backgroundColor: "rgba(255,255,255,0.09)" }}
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-slate-100 transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-slate-800"
               title="Share flipbook"
             >
-              <Share2 size={15} className="text-white" />
+              <Share2 size={15} />
             </button>
-            <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 transition-all" style={{ backgroundColor: "rgba(255,255,255,0.09)" }}>
-              <X size={16} className="text-white" />
+            <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-slate-100 transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-slate-800">
+              <X size={16} />
             </button>
           </div>
         </div>
 
         {/* Book */}
-        <div className="flex-1 flex items-center justify-center" style={{ padding: "60px 40px 60px", maxWidth: "100%", overflow: "hidden" }}>
+        <div className="flex-1 flex items-center justify-center" style={{ padding: "80px 40px 60px", maxWidth: "100%", overflow: "hidden" }}>
           <div style={{ width: "100%", maxWidth: "min(88vw, 920px)", aspectRatio: "2/1.3", position: "relative" }}>
             <RealBook
               leftPage={leftPage} rightPage={rightPage}
@@ -593,8 +599,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
 
         {/* Spread counter */}
         <div className="absolute bottom-5 left-0 right-0 flex justify-center z-20 pointer-events-none">
-          <div className="px-4 py-1.5 rounded-full border border-white/10 text-[11px] font-bold text-white/40"
-            style={{ backgroundColor: "rgba(0,0,0,0.55)", backdropFilter: "blur(10px)" }}>
+          <div className="px-4 py-1.5 rounded-full border border-slate-200 text-[11px] font-bold text-slate-500 bg-white/80 shadow-sm backdrop-blur-md">
             Pages {spread * 2 + 1}–{Math.min(spread * 2 + 2, pages.length)} of {pages.length}
           </div>
         </div>
@@ -602,21 +607,21 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
 
       {/* Social panel */}
       {panelOpen && (
-        <div className="flex flex-col flex-shrink-0 border-l border-white/10"
-          style={{ width: "min(100vw, 320px)", backgroundColor: "#111" }}>
-          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between flex-shrink-0">
-            <div className="flex gap-1 bg-white/5 rounded-lg p-0.5">
+        <div className="flex flex-col flex-shrink-0 border-l border-slate-200 bg-white shadow-2xl"
+          style={{ width: "min(100vw, 320px)" }}>
+          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+            <div className="flex gap-1 bg-slate-100 rounded-lg p-0.5">
               {["comments", "info"].map((tab) => (
                 <button key={tab} onClick={() => setPanelTab(tab)}
                   className="px-3 py-1.5 rounded-md text-[12px] font-semibold capitalize transition-all"
-                  style={panelTab === tab ? { backgroundColor: brand, color: "#fff" } : { color: "rgba(255,255,255,0.38)" }}>
+                  style={panelTab === tab ? { backgroundColor: brand, color: "#fff", boxShadow: "0 2px 5px rgba(0,0,0,0.1)" } : { color: "#64748B" }}>
                   {tab}
                 </button>
               ))}
             </div>
             <button onClick={handleLike} disabled={liking}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all"
-              style={{ backgroundColor: isLiked ? "#FFF1F2" : "transparent", borderColor: isLiked ? "#FDA4AF" : "rgba(255,255,255,0.13)", color: isLiked ? "#E11D48" : "rgba(255,255,255,0.45)" }}>
+              style={{ backgroundColor: isLiked ? "#FFF1F2" : "#F8FAFC", borderColor: isLiked ? "#FDA4AF" : "#E2E8F0", color: isLiked ? "#E11D48" : "#94A3B8" }}>
               <Heart size={13} fill={isLiked ? "#E11D48" : "none"} />
               <span className="text-[12px] font-bold">{likesCount}</span>
             </button>
@@ -625,23 +630,23 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           {panelTab === "comments"
             ? <CommentPanel username={username} id={id} artist={artist} brand={brand} allowComments={sketchbook.allow_comments !== false} authUser={authUser} />
             : (
-              <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
+              <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-6">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/22 mb-1">Title</p>
-                  <p className="text-white font-bold text-[18px] leading-tight">{sketchbook.title}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">Title</p>
+                  <p className="text-slate-900 font-bold text-[18px] leading-tight">{sketchbook.title}</p>
                 </div>
                 {sketchbook.description && (
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/22 mb-1">About</p>
-                    <p className="text-white/48 text-[13px] leading-relaxed">{sketchbook.description}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">About</p>
+                    <p className="text-slate-600 text-[13px] leading-relaxed">{sketchbook.description}</p>
                   </div>
                 )}
                 {sketchbook.technique_tags?.length > 0 && (
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-white/22 mb-2">Tags</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Tags</p>
                     <div className="flex flex-wrap gap-2">
                       {sketchbook.technique_tags.map((t) => (
-                        <span key={t} className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-white/45">
+                        <span key={t} className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
                           <Tag size={9} />{t}
                         </span>
                       ))}
@@ -650,28 +655,28 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
                 )}
                 <div className="grid grid-cols-3 gap-2">
                   {[["Pages", sketchbook.page_count], ["Likes", likesCount], ["Views", sketchbook.views_count ?? 0]].map(([l, v]) => (
-                    <div key={l} className="bg-white/5 rounded-xl p-3 text-center">
-                      <p className="text-white font-bold text-[18px]">{v}</p>
-                      <p className="text-white/28 text-[10px] mt-0.5">{l}</p>
+                    <div key={l} className="bg-slate-50 border border-slate-100 rounded-xl p-3 text-center">
+                      <p className="text-slate-800 font-bold text-[18px]">{v}</p>
+                      <p className="text-slate-400 text-[10px] mt-0.5">{l}</p>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center gap-3 pt-3 border-t border-white/10">
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-white/17 flex-shrink-0">
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-slate-200 flex-shrink-0 shadow-sm bg-white">
                     {artist.avatar_url
                       ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
+                      : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white shadow-inner" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
                     }
                   </div>
                   <div>
-                    <p className="text-white/28 text-[10px]">Artist</p>
-                    <p className="text-white font-bold text-[13px]">{artist.display_name}</p>
+                    <p className="text-slate-400 text-[10px]">Artist</p>
+                    <p className="text-slate-900 font-bold text-[13px]">{artist.display_name}</p>
                   </div>
                 </div>
                 {/* Share in info tab too */}
                 <button
                   onClick={() => setShareOpen(true)}
-                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-white/10 text-white/50 text-[13px] font-semibold hover:text-white hover:border-white/25 transition-all"
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-[13px] font-semibold hover:text-slate-900 hover:border-slate-300 transition-all shadow-sm mt-2"
                 >
                   <Share2 size={14} />
                   Share this flipbook

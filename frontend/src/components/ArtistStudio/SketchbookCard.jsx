@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { BookOpen, MoreVertical, Archive, Trash2, Edit2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
+const fmt = (url) => url && !url.startsWith("http") ? `http://127.0.0.1:8000${url}` : url;
+
 const SketchbookCard = ({ sketchbook, brand = "#6366F1", onArchive, onDelete, onEdit, onClick }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -18,7 +20,7 @@ const SketchbookCard = ({ sketchbook, brand = "#6366F1", onArchive, onDelete, on
       <div className="relative rounded-xl overflow-hidden mb-2 md:mb-3 aspect-[3/4] bg-gray-100 shadow-sm group-hover:shadow-md transition-shadow">
         {sketchbook.cover?.image ? (
           <img
-            src={sketchbook.cover.image}
+            src={fmt(sketchbook.cover.image)}
             alt={sketchbook.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />

@@ -3,9 +3,9 @@ import { X, DollarSign, MessageCircle, BookOpen, Eye, Upload, Check } from "luci
 import FlipbookPreview from "./FlipbookPreview";
 
 const CATEGORIES = [
-  { value: "personal",     label: "Personal",     emoji: "✏️" },
-  { value: "professional", label: "Professional", emoji: "💼" },
-  { value: "completed",    label: "Completed",    emoji: "✅" },
+  { value: "personal",     label: "Personal" },
+  { value: "professional", label: "Professional" },
+  { value: "completed",    label: "Completed" },
 ];
 
 const ALL_TAG_SUGGESTIONS = [
@@ -107,52 +107,61 @@ const CoverPicker = ({ pages, coverFile, onChange, brand }) => {
 
   return (
     <div>
-      <label className="block text-[13px] font-bold text-[#0F172A] mb-2">
-        Cover Image <span className="text-[#9DAABB] font-normal">(optional — defaults to starred page)</span>
-      </label>
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        {/* Upload custom */}
+      <div className="flex items-center justify-between mb-3">
+        <label className="block text-[13px] font-bold text-[#0F172A]">
+          Cover Image <span className="text-[#9DAABB] font-normal">(optional — defaults to starred page)</span>
+        </label>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="flex-shrink-0 w-16 h-20 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 hover:border-gray-400 transition-colors"
-          style={coverFile === "custom" ? { borderColor: brand, backgroundColor: `${brand}08` } : {}}
+          className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-lg border transition-all"
+          style={{
+            borderColor: coverFile === "custom" ? brand : "#E2E8F0",
+            color: coverFile === "custom" ? brand : "#64748B",
+            backgroundColor: coverFile === "custom" ? `${brand}10` : "transparent"
+          }}
         >
-          <Upload size={14} className="text-[#8895A6]" />
-          <span className="text-[9px] font-bold text-[#8895A6] text-center leading-tight">
-            Custom<br/>Upload
-          </span>
+          <Upload size={13} />
+          {coverFile === "custom" ? "Custom Selected" : "Upload Custom"}
         </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => e.target.files?.[0] && onChange({ type: "custom", file: e.target.files[0] })}
-        />
-
-        {/* Page thumbnails */}
-        {pages.filter((p) => !p.isPDF).map((page, i) => (
-          <button
-            key={page.id}
-            type="button"
-            onClick={() => onChange({ type: "page", page })}
-            className="flex-shrink-0 w-16 h-20 rounded-xl overflow-hidden relative border-2 transition-all"
-            style={{ borderColor: page.isCover ? brand : "transparent" }}
-          >
-            <img src={page.preview} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
-            {page.isCover && (
-              <div
-                className="absolute inset-0 flex items-end justify-center pb-1"
-                style={{ background: `linear-gradient(transparent 50%, ${brand}90)` }}
-              >
-                <Check size={10} className="text-white" />
-              </div>
-            )}
-            <span className="absolute top-0.5 right-1 text-[8px] font-bold text-white drop-shadow">{i + 1}</span>
-          </button>
-        ))}
       </div>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => e.target.files?.[0] && onChange({ type: "custom", file: e.target.files[0] })}
+      />
+
+      {/* Page thumbnails */}
+      {pages.length > 0 && (
+        <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
+          <p className="text-[11px] font-medium text-[#8895A6] mb-2">Or select from pages:</p>
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            {pages.filter((p) => !p.isPDF).map((page, i) => (
+              <button
+                key={page.id}
+                type="button"
+                onClick={() => onChange({ type: "page", page })}
+                className="flex-shrink-0 w-16 h-20 rounded-xl overflow-hidden relative border-2 transition-all"
+                style={{ borderColor: page.isCover ? brand : "transparent" }}
+              >
+                <img src={page.preview} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
+                {page.isCover && (
+                  <div
+                    className="absolute inset-0 flex items-end justify-center pb-1"
+                    style={{ background: `linear-gradient(transparent 50%, ${brand}90)` }}
+                  >
+                    <Check size={10} className="text-white" />
+                  </div>
+                )}
+                <span className="absolute top-0.5 right-1 text-[8px] font-bold text-white drop-shadow">{i + 1}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -219,15 +228,15 @@ const Step4Publish = ({ data, setData, brand }) => {
           Description <span className="text-[#9DAABB] font-normal">(optional)</span>
         </label>
         <textarea
-          value={data.description}
+          value={data.description || ""}
           onChange={(e) => set("description", e.target.value)}
-          placeholder="Tell the story behind this sketchbook — where were you, what inspired you, what medium did you use?"
+          placeholder="Tell the story behind this sketchbook..."
           rows={4}
           maxLength={1000}
           className={`${inputClass} resize-none`}
         />
-        <p className={`text-[11px] mt-1 ml-1 ${data.description.length > 900 ? "text-orange-400" : "text-[#9DAABB]"}`}>
-          {data.description.length}/1000
+        <p className={`text-[11px] mt-1 ml-1 ${data.description?.length > 900 ? "text-orange-400" : "text-[#9DAABB]"}`}>
+          {(data.description || "").length}/1000
         </p>
       </div>
 
@@ -251,7 +260,6 @@ const Step4Publish = ({ data, setData, brand }) => {
                   color:           active ? brand : "#64748B",
                 }}
               >
-                <span>{cat.emoji}</span>
                 {cat.label}
               </button>
             );
@@ -319,25 +327,6 @@ const Step4Publish = ({ data, setData, brand }) => {
           </div>
         </div>
         <Toggle checked={data.allow_comments ?? true} onChange={(v) => set("allow_comments", v)} brand={brand} />
-      </div>
-
-      {/* ── Summary card ─────────────────────────────────────────────────────── */}
-      <div className="p-5 rounded-2xl border border-dashed border-gray-200 bg-gray-50">
-        <p className="text-[12px] font-bold text-[#8895A6] uppercase tracking-widest mb-3">Summary</p>
-        <div className="grid grid-cols-2 gap-2 text-[13px]">
-          <span className="text-[#8895A6]">Format</span>
-          <span className="font-semibold text-[#0F172A] uppercase">{data.paper_format}</span>
-          <span className="text-[#8895A6]">Pages</span>
-          <span className="font-semibold text-[#0F172A]">{data.pages.length}</span>
-          <span className="text-[#8895A6]">Visibility</span>
-          <span className="font-semibold text-[#0F172A] capitalize">{data.visibility}</span>
-          <span className="text-[#8895A6]">For sale</span>
-          <span className="font-semibold text-[#0F172A]">
-            {data.is_for_sale ? `MAD ${data.price || "—"}` : "Free"}
-          </span>
-          <span className="text-[#8895A6]">Comments</span>
-          <span className="font-semibold text-[#0F172A]">{data.allow_comments !== false ? "Enabled" : "Disabled"}</span>
-        </div>
       </div>
 
       {/* ── Flipbook Preview Modal ──────────────────────────────────────────── */}

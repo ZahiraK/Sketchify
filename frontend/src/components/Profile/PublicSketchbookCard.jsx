@@ -2,6 +2,8 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, Heart } from "lucide-react";
 
+const fmt = (url) => url && !url.startsWith("http") ? `http://127.0.0.1:8000${url}` : url;
+
 const PublicSketchbookCard = ({
   sketchbook,
   username,
@@ -28,7 +30,7 @@ const PublicSketchbookCard = ({
       <div className="relative aspect-[3/4] rounded-xl overflow-hidden mb-2 shadow-sm group-hover:shadow-md transition-shadow">
         {coverImage ? (
           <img
-            src={coverImage}
+            src={fmt(coverImage)}
             alt={sketchbook.title ?? "Sketchbook"}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />

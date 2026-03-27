@@ -10,6 +10,12 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
 
   server: {
+    proxy: {
+      "/storage": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+      },
+    },
     headers: {
       "Cross-Origin-Opener-Policy": "unsafe-none",
       "Cross-Origin-Embedder-Policy": "unsafe-none",

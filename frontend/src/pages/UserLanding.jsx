@@ -41,9 +41,12 @@ const UserLanding = () => {
           >
             <LogOut size={16} /> Log Out
           </button>
-          <div className="h-10 w-10 rounded-full bg-gray-200 overflow-hidden border border-gray-100">
-            {/* Profile Image placeholder */}
-            <img src="https://via.placeholder.com/40" alt="profile" />
+          <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center font-bold text-[#6567f1] overflow-hidden border border-gray-100">
+            {user?.avatar_url ? (
+              <img src={user.avatar_url} alt="profile" className="w-full h-full object-cover" />
+            ) : (
+              <span>{user?.username?.[0]?.toUpperCase() || "U"}</span>
+            )}
           </div>
         </div>
       </header>

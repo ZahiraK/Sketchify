@@ -58,7 +58,8 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
   const cropRef    = useRef(null);
   const dragRef    = useRef(null);
 
-  const state = history[histIdx];
+  // Fallback to the last available state if histIdx somehow gets out of bounds
+  const state = history[histIdx] || history[history.length - 1];
   const pushState = useCallback((patch) => {
     const next = { ...state, ...patch };
     setHistory((h) => [...h.slice(0, histIdx + 1), next]);
@@ -86,18 +87,32 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
       const { handle, rect, startX, startY, startCrop } = dragRef.current;
       const dx = ((ev.clientX - startX) / rect.width)  * 100;
       const dy = ((ev.clientY - startY) / rect.height) * 100;
+      const rad = (-state.rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      // Unrotate the delta
+      const unrotDx = dx * cos - dy * sin;
+      const unrotDy = dx * sin + dy * cos;
+
       let { x, y, w, h } = startCrop;
 
-      if (handle.includes("w")) { const nx = clamp(x + dx, 0, x + w - 5); w = w - (nx - x); x = nx; }
-      if (handle.includes("e")) { w = clamp(w + dx, 5, 100 - x); }
-      if (handle.includes("n")) { const ny = clamp(y + dy, 0, y + h - 5); h = h - (ny - y); y = ny; }
-      if (handle.includes("s")) { h = clamp(h + dy, 5, 100 - y); }
+      if (handle.includes("w")) { const nx = clamp(x + unrotDx, 0, x + w - 5); w = w - (nx - x); x = nx; }
+      if (handle.includes("e")) { w = clamp(w + unrotDx, 5, 100 - x); }
+      if (handle.includes("n")) { const ny = clamp(y + unrotDy, 0, y + h - 5); h = h - (ny - y); y = ny; }
+      if (handle.includes("s")) { h = clamp(h + unrotDy, 5, 100 - y); }
       // Move whole box if no edge
       if (handle === "move") {
-        x = clamp(x + dx, 0, 100 - w);
-        y = clamp(y + dy, 0, 100 - h);
+        x = clamp(x + unrotDx, 0, 100 - w);
+        y = clamp(y + unrotDy, 0, 100 - h);
       }
-      pushState({ crop: { x, y, w, h } });
+      
+      // Update history in-place so we don't create hundreds of undo steps
+      setHistory(prevHistory => {
+        const newArr = [...prevHistory];
+        newArr[histIdx] = { ...newArr[histIdx], crop: { x, y, w, h } };
+        return newArr;
+      });
     };
 
     const onUp = () => {
@@ -113,10 +128,23 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
   const applyEdits = useCallback(async () => {
     setApplying(true);
     try {
+      // 1. Sanitize local absolute URLs to use the Vite proxy path
+      // This routes requests to localhost:5173/storage instead of 8000,
+      // completely bypassing the Strict CORS block that tainted the canvas!
+      let safeUrl = page.preview;
+      if (safeUrl.startsWith("http://127.0.0.1:8000/storage")) {
+        safeUrl = safeUrl.replace("http://127.0.0.1:8000", "");
+      }
+      
       const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.src = page.preview;
-      await new Promise((res) => { img.onload = res; img.onerror = res; });
+      if (!safeUrl.startsWith("blob:") && !safeUrl.startsWith("data:")) {
+        img.crossOrigin = "anonymous";
+      }
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = () => rej(new Error("Failed to load image. If on local dev, ensure CORS allows image proxying."));
+        img.src = safeUrl;
+      });
 
       if (state.splitMode) {
         // Split into two separate blobs
@@ -139,6 +167,7 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
       }
     } catch (e) {
       console.error("Editor apply failed:", e);
+      alert("Failed to apply edits: " + e.message);
     } finally {
       setApplying(false);
     }
@@ -297,7 +326,14 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
                         const pos = state.splitDir === "vertical"
                           ? clamp(((ev.clientX - rect.left) / rect.width) * 100, 5, 95)
                           : clamp(((ev.clientY - rect.top) / rect.height) * 100, 5, 95);
-                        pushState({ splitPos: pos });
+                          
+                        // Update in-place to avoid history array bounds mismatch on rapid mouse moves
+                        setHistory(prevHistory => {
+                          const newArr = [...prevHistory];
+                          const safeIdx = histIdx < newArr.length ? histIdx : newArr.length - 1;
+                          newArr[safeIdx] = { ...newArr[safeIdx], splitPos: pos };
+                          return newArr;
+                        });
                       };
                       const onUp = () => {
                         window.removeEventListener("mousemove", onMove);
@@ -352,6 +388,7 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
               Cancel
             </button>
             <button
+              type="button"
               onClick={applyEdits}
               disabled={applying}
               className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-white font-bold text-[13px] transition-all disabled:opacity-60"
