@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   X, Heart, MessageCircle, Lock, DollarSign, Send, Trash2, Tag,
+  Share2, Copy, Check, Twitter,
 } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
@@ -9,6 +10,122 @@ import { useSelector } from "react-redux";
 
 const fmt = (url) =>
   url && !url.startsWith("http") ? `http://127.0.0.1:8000/storage/${url}` : url;
+
+// ── Share Modal ───────────────────────────────────────────────────────────────
+const ShareModal = ({ url, title, onClose }) => {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy URL");
+    }
+  };
+
+  const socials = [
+    {
+      label: "Twitter / X",
+      color: "#000",
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.257 5.629L18.244 2.25Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/>
+        </svg>
+      ),
+      href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out "${title}" on Sketchify`)}&url=${encodeURIComponent(url)}`,
+    },
+    {
+      label: "WhatsApp",
+      color: "#25D366",
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.558 4.12 1.527 5.849L0 24l6.318-1.657A11.948 11.948 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.01-1.371l-.36-.214-3.726.977.995-3.636-.234-.374A9.818 9.818 0 012.182 12C2.182 6.574 6.574 2.182 12 2.182S21.818 6.574 21.818 12 17.426 21.818 12 21.818z"/>
+        </svg>
+      ),
+      href: `https://wa.me/?text=${encodeURIComponent(`Check out "${title}" on Sketchify: ${url}`)}`,
+    },
+    {
+      label: "Facebook",
+      color: "#1877F2",
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+        </svg>
+      ),
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    },
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+      style={{ backgroundColor: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#141418] rounded-2xl w-full max-w-sm border border-white/10 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <Share2 size={15} className="text-white/60" />
+            <p className="text-white font-bold text-[14px]">Share Flipbook</p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-all"
+          >
+            <X size={13} />
+          </button>
+        </div>
+
+        <div className="p-5 flex flex-col gap-4">
+          {/* URL copy */}
+          <div>
+            <p className="text-[11px] font-bold text-white/40 uppercase tracking-widest mb-2">Link</p>
+            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5">
+              <p className="flex-1 text-[12px] text-white/50 truncate font-mono">{url}</p>
+              <button
+                onClick={copy}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-bold transition-all flex-shrink-0"
+                style={{ backgroundColor: copied ? "#22C55E" : "rgba(255,255,255,0.12)", color: copied ? "#fff" : "rgba(255,255,255,0.7)" }}
+              >
+                {copied ? <Check size={11} /> : <Copy size={11} />}
+                {copied ? "Copied!" : "Copy"}
+              </button>
+            </div>
+          </div>
+
+          {/* Social buttons */}
+          <div>
+            <p className="text-[11px] font-bold text-white/40 uppercase tracking-widest mb-2">Share On</p>
+            <div className="flex flex-col gap-2">
+              {socials.map(({ label, color, icon, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl border border-white/8 text-[13px] font-semibold text-white/70 hover:text-white hover:border-white/20 transition-all"
+                  style={{ '--social-color': color }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = `${color}15`; e.currentTarget.style.borderColor = `${color}40`; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = ''; e.currentTarget.style.borderColor = ''; }}
+                >
+                  <span style={{ color }}>{icon}</span>
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // ── Comment Panel ─────────────────────────────────────────────────────────────
 const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) => {
@@ -129,39 +246,37 @@ const RealBook = ({
   onForward, onBackward,
   isPaywalled, price, onUnlock,
 }) => {
-  const bookRef       = useRef(null);
-  const flipRef       = useRef(null);
-  const rafRef        = useRef(null);
+  const bookRef = useRef(null);
+  const flipRef = useRef(null);
+  const rafRef  = useRef(null);
 
-  // drag state: null | { side, live angle (deg), snapping, snapTarget }
   const [drag, setDrag]           = useState(null);
-  const [hoverSide, setHoverSide] = useState(null); // 'left' | 'right' | null
-  const [curl, setCurl]           = useState(0);    // 0..1 corner curl intensity
+  const [hoverSide, setHoverSide] = useState(null);
+  const [curl, setCurl]           = useState(0);
 
   const getAngle = useCallback((clientX) => {
     if (!bookRef.current) return 0;
-    const rect = bookRef.current.getBoundingClientRect();
-    const spineX  = rect.left + rect.width * 0.5;
+    const rect   = bookRef.current.getBoundingClientRect();
+    const spineX = rect.left + rect.width * 0.5;
     if (drag?.side === "right") {
       const rightEdge = rect.right;
       const travel    = rightEdge - spineX;
       const progress  = (rightEdge - clientX) / travel;
       return Math.max(-180, Math.min(0, progress * -180));
     } else {
-      const leftEdge  = rect.left;
-      const travel    = spineX - leftEdge;
-      const progress  = (clientX - leftEdge) / travel;
+      const leftEdge = rect.left;
+      const travel   = spineX - leftEdge;
+      const progress = (clientX - leftEdge) / travel;
       return Math.max(0, Math.min(180, progress * 180));
     }
   }, [drag?.side]);
 
-  // Smooth snap animation via rAF
   const snapTo = useCallback((fromAngle, toAngle, cb) => {
     const start = performance.now();
-    const dur   = 320; // ms
+    const dur   = 320;
     const step  = (now) => {
       const t = Math.min(1, (now - start) / dur);
-      const eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; // ease in-out
+      const eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
       const current = fromAngle + (toAngle - fromAngle) * eased;
       setDrag((d) => d ? { ...d, angle: current } : null);
       if (t < 1) { rafRef.current = requestAnimationFrame(step); }
@@ -172,18 +287,15 @@ const RealBook = ({
 
   useEffect(() => {
     if (!drag || drag.snapping) return;
-
     const onMove = (e) => {
       const angle = getAngle(e.clientX);
       setDrag((d) => d ? { ...d, angle } : null);
     };
-
     const onUp = (e) => {
-      const angle = getAngle(e.clientX);
-      const thresh = drag.side === "right" ? -90 : 90;
+      const angle   = getAngle(e.clientX);
+      const thresh  = drag.side === "right" ? -90 : 90;
       const complete = drag.side === "right" ? angle <= thresh : angle >= thresh;
       const target   = complete ? (drag.side === "right" ? -180 : 180) : 0;
-
       setDrag((d) => d ? { ...d, snapping: true } : null);
       cancelAnimationFrame(rafRef.current);
       snapTo(angle, target, () => {
@@ -191,13 +303,9 @@ const RealBook = ({
         setDrag(null);
       });
     };
-
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
+    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
   }, [drag, getAngle, snapTo, onForward, onBackward]);
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
@@ -215,239 +323,138 @@ const RealBook = ({
     const xRel = (e.clientX - rect.left) / rect.width;
     const side = xRel < 0.5 ? "left" : "right";
     setHoverSide(side);
-    // Corner curl: how close to the corner (bottom edge + near hinge)
     const closestCornerProgress = Math.max(0, Math.min(1, 1 - Math.abs(xRel - (side === "right" ? 1 : 0)) * 3.5));
     setCurl(closestCornerProgress);
   };
 
-  const angle = drag?.angle ?? 0;
-  const isDraggingRight   = drag?.side === "right";
-  const isDraggingLeft    = drag?.side === "left";
-  const isDragging        = !!drag;
-
-  // Dynamic shadow for flipping page — peaks at 90° (most folded)
-  const absAngle    = Math.abs(angle);
-  const shadowPeak  = 1 - Math.abs(absAngle - 90) / 90; // 0 at 0° and 180°, 1 at 90°
-  const flipShadow  = `${shadowPeak * -14}px 0 ${shadowPeak * 40}px rgba(0,0,0,${shadowPeak * 0.65})`;
+  const angle          = drag?.angle ?? 0;
+  const isDraggingRight = drag?.side === "right";
+  const isDraggingLeft  = drag?.side === "left";
+  const isDragging      = !!drag;
+  const absAngle       = Math.abs(angle);
+  const shadowPeak     = 1 - Math.abs(absAngle - 90) / 90;
+  const flipShadow     = `${shadowPeak * -14}px 0 ${shadowPeak * 40}px rgba(0,0,0,${shadowPeak * 0.65})`;
 
   const SPINE = {
-    width: "20px",
-    flexShrink: 0,
+    width: "20px", flexShrink: 0,
     background: "linear-gradient(to right,rgba(0,0,0,0.8) 0%,rgba(80,80,80,0.35) 40%,rgba(80,80,80,0.35) 60%,rgba(0,0,0,0.8) 100%)",
-    zIndex: 5,
-    position: "relative",
+    zIndex: 5, position: "relative",
   };
 
-  // Which page is the "back face" (arriving content) of the flipping card
-  const backFacePage = isDraggingRight ? nextLeft : prevRight;
+  const backFacePage  = isDraggingRight ? nextLeft : prevRight;
   const frontFacePage = isDraggingRight ? rightPage : leftPage;
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", perspective: "2400px" }} onMouseMove={onMouseMove} onMouseLeave={() => { setHoverSide(null); setCurl(0); }}>
-      {/* Ambient book shadow */}
-      <div style={{
-        position: "absolute", bottom: "-30px", left: "5%", right: "5%",
-        height: "40px",
+    <div style={{ position: "relative", width: "100%", height: "100%", perspective: "2400px" }}
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => { setHoverSide(null); setCurl(0); }}>
+      {/* Ambient shadow */}
+      <div style={{ position: "absolute", bottom: "-30px", left: "5%", right: "5%", height: "40px",
         background: "radial-gradient(ellipse at center, rgba(0,0,0,0.8) 0%, transparent 70%)",
-        filter: "blur(12px)",
-        pointerEvents: "none",
-        zIndex: 0,
-      }} />
+        filter: "blur(12px)", pointerEvents: "none", zIndex: 0 }} />
 
-      {/* Paper texture SVG filter */}
-      <svg width="0" height="0" style={{ position: "absolute" }}>
-        <defs>
-          <filter id="paper">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise" />
-            <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise" />
-            <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blend" />
-            <feComposite in="blend" in2="SourceGraphic" operator="in" />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* Main book frame */}
-      <div
-        ref={bookRef}
-        style={{
-          position: "relative",
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          borderRadius: "4px",
+      {/* Book frame */}
+      <div ref={bookRef}
+        style={{ position: "relative", display: "flex", width: "100%", height: "100%", borderRadius: "4px",
           boxShadow: "0 30px 80px rgba(0,0,0,0.85), 0 10px 30px rgba(0,0,0,0.6)",
           transformStyle: "preserve-3d",
-          cursor: isDragging ? "grabbing"
-            : hoverSide === "right" && canGoForward ? "grab"
-            : hoverSide === "left"  && canGoBackward ? "grab"
-            : "default",
-          userSelect: "none",
-        }}
+          cursor: isDragging ? "grabbing" : hoverSide === "right" && canGoForward ? "grab" : hoverSide === "left" && canGoBackward ? "grab" : "default",
+          userSelect: "none" }}
         onMouseDown={(e) => {
           if (!bookRef.current) return;
           const rect = bookRef.current.getBoundingClientRect();
           const xRel = (e.clientX - rect.left) / rect.width;
           startDrag(e, xRel < 0.5 ? "left" : "right");
-        }}
-      >
-        {/* ── Left page ──────────────────────────────────────────────────── */}
-        <div
-          style={{
-            flex: 1,
-            position: "relative",
-            overflow: "hidden",
-            borderRadius: "3px 0 0 3px",
-            boxShadow: "inset -8px 0 20px rgba(0,0,0,0.35)",
-          }}
-        >
-          {/* Arriving page shows underneath when doing backward flip */}
+        }}>
+
+        {/* Left page */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "3px 0 0 3px",
+          boxShadow: "inset -8px 0 20px rgba(0,0,0,0.35)" }}>
           {isDraggingLeft && (
             <div style={{ position: "absolute", inset: 0 }}>
               <PageImg page={prevLeft} />
             </div>
           )}
-          <PageImg page={isDragging && !isDraggingLeft ? (isDraggingRight ? leftPage : prevLeft) : leftPage} />
-
-          {/* Binding inner shadow */}
+          <PageImg page={isDragging && !isDraggingLeft ? leftPage : leftPage} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 90%, rgba(0,0,0,0.25) 100%)", pointerEvents: "none" }} />
-
-          {/* Paper grain */}
           <div style={{ position: "absolute", inset: 0, opacity: 0.06, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
-
-          {/* Corner curl hint — bottom-right corner of left page */}
           {hoverSide === "left" && canGoBackward && !isDragging && (
-            <div style={{
-              position: "absolute", bottom: 0, right: 0,
-              width: `${curl * 44 + 8}px`, height: `${curl * 44 + 8}px`,
+            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 44 + 8}px`, height: `${curl * 44 + 8}px`,
               background: `conic-gradient(from 225deg, transparent 75deg, rgba(200,190,170,${curl * 0.5}) 75deg)`,
-              pointerEvents: "none",
-              transition: "width 0.1s, height 0.1s",
-            }} />
+              pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
           )}
         </div>
 
-        {/* ── Spine ──────────────────────────────────────────────────────── */}
+        {/* Spine */}
         <div style={SPINE}>
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 40%, rgba(255,255,255,0.04) 50%, transparent 60%)" }} />
         </div>
 
-        {/* ── Right page ─────────────────────────────────────────────────── */}
-        <div
-          style={{
-            flex: 1,
-            position: "relative",
-            overflow: "hidden",
-            borderRadius: "0 3px 3px 0",
-            boxShadow: "inset 8px 0 20px rgba(0,0,0,0.35)",
-          }}
-        >
-          {/* Arriving page shows underneath when doing forward flip */}
+        {/* Right page */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "0 3px 3px 0",
+          boxShadow: "inset 8px 0 20px rgba(0,0,0,0.35)" }}>
           {isDraggingRight && (
             <div style={{ position: "absolute", inset: 0 }}>
               <PageImg page={nextRight} />
             </div>
           )}
-          <PageImg page={isDraggingLeft ? rightPage : rightPage} />
-
-          {/* Paper grain */}
+          <PageImg page={rightPage} />
           <div style={{ position: "absolute", inset: 0, opacity: 0.06, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
 
-          {/* Paywall overlay */}
+          {/* Paywall */}
           {isPaywalled && !isDragging && (
-            <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.82)", backdropFilter: "blur(4px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: "0 3px 3px 0" }}>
+            <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.82)", backdropFilter: "blur(4px)",
+              display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: "0 3px 3px 0" }}>
               <Lock size={28} style={{ color: "rgba(255,255,255,0.4)", marginBottom: 12 }} />
               <p style={{ color: "rgba(255,255,255,0.75)", fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Content Locked</p>
               <p style={{ color: "rgba(255,255,255,0.35)", fontSize: 12, marginBottom: 20, textAlign: "center", maxWidth: 130, lineHeight: 1.5 }}>Purchase to unlock all pages</p>
               <button
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => { e.stopPropagation(); onUnlock(); }}
-                style={{ background: brand, color: "#fff", border: "none", borderRadius: 12, padding: "10px 18px", fontWeight: 700, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, boxShadow: `0 6px 20px ${brand}50` }}
-              >
+                style={{ background: brand, color: "#fff", border: "none", borderRadius: 12, padding: "10px 18px",
+                  fontWeight: 700, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
+                  boxShadow: `0 6px 20px ${brand}50` }}>
                 <DollarSign size={14} /> MAD {price}
               </button>
             </div>
           )}
 
-          {/* Binding inner shadow */}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to left, transparent 90%, rgba(0,0,0,0.25) 100%)", pointerEvents: "none" }} />
-
-          {/* Corner curl hint — bottom-left corner of right page */}
           {hoverSide === "right" && canGoForward && !isDragging && !isPaywalled && (
-            <div style={{
-              position: "absolute", bottom: 0, left: 0,
-              width: `${curl * 44 + 8}px`, height: `${curl * 44 + 8}px`,
+            <div style={{ position: "absolute", bottom: 0, left: 0, width: `${curl * 44 + 8}px`, height: `${curl * 44 + 8}px`,
               background: `conic-gradient(from 315deg, transparent 75deg, rgba(200,190,170,${curl * 0.5}) 75deg)`,
-              pointerEvents: "none",
-              transition: "width 0.1s, height 0.1s",
-            }} />
+              pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
           )}
         </div>
 
-        {/* ── Live-drag flipping page (3D card) ─────────────────────────── */}
+        {/* Flipping page */}
         {isDragging && (
-          <div
-            ref={flipRef}
+          <div ref={flipRef}
             style={{
-              position: "absolute",
-              top: 0, bottom: 0,
-              // For forward flip: starts on right side of spine
+              position: "absolute", top: 0, bottom: 0,
               [isDraggingRight ? "left" : "right"]: "calc(50% + 10px)",
               width: "calc(50% - 10px)",
               transformOrigin: isDraggingRight ? "left center" : "right center",
               transform: `perspective(2400px) rotateY(${angle}deg)`,
-              transformStyle: "preserve-3d",
-              zIndex: 20,
-              willChange: "transform",
+              transformStyle: "preserve-3d", zIndex: 20, willChange: "transform",
               boxShadow: isDraggingRight ? flipShadow : flipShadow.replace("-14px", "14px"),
-            }}
-          >
-            {/* Front face */}
-            <div style={{
-              position: "absolute", inset: 0,
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-              overflow: "hidden",
-              borderRadius: isDraggingRight ? "0 3px 3px 0" : "3px 0 0 3px",
             }}>
+            <div style={{ position: "absolute", inset: 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+              overflow: "hidden", borderRadius: isDraggingRight ? "0 3px 3px 0" : "3px 0 0 3px" }}>
               <PageImg page={frontFacePage} />
-              {/* Paper grain on flipping page */}
               <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
-              {/* Highlight on the folding edge */}
-              <div style={{
-                position: "absolute", inset: 0,
-                background: isDraggingRight
-                  ? `linear-gradient(to left, rgba(255,255,255,${shadowPeak * 0.12}) 0%, transparent 30%)`
-                  : `linear-gradient(to right, rgba(255,255,255,${shadowPeak * 0.12}) 0%, transparent 30%)`,
-                pointerEvents: "none",
-              }} />
+              <div style={{ position: "absolute", inset: 0,
+                background: isDraggingRight ? `linear-gradient(to left, rgba(255,255,255,${shadowPeak * 0.12}) 0%, transparent 30%)` : `linear-gradient(to right, rgba(255,255,255,${shadowPeak * 0.12}) 0%, transparent 30%)`,
+                pointerEvents: "none" }} />
             </div>
-
-            {/* Back face */}
-            <div style={{
-              position: "absolute", inset: 0,
-              transform: isDraggingRight ? "rotateY(180deg)" : "rotateY(-180deg)",
-              backfaceVisibility: "hidden",
-              WebkitBackfaceVisibility: "hidden",
-              overflow: "hidden",
-              borderRadius: isDraggingRight ? "3px 0 0 3px" : "0 3px 3px 0",
-            }}>
+            <div style={{ position: "absolute", inset: 0, transform: isDraggingRight ? "rotateY(180deg)" : "rotateY(-180deg)",
+              backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", overflow: "hidden",
+              borderRadius: isDraggingRight ? "3px 0 0 3px" : "0 3px 3px 0" }}>
               <PageImg page={backFacePage} />
               <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
-              {/* Edge highlight on back */}
-              <div style={{
-                position: "absolute", inset: 0,
-                background: isDraggingRight
-                  ? `linear-gradient(to right, rgba(255,255,255,${shadowPeak * 0.1}) 0%, transparent 25%)`
-                  : `linear-gradient(to left, rgba(255,255,255,${shadowPeak * 0.1}) 0%, transparent 25%)`,
-                pointerEvents: "none",
-              }} />
             </div>
-
-            {/* Mid-fold darkness (page depth) */}
-            <div style={{
-              position: "absolute", inset: 0, pointerEvents: "none",
-              background: `radial-gradient(ellipse at ${isDraggingRight ? "0%" : "100%"} 50%, rgba(0,0,0,${shadowPeak * 0.45}) 0%, transparent 70%)`,
-            }} />
+            <div style={{ position: "absolute", inset: 0, pointerEvents: "none",
+              background: `radial-gradient(ellipse at ${isDraggingRight ? "0%" : "100%"} 50%, rgba(0,0,0,${shadowPeak * 0.45}) 0%, transparent 70%)` }} />
           </div>
         )}
       </div>
@@ -458,21 +465,22 @@ const RealBook = ({
 // ── Main Viewer ───────────────────────────────────────────────────────────────
 const SketchbookViewer = ({ backToPrefix = "" }) => {
   const { username, id } = useParams();
-  const navigate = useNavigate();
-  const authUser = useSelector((s) => s.auth?.user);
+  const navigate  = useNavigate();
+  const authUser  = useSelector((s) => s.auth?.user);
 
-  const [data, setData]             = useState(null);
-  const [loading, setLoading]       = useState(true);
-  const [spread, setSpread]         = useState(0);
-  const [panelTab, setPanelTab]     = useState("comments");
-  const [panelOpen, setPanelOpen]   = useState(true);
-  const [isLiked, setIsLiked]       = useState(false);
+  const [data, setData]           = useState(null);
+  const [loading, setLoading]     = useState(true);
+  const [spread, setSpread]       = useState(0);
+  const [panelTab, setPanelTab]   = useState("comments");
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [isLiked, setIsLiked]     = useState(false);
   const [likesCount, setLikesCount] = useState(0);
-  const [liking, setLiking]         = useState(false);
+  const [liking, setLiking]       = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     axiosInstance.get(`/profile/${username}/sketchbooks/${id}`)
-      .then((r) => { setData(r.data); setLikesCount(r.data.sketchbook?.likes_count ?? 0); })
+      .then((r) => { setData(r.data); setLikesCount(r.data.sketchbook?.likes_count ?? 0); setIsLiked(r.data.is_liked ?? false); })
       .catch(() => { toast.error("Not found."); navigate(-1); })
       .finally(() => setLoading(false));
   }, [username, id]);
@@ -480,15 +488,15 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const pages = data?.pages ?? [];
   const spreads = [];
   for (let i = 0; i < pages.length; i += 2) spreads.push([pages[i] ?? null, pages[i + 1] ?? null]);
-  const totalSpreads  = spreads.length;
-  const canGoForward  = spread < totalSpreads - 1 && !data?.is_paywalled;
-  const canGoBackward = spread > 0;
+  const totalSpreads   = spreads.length;
+  const canGoForward   = spread < totalSpreads - 1 && !data?.is_paywalled;
+  const canGoBackward  = spread > 0;
 
   useEffect(() => {
     const h = (e) => {
       if (e.key === "ArrowRight" && canGoForward)  setSpread((s) => s + 1);
       if (e.key === "ArrowLeft"  && canGoBackward) setSpread((s) => s - 1);
-      if (e.key === "Escape")                       navigate(-1);
+      if (e.key === "Escape")                      navigate(-1);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
@@ -519,27 +527,21 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const [leftPage, rightPage] = spreads[spread] ?? [null, null];
   const [prevLeft, prevRight] = spread > 0               ? (spreads[spread - 1] ?? [null, null]) : [null, null];
   const [nextLeft, nextRight] = spread < totalSpreads - 1 ? (spreads[spread + 1] ?? [null, null]) : [null, null];
-  const spreadIsPaywalled     = is_paywalled && spread === totalSpreads - 1;
+  const spreadIsPaywalled = is_paywalled && spread === totalSpreads - 1;
+  const shareUrl = `${window.location.origin}/profile/${username}/sketchbook/${id}/read`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex"
-      style={{ fontFamily: "Poppins, sans-serif", backgroundColor: "#0D0D0D" }}
-    >
+    <div className="fixed inset-0 z-50 flex" style={{ fontFamily: "Poppins, sans-serif", backgroundColor: "#0D0D0D" }}>
       {/* Book area */}
       <div className="flex-1 flex flex-col min-w-0 relative">
         {/* Top bar */}
-        <div
-          className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 pointer-events-none"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.75), transparent)" }}
-        >
+        <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 pointer-events-none"
+          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.75), transparent)" }}>
           <div className="flex items-center gap-3 pointer-events-auto">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-white/15 flex-shrink-0">
               {artist.avatar_url
                 ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>
-                    {artist.display_name?.[0]?.toUpperCase()}
-                  </div>
+                : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
               }
             </div>
             <div>
@@ -556,17 +558,23 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
               <MessageCircle size={13} />
               <span className="hidden sm:inline">{panelOpen ? "Hide" : "Comments"}</span>
             </button>
-            <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full flex items-center justify-center bg-white/9 hover:bg-white/18 transition-all">
+            {/* Share button */}
+            <button
+              onClick={() => setShareOpen(true)}
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 transition-all"
+              style={{ backgroundColor: "rgba(255,255,255,0.09)" }}
+              title="Share flipbook"
+            >
+              <Share2 size={15} className="text-white" />
+            </button>
+            <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 transition-all" style={{ backgroundColor: "rgba(255,255,255,0.09)" }}>
               <X size={16} className="text-white" />
             </button>
           </div>
         </div>
 
         {/* Book */}
-        <div
-          className="flex-1 flex items-center justify-center"
-          style={{ padding: "60px 40px 60px", maxWidth: "100%", overflow: "hidden" }}
-        >
+        <div className="flex-1 flex items-center justify-center" style={{ padding: "60px 40px 60px", maxWidth: "100%", overflow: "hidden" }}>
           <div style={{ width: "100%", maxWidth: "min(88vw, 920px)", aspectRatio: "2/1.3", position: "relative" }}>
             <RealBook
               leftPage={leftPage} rightPage={rightPage}
@@ -594,10 +602,8 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
 
       {/* Social panel */}
       {panelOpen && (
-        <div
-          className="flex flex-col flex-shrink-0 border-l border-white/10"
-          style={{ width: "min(100vw, 320px)", backgroundColor: "#111" }}
-        >
+        <div className="flex flex-col flex-shrink-0 border-l border-white/10"
+          style={{ width: "min(100vw, 320px)", backgroundColor: "#111" }}>
           <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between flex-shrink-0">
             <div className="flex gap-1 bg-white/5 rounded-lg p-0.5">
               {["comments", "info"].map((tab) => (
@@ -617,7 +623,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           </div>
 
           {panelTab === "comments"
-            ? <CommentPanel username={username} id={id} artist={artist} brand={brand} allowComments={sketchbook.allowComments !== false} authUser={authUser} />
+            ? <CommentPanel username={username} id={id} artist={artist} brand={brand} allowComments={sketchbook.allow_comments !== false} authUser={authUser} />
             : (
               <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
                 <div>
@@ -654,9 +660,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
                   <div className="w-9 h-9 rounded-full overflow-hidden border border-white/17 flex-shrink-0">
                     {artist.avatar_url
                       ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>
-                          {artist.display_name?.[0]?.toUpperCase()}
-                        </div>
+                      : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
                     }
                   </div>
                   <div>
@@ -664,10 +668,23 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
                     <p className="text-white font-bold text-[13px]">{artist.display_name}</p>
                   </div>
                 </div>
+                {/* Share in info tab too */}
+                <button
+                  onClick={() => setShareOpen(true)}
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-white/10 text-white/50 text-[13px] font-semibold hover:text-white hover:border-white/25 transition-all"
+                >
+                  <Share2 size={14} />
+                  Share this flipbook
+                </button>
               </div>
             )
           }
         </div>
+      )}
+
+      {/* Share Modal */}
+      {shareOpen && (
+        <ShareModal url={shareUrl} title={sketchbook.title} onClose={() => setShareOpen(false)} />
       )}
     </div>
   );

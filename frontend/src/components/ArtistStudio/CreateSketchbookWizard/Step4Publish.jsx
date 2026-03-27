@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, DollarSign, MessageCircle, BookOpen, Eye } from "lucide-react";
+import { X, DollarSign, MessageCircle, BookOpen, Eye, Upload, Check } from "lucide-react";
 import FlipbookPreview from "./FlipbookPreview";
 
 const CATEGORIES = [
@@ -8,9 +8,17 @@ const CATEGORIES = [
   { value: "completed",    label: "Completed",    emoji: "✅" },
 ];
 
-// ── Tag Input ─────────────────────────────────────────────────────────────────
+const ALL_TAG_SUGGESTIONS = [
+  "Pencil", "Watercolor", "Ink", "Charcoal", "Digital", "Mixed Media",
+  "Sketch", "Line Art", "Portrait", "Landscape", "Figure Drawing",
+  "Gouache", "Acrylic", "Oil", "Pen & Ink", "Urban Sketching",
+  "Architecture", "Botanical", "Abstract", "Character Design",
+];
+
+// ── Tag Input ──────────────────────────────────────────────────────────────────
 const TagInput = ({ tags, onChange, brand }) => {
   const [input, setInput] = useState("");
+  const [focused, setFocused] = useState(false);
 
   const addTag = (val) => {
     const tag = val.trim();
@@ -20,12 +28,16 @@ const TagInput = ({ tags, onChange, brand }) => {
 
   const removeTag = (tag) => onChange(tags.filter((t) => t !== tag));
 
-  const SUGGESTIONS = ["Pencil", "Watercolor", "Ink", "Urban sketching", "Portrait", "Landscape", "Figure drawing", "Charcoal"];
+  const suggestions = ALL_TAG_SUGGESTIONS.filter(
+    (s) => !tags.includes(s) && s.toLowerCase().includes(input.toLowerCase())
+  );
 
   return (
     <div className="flex flex-col gap-2">
+      {/* Tag chips + input */}
       <div
-        className="flex flex-wrap gap-2 border-2 border-[#E2E8F0] rounded-2xl px-3 py-2.5 focus-within:border-[var(--brand,#6366F1)] transition-all min-h-[52px] items-center bg-white"
+        className="flex flex-wrap gap-2 border-2 rounded-2xl px-3 py-2.5 min-h-[52px] items-center bg-white transition-all"
+        style={{ borderColor: focused ? brand : "#E2E8F0" }}
       >
         {tags.map((tag) => (
           <span
@@ -34,7 +46,7 @@ const TagInput = ({ tags, onChange, brand }) => {
             style={{ backgroundColor: brand }}
           >
             {tag}
-            <button type="button" onClick={() => removeTag(tag)}>
+            <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-70 transition-opacity">
               <X size={10} strokeWidth={3} />
             </button>
           </span>
@@ -47,30 +59,37 @@ const TagInput = ({ tags, onChange, brand }) => {
               if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag(input); }
               if (e.key === "Backspace" && !input && tags.length) removeTag(tags[tags.length - 1]);
             }}
-            placeholder={tags.length === 0 ? "e.g. Watercolor, Urban sketching..." : ""}
+            onFocus={() => setFocused(true)}
+            onBlur={() => { setTimeout(() => setFocused(false), 150); }}
+            placeholder={tags.length === 0 ? "e.g. Watercolor, Urban sketching…" : ""}
             className="outline-none text-[13px] text-[#0F172A] placeholder:text-[#9DAABB] bg-transparent flex-1 min-w-[120px]"
           />
         )}
       </div>
-      {/* Quick-add suggestions */}
+
+      {/* Suggestions */}
       <div className="flex flex-wrap gap-1.5">
-        {SUGGESTIONS.filter((s) => !tags.includes(s)).slice(0, 6).map((s) => (
-          <button
-            key={s}
-            type="button"
-            onClick={() => addTag(s)}
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gray-200 text-[#8895A6] hover:border-gray-300 hover:text-[#0F172A] transition-all bg-white"
-          >
-            + {s}
-          </button>
-        ))}
+        {(focused && input ? suggestions : ALL_TAG_SUGGESTIONS.filter((s) => !tags.includes(s)))
+          .slice(0, 8)
+          .map((s) => (
+            <button
+              key={s}
+              type="button"
+              onMouseDown={(e) => { e.preventDefault(); addTag(s); }}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-gray-200 text-[#8895A6] hover:border-gray-300 hover:text-[#0F172A] transition-all bg-white"
+            >
+              + {s}
+            </button>
+          ))}
       </div>
-      <p className="text-[10px] text-[#9DAABB] ml-1">Press Enter or comma to add · max 10 tags</p>
+      <p className="text-[10px] text-[#9DAABB] ml-1">
+        Press Enter or comma to add · max 10 tags
+      </p>
     </div>
   );
 };
 
-// ── Toggle ────────────────────────────────────────────────────────────────────
+// ── Toggle ─────────────────────────────────────────────────────────────────────
 const Toggle = ({ checked, onChange, brand }) => (
   <button
     type="button"
@@ -82,17 +101,87 @@ const Toggle = ({ checked, onChange, brand }) => (
   </button>
 );
 
-// ── Main ──────────────────────────────────────────────────────────────────────
+// ── Cover Picker ───────────────────────────────────────────────────────────────
+const CoverPicker = ({ pages, coverFile, onChange, brand }) => {
+  const fileRef = React.useRef(null);
+
+  return (
+    <div>
+      <label className="block text-[13px] font-bold text-[#0F172A] mb-2">
+        Cover Image <span className="text-[#9DAABB] font-normal">(optional — defaults to starred page)</span>
+      </label>
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {/* Upload custom */}
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="flex-shrink-0 w-16 h-20 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 hover:border-gray-400 transition-colors"
+          style={coverFile === "custom" ? { borderColor: brand, backgroundColor: `${brand}08` } : {}}
+        >
+          <Upload size={14} className="text-[#8895A6]" />
+          <span className="text-[9px] font-bold text-[#8895A6] text-center leading-tight">
+            Custom<br/>Upload
+          </span>
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => e.target.files?.[0] && onChange({ type: "custom", file: e.target.files[0] })}
+        />
+
+        {/* Page thumbnails */}
+        {pages.filter((p) => !p.isPDF).map((page, i) => (
+          <button
+            key={page.id}
+            type="button"
+            onClick={() => onChange({ type: "page", page })}
+            className="flex-shrink-0 w-16 h-20 rounded-xl overflow-hidden relative border-2 transition-all"
+            style={{ borderColor: page.isCover ? brand : "transparent" }}
+          >
+            <img src={page.preview} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
+            {page.isCover && (
+              <div
+                className="absolute inset-0 flex items-end justify-center pb-1"
+                style={{ background: `linear-gradient(transparent 50%, ${brand}90)` }}
+              >
+                <Check size={10} className="text-white" />
+              </div>
+            )}
+            <span className="absolute top-0.5 right-1 text-[8px] font-bold text-white drop-shadow">{i + 1}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ── Main ───────────────────────────────────────────────────────────────────────
 const Step4Publish = ({ data, setData, brand }) => {
   const [showPreview, setShowPreview] = useState(false);
   const set = (key, val) => setData((p) => ({ ...p, [key]: val }));
 
-  const inputClass = "w-full border-2 border-[#E2E8F0] rounded-2xl px-4 py-3 text-[14px] outline-none transition-all text-[#0F172A] placeholder:text-[#9DAABB] focus:border-[var(--brand,#6366F1)] bg-white";
+  const inputClass =
+    "w-full border-2 border-[#E2E8F0] rounded-2xl px-4 py-3 text-[14px] outline-none transition-all text-[#0F172A] placeholder:text-[#9DAABB] focus:border-[var(--brand)] bg-white";
+
+  const handleCoverChange = ({ type, page, file }) => {
+    if (type === "page") {
+      // Mark this page as cover, unmark others
+      const updatedPages = data.pages.map((p) => ({
+        ...p,
+        isCover: p.id === page.id,
+      }));
+      setData((p) => ({ ...p, pages: updatedPages }));
+    } else if (type === "custom" && file) {
+      set("customCoverFile", file);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-7 py-4 animate-fadeIn">
 
-      {/* ── Flipbook Preview button ─────────────────────────────────────────── */}
+      {/* ── Flipbook Preview ─────────────────────────────────────────────────── */}
       {data.pages.length > 0 && (
         <div
           className="flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all"
@@ -109,13 +198,22 @@ const Step4Publish = ({ data, setData, brand }) => {
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-[12px] font-bold text-[#0F172A]">
-            <Eye size={13} />
-            Preview
+            <Eye size={13} /> Preview
           </div>
         </div>
       )}
 
-      {/* ── Description ─────────────────────────────────────────────────────── */}
+      {/* ── Cover Picker ─────────────────────────────────────────────────────── */}
+      {data.pages.filter((p) => !p.isPDF).length > 0 && (
+        <CoverPicker
+          pages={data.pages}
+          coverFile={data.customCoverFile}
+          onChange={handleCoverChange}
+          brand={brand}
+        />
+      )}
+
+      {/* ── Description ──────────────────────────────────────────────────────── */}
       <div>
         <label className="block text-[13px] font-bold text-[#0F172A] mb-2">
           Description <span className="text-[#9DAABB] font-normal">(optional)</span>
@@ -133,7 +231,7 @@ const Step4Publish = ({ data, setData, brand }) => {
         </p>
       </div>
 
-      {/* ── Category ────────────────────────────────────────────────────────── */}
+      {/* ── Category ─────────────────────────────────────────────────────────── */}
       <div>
         <label className="block text-[13px] font-bold text-[#0F172A] mb-3">
           Category <span className="text-[#9DAABB] font-normal">(optional)</span>
@@ -161,10 +259,10 @@ const Step4Publish = ({ data, setData, brand }) => {
         </div>
       </div>
 
-      {/* ── Tags ────────────────────────────────────────────────────────────── */}
+      {/* ── Tags ─────────────────────────────────────────────────────────────── */}
       <div>
         <label className="block text-[13px] font-bold text-[#0F172A] mb-2">
-          Tags <span className="text-[#9DAABB] font-normal">(optional)</span>
+          Technique Tags <span className="text-[#9DAABB] font-normal">(optional)</span>
         </label>
         <TagInput
           tags={data.technique_tags}
@@ -173,7 +271,7 @@ const Step4Publish = ({ data, setData, brand }) => {
         />
       </div>
 
-      {/* ── Selling ─────────────────────────────────────────────────────────── */}
+      {/* ── Selling ──────────────────────────────────────────────────────────── */}
       <div className="bg-white border-2 border-[#E2E8F0] rounded-2xl overflow-hidden">
         <div className="flex items-center justify-between p-5 border-b border-gray-100">
           <div className="flex items-center gap-3">
@@ -187,13 +285,10 @@ const Step4Publish = ({ data, setData, brand }) => {
           </div>
           <Toggle checked={data.is_for_sale} onChange={(v) => set("is_for_sale", v)} brand={brand} />
         </div>
-
         {data.is_for_sale && (
           <div className="p-5">
-            <label className="block text-[12px] font-bold text-[#0F172A] mb-2">
-              Price (MAD)
-            </label>
-            <div className="relative">
+            <label className="block text-[12px] font-bold text-[#0F172A] mb-2">Price (MAD)</label>
+            <div className="relative max-w-[200px]">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8895A6] font-bold text-[14px]">MAD</span>
               <input
                 type="number"
@@ -212,7 +307,7 @@ const Step4Publish = ({ data, setData, brand }) => {
         )}
       </div>
 
-      {/* ── Comments toggle ──────────────────────────────────────────────────── */}
+      {/* ── Comments toggle ───────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between p-5 bg-white border-2 border-[#E2E8F0] rounded-2xl">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
@@ -220,13 +315,13 @@ const Step4Publish = ({ data, setData, brand }) => {
           </div>
           <div>
             <p className="font-bold text-[14px] text-[#0F172A]">Allow comments</p>
-            <p className="text-[12px] text-[#8895A6]">Let viewers leave feedback</p>
+            <p className="text-[12px] text-[#8895A6]">Let viewers leave feedback on your work</p>
           </div>
         </div>
-        <Toggle checked={data.allowComments} onChange={(v) => set("allowComments", v)} brand={brand} />
+        <Toggle checked={data.allow_comments ?? true} onChange={(v) => set("allow_comments", v)} brand={brand} />
       </div>
 
-      {/* ── Summary card ────────────────────────────────────────────────────── */}
+      {/* ── Summary card ─────────────────────────────────────────────────────── */}
       <div className="p-5 rounded-2xl border border-dashed border-gray-200 bg-gray-50">
         <p className="text-[12px] font-bold text-[#8895A6] uppercase tracking-widest mb-3">Summary</p>
         <div className="grid grid-cols-2 gap-2 text-[13px]">
@@ -240,10 +335,12 @@ const Step4Publish = ({ data, setData, brand }) => {
           <span className="font-semibold text-[#0F172A]">
             {data.is_for_sale ? `MAD ${data.price || "—"}` : "Free"}
           </span>
+          <span className="text-[#8895A6]">Comments</span>
+          <span className="font-semibold text-[#0F172A]">{data.allow_comments !== false ? "Enabled" : "Disabled"}</span>
         </div>
       </div>
 
-      {/* ── Flipbook Preview Modal ───────────────────────────────────────────── */}
+      {/* ── Flipbook Preview Modal ──────────────────────────────────────────── */}
       {showPreview && (
         <FlipbookPreview
           pages={data.pages}

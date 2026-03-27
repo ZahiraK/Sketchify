@@ -26,8 +26,9 @@ class UpdateSketchbookRequest extends FormRequest
             'technique_tags.*' => 'string|max:50',
             'visibility'   => 'nullable|in:public,private,unlisted',
             'is_for_sale'  => 'nullable|boolean',
-            'price'        => 'nullable|numeric|min:0',
-            'license_type' => 'nullable|in:personal,commercial',
+            'price'          => 'nullable|numeric|min:0',
+            'license_type'   => 'nullable|in:personal,commercial',
+            'allow_comments' => 'nullable|boolean',
         ];
     }
 }

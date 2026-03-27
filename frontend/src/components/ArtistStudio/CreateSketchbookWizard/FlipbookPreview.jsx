@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { X, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, BookOpen, Share2 } from "lucide-react";
+import toast from "react-hot-toast";
 
 // ── Aspect ratio per format ───────────────────────────────────────────────────
 const FORMAT_RATIO = {
@@ -278,15 +279,28 @@ const FlipbookPreview = ({ pages, format = "A4", brand = "#6366F1", onClose }) =
             </p>
           </div>
         </div>
-        <button
-          onClick={onClose}
-          className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
-          style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
-        >
-          <X size={16} className="text-white" />
-        </button>
+        <div className="flex items-center gap-2">
+          {/* Share — only meaningful after publish */}
+          <button
+            onClick={() => toast("📎 Share link will be available after publishing.", { icon: "🔗", duration: 3000 })}
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
+            style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
+            title="Share flipbook"
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
+          >
+            <Share2 size={15} className="text-white" />
+          </button>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
+            style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
+          >
+            <X size={16} className="text-white" />
+          </button>
+        </div>
       </div>
 
       {/* ── Book ─────────────────────────────────────────────────────────────── */}

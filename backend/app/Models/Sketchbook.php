@@ -27,16 +27,18 @@ class Sketchbook extends Model
         'visibility',
         'views_count',
         'likes_count',
+        'allow_comments',    // whether viewers can post comments
     ];
 
     protected $casts = [
-        'technique_tags' => 'array',
-        'is_for_sale'    => 'boolean',
-        'is_archived'    => 'boolean',
-        'price'          => 'decimal:2',
-        'views_count'    => 'integer',
-        'likes_count'    => 'integer',
-        'last_opened_at' => 'datetime',
+        'technique_tags'  => 'array',
+        'is_for_sale'     => 'boolean',
+        'is_archived'     => 'boolean',
+        'allow_comments'  => 'boolean',
+        'price'           => 'decimal:2',
+        'views_count'     => 'integer',
+        'likes_count'     => 'integer',
+        'last_opened_at'  => 'datetime',
     ];
 
     // ── Relationships ─────────────────────────────────────────────────────────

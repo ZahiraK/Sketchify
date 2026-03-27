@@ -82,7 +82,7 @@ class SketchbookController extends Controller
                 "sketchbooks/{$user->id}/covers",
                 $this->disk
             );
-            $coverImageUrl = Storage::disk($this->disk)->url($path);
+            $coverImageUrl = Storage::url($path);
         }
 
         $sketchbook = Sketchbook::create([
@@ -100,6 +100,7 @@ class SketchbookController extends Controller
             'is_for_sale'     => $request->boolean('is_for_sale', false),
             'price'           => $request->price,
             'license_type'    => $request->license_type ?? 'personal',
+            'allow_comments'  => $request->boolean('allow_comments', true),
         ]);
 
         return response()->json([
@@ -151,17 +152,14 @@ class SketchbookController extends Controller
             'title', 'description', 'category', 'cover_color',
             'paper_brand', 'paper_format', 'paper_type',
             'technique_tags', 'visibility', 'is_for_sale', 'price', 'license_type',
+            'allow_comments',
         ]);
 
         // Replace cover image if a new one is uploaded
         if ($request->hasFile('cover_image')) {
             // Delete old cover from local storage
             if ($sketchbook->cover_image_url) {
-                $oldPath = str_replace(
-                    Storage::disk($this->disk)->url(''),
-                    '',
-                    $sketchbook->cover_image_url
-                );
+                $oldPath = str_replace(Storage::url(''), '', $sketchbook->cover_image_url);
                 Storage::disk($this->disk)->delete($oldPath);
             }
 
@@ -169,7 +167,12 @@ class SketchbookController extends Controller
                 "sketchbooks/{$request->user()->id}/covers",
                 $this->disk
             );
-            $data['cover_image_url'] = Storage::disk($this->disk)->url($path);
+            $data['cover_image_url'] = Storage::url($path);
+        }
+
+        // Allow direct URL override from an existing page thumbnail
+        if ($request->filled('cover_image_url_override')) {
+            $data['cover_image_url'] = $request->cover_image_url_override;
         }
 
         $sketchbook->update($data);
@@ -196,7 +199,7 @@ class SketchbookController extends Controller
             foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
                 if ($page->$field) {
                     $filePath = str_replace(
-                        Storage::disk($this->disk)->url(''),
+                        Storage::url(''),
                         '',
                         $page->$field
                     );
@@ -272,12 +275,14 @@ class SketchbookController extends Controller
             ],
             'page_count'     => $sketchbook->pages_count ?? 0,
             'visibility'     => $sketchbook->visibility,
-            'is_for_sale'    => $sketchbook->is_for_sale,
+            'is_for_sale'    => (bool) $sketchbook->is_for_sale,
             'price'          => $sketchbook->price,
-            'is_archived'    => $sketchbook->is_archived,
+            'is_archived'    => (bool) $sketchbook->is_archived,
+            'allow_comments' => $sketchbook->allow_comments !== false, // default true
             'technique_tags' => $sketchbook->technique_tags ?? [],
-            'last_opened_at' => $sketchbook->last_opened_at?->diffForHumans(), // "2 days ago"
-            'updated_at'     => $sketchbook->updated_at->diffForHumans(),      // "3 days ago"
+            'paper_format'   => $sketchbook->paper_format,
+            'last_opened_at' => $sketchbook->last_opened_at?->diffForHumans(),
+            'updated_at'     => $sketchbook->updated_at->diffForHumans(),
             'created_at'     => $sketchbook->created_at->toDateString(),
         ];
     }
