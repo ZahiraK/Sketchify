@@ -7,6 +7,7 @@ import SketchbookCard from "../../components/ArtistStudio/SketchbookCard";
 import SketchbookCardSkeleton from "../../components/ArtistStudio/SketchbookCardSkeleton";
 import CustomDropdown from "../../components/ArtistStudio/Customdropdown";
 import EmptyCollection from "../../components/ArtistStudio/EmptyCollection";
+import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
 
 const TABS = [
   { label: "All",          value: ""             },
@@ -32,6 +33,7 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
   const [view, setView]               = useState("grid");
   const [pagination, setPagination]   = useState({ current_page: 1, last_page: 1, total: 0 });
   const [page, setPage]               = useState(1);
+  const [editingSketchbook, setEditingSketchbook] = useState(null);
 
   const fetchSketchbooks = useCallback(async () => {
     setLoading(true);
@@ -181,8 +183,16 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
 
       <div className="border-t border-gray-200 mb-5 md:mb-8" />
 
-      {/* ── Cards grid ─────────────────────────────────────────────────────── */}
-      {/* Mobile: 2 cols, sm: 3 cols, lg: 5 cols */}
+      {/* ── Empty state — full-page, replaces the grid ─────────────────────── */}
+      {!loading && sketchbooks.length === 0 && (
+        <EmptyCollection
+          onAdd={() => navigate("/artist/sketchbooks/create")}
+          brand={brand}
+        />
+      )}
+
+      {/* ── Cards grid — only shown when there are sketchbooks ─────────────── */}
+      {(loading || sketchbooks.length > 0) && (
       <div className={
         view === "grid"
           ? "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-6"
@@ -227,19 +237,12 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
             brand={brand}
             onArchive={handleArchive}
             onDelete={handleDelete}
-            onEdit={() => toast("Edit coming soon")}
+            onEdit={() => setEditingSketchbook(sketchbook)}
             onClick={() => navigate(`/artist/sketchbooks/${sketchbook.id}`)}
           />
         ))}
-
-        {/* Empty state */}
-        {!loading && sketchbooks.length === 0 && (
-          <EmptyCollection
-            onAdd={() => navigate("/artist/sketchbooks/create")}
-            brand={brand}
-          />
-        )}
       </div>
+      )}
 
       {/* ── Pagination ─────────────────────────────────────────────────────── */}
       {pagination.last_page > 1 && (
@@ -318,6 +321,19 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
       >
         <Plus size={24} className="text-white" strokeWidth={2.5} />
       </button>
+
+      {/* ── Modals ─────────────────────────────────────────────────────────── */}
+      {editingSketchbook && (
+        <EditSketchbookModal 
+          sketchbook={editingSketchbook} 
+          brand={brand}
+          onClose={() => setEditingSketchbook(null)}
+          onSuccess={(updated) => {
+             setSketchbooks(prev => prev.map(s => s.id === updated.id ? updated : s));
+             setEditingSketchbook(null);
+          }}
+        />
+      )}
     </main>
   );
 };

@@ -137,6 +137,85 @@ class ProfileController extends Controller
     }
 
     /**
+     * GET /api/profile/:username/sketchbooks/:id
+     * Public — returns full sketchbook details + pages.
+     * Enforces the Paywall preview limit (first 3 pages max).
+     */
+    public function sketchbookShow(Request $request, string $username, int $id)
+    {
+        $artist = User::where('username', $username)->firstOrFail();
+
+        $sketchbook = Sketchbook::where('user_id', $artist->id)
+            ->where('visibility', 'public')
+            ->where('is_archived', false)
+            ->withCount('pages')
+            ->findOrFail($id);
+
+        $sketchbook->increment('views_count');
+
+        // Fetch all processing or completed pages
+        $allPages = $sketchbook->pages()
+            ->where('is_visible', true)
+            ->orderBy('order_index')
+            ->get();
+
+        // ── Monetization / Paywall Guard ──────────────────────────────────────
+        $isUnlocked = false; 
+        $viewer = auth('sanctum')->user();
+        if ($viewer && $viewer->id === $artist->id) {
+            $isUnlocked = true; // The owner always has full access
+        } else {
+            // Mock transaction unlock logic: if user bought it, $isUnlocked = true
+            // Here we just limit it to 3 pages if it's for sale and not unlocked
+            $isUnlocked = false;
+        }
+
+        $pagesLimited = $sketchbook->is_for_sale && !$isUnlocked;
+
+        // If paywalled, restrict to 3 pages
+        $displayedPages = $pagesLimited ? $allPages->take(3) : $allPages;
+
+        $formattedPages = $displayedPages->map(fn($page) => [
+            'id'          => $page->id,
+            'order_index' => $page->order_index,
+            'is_starred'  => $page->is_starred,
+            'thumbnail'   => $page->image_url_thumbnail,
+            'display'     => $page->display_image,
+            'ai_status'   => $page->ai_status,
+        ]);
+
+        return response()->json([
+            'sketchbook' => [
+                'id'             => $sketchbook->id,
+                'title'          => $sketchbook->title,
+                'description'    => $sketchbook->description,
+                'cover'          => [
+                    'image' => $sketchbook->cover_image_url,
+                    'color' => $sketchbook->cover_color ?? '#3B82F6',
+                ],
+                'page_count'     => $sketchbook->pages_count,
+                'views_count'    => $sketchbook->views_count,
+                'likes_count'    => $sketchbook->likes_count,
+                'price'          => $sketchbook->price,
+                'is_for_sale'    => $sketchbook->is_for_sale,
+                'category'       => $sketchbook->category,
+                'technique_tags' => $sketchbook->technique_tags ?? [],
+                'allowComments'  => $sketchbook->allowComments ?? true,
+                'updated_at'     => $sketchbook->updated_at->diffForHumans(),
+            ],
+            'pages'        => $formattedPages,
+            'is_paywalled' => $pagesLimited,
+            'artist'       => [
+                'id'           => $artist->id,
+                'username'     => $artist->username,
+                'display_name' => $artist->display_name,
+                'avatar_url'   => $artist->avatar_url,
+                'brand_color'  => $artist->brand_color ?? '#6366F1',
+            ],
+        ]);
+    }
+
+    /**
      * GET /api/profile/:username/reviews?page=1
      * Public — returns paginated reviews for this artist's sketchbooks.
      */
@@ -238,8 +317,51 @@ class ProfileController extends Controller
         ]);
     }
 
+    // ── Like Toggle ───────────────────────────────────────────────────────────
+    /**
+     * POST /api/profile/:username/sketchbooks/:id/like
+     * Protected — toggles a like on a public sketchbook.
+     */
+    public function likeToggle(Request $request, string $username, int $id)
+    {
+        $artist     = User::where('username', $username)->firstOrFail();
+        $sketchbook = Sketchbook::where('user_id', $artist->id)
+            ->where('visibility', 'public')
+            ->findOrFail($id);
+
+        $viewer = $request->user();
+
+        $existing = DB::table('likes')
+            ->where('user_id', $viewer->id)
+            ->where('sketchbook_id', $sketchbook->id)
+            ->first();
+
+        if ($existing) {
+            DB::table('likes')
+                ->where('user_id', $viewer->id)
+                ->where('sketchbook_id', $sketchbook->id)
+                ->delete();
+            $sketchbook->decrement('likes_count');
+            $isLiked = false;
+        } else {
+            DB::table('likes')->insert([
+                'user_id'      => $viewer->id,
+                'sketchbook_id'=> $sketchbook->id,
+                'created_at'   => now(),
+            ]);
+            $sketchbook->increment('likes_count');
+            $isLiked = true;
+        }
+
+        return response()->json([
+            'is_liked'    => $isLiked,
+            'likes_count' => $sketchbook->fresh()->likes_count,
+        ]);
+    }
+
     // ── Helper ────────────────────────────────────────────────────────────────
     private function formatCount(int $count): string
+
     {
         if ($count >= 1_000_000) return round($count / 1_000_000, 1) . 'M';
         if ($count >= 1_000)     return round($count / 1_000, 1) . 'k';

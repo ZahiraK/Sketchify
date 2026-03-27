@@ -1,12 +1,9 @@
 import React from "react";
-import Header from "../../components/Header";
-import Footer from "../../components/Footer";
 
 export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
-        <Header />
         <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-12">
           {/* Hero */}
           <section className="relative overflow-hidden rounded-xl bg-[#6567f1] mb-12 min-h-[320px] flex items-end p-8">
@@ -164,8 +161,8 @@ export default function PrivacyPolicy() {
                   If you have questions about this Privacy Policy or your privacy rights, please contact us at:
                 </p>
                 <div className="bg-gradient-to-r from-[#6567f1]/5 to-[#6567f1]/10 rounded-lg p-4 border border-[#6567f1]/20">
-                  <a href="mailto:sketchify.plateforme@gmail.com" className="text-[#6567f1] hover:text-[#6567f1]/80 font-medium">
-                    sketchify.plateforme@gmail.com
+                  <a href="mailto:sketchify.plateform@gmail.com" className="text-[#6567f1] hover:text-[#6567f1]/80 font-medium">
+                    sketchify.plateform@gmail.com
                   </a>
                 </div>
               </div>
@@ -185,7 +182,6 @@ export default function PrivacyPolicy() {
             </section>
           </div>
         </main>
-        <Footer />
       </div>
     </div>
   );

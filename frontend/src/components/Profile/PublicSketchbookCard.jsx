@@ -19,9 +19,8 @@ const PublicSketchbookCard = ({
   return (
     <div
       onClick={() => {
-        // Build absolute path — baseViewerPath is "/artist", "/user", or ""
         const base = baseViewerPath || "";
-        navigate(`${base}/profile/${username}/sketchbook/${sketchbook.id}`);
+        navigate(`${base}/profile/${username}/sketchbook/${sketchbook.id}/read`);
       }}
       className="flex flex-col cursor-pointer group"
     >

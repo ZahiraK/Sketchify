@@ -24,10 +24,18 @@ const SketchbookCard = ({ sketchbook, brand = "#6366F1", onArchive, onDelete, on
           />
         ) : (
           <div
-            className="w-full h-full"
+            className="w-full h-full flex items-end p-3"
             style={{ backgroundColor: sketchbook.cover?.color ?? "#3B82F6" }}
-          />
+          >
+            <span
+              className="text-white/30 font-black leading-none select-none"
+              style={{ fontSize: "clamp(2.5rem, 8vw, 4.5rem)" }}
+            >
+              {sketchbook.title?.[0]?.toUpperCase() ?? "S"}
+            </span>
+          </div>
         )}
+
 
         {/* Hover overlay */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-200" />

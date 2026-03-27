@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
-import HelpModal from "../../components/HelpModal";
+import HelpModal from "../../components/ArtistOnboarding/HelpModal";
 import Step1Profile from "./Step1Profile";
 import Step2Studio from "./Step2Studio";
 import Step3Socials from "./Step3Socials";
@@ -184,13 +184,16 @@ const ArtistOnboarding = () => {
           2026 Sketchify. All rights reserved.
         </p>
         <div className="flex gap-6 text-[11px] text-[#8895A6] font-medium">
-          <button className="hover:text-[#6366F1] transition-colors">
+          <button className="hover:text-[#6366F1] transition-colors"
+            onClick={() => navigate("/terms")}          >
             Terms Service
           </button>
-          <button className="hover:text-[#6366F1] transition-colors">
+          <button className="hover:text-[#6366F1] transition-colors"
+            onClick={() => navigate("/privacy")}          >
             Privacy policy
           </button>
-          <button className="hover:text-[#6366F1] transition-colors">
+          <button className="hover:text-[#6366F1] transition-colors"
+            onClick={() => navigate("/help")}          >
             Support
           </button>
         </div>

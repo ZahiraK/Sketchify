@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\SalesController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\SupportController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\CommentController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -25,7 +27,9 @@ Route::post('/resend-verification', [AuthController::class, 'resendVerification'
 // ── Public Profile Routes (no auth required) ──────────────────────────────────
 Route::get('profile/{username}', [ProfileController::class, 'show']);
 Route::get('profile/{username}/sketchbooks', [ProfileController::class, 'sketchbooks']);
+Route::get('profile/{username}/sketchbooks/{id}', [ProfileController::class, 'sketchbookShow']);
 Route::get('profile/{username}/reviews', [ProfileController::class, 'reviews']);
+Route::get('profile/{username}/sketchbooks/{id}/comments', [CommentController::class, 'index']);
 
 // Protected Routes (Only logged-in users with a token can access)
 Route::middleware('auth:sanctum')->group(function () {
@@ -70,6 +74,14 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Follow ──────────────────────────────────────────────────────────
     Route::post('profile/{username}/follow', [ProfileController::class, 'follow']);
 
+    // ── Likes ──────────────────────────────────────────────────
+    Route::post('profile/{username}/sketchbooks/{id}/like', [ProfileController::class, 'likeToggle']);
+
+    // ── Comments ──────────────────────────────────────────────
+    Route::post  ('profile/{username}/sketchbooks/{id}/comments',           [CommentController::class, 'store']);
+    Route::delete('profile/{username}/sketchbooks/{id}/comments/{commentId}',[CommentController::class, 'destroy']);
+
+
     // ── Sketchbooks ──────────────────────────────────────────────────────────
     Route::get('artist/sketchbooks/archived', [SketchbookController::class, 'archived']);
     Route::get('artist/sketchbooks', [SketchbookController::class, 'index']);
@@ -78,5 +90,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('artist/sketchbooks/{id}', [SketchbookController::class, 'update']);
     Route::delete('artist/sketchbooks/{id}', [SketchbookController::class, 'destroy']);
     Route::patch('artist/sketchbooks/{id}/archive', [SketchbookController::class, 'toggleArchive']);
+
+    // ── Pages ────────────────────────────────────────────────────────────────
+    Route::post  ('artist/sketchbooks/{sketchbook}/pages',          [PageController::class, 'store']);
+    Route::patch ('artist/sketchbooks/{sketchbook}/pages/reorder',  [PageController::class, 'reorder']);
+    Route::delete('artist/sketchbooks/{sketchbook}/pages/{page}',   [PageController::class, 'destroy']);
 });
 

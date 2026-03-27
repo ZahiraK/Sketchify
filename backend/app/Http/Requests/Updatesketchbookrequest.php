@@ -14,8 +14,8 @@ class UpdateSketchbookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'        => 'sometimes|string|max:100',
-            'description'  => 'nullable|string|max:1000',
+            'title'        => 'sometimes|string|min:3|max:100',
+            'description'  => 'nullable|string|min:10|max:1000',
             'category'     => 'nullable|in:personal,professional,completed',
             'cover_image'  => 'nullable|image|max:5120',
             'cover_color'  => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',

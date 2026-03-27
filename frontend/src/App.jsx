@@ -31,6 +31,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
 import ArtistStudio from "./pages/ArtistStudio/ArtistStudio";
 import PublicProfile from "./pages/Profile/PublicProfile";
+import StorefrontSketchbook from "./pages/Viewer/StorefrontSketchbook";
+import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -91,6 +93,8 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route path="/profile/:username" element={<PublicProfile />} />
+        <Route path="/profile/:username/sketchbook/:id" element={<StorefrontSketchbook />} />
+        <Route path="/profile/:username/sketchbook/:id/read" element={<SketchbookViewer />} />
 
         {/* Connected Routes */}
         <Route element={<ProtectedRoute />}>

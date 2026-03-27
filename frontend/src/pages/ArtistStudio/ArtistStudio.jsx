@@ -12,6 +12,8 @@ import SalesPage from "./SalesPage";
 import SettingsPage from "./SettingsPage";
 import SupportPage from "./SupportPage";
 import PublicProfileContent from "../Profile/PublicProfileContent";
+import StorefrontSketchbook from "../Viewer/StorefrontSketchbook";
+import SketchbookViewer from "../Viewer/SketchbookViewer";
 import NotificationPanel, { NotificationBell } from "../../components/ArtistStudio/NotificationPanel";
 import SearchBar from "../../components/ArtistStudio/SearchBar";
 
@@ -244,31 +246,6 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNo
         </div>
       )}
 
-      {/* Mobile active page indicator — shows current page name below header */}
-      <div className="md:hidden flex border-t border-gray-100">
-        <Link
-          to="/artist/sketchbooks"
-          className="flex-1 text-center py-2.5 text-[12px] font-semibold transition-colors border-b-2"
-          style={
-            isSketchbooks
-              ? { color: brand, borderBottomColor: brand }
-              : { color: "#8895A6", borderBottomColor: "transparent" }
-          }
-        >
-          My Sketchbooks
-        </Link>
-        <Link
-          to="/artist/dashboard"
-          className="flex-1 text-center py-2.5 text-[12px] font-semibold transition-colors border-b-2"
-          style={
-            isDashboard
-              ? { color: brand, borderBottomColor: brand }
-              : { color: "#8895A6", borderBottomColor: "transparent" }
-          }
-        >
-          Dashboard
-        </Link>
-      </div>
     </header>
   );
 };
@@ -440,7 +417,11 @@ const ArtistStudio = () => {
           />
           <Route
             path="profile/:username/sketchbook/:id"
-            element={<div className="p-8 text-center text-[#8895A6]">Sketchbook Viewer coming soon</div>}
+            element={<StorefrontSketchbook backToPrefix="/artist" />}
+          />
+          <Route
+            path="profile/:username/sketchbook/:id/read"
+            element={<SketchbookViewer backToPrefix="/artist" />}
           />
           <Route path="*"                     element={<Navigate to="sketchbooks" replace />} />
         </Routes>

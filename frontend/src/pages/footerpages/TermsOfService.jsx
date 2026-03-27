@@ -1,12 +1,9 @@
 import React from "react";
-import Header from "../../components/Header";
-import Footer from "../../components/Footer";
 
 export default function TermsOfService() {
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
-        <Header />
         <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-12">
           {/* Hero */}
           <section className="relative overflow-hidden rounded-xl bg-[#6567f1] mb-12 min-h-[320px] flex items-end p-8">
@@ -45,7 +42,9 @@ export default function TermsOfService() {
                   <li>Provide accurate and complete information</li>
                   <li>Maintain the security of your account credentials</li>
                   <li>Promptly update any changes to your information</li>
-                  <li>Accept responsibility for all activities under your account</li>
+                  <li>
+                    Accept responsibility for all activities under your account
+                  </li>
                 </ul>
               </div>
             </section>
@@ -61,8 +60,8 @@ export default function TermsOfService() {
                   </h3>
                   <p className="text-slate-600 mb-4">
                     You retain all ownership rights to the artwork and content
-                    you create or upload to Sketchify. By uploading, you grant us
-                    a non-exclusive license to display and distribute your
+                    you create or upload to Sketchify. By uploading, you grant
+                    us a non-exclusive license to display and distribute your
                     content on our platform to provide you with our services.
                   </p>
                 </div>
@@ -90,12 +89,17 @@ export default function TermsOfService() {
                 You agree not to use the platform to:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Upload content that infringes on others' intellectual property</li>
+                <li>
+                  Upload content that infringes on others' intellectual property
+                </li>
                 <li>Post illegal, harmful, threatening, or abusive content</li>
                 <li>Distribute viruses, malware, or harmful code</li>
                 <li>Attempt to gain unauthorized access to our systems</li>
                 <li>Harass, abuse, or harm another person</li>
-                <li>Interfere with or disrupt the integrity or performance of the platform</li>
+                <li>
+                  Interfere with or disrupt the integrity or performance of the
+                  platform
+                </li>
               </ul>
             </section>
 
@@ -107,7 +111,10 @@ export default function TermsOfService() {
                 <p>If you purchase a subscription or digital good:</p>
                 <ul className="list-disc pl-6 space-y-2">
                   <li>You agree to pay all applicable fees and taxes</li>
-                  <li>Subscriptions auto-renew unless cancelled before the renewal date</li>
+                  <li>
+                    Subscriptions auto-renew unless cancelled before the renewal
+                    date
+                  </li>
                   <li>Refunds are subject to our refund policy</li>
                   <li>We may change pricing with reasonable notice</li>
                 </ul>
@@ -120,8 +127,8 @@ export default function TermsOfService() {
               </h2>
               <p className="text-slate-600 leading-relaxed">
                 We may terminate or suspend your account and bar access to the
-                Service immediately, without prior notice or liability, under our
-                sole discretion, for any reason whatsoever and without
+                Service immediately, without prior notice or liability, under
+                our sole discretion, for any reason whatsoever and without
                 limitation, including but not limited to a breach of the Terms.
               </p>
             </section>
@@ -133,14 +140,14 @@ export default function TermsOfService() {
               <p className="text-slate-600 leading-relaxed">
                 In no event shall Sketchify, nor its directors, employees,
                 partners, agents, suppliers, or affiliates, be liable for any
-                indirect, incidental, special, consequential or punitive damages,
-                including without limitation, loss of profits, data, use,
-                goodwill, or other intangible losses, resulting from your access
-                to or use of or inability to access or use the platform.
+                indirect, incidental, special, consequential or punitive
+                damages, including without limitation, loss of profits, data,
+                use, goodwill, or other intangible losses, resulting from your
+                access to or use of or inability to access or use the platform.
               </p>
             </section>
 
-             <section className="mb-12">
+            <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
                 8. Disclaimer
               </h2>
@@ -149,8 +156,8 @@ export default function TermsOfService() {
                 provided on an "AS IS" and "AS AVAILABLE" basis. The Service is
                 provided without warranties of any kind, whether express or
                 implied, including, but not limited to, implied warranties of
-                merchantability, fitness for a particular purpose, non-infringement
-                or course of performance.
+                merchantability, fitness for a particular purpose,
+                non-infringement or course of performance.
               </p>
             </section>
 
@@ -159,14 +166,15 @@ export default function TermsOfService() {
                 Contact Us
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                If you have any questions about these Terms, please contact us at:
+                If you have any questions about these Terms, please contact us
+                at:
               </p>
               <div className="bg-[#6567f1]/5 rounded-lg p-4">
                 <a
-                  href="mailto:legal@sketchify.com"
+                  href="mailto:sketchify.platform@gmail.com"
                   className="text-[#6567f1] hover:text-[#6567f1]/80 font-medium"
                 >
-                  legal@sketchify.com
+                  sketchify.platform@gmail.com
                 </a>
               </div>
             </section>
@@ -183,7 +191,6 @@ export default function TermsOfService() {
             </section>
           </div>
         </main>
-        <Footer />
       </div>
     </div>
   );
