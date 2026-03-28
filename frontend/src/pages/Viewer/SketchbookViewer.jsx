@@ -2,14 +2,19 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   X, Heart, MessageCircle, Lock, DollarSign, Send, Trash2, Tag,
-  Share2, Copy, Check, Twitter,
+  Share2, Copy, Check, Twitter, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 
-const fmt = (url) =>
-  url && !url.startsWith("http") ? `http://127.0.0.1:8000/storage/${url}` : url;
+const fmt = (url) => {
+  if (!url) return url;
+  if (url.startsWith('http')) return url;
+  // Avoid double-prefixing /storage/
+  if (url.startsWith('/storage/')) return `http://127.0.0.1:8000${url}`;
+  return `http://127.0.0.1:8000/storage/${url}`;
+};
 
 // ── Share Modal ───────────────────────────────────────────────────────────────
 const ShareModal = ({ url, title, onClose }) => {
@@ -162,64 +167,126 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
 
   if (!allowComments) {
     return (
-      <div className="flex-1 flex items-center justify-center p-6 text-center">
-        <p className="text-slate-400 text-[13px]">Artist has disabled comments.</p>
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-3">
+        <MessageCircle size={28} style={{ color: "#CBD5E1" }} />
+        <p className="text-slate-400 text-[13px]">Comments are disabled for this sketchbook.</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3 min-h-0" style={{ scrollbarWidth: "thin" }}>
-        {loading && <p className="text-slate-400 text-[13px] text-center py-4">Loading…</p>}
-        {!loading && comments.length === 0 && (
-          <p className="text-slate-400 text-[13px] text-center py-8">No comments yet — be the first!</p>
+      {/* Comment list */}
+      <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-4 min-h-0" style={{ scrollbarWidth: "thin" }}>
+        {loading && (
+          <div className="flex flex-col gap-3 pt-2">
+            {[1,2,3].map(i => (
+              <div key={i} className="flex gap-2.5 items-start">
+                <div className="w-8 h-8 rounded-full skeleton-shimmer flex-shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-2.5 w-24 rounded-full skeleton-shimmer" />
+                  <div className="h-2.5 w-full rounded-full skeleton-shimmer" />
+                  <div className="h-2.5 w-3/4 rounded-full skeleton-shimmer" />
+                </div>
+              </div>
+            ))}
+          </div>
         )}
-        {comments.map((c) => (
+        {!loading && comments.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-10 gap-2 text-center">
+            <MessageCircle size={24} style={{ color: "#CBD5E1" }} />
+            <p className="text-slate-400 text-[12px] font-medium">No comments yet</p>
+            <p className="text-slate-300 text-[11px]">Be the first to share your thoughts</p>
+          </div>
+        )}
+        {!loading && comments.map((c) => (
           <div key={c.id} className="flex gap-2.5 items-start group">
-            <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-slate-200">
-              {c.user.avatar_url
+            {/* Avatar */}
+            <div
+              className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 shadow-sm"
+              style={{ border: `2px solid ${brand}25` }}
+            >
+              {c.user?.avatar_url
                 ? <img src={fmt(c.user.avatar_url)} alt="" className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center text-white text-[10px] font-bold" style={{ backgroundColor: brand }}>
-                    {c.user.display_name?.[0]?.toUpperCase()}
+                : (
+                  <div className="w-full h-full flex items-center justify-center text-white text-[11px] font-bold" style={{ backgroundColor: brand }}>
+                    {(c.user?.display_name || c.user?.username || "?")[0].toUpperCase()}
                   </div>
+                )
               }
             </div>
+
+            {/* Bubble */}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <p className="text-[12px] font-bold text-slate-900 truncate">{c.user.display_name || c.user.username}</p>
-                <p className="text-[10px] text-slate-400 flex-shrink-0">{c.created_at}</p>
+              <div
+                className="rounded-2xl rounded-tl-sm px-3 py-2.5"
+                style={{ backgroundColor: "#F8FAFC", border: "1px solid #E2E8F0" }}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <p className="text-[12px] font-bold text-slate-800 truncate">
+                    {c.user?.display_name || c.user?.username}
+                  </p>
+                  <p className="text-[10px] text-slate-400 flex-shrink-0">{c.created_at}</p>
+                </div>
+                <p className="text-[13px] text-slate-600 leading-relaxed break-words">{c.body}</p>
               </div>
-              <p className="text-[13px] text-slate-600 leading-relaxed break-words">{c.body}</p>
+
+              {/* Delete */}
+              {(authUser?.username === c.user?.username || authUser?.username === artist?.username) && (
+                <button
+                  onClick={() => remove(c.id)}
+                  className="mt-1 ml-2 text-[10px] text-slate-300 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
+                >
+                  Delete
+                </button>
+              )}
             </div>
-            {(authUser?.username === c.user.username || authUser?.username === artist.username) && (
-              <button onClick={() => remove(c.id)} className="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-500 transition-all flex-shrink-0 mt-0.5">
-                <Trash2 size={12} />
-              </button>
-            )}
           </div>
         ))}
       </div>
-      <div className="border-t border-slate-100 p-3 flex-shrink-0">
+
+      {/* Input bar */}
+      <div className="border-t border-slate-100 p-3 flex-shrink-0 bg-white">
         {authUser ? (
           <form onSubmit={submit} className="flex gap-2 items-center">
-            <input
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="Add a comment…"
-              maxLength={500}
-              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] text-slate-900 placeholder-slate-400 outline-none focus:border-slate-300"
-            />
-            <button type="submit" disabled={submitting || !body.trim()}
-              className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-40"
-              style={{ backgroundColor: brand }}>
-              <Send size={13} className="text-white" />
-            </button>
+            {/* Current user avatar */}
+            <div
+              className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 shadow-sm"
+              style={{ border: `2px solid ${brand}30` }}
+            >
+              {authUser.avatar_url
+                ? <img src={fmt(authUser.avatar_url)} alt="" className="w-full h-full object-cover" />
+                : (
+                  <div className="w-full h-full flex items-center justify-center text-white text-[11px] font-bold" style={{ backgroundColor: brand }}>
+                    {(authUser.display_name || authUser.username || "?")[0].toUpperCase()}
+                  </div>
+                )
+              }
+            </div>
+            <div className="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 focus-within:border-slate-300 transition-colors">
+              <input
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Write a comment…"
+                maxLength={500}
+                className="flex-1 bg-transparent text-[13px] text-slate-900 placeholder-slate-400 outline-none"
+              />
+              <button
+                type="submit"
+                disabled={submitting || !body.trim()}
+                className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-40 transition-all flex-shrink-0"
+                style={{ backgroundColor: body.trim() ? brand : "#E2E8F0" }}
+              >
+                <Send size={12} className="text-white" />
+              </button>
+            </div>
           </form>
         ) : (
-          <p className="text-[12px] text-slate-500 text-center">
-            <span className="font-semibold text-slate-800 underline cursor-pointer">Sign in</span> to comment
-          </p>
+          <div className="text-center py-1">
+            <p className="text-[12px] text-slate-500">
+              <span className="font-semibold text-slate-800 underline cursor-pointer">Sign in</span> to leave a comment
+            </p>
+          </div>
         )}
       </div>
     </div>
@@ -250,6 +317,7 @@ const RealBook = ({
   const bookRef = useRef(null);
   const flipRef = useRef(null);
   const rafRef  = useRef(null);
+  const touchRef = useRef(null); // for swipe tracking
 
   const [drag, setDrag]           = useState(null);
   const [hoverSide, setHoverSide] = useState(null);
@@ -318,6 +386,22 @@ const RealBook = ({
     setDrag({ side, angle: 0, snapping: false });
   };
 
+  // ── Touch swipe support ───────────────────────────────────────────────────
+  const onTouchStart = (e) => {
+    touchRef.current = { x: e.touches[0].clientX, time: Date.now() };
+  };
+
+  const onTouchEnd = (e) => {
+    if (!touchRef.current) return;
+    const dx   = e.changedTouches[0].clientX - touchRef.current.x;
+    const dt   = Date.now() - touchRef.current.time;
+    const fast = dt < 350;
+    touchRef.current = null;
+    // Swipe left → go forward; swipe right → go backward
+    if (dx < -40 && fast && canGoForward)  onForward();
+    if (dx >  40 && fast && canGoBackward) onBackward();
+  };
+
   const onMouseMove = (e) => {
     if (!bookRef.current || drag) return;
     const rect = bookRef.current.getBoundingClientRect();
@@ -349,19 +433,32 @@ const RealBook = ({
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", perspective: "2400px" }}
       onMouseMove={onMouseMove}
-      onMouseLeave={() => { setHoverSide(null); setCurl(0); }}>
-      {/* Ambient table shadow */}
-      <div style={{ position: "absolute", bottom: "-40px", left: "2%", right: "2%", height: "50px",
-        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 75%)",
-        filter: "blur(18px)", pointerEvents: "none", zIndex: 0 }} />
+      onMouseLeave={() => { setHoverSide(null); setCurl(0); }}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}>
+      {/* Ambient table shadow — deeper and warmer */}
+      <div style={{ position: "absolute", bottom: "-50px", left: "5%", right: "5%", height: "60px",
+        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, transparent 70%)",
+        filter: "blur(22px)", pointerEvents: "none", zIndex: 0 }} />
+      {/* Secondary soft bounce light */}
+      <div style={{ position: "absolute", bottom: "-20px", left: "15%", right: "15%", height: "30px",
+        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, transparent 80%)",
+        filter: "blur(10px)", pointerEvents: "none", zIndex: 0 }} />
 
       {/* Book frame (Hardcover) */}
       <div ref={bookRef}
-        style={{ position: "relative", display: "flex", width: "100%", height: "100%", borderRadius: "6px",
+        style={{ position: "relative", display: "flex", width: "100%", height: "100%", borderRadius: "8px",
           backgroundColor: brand,
-          padding: "6px 9px",
-          backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E\")",
-          boxShadow: "0 40px 80px rgba(0,0,0,0.9), 0 15px 30px rgba(0,0,0,0.7), inset 0 0 30px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.2)",
+          padding: "7px 10px",
+          backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E\")",
+          boxShadow: [
+            "0 50px 100px rgba(0,0,0,0.85)",
+            "0 20px 40px rgba(0,0,0,0.65)",
+            "0 8px 16px rgba(0,0,0,0.5)",
+            "inset 0 0 40px rgba(0,0,0,0.55)",
+            "inset 0 3px 3px rgba(255,255,255,0.25)",
+            "inset 0 -2px 2px rgba(0,0,0,0.4)",
+          ].join(", "),
           transformStyle: "preserve-3d",
           cursor: isDragging ? "grabbing" : hoverSide === "right" && canGoForward ? "grab" : hoverSide === "left" && canGoBackward ? "grab" : "default",
           userSelect: "none" }}
@@ -372,34 +469,51 @@ const RealBook = ({
           startDrag(e, xRel < 0.5 ? "left" : "right");
         }}>
 
-        {/* Left page stack */}
-        <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "3px 0 0 3px",
-          backgroundColor: "#fefefe",
-          boxShadow: "inset -15px 0 35px rgba(0,0,0,0.5), -1px 1px 0 #e0e0e0, -2px 2px 0 #d4d4d4, -3px 3px 0 #c8c8c8" }}>
+        {/* Left page stack — cream paper */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "4px 0 0 4px",
+          backgroundColor: "#fdf9f3",
+          boxShadow: "inset -18px 0 40px rgba(0,0,0,0.45), -1px 1px 0 #ddd6cc, -2px 2px 0 #d0c8be, -3px 3px 0 #c4bcb2, -4px 4px 0 #b8b0a6" }}>
           {isDraggingLeft && (
             <div style={{ position: "absolute", inset: 0 }}>
               <PageImg page={prevLeft} />
             </div>
           )}
           <PageImg page={isDragging && !isDraggingLeft ? leftPage : leftPage} />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 85%, rgba(0,0,0,0.3) 100%)", pointerEvents: "none" }} />
-          <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
+          {/* Spine-side shadow gradient */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 80%, rgba(0,0,0,0.28) 100%)", pointerEvents: "none" }} />
+          {/* Paper grain texture */}
+          <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "180px", pointerEvents: "none" }} />
+          {/* Page-turn corner curl hint */}
           {hoverSide === "left" && canGoBackward && !isDragging && (
-            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 48 + 10}px`, height: `${curl * 48 + 10}px`,
-              background: `conic-gradient(from 225deg, transparent 75deg, rgba(200,190,170,${curl * 0.6}) 75deg)`,
+            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 52 + 10}px`, height: `${curl * 52 + 10}px`,
+              background: `conic-gradient(from 225deg, transparent 75deg, rgba(195,182,162,${curl * 0.65}) 75deg)`,
               pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
           )}
         </div>
 
-        {/* Spine */}
-        <div style={SPINE}>
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%)" }} />
+        {/* Spine — realistic bound book binding */}
+        <div style={{
+          width: "34px", flexShrink: 0,
+          background: `linear-gradient(to right,
+            rgba(0,0,0,0.95) 0%,
+            rgba(15,15,15,0.7) 18%,
+            rgba(50,50,50,0.25) 48%,
+            rgba(15,15,15,0.7) 82%,
+            rgba(0,0,0,0.95) 100%)`,
+          zIndex: 5, position: "relative",
+          boxShadow: "inset 0 0 14px rgba(0,0,0,0.9)",
+        }}>
+          {/* Centre stitching highlight */}
+          <div style={{ position: "absolute", top: 0, bottom: 0, left: "50%", transform: "translateX(-50%)", width: "2px",
+            background: "linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.12) 20%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.12) 80%, transparent 100%)" }} />
+          {/* Edge reflections */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 30%, rgba(255,255,255,0.07) 50%, transparent 70%)" }} />
         </div>
 
-        {/* Right page stack */}
-        <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "0 3px 3px 0",
-          backgroundColor: "#fefefe",
-          boxShadow: "inset 15px 0 35px rgba(0,0,0,0.5), 1px 1px 0 #e0e0e0, 2px 2px 0 #d4d4d4, 3px 3px 0 #c8c8c8" }}>
+        {/* Right page stack — cream paper */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "0 4px 4px 0",
+          backgroundColor: "#fdf9f3",
+          boxShadow: "inset 18px 0 40px rgba(0,0,0,0.45), 1px 1px 0 #ddd6cc, 2px 2px 0 #d0c8be, 3px 3px 0 #c4bcb2, 4px 4px 0 #b8b0a6" }}>
           {isDraggingRight && (
             <div style={{ position: "absolute", inset: 0 }}>
               <PageImg page={nextRight} />
@@ -488,7 +602,11 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
 
   useEffect(() => {
     axiosInstance.get(`/profile/${username}/sketchbooks/${id}`)
-      .then((r) => { setData(r.data); setLikesCount(r.data.sketchbook?.likes_count ?? 0); setIsLiked(r.data.is_liked ?? false); })
+      .then((r) => {
+        setData(r.data);
+        setLikesCount(r.data.sketchbook?.likes_count ?? 0);
+        setIsLiked(r.data.is_liked ?? false);
+      })
       .catch(() => { toast.error("Not found."); navigate(-1); })
       .finally(() => setLoading(false));
   }, [username, id]);
@@ -523,8 +641,19 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#0A0A0A] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-white/20 border-t-white/60 rounded-full animate-spin" />
+      <div className="fixed inset-0 z-50 bg-[#F8F9FA] flex flex-col items-center justify-center gap-6">
+        {/* Book skeleton */}
+        <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+          {/* Left page */}
+          <div className="skeleton-shimmer" style={{ width: 130, height: 180, borderRadius: "8px 0 0 8px", boxShadow: "-2px 0 8px rgba(0,0,0,0.08)" }} />
+          {/* Spine */}
+          <div style={{ width: 12, height: 180, backgroundColor: "#C8BEB4", boxShadow: "inset 0 0 8px rgba(0,0,0,0.2)" }} />
+          {/* Right page */}
+          <div className="skeleton-shimmer" style={{ width: 130, height: 180, borderRadius: "0 8px 8px 0", animationDelay: "0.15s", boxShadow: "2px 0 8px rgba(0,0,0,0.08)" }} />
+        </div>
+        {/* Shadow under book */}
+        <div style={{ width: 200, height: 10, background: "radial-gradient(ellipse at center, rgba(0,0,0,0.18) 0%, transparent 70%)", filter: "blur(6px)", marginTop: "-8px" }} />
+        <p style={{ color: "#94A3B8", fontSize: 12, fontWeight: 600, letterSpacing: "0.05em" }}>Opening sketchbook…</p>
       </div>
     );
   }
@@ -579,8 +708,30 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           </div>
         </div>
 
-        {/* Book */}
-        <div className="flex-1 flex items-center justify-center" style={{ padding: "80px 40px 60px", maxWidth: "100%", overflow: "hidden" }}>
+        {/* ── Book area (relative so nav arrows can be positioned) ────────── */}
+        <div
+          className="flex-1 flex items-center justify-center viewer-book-area relative"
+          style={{ padding: "80px 40px 60px", maxWidth: "100%", overflow: "hidden" }}
+        >
+          {/* Left nav arrow */}
+          <button
+            className="viewer-nav-arrow absolute left-4 z-20 w-12 h-12 rounded-full flex items-center justify-center"
+            style={{
+              backgroundColor: "rgba(255,255,255,0.92)",
+              border: "1px solid rgba(0,0,0,0.08)",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+              backdropFilter: "blur(8px)",
+              color: "#374151",
+              opacity: canGoBackward ? undefined : 0,
+              pointerEvents: canGoBackward ? "auto" : "none",
+              cursor: "pointer",
+            }}
+            onClick={() => canGoBackward && setSpread((s) => s - 1)}
+            aria-label="Previous pages"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
           <div style={{ width: "100%", maxWidth: "min(88vw, 920px)", aspectRatio: "2/1.3", position: "relative" }}>
             <RealBook
               leftPage={leftPage} rightPage={rightPage}
@@ -595,11 +746,30 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
               onUnlock={() => toast.success("Mock Purchase Successful!")}
             />
           </div>
+
+          {/* Right nav arrow */}
+          <button
+            className="viewer-nav-arrow absolute right-4 z-20 w-12 h-12 rounded-full flex items-center justify-center"
+            style={{
+              backgroundColor: "rgba(255,255,255,0.92)",
+              border: "1px solid rgba(0,0,0,0.08)",
+              boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
+              backdropFilter: "blur(8px)",
+              color: "#374151",
+              opacity: canGoForward ? undefined : 0,
+              pointerEvents: canGoForward ? "auto" : "none",
+              cursor: "pointer",
+            }}
+            onClick={() => canGoForward && setSpread((s) => s + 1)}
+            aria-label="Next pages"
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
 
         {/* Spread counter */}
         <div className="absolute bottom-5 left-0 right-0 flex justify-center z-20 pointer-events-none">
-          <div className="px-4 py-1.5 rounded-full border border-slate-200 text-[11px] font-bold text-slate-500 bg-white/80 shadow-sm backdrop-blur-md">
+          <div className="page-counter-pill">
             Pages {spread * 2 + 1}–{Math.min(spread * 2 + 2, pages.length)} of {pages.length}
           </div>
         </div>
@@ -628,7 +798,11 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           </div>
 
           {panelTab === "comments"
-            ? <CommentPanel username={username} id={id} artist={artist} brand={brand} allowComments={sketchbook.allow_comments !== false} authUser={authUser} />
+            ? <CommentPanel
+                username={username} id={id} artist={artist} brand={brand}
+                allowComments={sketchbook.allow_comments !== false}
+                authUser={authUser}
+              />
             : (
               <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-6">
                 <div>

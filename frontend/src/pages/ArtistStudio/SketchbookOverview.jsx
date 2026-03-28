@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical } from "lucide-react";
+import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
@@ -51,7 +51,7 @@ const ShareMenu = ({ sketchbook, username, brand }) => {
 };
 
 // ── Page Slot ─────────────────────────────────────────────────────────────────
-const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, dragStart, dragEnter, dragEnd }) => {
+const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, dragStart, dragEnter, dragEnd }) => {
   const fileRef = useRef(null);
 
   if (page) {
@@ -100,12 +100,12 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, dragStart,
           )}
 
           {/* Hover actions */}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all flex items-end justify-center pb-2 gap-1 opacity-0 group-hover:opacity-100">
+          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-end justify-center pb-2 gap-1.5 opacity-0 group-hover:opacity-100">
             {/* Edit */}
             {imgSrc && onEdit && (
               <button
                 type="button"
-                onClick={() => onEdit(page)}
+                onClick={(e) => { e.stopPropagation(); onEdit(page); }}
                 title="Edit image"
                 className="w-8 h-8 bg-white/90 rounded-lg flex items-center justify-center hover:bg-white transition-colors"
                 style={{ color: brand }}
@@ -117,11 +117,22 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, dragStart,
             {!page.is_starred && (
               <button
                 type="button"
-                onClick={() => onSetCover(page)}
+                onClick={(e) => { e.stopPropagation(); onSetCover(page); }}
                 title="Set as cover"
                 className="w-8 h-8 bg-white/90 rounded-lg flex items-center justify-center hover:bg-amber-50 transition-colors"
               >
                 <Star size={12} className="text-amber-500" />
+              </button>
+            )}
+            {/* Delete page */}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onDelete(page); }}
+                title="Delete page"
+                className="w-8 h-8 bg-red-500/90 rounded-lg flex items-center justify-center hover:bg-red-600 transition-colors"
+              >
+                <Trash2 size={12} className="text-white" />
               </button>
             )}
           </div>
@@ -277,6 +288,23 @@ const SketchbookOverview = () => {
     }
   };
 
+  const handleDeletePage = async (page) => {
+    // Optimistic removal for snappy UX
+    setPages((prev) => prev.filter((p) => p.id !== page.id));
+    try {
+      await axiosInstance.delete(`/artist/sketchbooks/${id}/pages/${page.id}`);
+      toast.success("Page deleted");
+    } catch {
+      // Revert if backend call fails
+      toast.error("Failed to delete page");
+      setPages((prev) => {
+        // Re-insert at original order_index
+        const next = [...prev, page].sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
+        return next;
+      });
+    }
+  };
+
   // Image editor callback for already-uploaded pages
   const handleEditorConfirm = async (result) => {
     if (!editingPage) return;
@@ -353,6 +381,33 @@ const SketchbookOverview = () => {
 
   return (
     <main className="flex-1 px-4 md:px-8 py-6 md:py-10 max-w-5xl mx-auto w-full">
+
+      {/* ── Back navigation ────────────────────────────────────────────────── */}
+      <div className="flex items-center justify-between mb-6">
+        <button
+          onClick={() => navigate("/artist/sketchbooks")}
+          className="flex items-center gap-2 text-[#8895A6] hover:text-[#0F172A] transition-colors text-[13px] font-semibold group"
+        >
+          <div
+            className="w-8 h-8 rounded-full flex items-center justify-center border border-gray-200 bg-white shadow-sm transition-all group-hover:border-gray-300 group-hover:shadow-md"
+          >
+            <ArrowLeft size={14} />
+          </div>
+          <span className="hidden sm:inline">My Sketchbooks</span>
+        </button>
+
+        {/* Settings / Edit sketchbook shortcut */}
+        {sketchbook && (
+          <button
+            onClick={() => navigate(`/artist/sketchbooks`)}
+            className="flex items-center gap-1.5 text-[12px] text-[#8895A6] hover:text-[#0F172A] transition-colors"
+            title="Sketchbook settings"
+          >
+            <Settings size={13} />
+            <span className="hidden sm:inline">Settings</span>
+          </button>
+        )}
+      </div>
 
       {/* ── Empty state ────────────────────────────────────────────────────── */}
       {isEmpty && (
@@ -457,7 +512,7 @@ const SketchbookOverview = () => {
             Structure Overview
           </h3>
           <p className="text-[11px] text-[#8895A6]">
-            Hover a page to edit or set cover
+            Hover a page to edit, set cover, or delete
           </p>
         </div>
 
@@ -472,6 +527,7 @@ const SketchbookOverview = () => {
               onUpload={handleSlotUpload}
               onEdit={page ? setEditingPage : undefined}
               onSetCover={page ? handleSetCover : undefined}
+              onDelete={page ? handleDeletePage : undefined}
               dragStart={handleDragStart}
               dragEnter={handleDragEnter}
               dragEnd={handleDragEnd}

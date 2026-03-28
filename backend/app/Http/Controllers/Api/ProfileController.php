@@ -175,6 +175,15 @@ class ProfileController extends Controller
         // If paywalled, restrict to 3 pages
         $displayedPages = $pagesLimited ? $allPages->take(3) : $allPages;
 
+        // ── Is liked by current viewer ────────────────────────────────────────
+        $isLiked = false;
+        if ($viewer && $viewer->id !== $artist->id) {
+            $isLiked = DB::table('likes')
+                ->where('user_id', $viewer->id)
+                ->where('sketchbook_id', $sketchbook->id)
+                ->exists();
+        }
+
         $formattedPages = $displayedPages->map(fn($page) => [
             'id'          => $page->id,
             'order_index' => $page->order_index,
@@ -185,7 +194,7 @@ class ProfileController extends Controller
         ]);
 
         return response()->json([
-            'sketchbook' => [
+            'sketchbook'   => [
                 'id'             => $sketchbook->id,
                 'title'          => $sketchbook->title,
                 'description'    => $sketchbook->description,
@@ -200,11 +209,12 @@ class ProfileController extends Controller
                 'is_for_sale'    => $sketchbook->is_for_sale,
                 'category'       => $sketchbook->category,
                 'technique_tags' => $sketchbook->technique_tags ?? [],
-                'allowComments'  => $sketchbook->allowComments ?? true,
+                'allow_comments' => $sketchbook->allow_comments ?? true,
                 'updated_at'     => $sketchbook->updated_at->diffForHumans(),
             ],
             'pages'        => $formattedPages,
             'is_paywalled' => $pagesLimited,
+            'is_liked'     => $isLiked,
             'artist'       => [
                 'id'           => $artist->id,
                 'username'     => $artist->username,

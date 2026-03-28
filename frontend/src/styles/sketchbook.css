@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Sketchify — Premium Sketchbook Animations & Effects
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Book Lift (hover on sketchbook card) ─────────────────────────────────── */
+@keyframes bookLift {
+  from {
+    transform: perspective(800px) translateY(0px) rotateX(0deg);
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.15),
+      0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  to {
+    transform: perspective(800px) translateY(-10px) rotateX(3deg);
+    box-shadow:
+      0 20px 40px rgba(0, 0, 0, 0.25),
+      0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* ── Modal scale-in entrance ──────────────────────────────────────────────── */
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.90) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ── Modal backdrop fade-in ───────────────────────────────────────────────── */
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Skeleton shimmer ─────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position: 800px 0; }
+}
+
+/* ── Book open (sketchbook card -> viewer transition) ─────────────────────── */
+@keyframes pageFlip {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+/* ── Hover controls fade-in ───────────────────────────────────────────────── */
+@keyframes controlsFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Sketchbook card — notebook effect ────────────────────────────────────── */
+.sketchbook-card {
+  cursor: pointer;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.32s ease;
+  transform-origin: center bottom;
+  transform-style: preserve-3d;
+  perspective: 800px;
+  position: relative;
+}
+
+.sketchbook-card:hover {
+  transform: perspective(800px) translateY(-10px) rotateX(3deg);
+  filter: drop-shadow(0 24px 32px rgba(0,0,0,0.22));
+}
+
+.sketchbook-card:hover .card-controls {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.card-controls {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* ── Shimmer skeleton ─────────────────────────────────────────────────────── */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e8e8e8 50%,
+    #f0f0f0 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+/* ── Confirmation modal ───────────────────────────────────────────────────── */
+.modal-backdrop {
+  animation: backdropFadeIn 0.2s ease forwards;
+}
+
+.modal-card {
+  animation: modalScaleIn 0.25s cubic-bezier(0.34, 1.26, 0.64, 1) forwards;
+}
+
+/* ── Navigation arrows ────────────────────────────────────────────────────── */
+.viewer-nav-arrow {
+  opacity: 0;
+  transition: opacity 0.25s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.viewer-book-area:hover .viewer-nav-arrow {
+  opacity: 1;
+}
+
+.viewer-nav-arrow:hover {
+  transform: scale(1.12);
+}
+
+/* ── Page counter pill ────────────────────────────────────────────────────── */
+.page-counter-pill {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  letter-spacing: 0.03em;
+}
+
+/* ── Scrollbar hide ───────────────────────────────────────────────────────── */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

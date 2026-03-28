@@ -10,6 +10,10 @@ class Comment extends Model
     public $timestamps = false;
     const CREATED_AT = 'created_at';
 
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
+
     protected $fillable = ['user_id', 'sketchbook_id', 'body'];
 
     public function user(): BelongsTo

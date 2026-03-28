@@ -14,6 +14,9 @@ use App\Http\Controllers\Api\SupportController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\LandingController;
+use App\Http\Controllers\Api\HistoryController;
+use App\Http\Controllers\Api\LiveSessionController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -42,6 +45,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
+    // ── Landing Page ──────────────────────────────────────────────────────────
+    Route::get('/user/landing', [LandingController::class, 'index']);
+    Route::get('/artists', [LandingController::class, 'artists']);
+    Route::get('/history', [HistoryController::class, 'index']);
+    Route::get('/live-sessions', [LiveSessionController::class, 'index']);
 
     // ── Dashboard ────────────────────────────────────────────────────────────
     Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
@@ -90,6 +99,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('artist/sketchbooks/{id}', [SketchbookController::class, 'update']);
     Route::delete('artist/sketchbooks/{id}', [SketchbookController::class, 'destroy']);
     Route::patch('artist/sketchbooks/{id}/archive', [SketchbookController::class, 'toggleArchive']);
+
+    // ── Library ──────────────────────────────────────────────────────────────
+    Route::get('library', [SketchbookController::class, 'library']);
+    Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
 
     // ── Pages ────────────────────────────────────────────────────────────────
     Route::post  ('artist/sketchbooks/{sketchbook}/pages',          [PageController::class, 'store']);

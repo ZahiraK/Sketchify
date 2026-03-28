@@ -1,0 +1,27 @@
+﻿{
+  "nav": {
+    "home": "Accueil",
+    "library": "Biblioth├¿que",
+    "artists": "Artistes",
+    "lives": "Sessions en Direct",
+    "login": "Connexion",
+    "dashboard": "Tableau de Bord"
+  },
+  "landing": {
+    "hero_title": "D├®couvrez & Cr├®ez des Chefs-d'┼ôuvre",
+    "hero_subtitle": "Rejoignez notre communaut├® d'artistes d├¿s aujourd'hui.",
+    "get_started": "Commencer"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "login": {
+    "welcome": "Bienvenue",
+    "back": "de Retour",
+    "join": "Rejoindre",
+    "sign_in": "Se Connecter",
+    "create_account": "Cr├®er un Compte"
+  }
+}

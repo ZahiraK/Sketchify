@@ -8,6 +8,7 @@ import SketchbookCardSkeleton from "../../components/ArtistStudio/SketchbookCard
 import CustomDropdown from "../../components/ArtistStudio/Customdropdown";
 import EmptyCollection from "../../components/ArtistStudio/EmptyCollection";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
+import DeleteConfirmModal from "../../components/ArtistStudio/DeleteConfirmModal";
 
 const TABS = [
   { label: "All",          value: ""             },
@@ -34,6 +35,8 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
   const [pagination, setPagination]   = useState({ current_page: 1, last_page: 1, total: 0 });
   const [page, setPage]               = useState(1);
   const [editingSketchbook, setEditingSketchbook] = useState(null);
+  const [pendingDelete, setPendingDelete]         = useState(null);  // sketchbook to delete
+  const [deleting, setDeleting]                   = useState(false);
 
   const fetchSketchbooks = useCallback(async () => {
     setLoading(true);
@@ -70,13 +73,24 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
     } catch { toast.error("Failed to archive"); }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this sketchbook? This cannot be undone.")) return;
+  const handleDelete = (sketchbook) => {
+    // Called by SketchbookCard — opens the premium confirmation modal
+    setPendingDelete(sketchbook);
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
     try {
-      await axiosInstance.delete(`/artist/sketchbooks/${id}`);
-      setSketchbooks((prev) => prev.filter((s) => s.id !== id));
+      await axiosInstance.delete(`/artist/sketchbooks/${pendingDelete.id}`);
+      setSketchbooks((prev) => prev.filter((s) => s.id !== pendingDelete.id));
       toast.success("Sketchbook deleted");
-    } catch { toast.error("Failed to delete"); }
+      setPendingDelete(null);
+    } catch {
+      toast.error("Failed to delete");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const currentSortLabel = SORT_OPTIONS.find((o) => o.value === sort)?.label;
@@ -202,25 +216,46 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
         {/* Add New Sketchbook card */}
         <div
           onClick={() => navigate("/artist/sketchbooks/create")}
-          className="flex flex-col items-center gap-2 md:gap-3 cursor-pointer group"
+          className="flex flex-col cursor-pointer group"
         >
           <div
-            className="w-full aspect-[3/4] rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center transition-all"
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = brand; e.currentTarget.style.backgroundColor = `${brand}10`; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = ""; e.currentTarget.style.backgroundColor = ""; }}
+            className="w-full mb-2 md:mb-3"
+            style={{ aspectRatio: "3/4" }}
           >
             <div
-              className="w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-110"
-              style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
+              className="w-full h-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-3 transition-all duration-300"
+              style={{
+                borderColor: "#D1D5DB",
+                backgroundColor: "#FAFAFA",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = brand;
+                e.currentTarget.style.backgroundColor = `${brand}08`;
+                e.currentTarget.style.transform = "translateY(-6px)";
+                e.currentTarget.style.boxShadow = `0 16px 32px ${brand}20`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "#D1D5DB";
+                e.currentTarget.style.backgroundColor = "#FAFAFA";
+                e.currentTarget.style.transform = "";
+                e.currentTarget.style.boxShadow = "";
+              }}
             >
-              <Plus size={18} className="text-white" strokeWidth={2.5} />
+              <div
+                className="w-10 h-10 md:w-12 md:h-12 rounded-2xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-110"
+                style={{ backgroundColor: brand, boxShadow: `0 6px 18px ${brand}45` }}
+              >
+                <Plus size={20} className="text-white" strokeWidth={2.5} />
+              </div>
+              <div className="text-center px-2">
+                <p className="font-bold text-[#0F172A] text-[11px] md:text-[13px]">New Sketchbook</p>
+                <p className="text-[#94A3B8] text-[10px] mt-0.5 hidden sm:block">Create or upload</p>
+              </div>
             </div>
           </div>
-          <div className="text-center">
-            <p className="font-bold text-[#0F172A] text-[11px] md:text-[13px]">Add New</p>
-            <p className="text-[#8895A6] text-[10px] md:text-[11px] hidden sm:block">
-              Upload or Create Digital Cover
-            </p>
+          <div>
+            <p className="font-bold text-[#0F172A] text-[13px] truncate">Add New</p>
+            <p className="text-[#94A3B8] text-[11px]">New sketchbook</p>
           </div>
         </div>
 
@@ -332,6 +367,16 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
              setSketchbooks(prev => prev.map(s => s.id === updated.id ? updated : s));
              setEditingSketchbook(null);
           }}
+        />
+      )}
+
+      {/* ── Delete Confirmation Modal ──────────────────────────────────────── */}
+      {pendingDelete && (
+        <DeleteConfirmModal
+          sketchbook={pendingDelete}
+          loading={deleting}
+          onConfirm={confirmDelete}
+          onClose={() => !deleting && setPendingDelete(null)}
         />
       )}
     </main>

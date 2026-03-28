@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSketchbookRequest;
 use App\Http\Requests\UpdateSketchbookRequest;
 use App\Models\Sketchbook;
+use App\Models\Like;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -45,6 +46,56 @@ class SketchbookController extends Controller
 
         // Category filter (All Works shows everything, others filter by category)
         if ($request->filled('category')) {
+            $query->where('category', $request->category);
+        }
+
+        // Sort options
+        match ($request->get('sort', 'recently_opened')) {
+            'recently_opened' => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
+            'newest'          => $query->orderBy('created_at', 'desc'),
+            'oldest'          => $query->orderBy('created_at', 'asc'),
+            'title'           => $query->orderBy('title', 'asc'),
+            default           => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
+        };
+
+        $sketchbooks = $query->paginate($request->get('per_page', 12));
+
+        $sketchbooks->getCollection()->transform(
+            fn($s) => $this->formatSketchbook($s)
+        );
+
+        return response()->json($sketchbooks);
+    }
+
+    // ── LIBRARY ──────────────────────────────────────────────────────────────
+    /**
+     * GET /api/library
+     * Returns sketchbooks LIKED by the user.
+     */
+    public function library(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        $query = Sketchbook::whereHas('likes', function($q) use ($userId) {
+                $q->where('user_id', $userId);
+            })
+            ->withCount('pages')
+            ->with('user');
+
+        // Search filter
+        if ($request->filled('search')) {
+            $searchTerm = '%' . $request->search . '%';
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('title', 'like', $searchTerm)
+                  ->orWhereHas('user', function($userQuery) use ($searchTerm) {
+                      $userQuery->where('display_name', 'like', $searchTerm)
+                                ->orWhere('username', 'like', $searchTerm);
+                  });
+            });
+        }
+
+        // Category filter
+        if ($request->filled('category') && $request->category !== 'All Works') {
             $query->where('category', $request->category);
         }
 
@@ -256,6 +307,28 @@ class SketchbookController extends Controller
         $action = $sketchbook->is_archived ? 'archived' : 'unarchived';
 
         return response()->json(['message' => "Sketchbook {$action}."]);
+    }
+
+    // ── TOGGLE LIKE ──────────────────────────────────────────────────────────
+    /**
+     * POST /api/sketchbooks/{id}/like
+     * Toggles a library 'save' (like).
+     */
+    public function toggleLike(Request $request, int $id)
+    {
+        $userId = $request->user()->id;
+        $exists = Like::where('user_id', $userId)->where('sketchbook_id', $id)->exists();
+
+        if ($exists) {
+            Like::where('user_id', $userId)->where('sketchbook_id', $id)->delete();
+            return response()->json(['message' => 'Removed from library.', 'liked' => false]);
+        }
+
+        Like::create([
+            'user_id' => $userId,
+            'sketchbook_id' => $id
+        ]);
+        return response()->json(['message' => 'Saved to library.', 'liked' => true]);
     }
 
     // ── FORMAT HELPER ────────────────────────────────────────────────────────

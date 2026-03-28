@@ -37,6 +37,12 @@ import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import MyLibrary from "./pages/MyLibrary";
+import SketchbookHistory from "./pages/SketchbookHistory";
+import RecommendedArtists from "./pages/RecommendedArtists";
+import Artists from "./pages/Artists";
+import LiveSessionsPage from "./pages/LiveSessionsPage";
+
 function App() {
   const dispatch = useDispatch();
   const token = useSelector((state) => state.auth.token);
@@ -104,6 +110,12 @@ function App() {
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 
           <Route path="/artist/*" element={<ArtistStudio />} />
+
+          <Route path="/library" element={<MyLibrary />} />
+          <Route path="/history" element={<SketchbookHistory />} />
+          <Route path="/recommended-artists" element={<RecommendedArtists />} />
+          <Route path="/artists" element={<Artists />} />
+          <Route path="/live-sessions" element={<LiveSessionsPage />} />
         </Route>
 
         {/* Redirect to auth */}

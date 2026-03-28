@@ -1,0 +1,27 @@
+﻿{
+  "nav": {
+    "home": "Home",
+    "library": "Library",
+    "artists": "Artists",
+    "lives": "Live Sessions",
+    "login": "Login",
+    "dashboard": "Dashboard"
+  },
+  "landing": {
+    "hero_title": "Discover & Create Masterpieces",
+    "hero_subtitle": "Join our community of artists today.",
+    "get_started": "Get Started"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "login": {
+    "welcome": "Welcome",
+    "back": "Back",
+    "join": "Join",
+    "sign_in": "Sign In",
+    "create_account": "Create Account"
+  }
+}

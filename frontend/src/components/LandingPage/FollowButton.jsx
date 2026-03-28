@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { followAPI } from '../api/follow';
+import { followAPI } from '../../api/follow';
 
 const FollowButton = ({ userId, initialFollowing = false, className = '', size = 'md', showIcon = true }) => {
   const [isFollowing, setIsFollowing] = useState(initialFollowing);

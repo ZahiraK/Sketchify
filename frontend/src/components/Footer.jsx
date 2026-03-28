@@ -1,148 +1,71 @@
 import React from "react";
-import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="bg-white border-t border-slate-200">
-      <div className="mx-auto max-w-6xl px-4 py-14">
-        {/* Top grid like the picture */}
-        <div className="grid gap-10 md:grid-cols-5">
-          {/* Brand */}
+    <footer className="bg-white pb-12 pt-24">
+      <div className="mx-auto max-w-7xl px-4">
+        <div className="mb-14 text-3xl font-bold tracking-tight">Sketchify</div>
+        <div className="mb-16 grid gap-10 sm:grid-cols-2 md:grid-cols-5">
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900">Sketchify</h3>
+            <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">Product</h5>
+            <ul className="space-y-4 text-sm text-gray-500">
+              <li><a href="/contact-us" className="hover:text-[#6f63ff]">Contact Us</a></li>
+              <li><a href="/shipping-delivery" className="hover:text-[#6f63ff]">Shipping &amp; Delivery</a></li>
+              <li><a href="/shipping-delivery" className="hover:text-[#6f63ff]">Returns &amp; Exchanges</a></li>
+              <li><a href="/size-guide" className="hover:text-[#6f63ff]">Size Guide</a></li>
+              <li><a href="/help-center" className="hover:text-[#6f63ff]">FAQ / Help Center</a></li>
+            </ul>
           </div>
-
-          {/* Product */}
-          <FooterCol
-            title="Product"
-            links={[
-              { text: "Contact Us", to: "/contact" },
-              { text: "Shipping & Delivery", to: "/shipping-delivery" },
-              { text: "Returns & Exchanges", to: "/returns-exchanges" },
-              { text: "Size Guide", to: "/size-guide" },
-              { text: "FAQ / Help Center", to: "/help-center" },
-              { text: "Order Tracking", to: "/order-tracking" },
-            ]}
-          />
-
-          {/* About Us */}
-          <FooterCol
-            title="About Us"
-            links={[
-              { text: "Our Story", to: "/our-story" },
-              { text: "Sustainability", to: "/sustainability" },
-              { text: "Careers", to: "/careers" },
-              { text: "Press / Media", to: "/press-media" },
-              { text: "Affiliate", to: "/affiliate" },
-              { text: "Program", to: "/program" },
-            ]}
-          />
-
-          {/* Legal */}
-          <FooterCol
-            title="Legal"
-            links={[
-              { text: "Privacy Policy", to: "/privacy-policy" },
-              { text: "Terms of Service", to: "/terms-of-service" },
-              { text: "Cookie Policy", to: "/cookie-policy" },
-              { text: "Refund Policy", to: "/refund-policy" },
-              { text: "Shipping Policy", to: "/shipping-policy" },
-              { text: "Accessibility", to: "/accessibility" },
-              { text: "Statement", to: "/statement" },
-            ]}
-          />
-
-          {/* Right side: Contact info + Newsletter (same column like picture) */}
-          <div className="space-y-8">
-            {/* Contact Info */}
-            <div>
-              <h4 className="text-xs font-semibold text-slate-900">
-                Contact Info
-              </h4>
-
-              <ul className="mt-4 space-y-2 text-xs text-slate-500">
-                <li className="leading-5">
-                  <span className="text-slate-600">Email:</span>{" "}
-                  <a
-                    href="mailto:sketchify.plateforme@gmail.com"
-                    className="underline underline-offset-2 hover:text-slate-700"
-                  >
-                    sketchify.plateforme@gmail.com
-                  </a>
-                </li>
-
-                <li className="leading-5">
-                  <span className="text-slate-600">Phone:</span>{" "}
-                  <a href="tel:+212600000000" className="hover:text-slate-700">
-                    +212 6 xx xx xx xx
-                  </a>
-                </li>
-
-                <li className="leading-5">
-                  <span className="text-slate-600">Business Hours:</span>
-                  <div className="mt-1">
-                    <div>Mon–Fri, 9am–6pm</div>
-                    <div>EST</div>
-                    <div>Live Chat Available</div>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            {/* Newsletter */}
-            <div>
-              <h4 className="text-xs font-semibold text-slate-900">
-                Subscribe To Our E-mail Newsletter
-              </h4>
-              <p className="mt-3 text-xs text-slate-500 leading-5">
-                Be the first to know about new drops, exclusive offers, and
-                style tips
-              </p>
-
-              <form
-                className="mt-4 flex items-center gap-3"
-                onSubmit={(e) => e.preventDefault()}
-              >
-                <input
-                  type="email"
-                  required
-                  placeholder="Enter your email"
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
-                />
-                <button
-                  type="submit"
-                  className="h-9 shrink-0 rounded-md bg-[#6567f1] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#5757e8] focus:outline-none focus:ring-2 focus:ring-[#6567f1]/20"
-                >
-                  Subscribe
-                </button>
-              </form>
+          <div>
+            <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">About Us</h5>
+            <ul className="space-y-4 text-sm text-gray-500">
+              <li><a href="/our-story" className="hover:text-[#6f63ff]">Our Story</a></li>
+              <li><a href="/sustainability" className="hover:text-[#6f63ff]">Sustainability</a></li>
+              <li><a href="/careers" className="hover:text-[#6f63ff]">Careers</a></li>
+              <li><a href="/press" className="hover:text-[#6f63ff]">Press / Media</a></li>
+              <li><a href="/affiliates" className="hover:text-[#6f63ff]">Affiliate Program</a></li>
+            </ul>
+          </div>
+          <div>
+            <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">Legal</h5>
+            <ul className="space-y-4 text-sm text-gray-500">
+              <li><a href="/privacy" className="hover:text-[#6f63ff]">Privacy Policy</a></li>
+              <li><a href="/terms" className="hover:text-[#6f63ff]">Terms of Service</a></li>
+              <li><a href="/cookies" className="hover:text-[#6f63ff]">Cookie Policy</a></li>
+              <li><a href="/shipping-policy" className="hover:text-[#6f63ff]">Shipping Policy</a></li>
+              <li><a href="/accessibility" className="hover:text-[#6f63ff]">Accessibility Statement</a></li>
+            </ul>
+          </div>
+          <div>
+            <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">Contact Info</h5>
+            <ul className="space-y-4 text-sm text-gray-500">
+              <li>Email: sketchify.plateforme@gmail.com</li>
+              <li>Phone: +212 6 xx xx xx xx</li>
+              <li>Mon–Fri, 9am–6pm EST</li>
+              <li>Live Chat Available</li>
+            </ul>
+          </div>
+          <div>
+            <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">Newsletter</h5>
+            <p className="mb-6 text-sm text-gray-500">
+              Be first to know about new drops, exclusive offers, and style tips
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                className="flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-[#6f63ff]"
+              />
+              <button className="rounded-lg bg-[#6f63ff] px-5 py-2 text-sm font-bold text-white hover:bg-[#5a45d1]">
+                Subscribe
+              </button>
             </div>
           </div>
         </div>
-
-        {/* Optional bottom line (you can remove if you want exactly the picture) */}
-        <div className="mt-12 border-t border-slate-200 pt-6 text-xs text-slate-500">
+        <div className="border-t border-gray-100 pt-8 text-center text-xs text-gray-400">
           © {new Date().getFullYear()} Sketchify. All rights reserved.
         </div>
       </div>
     </footer>
-  );
-}
-
-function FooterCol({ title, links }) {
-  return (
-    <div>
-      <h4 className="text-xs font-semibold text-slate-900">{title}</h4>
-
-      <ul className="mt-4 space-y-2 text-xs text-slate-500">
-        {links.map((item) => (
-          <li key={item.text}>
-            <Link to={item.to} className="hover:text-slate-700">
-              {item.text}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
