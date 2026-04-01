@@ -32,7 +32,7 @@ class SketchbookController extends Controller
      * GET /api/artist/sketchbooks
      *
      * Query params:
-     *  ?category=personal|professional|completed   → filter tabs
+     *  ?category=in_progress|completed             → filter tabs
      *  ?sort=recently_opened|newest|oldest|title   → sort dropdown
      *  ?per_page=12                                → pagination
      *

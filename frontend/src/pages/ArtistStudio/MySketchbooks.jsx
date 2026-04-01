@@ -9,12 +9,12 @@ import CustomDropdown from "../../components/ArtistStudio/Customdropdown";
 import EmptyCollection from "../../components/ArtistStudio/EmptyCollection";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
 import DeleteConfirmModal from "../../components/ArtistStudio/DeleteConfirmModal";
+import PdfImportModal from "../../components/ArtistStudio/PdfImportModal";
 
 const TABS = [
-  { label: "All",          value: ""             },
-  { label: "Personal",     value: "personal"     },
-  { label: "Professional", value: "professional" },
-  { label: "Completed",    value: "completed"    },
+  { label: "All",         value: ""           },
+  { label: "In Progress", value: "in_progress" },
+  { label: "Completed",   value: "completed"   },
 ];
 
 const SORT_OPTIONS = [
@@ -37,6 +37,7 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
   const [editingSketchbook, setEditingSketchbook] = useState(null);
   const [pendingDelete, setPendingDelete]         = useState(null);  // sketchbook to delete
   const [deleting, setDeleting]                   = useState(false);
+  const [pdfOpen, setPdfOpen]                     = useState(false);
 
   const fetchSketchbooks = useCallback(async () => {
     setLoading(true);
@@ -123,6 +124,7 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
 
           {/* Import PDF — icon only on mobile */}
           <button
+            onClick={() => setPdfOpen(true)}
             className="flex items-center gap-2 px-3 md:px-4 py-2 md:py-2.5 rounded-xl text-white text-[12px] md:text-[13px] font-bold transition-all shadow-md"
             style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
             onMouseEnter={(e) => e.currentTarget.style.opacity = "0.85"}
@@ -377,6 +379,20 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
           loading={deleting}
           onConfirm={confirmDelete}
           onClose={() => !deleting && setPendingDelete(null)}
+        />
+      )}
+
+      {/* ── PDF Import Modal ────────────────────────────────────────────────── */}
+      {pdfOpen && (
+        <PdfImportModal
+          brand={brand}
+          sketchbooks={sketchbooks}
+          onClose={() => setPdfOpen(false)}
+          onImported={(targetId) => {
+            setPdfOpen(false);
+            // Refresh the sketchbook that was imported into
+            fetchSketchbooks();
+          }}
         />
       )}
     </main>

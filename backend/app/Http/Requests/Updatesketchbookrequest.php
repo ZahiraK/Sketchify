@@ -16,7 +16,7 @@ class UpdateSketchbookRequest extends FormRequest
         return [
             'title'        => 'sometimes|string|min:3|max:100',
             'description'  => 'nullable|string|min:10|max:1000',
-            'category'     => 'nullable|in:personal,professional,completed',
+            'category'     => 'nullable|in:in_progress,completed',
             'cover_image'  => 'nullable|image|max:5120',
             'cover_color'  => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'paper_brand'  => 'nullable|string|max:50',

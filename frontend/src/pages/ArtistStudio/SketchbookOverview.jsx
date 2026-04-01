@@ -5,6 +5,7 @@ import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import ImageEditorModal from "../../components/ArtistStudio/CreateSketchbookWizard/ImageEditorModal";
+import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
 
 const fmt = (url) =>
   url && !url.startsWith("http") ? `http://127.0.0.1:8000/storage/${url}` : url;
@@ -181,6 +182,7 @@ const SketchbookOverview = () => {
   const [loading, setLoading]           = useState(true);
   const [uploading, setUploading]       = useState(false);
   const [editingPage, setEditingPage]   = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const dragItem     = useRef(null);
   const dragOverItem = useRef(null);
@@ -399,9 +401,9 @@ const SketchbookOverview = () => {
         {/* Settings / Edit sketchbook shortcut */}
         {sketchbook && (
           <button
-            onClick={() => navigate(`/artist/sketchbooks`)}
-            className="flex items-center gap-1.5 text-[12px] text-[#8895A6] hover:text-[#0F172A] transition-colors"
-            title="Sketchbook settings"
+            onClick={() => setSettingsOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-[12px] font-semibold text-[#8895A6] hover:text-[#0F172A] hover:border-gray-300 transition-all"
+            title="Edit sketchbook details"
           >
             <Settings size={13} />
             <span className="hidden sm:inline">Settings</span>
@@ -543,6 +545,19 @@ const SketchbookOverview = () => {
           brand={brand}
           onConfirm={handleEditorConfirm}
           onClose={() => setEditingPage(null)}
+        />
+      )}
+
+      {/* ── Sketchbook Settings Modal ─────────────────────────────────────────── */}
+      {settingsOpen && sketchbook && (
+        <EditSketchbookModal
+          sketchbook={sketchbook}
+          brand={brand}
+          onClose={() => setSettingsOpen(false)}
+          onSuccess={(updated) => {
+            setSketchbook((s) => ({ ...s, ...updated }));
+            setSettingsOpen(false);
+          }}
         />
       )}
     </main>

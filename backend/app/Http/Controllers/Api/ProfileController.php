@@ -131,6 +131,7 @@ class ProfileController extends Controller
             'is_for_sale' => $s->is_for_sale,
             'category'    => $s->category,
             'updated_at'  => $s->updated_at->diffForHumans(),
+            'created_at'  => $s->created_at->diffForHumans(),
         ]);
 
         return response()->json($sketchbooks);

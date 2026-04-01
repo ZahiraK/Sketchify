@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check, User, Briefcase, CheckCircle2 } from 'lucide-react';
+import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check, Clock, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../api/axios';
 
 const CATEGORIES = [
-  { id: 'personal',     label: 'Personal',     Icon: User },
-  { id: 'professional', label: 'Professional', Icon: Briefcase },
-  { id: 'completed',    label: 'Completed',    Icon: CheckCircle2 },
+  { id: 'in_progress', label: 'In Progress', Icon: Clock        },
+  { id: 'completed',   label: 'Completed',   Icon: CheckCircle2 },
 ];
 
 const ALL_SUGGESTIONS = [

@@ -16,7 +16,7 @@ class StoreSketchbookRequest extends FormRequest
         return [
             'title'        => 'required|string|min:3|max:100',
             'description'  => 'nullable|string|min:10|max:1000',
-            'category'     => 'nullable|in:personal,professional,completed',
+            'category'     => 'nullable|in:in_progress,completed',
             'cover_image'  => 'nullable|image|max:5120', // 5MB max, stored on S3
             'cover_color'  => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'paper_brand'  => 'nullable|string|max:50',
@@ -38,7 +38,7 @@ class StoreSketchbookRequest extends FormRequest
             'cover_image.max'        => 'Cover image must be under 5MB.',
             'cover_color.regex'      => 'Cover color must be a valid hex code (e.g. #3B82F6).',
             'price.required_if'      => 'Price is required when selling your sketchbook.',
-            'category.in'            => 'Category must be personal, professional, or completed.',
+            'category.in'            => 'Category must be in_progress or completed.',
             'visibility.in'          => 'Visibility must be public, private, or unlisted.',
         ];
     }
