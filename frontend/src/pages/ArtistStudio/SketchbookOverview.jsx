@@ -12,7 +12,7 @@ const fmt = (url) =>
 
 // ── Share Button (copied-URL style) ──────────────────────────────────────────
 const ShareMenu = ({ sketchbook, username, brand }) => {
-  const [open, setOpen]   = useState(false);
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const url = `${window.location.origin}/profile/${username}/sketchbook/${sketchbook?.id}/read`;
 
@@ -171,20 +171,20 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 const SketchbookOverview = () => {
-  const { id }    = useParams();
-  const navigate  = useNavigate();
-  const user      = useSelector((state) => state.auth?.user);
-  const brand     = user?.brand_color || "#6366F1";
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.auth?.user);
+  const brand = user?.brand_color || "#6366F1";
   const uploadRef = useRef(null);
 
-  const [sketchbook, setSketchbook]     = useState(null);
-  const [pages, setPages]               = useState([]);
-  const [loading, setLoading]           = useState(true);
-  const [uploading, setUploading]       = useState(false);
-  const [editingPage, setEditingPage]   = useState(null);
+  const [sketchbook, setSketchbook] = useState(null);
+  const [pages, setPages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [editingPage, setEditingPage] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const dragItem     = useRef(null);
+  const dragItem = useRef(null);
   const dragOverItem = useRef(null);
 
   useEffect(() => {
@@ -209,7 +209,7 @@ const SketchbookOverview = () => {
   const handleDragEnd = async () => {
     const from = dragItem.current;
     const to = dragOverItem.current;
-    
+
     dragItem.current = null;
     dragOverItem.current = null;
 
@@ -371,7 +371,7 @@ const SketchbookOverview = () => {
     : null;
 
   const isEmpty = pages.length === 0;
-  const slots   = Array.from({ length: Math.max(8, pages.length + 4) }, (_, i) => pages[i] || null);
+  const slots = Array.from({ length: Math.max(8, pages.length + 4) }, (_, i) => pages[i] || null);
 
   if (loading) {
     return (
