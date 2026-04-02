@@ -145,12 +145,17 @@ class ProfileController extends Controller
     public function sketchbookShow(Request $request, string $username, int $id)
     {
         $artist = User::where('username', $username)->firstOrFail();
+        $viewer = auth('sanctum')->user();
 
-        $sketchbook = Sketchbook::where('user_id', $artist->id)
-            ->where('visibility', 'public')
-            ->where('is_archived', false)
-            ->withCount('pages')
-            ->findOrFail($id);
+        $query = Sketchbook::where('user_id', $artist->id)
+            ->withCount('pages');
+
+        if (!$viewer || $viewer->id !== $artist->id) {
+            $query->where('visibility', 'public')
+                  ->where('is_archived', false);
+        }
+
+        $sketchbook = $query->findOrFail($id);
 
         $sketchbook->increment('views_count');
 
@@ -162,7 +167,6 @@ class ProfileController extends Controller
 
         // ── Monetization / Paywall Guard ──────────────────────────────────────
         $isUnlocked = false; 
-        $viewer = auth('sanctum')->user();
         if ($viewer && $viewer->id === $artist->id) {
             $isUnlocked = true; // The owner always has full access
         } else {
