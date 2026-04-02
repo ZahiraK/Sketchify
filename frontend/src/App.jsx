@@ -26,7 +26,7 @@ import SizeGuide from "./pages/footerpages/SizeGuide";
 
 // Auth Pages
 import Login from "./pages/Login";
-import UserLanding from "./pages/UserLanding";
+import UserLanding from "./pages/UserLanding/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
 import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
 import ArtistStudio from "./pages/ArtistStudio/ArtistStudio";
@@ -37,11 +37,13 @@ import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import MyLibrary from "./pages/MyLibrary";
-import SketchbookHistory from "./pages/SketchbookHistory";
-import RecommendedArtists from "./pages/RecommendedArtists";
-import Artists from "./pages/Artists";
-import LiveSessionsPage from "./pages/LiveSessionsPage";
+// UserLanding Subpages
+
+import MyLibrary from "./pages/UserLanding/MyLibrary";
+import SketchbookHistory from "./pages/UserLanding/SketchbookHistory";
+import RecommendedArtists from "./pages/UserLanding/RecommendedArtists";
+import Artists from "./pages/UserLanding/Artists";
+import LiveSessionsPage from "./pages/UserLanding/LiveSessionsPage";
 
 function App() {
   const dispatch = useDispatch();

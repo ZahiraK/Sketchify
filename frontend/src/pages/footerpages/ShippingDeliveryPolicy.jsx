@@ -1,8 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function ShippingDeliveryPolicy() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,10 +15,10 @@ export default function ShippingDeliveryPolicy() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Shipping & Delivery
+                {t('footer_pages.shipping_delivery.title')}
               </h1>
               <p className="text-white/80 text-lg font-medium">
-                Clear information about your digital asset delivery.
+                {t('footer_pages.shipping_delivery.subtitle')}
               </p>
             </div>
           </section>
@@ -47,8 +49,8 @@ export default function ShippingDeliveryPolicy() {
                 </svg>
               </div>
               <div>
-                <h3 className="text-lg font-bold mb-1">100% Digital</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">High-quality PDF, JPG, and PNG files. No physical items will be shipped.</p>
+                <h3 className="text-lg font-bold mb-1">{t('footer_pages.shipping_delivery.instant_delivery')}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{t('footer_pages.shipping_delivery.instant_delivery_text')}</p>
               </div>
             </div>
 
@@ -65,8 +67,8 @@ export default function ShippingDeliveryPolicy() {
                 </svg>
               </div>
               <div>
-                <h3 className="text-lg font-bold mb-1">Instant Access</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">Download links are sent automatically to your email immediately after purchase.</p>
+                <h3 className="text-lg font-bold mb-1">{t('footer_pages.shipping_delivery.instant_delivery')}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{t('footer_pages.shipping_delivery.instant_delivery_text')}</p>
               </div>
             </div>
 
@@ -83,8 +85,8 @@ export default function ShippingDeliveryPolicy() {
                 </svg>
               </div>
               <div>
-                <h3 className="text-lg font-bold mb-1">Full Licensing</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">Personal and commercial license PDFs included with every download.</p>
+                <h3 className="text-lg font-bold mb-1">{t('footer_pages.shipping_delivery.access_anytime')}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{t('footer_pages.shipping_delivery.access_anytime_text')}</p>
               </div>
             </div>
           </section>
@@ -103,14 +105,11 @@ export default function ShippingDeliveryPolicy() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <h2 className="text-xl font-bold">Delivery Method</h2>
+                <h2 className="text-xl font-bold">{t('footer_pages.shipping_delivery.delivery_method_title')}</h2>
               </div>
               <div className="space-y-4">
                 <p className="text-slate-600 leading-relaxed">
-                  Upon successful payment, you will receive an automated email from{" "}
-                  <span className="font-semibold text-[#6567f1]">Sketchify</span> containing a
-                  unique download link. This link grants you access to your purchased digital
-                  assets and their respective license certificates.
+                  {t('footer_pages.shipping_delivery.delivery_method_text')}
                 </p>
 
                 <div className="bg-[#6567f1]/5 rounded-lg p-4 border-l-4 border-[#6567f1]">
@@ -125,9 +124,7 @@ export default function ShippingDeliveryPolicy() {
                       />
                     </svg>
                     <p className="text-sm text-slate-700">
-                      <span className="font-bold">Pro Tip:</span> If you don&apos;t see
-                      email within 15 minutes, please check your{" "}
-                      <span className="font-bold">Spam or Promotions</span> folder.
+                      {t('footer_pages.shipping_delivery.pro_tip')}
                     </p>
                   </div>
                 </div>
@@ -146,18 +143,14 @@ export default function ShippingDeliveryPolicy() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <h2 className="text-xl font-bold">Access Validity</h2>
+                <h2 className="text-xl font-bold">{t('footer_pages.shipping_delivery.access_validity')}</h2>
               </div>
               <div className="space-y-4">
                 <p className="text-slate-600 leading-relaxed">
-                  To ensure security of our digital products, download links are valid
-                  for a{" "}
-                  <span className="font-bold text-slate-900">limited time of 48 hours</span>{" "}
-                  from time of purchase.
+                  {t('footer_pages.shipping_delivery.access_validity_text')}
                 </p>
                 <p className="text-slate-600 leading-relaxed">
-                  We recommend downloading and saving your files to a secure location or
-                  cloud storage immediately after receiving link.
+                  {t('footer_pages.shipping_delivery.recommendation')}
                 </p>
               </div>
             </section>
@@ -174,7 +167,7 @@ export default function ShippingDeliveryPolicy() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <h2 className="text-xl font-bold">License & Usage</h2>
+                <h2 className="text-xl font-bold">{t('footer_pages.shipping_delivery.license_usage')}</h2>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-lg bg-slate-100 border border-slate-200">
@@ -188,9 +181,9 @@ export default function ShippingDeliveryPolicy() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Personal Use
+                    {t('footer_pages.shipping_delivery.personal_use')}
                   </h4>
-                  <p className="text-xs text-slate-500">Non-commercial projects, personal portfolios, and social media posts with no direct profit.</p>
+                  <p className="text-xs text-slate-500">{t('footer_pages.shipping_delivery.personal_use_desc')}</p>
                 </div>
 
                 <div className="p-4 rounded-lg bg-slate-100 border border-slate-200">
@@ -204,9 +197,9 @@ export default function ShippingDeliveryPolicy() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Commercial Use
+                    {t('footer_pages.shipping_delivery.commercial_use')}
                   </h4>
-                  <p className="text-xs text-slate-500">Client work, marketing materials, and products for sale. Terms vary by specific product license.</p>
+                  <p className="text-xs text-slate-500">{t('footer_pages.shipping_delivery.commercial_use_desc')}</p>
                 </div>
               </div>
 
@@ -221,9 +214,7 @@ export default function ShippingDeliveryPolicy() {
                   />
                 </svg>
                 <p className="text-sm">
-                  <span className="font-bold uppercase">Important:</span> Misuse of
-                  licenses, sharing links publicly, or unauthorized redistribution will
-                  result in immediate account suspension and potential legal action.
+                  {t('footer_pages.shipping_delivery.important')}
                 </p>
               </div>
             </section>
@@ -240,17 +231,14 @@ export default function ShippingDeliveryPolicy() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <h2 className="text-xl font-bold">Refund Policy</h2>
+                <h2 className="text-xl font-bold">{t('footer_pages.shipping_delivery.refund_policy')}</h2>
               </div>
               <div className="space-y-4">
                 <p className="text-slate-600 leading-relaxed">
-                  Due to intangible nature of digital goods,{" "}
-                  <span className="font-bold">all sales are final.</span> Once a file has been
-                  downloaded or a link has been generated, we cannot offer refunds or
-                  exchanges.
+                  {t('footer_pages.shipping_delivery.refund_policy_text')}
                 </p>
 
-                <h4 className="font-bold text-slate-900">Refund Exceptions:</h4>
+                <h4 className="font-bold text-slate-900">{t('footer_pages.shipping_delivery.refund_exceptions')}</h4>
 
                 <ul className="space-y-2 list-none">
                   <li className="flex items-center gap-3 text-sm text-slate-600">
@@ -270,7 +258,7 @@ export default function ShippingDeliveryPolicy() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    The digital file is proven to be corrupted or defective.
+                    {t('footer_pages.shipping_delivery.refund_exception_1')}
                   </li>
                   <li className="flex items-center gap-3 text-sm text-slate-600">
                     <svg className="h-5 w-5 text-[#6567f1]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -289,7 +277,7 @@ export default function ShippingDeliveryPolicy() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Accidental duplicate purchase of exact same product.
+                    {t('footer_pages.shipping_delivery.refund_exception_2')}
                   </li>
                   <li className="flex items-center gap-3 text-sm text-slate-600">
                     <svg className="h-5 w-5 text-[#6567f1]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -308,7 +296,7 @@ export default function ShippingDeliveryPolicy() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                    Technical issues prevented download link from functioning.
+                    {t('footer_pages.shipping_delivery.refund_exception_3')}
                   </li>
                 </ul>
               </div>
@@ -316,10 +304,9 @@ export default function ShippingDeliveryPolicy() {
 
             {/* Support CTA */}
             <section className="bg-[#6567f1]/5 rounded-2xl p-8 md:p-12 text-center mt-16 border border-[#6567f1]/10">
-              <h2 className="text-2xl font-extrabold mb-4">Need help with your delivery?</h2>
+              <h2 className="text-2xl font-extrabold mb-4">{t('footer_pages.shipping_delivery.support_help')}</h2>
               <p className="text-slate-600 max-w-xl mx-auto mb-8">
-                Our support team is available to assist you with download issues, license
-                questions, or technical difficulties.
+                {t('footer_pages.shipping_delivery.support_help_text')}
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -343,11 +330,11 @@ export default function ShippingDeliveryPolicy() {
                       strokeLinejoin="round"
                     />
                   </svg>
-                  sketchify.plateforme@gmail.com
+                  {t('footer_pages.shipping_delivery.support_email')}
                 </a>
               </div>
 
-              <p className="text-xs text-slate-500 mt-6">Typical response time: 24-48 hours</p>
+              <p className="text-xs text-slate-500 mt-6">{t('footer_pages.shipping_delivery.response_time')}</p>
             </section>
           </div>
         </main>

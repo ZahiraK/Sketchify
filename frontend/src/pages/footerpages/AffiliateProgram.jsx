@@ -1,8 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function AffiliateProgram() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,17 +15,17 @@ export default function AffiliateProgram() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Affiliate Program
+                {t('footer_pages.affiliate_program.title')}
               </h1>
               <p className="text-white/80 text-lg font-medium">
-                Earn rewards while promoting the future of digital art
+                {t('footer_pages.affiliate_program.subtitle')}
               </p>
             </div>
           </section>
 
           {/* Program Overview */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">Why Join Our Affiliate Program?</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.affiliate_program.why_join_title')}</h2>
             <div className="grid md:grid-cols-3 gap-8">
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                 <div className="w-12 h-12 bg-[#6567f1]/10 rounded-lg flex items-center justify-center mb-4">
@@ -32,8 +34,8 @@ export default function AffiliateProgram() {
                     <path d="M2 17h20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">Competitive Commissions</h3>
-                <p className="text-slate-600">Earn up to 20% commission on every referral and subscription. No limits on your earning potential.</p>
+                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">{t('footer_pages.affiliate_program.competitive_commissions')}</h3>
+                <p className="text-slate-600">{t('footer_pages.affiliate_program.competitive_commissions_desc')}</p>
               </div>
               
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
@@ -45,8 +47,8 @@ export default function AffiliateProgram() {
                     <path d="M12 17v.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">Marketing Support</h3>
-                <p className="text-slate-600">Access to exclusive marketing materials, banners, and promotional content to boost your conversions.</p>
+                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">{t('footer_pages.affiliate_program.marketing_support')}</h3>
+                <p className="text-slate-600">{t('footer_pages.affiliate_program.marketing_support_desc')}</p>
               </div>
               
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
@@ -56,53 +58,53 @@ export default function AffiliateProgram() {
                     <path d="M13 2v7l8 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">Real-Time Analytics</h3>
-                <p className="text-slate-600">Track your performance with comprehensive analytics dashboard and detailed reporting.</p>
+                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">{t('footer_pages.affiliate_program.real_time_analytics')}</h3>
+                <p className="text-slate-600">{t('footer_pages.affiliate_program.real_time_analytics_desc')}</p>
               </div>
             </div>
           </section>
 
           {/* How It Works */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">How It Works</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.affiliate_program.how_it_works_title')}</h2>
             <div className="grid md:grid-cols-4 gap-6">
               <div className="text-center">
                 <div className="w-12 h-12 bg-[#6567f1]/10 rounded-full flex items-center justify-center mx-auto mb-3">
                   <span className="text-2xl font-bold text-[#6567f1]">1</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Sign Up</h3>
-                <p className="text-sm text-slate-600">Create your free affiliate account in minutes</p>
+                <h3 className="text-lg font-bold text-slate-900">{t('footer_pages.affiliate_program.step_1_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.step_1_desc')}</p>
               </div>
               
               <div className="text-center">
                 <div className="w-12 h-12 bg-[#6567f1]/10 rounded-full flex items-center justify-center mx-auto mb-3">
                   <span className="text-2xl font-bold text-[#6567f1]">2</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Share & Promote</h3>
-                <p className="text-sm text-slate-600">Share your unique referral link and promote Sketchify to your audience</p>
+                <h3 className="text-lg font-bold text-slate-900">{t('footer_pages.affiliate_program.step_2_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.step_2_desc')}</p>
               </div>
               
               <div className="text-center">
                 <div className="w-12 h-12 bg-[#6567f1]/10 rounded-full flex items-center justify-center mx-auto mb-3">
                   <span className="text-2xl font-bold text-[#6567f1]">3</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Earn Commissions</h3>
-                <p className="text-sm text-slate-600">Receive commissions when your referrals sign up or make purchases</p>
+                <h3 className="text-lg font-bold text-slate-900">{t('footer_pages.affiliate_program.step_3_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.step_3_desc')}</p>
               </div>
               
               <div className="text-center">
                 <div className="w-12 h-12 bg-[#6567f1]/10 rounded-full flex items-center justify-center mx-auto mb-3">
                   <span className="text-2xl font-bold text-[#6567f1]">4</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900">Track & Optimize</h3>
-                <p className="text-sm text-slate-600">Monitor your performance and optimize your strategy</p>
+                <h3 className="text-lg font-bold text-slate-900">{t('footer_pages.affiliate_program.step_4_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.step_4_desc')}</p>
               </div>
             </div>
           </section>
 
           {/* Commission Structure */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">Commission Structure</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.affiliate_program.commission_structure')}</h2>
             <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
               <div className="space-y-6">
                 <div className="flex flex-col md:flex-row justify-between items-center p-6 rounded-lg bg-gradient-to-r from-[#6567f1]/5 to-[#6567f1]/10 border border-[#6567f1]/20">
@@ -114,13 +116,13 @@ export default function AffiliateProgram() {
                       </svg>
                     </div>
                     <div>
-                      <h4 className="text-xl font-bold text-slate-900">New Customer</h4>
-                      <p className="text-sm text-slate-600">First-time Sketchify customers</p>
+                      <h4 className="text-xl font-bold text-slate-900">{t('footer_pages.affiliate_program.new_customer')}</h4>
+                      <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.new_customer_desc')}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="text-3xl font-bold text-[#6567f1]">20%</span>
-                    <span className="text-sm text-slate-600 ml-2">commission</span>
+                    <span className="text-sm text-slate-600 ml-2">{t('footer_pages.affiliate_program.commission')}</span>
                   </div>
                 </div>
                 
@@ -135,13 +137,13 @@ export default function AffiliateProgram() {
                       </svg>
                     </div>
                     <div>
-                      <h4 className="text-xl font-bold text-slate-900">Subscription</h4>
-                      <p className="text-sm text-slate-600">Monthly and annual subscriptions</p>
+                      <h4 className="text-xl font-bold text-slate-900">{t('footer_pages.affiliate_program.subscription')}</h4>
+                      <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.subscription_desc')}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="text-3xl font-bold text-[#6567f1]">15%</span>
-                    <span className="text-sm text-slate-600 ml-2">recurring commission</span>
+                    <span className="text-sm text-slate-600 ml-2">{t('footer_pages.affiliate_program.recurring_commission')}</span>
                   </div>
                 </div>
                 
@@ -154,13 +156,13 @@ export default function AffiliateProgram() {
                       </svg>
                     </div>
                     <div>
-                      <h4 className="text-xl font-bold text-slate-900">Premium Features</h4>
-                      <p className="text-sm text-slate-600">Premium tools and services</p>
+                      <h4 className="text-xl font-bold text-slate-900">{t('footer_pages.affiliate_program.premium_features')}</h4>
+                      <p className="text-sm text-slate-600">{t('footer_pages.affiliate_program.premium_features_desc')}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="text-3xl font-bold text-[#6567f1]">10%</span>
-                    <span className="text-sm text-slate-600 ml-2">commission</span>
+                    <span className="text-sm text-slate-600 ml-2">{t('footer_pages.affiliate_program.commission')}</span>
                   </div>
                 </div>
               </div>
@@ -169,9 +171,9 @@ export default function AffiliateProgram() {
 
           {/* CTA */}
           <section className="bg-[#6567f1] rounded-2xl p-8 md:p-12 text-center text-white">
-            <h2 className="text-2xl md:text-3xl font-extrabold mb-4">Start Earning Today</h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold mb-4">{t('footer_pages.affiliate_program.cta_title')}</h2>
             <p className="text-white/90 mb-8 max-w-2xl mx-auto">
-              Join thousands of affiliates earning passive income by promoting Sketchify's innovative digital art platform.
+              {t('footer_pages.affiliate_program.cta_desc')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button className="bg-white text-[#6567f1] hover:bg-slate-50 px-8 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
@@ -179,7 +181,7 @@ export default function AffiliateProgram() {
                   <path d="M13 2L3 14h9v9l9-11z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="M13 2v7l8 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Sign Up Free
+                {t('footer_pages.affiliate_program.sign_up_free')}
               </button>
               <a
                 href="mailto:sketchify.plateforme@gmail.com?subject=Affiliate%20Program"
@@ -189,7 +191,7 @@ export default function AffiliateProgram() {
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="m22 6-10-10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Contact Affiliate Team
+                {t('footer_pages.affiliate_program.contact_affiliate_team')}
               </a>
             </div>
           </section>

@@ -1,8 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function CookiePolicy() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,10 +15,10 @@ export default function CookiePolicy() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Cookie Policy
+                {t('footer_pages.cookie_policy.title')}
               </h1>
               <p className="text-white/80 text-lg font-medium">
-                How we use cookies to enhance your experience
+                {t('footer_pages.cookie_policy.subtitle')}
               </p>
             </div>
           </section>
@@ -25,77 +27,75 @@ export default function CookiePolicy() {
           <div className="prose prose-slate max-w-none">
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                What Are Cookies?
+                {t('footer_pages.cookie_policy.what_are_cookies')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                Cookies are small text files stored on your device when you
-                visit websites. They help us remember your preferences and
-                improve your experience.
+                {t('footer_pages.cookie_policy.what_are_cookies_desc')}
               </p>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Types of Cookies We Use
+                {t('footer_pages.cookie_policy.types_title')}
               </h2>
               <div className="space-y-6">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Essential Cookies
+                    {t('footer_pages.cookie_policy.essential_title')}
                   </h3>
                   <p className="text-slate-600 mb-4">
-                    Required for basic functionality:
+                    {t('footer_pages.cookie_policy.essential_desc')}
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>User authentication and session management</li>
-                    <li>Security and fraud prevention</li>
-                    <li>Shopping cart and checkout process</li>
-                    <li>Preference settings</li>
+                    <li>{t('footer_pages.cookie_policy.essential_item1')}</li>
+                    <li>{t('footer_pages.cookie_policy.essential_item2')}</li>
+                    <li>{t('footer_pages.cookie_policy.essential_item3')}</li>
+                    <li>{t('footer_pages.cookie_policy.essential_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Analytics Cookies
+                    {t('footer_pages.cookie_policy.analytics_title')}
                   </h3>
                   <p className="text-slate-600 mb-4">
-                    Help us understand how our platform is used:
+                    {t('footer_pages.cookie_policy.analytics_desc')}
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Page views and user behavior</li>
-                    <li>Time spent on our platform</li>
-                    <li>Device and browser information</li>
-                    <li>Geographic location</li>
+                    <li>{t('footer_pages.cookie_policy.analytics_item1')}</li>
+                    <li>{t('footer_pages.cookie_policy.analytics_item2')}</li>
+                    <li>{t('footer_pages.cookie_policy.analytics_item3')}</li>
+                    <li>{t('footer_pages.cookie_policy.analytics_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Marketing Cookies
+                    {t('footer_pages.cookie_policy.marketing_title')}
                   </h3>
                   <p className="text-slate-600 mb-4">
-                    Used for advertising and personalization:
+                    {t('footer_pages.cookie_policy.marketing_desc')}
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Ad campaign performance</li>
-                    <li>Personalized recommendations</li>
-                    <li>Social media integration</li>
-                    <li>Retargeting advertisements</li>
+                    <li>{t('footer_pages.cookie_policy.marketing_item1')}</li>
+                    <li>{t('footer_pages.cookie_policy.marketing_item2')}</li>
+                    <li>{t('footer_pages.cookie_policy.marketing_item3')}</li>
+                    <li>{t('footer_pages.cookie_policy.marketing_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Functional Cookies
+                    {t('footer_pages.cookie_policy.functional_title')}
                   </h3>
                   <p className="text-slate-600 mb-4">
-                    Enhance your experience:
+                    {t('footer_pages.cookie_policy.functional_desc')}
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Remembering your preferences</li>
-                    <li>Saving your shopping cart</li>
-                    <li>Customizing your dashboard</li>
-                    <li>Language and region settings</li>
+                    <li>{t('footer_pages.cookie_policy.functional_item1')}</li>
+                    <li>{t('footer_pages.cookie_policy.functional_item2')}</li>
+                    <li>{t('footer_pages.cookie_policy.functional_item3')}</li>
+                    <li>{t('footer_pages.cookie_policy.functional_item4')}</li>
                   </ul>
                 </div>
               </div>
@@ -103,33 +103,33 @@ export default function CookiePolicy() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Managing Cookies
+                {t('footer_pages.cookie_policy.managing_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                You can control cookies through your browser settings:
+                {t('footer_pages.cookie_policy.managing_desc')}
               </p>
               <div className="space-y-4">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Browser Settings
+                    {t('footer_pages.cookie_policy.browser_settings_title')}
                   </h3>
                   <p className="text-slate-600 mb-4">
-                    Most browsers allow you to:
+                    {t('footer_pages.cookie_policy.browser_settings_desc')}
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Block or delete cookies</li>
-                    <li>Allow or reject cookies by type</li>
-                    <li>Set cookie preferences</li>
-                    <li>Clear existing cookies</li>
+                    <li>{t('footer_pages.cookie_policy.browser_item1')}</li>
+                    <li>{t('footer_pages.cookie_policy.browser_item2')}</li>
+                    <li>{t('footer_pages.cookie_policy.browser_item3')}</li>
+                    <li>{t('footer_pages.cookie_policy.browser_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Cookie Preferences
+                    {t('footer_pages.cookie_policy.preferences_title')}
                   </h3>
                   <p className="text-slate-600 mb-4">
-                    You can manage your preferences in your account settings.
+                    {t('footer_pages.cookie_policy.preferences_desc')}
                   </p>
                 </div>
               </div>
@@ -137,36 +137,36 @@ export default function CookiePolicy() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Third-Party Cookies
+                {t('footer_pages.cookie_policy.third_party_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                We use third-party services that may set their own cookies:
+                {t('footer_pages.cookie_policy.third_party_desc')}
               </p>
               <div className="space-y-4">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Analytics Services
+                    {t('footer_pages.cookie_policy.analytics_services_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Google Analytics, Adobe Analytics
+                    {t('footer_pages.cookie_policy.analytics_services_desc')}
                   </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Advertising Services
+                    {t('footer_pages.cookie_policy.advertising_services_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Google Ads, Facebook Ads, Instagram Ads
+                    {t('footer_pages.cookie_policy.advertising_services_desc')}
                   </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Social Media
+                    {t('footer_pages.cookie_policy.social_media_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Facebook, Twitter, Instagram, LinkedIn
+                    {t('footer_pages.cookie_policy.social_media_desc')}
                   </p>
                 </div>
               </div>
@@ -174,24 +174,24 @@ export default function CookiePolicy() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Cookie Duration
+                {t('footer_pages.cookie_policy.duration_title')}
               </h2>
               <div className="space-y-4">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Session Cookies
+                    {t('footer_pages.cookie_policy.session_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Deleted when you close your browser
+                    {t('footer_pages.cookie_policy.session_desc')}
                   </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Persistent Cookies
+                    {t('footer_pages.cookie_policy.persistent_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Remain on your device until they expire or are deleted
+                    {t('footer_pages.cookie_policy.persistent_desc')}
                   </p>
                 </div>
               </div>
@@ -199,26 +199,26 @@ export default function CookiePolicy() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Your Rights
+                {t('footer_pages.cookie_policy.your_rights_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                You have the right to:
+                {t('footer_pages.cookie_policy.your_rights_desc')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Accept or reject non-essential cookies</li>
-                <li>View and manage your cookie preferences</li>
-                <li>Request information about cookies we use</li>
-                <li>Delete cookies from your device</li>
-                <li>Opt-out of targeted advertising</li>
+                <li>{t('footer_pages.cookie_policy.rights_item1')}</li>
+                <li>{t('footer_pages.cookie_policy.rights_item2')}</li>
+                <li>{t('footer_pages.cookie_policy.rights_item3')}</li>
+                <li>{t('footer_pages.cookie_policy.rights_item4')}</li>
+                <li>{t('footer_pages.cookie_policy.rights_item5')}</li>
               </ul>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Contact Us
+                {t('footer_pages.cookie_policy.contact_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                For questions about our Cookie Policy, please contact us at:
+                {t('footer_pages.cookie_policy.contact_desc')}
               </p>
               <div className="bg-[#6567f1]/5 rounded-lg p-4">
                 <a
@@ -232,12 +232,10 @@ export default function CookiePolicy() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Policy Updates
+                {t('footer_pages.cookie_policy.policy_updates_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                This Cookie Policy was last updated on March 5, 2026. We may
-                update it periodically to reflect changes in our practices or
-                legal requirements.
+                {t('footer_pages.cookie_policy.policy_updates_desc')}
               </p>
             </section>
           </div>

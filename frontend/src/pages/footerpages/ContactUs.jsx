@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
@@ -131,6 +132,7 @@ function Field({ label, name, value, onChange, placeholder, type = "text" }) {
 }
 
 export default function ContactUs() {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -188,12 +190,12 @@ export default function ContactUs() {
 
   const faqs = [
     {
-      q: "What are your support hours?",
-      a: "Our dedicated support team is available Monday through Friday, from 9:00 AM to 6:00 PM. We aim to respond to all inquiries within 24 hours.",
+      q: t('footer_pages.contact_us.faq_hours_q'),
+      a: t('footer_pages.contact_us.faq_hours_a'),
     },
     {
-      q: "Do you offer custom enterprise plans?",
-      a: "Yes. If you need an enterprise plan, contact us and we will tailor features, pricing, and support to your needs.",
+      q: t('footer_pages.contact_us.faq_enterprise_q'),
+      a: t('footer_pages.contact_us.faq_enterprise_a'),
     },
   ];
 
@@ -207,12 +209,10 @@ export default function ContactUs() {
             {/* TOP TITLE (center) */}
             <div className="text-center mb-14">
               <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900">
-                Let&apos;s <span className="text-[#6366F1]">Connect</span>
+                {t('footer_pages.contact_us.title')} <span className="text-[#6366F1]">{t('footer_pages.contact_us.accent')}</span>
               </h1>
               <p className="mt-4 text-slate-500 max-w-2xl mx-auto leading-relaxed">
-                Have a question about Sketchify? Our team is here to help you turn
-                your ideas into reality. Reach out through any of the channels
-                below.
+                {t('footer_pages.contact_us.subtitle')}
               </p>
             </div>
 
@@ -224,13 +224,13 @@ export default function ContactUs() {
                 <div className="grid sm:grid-cols-2 gap-6">
                   <InfoCard
                     icon={<IconMail />}
-                    title="Email Us"
-                    lines={["sketchify@platforme.com"]}
+                    title={t('footer_pages.contact_us.email_title')}
+                    lines={[t('footer_pages.contact_us.email')]}
                   />
                   <InfoCard
                     icon={<IconPhone />}
-                    title="Call Us"
-                    lines={["+212 6 xxxxx", "Mon-Fri 9am-6pm"]}
+                    title={t('footer_pages.contact_us.call_title')}
+                    lines={[t('footer_pages.contact_us.phone'), t('footer_pages.contact_us.hours')]}
                   />
                 </div>
 
@@ -285,31 +285,31 @@ export default function ContactUs() {
                   )}
 
                   <h2 className="text-2xl font-bold text-slate-900 mb-6">
-                    Send a Message
+                    {t('footer_pages.contact_us.send_message')}
                   </h2>
 
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid sm:grid-cols-2 gap-4">
                       <Field
-                        label="Full Name"
+                        label={t('footer_pages.contact_us.full_name')}
                         name="fullName"
                         value={formData.fullName}
                         onChange={handleInputChange}
-                        placeholder="John Doe"
+                        placeholder={t('footer_pages.contact_us.full_name')}
                       />
                       <Field
-                        label="Email Address"
+                        label={t('footer_pages.contact_us.email_address')}
                         name="email"
                         type="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder="john@example.com"
+                        placeholder={t('footer_pages.contact_us.email_address')}
                       />
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-2">
-                        Subject
+                        {t('footer_pages.contact_us.subject')}
                       </label>
                       <select
                         name="subject"
@@ -317,23 +317,23 @@ export default function ContactUs() {
                         onChange={handleInputChange}
                         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#6366F1]/40"
                       >
-                        <option>General Inquiry</option>
-                        <option>Support</option>
-                        <option>Partnership</option>
-                        <option>Business</option>
+                        <option>{t('footer_pages.contact_us.general_inquiry')}</option>
+                        <option>{t('footer_pages.contact_us.support')}</option>
+                        <option>{t('footer_pages.contact_us.partnership')}</option>
+                        <option>{t('footer_pages.contact_us.business')}</option>
                       </select>
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-slate-700 mb-2">
-                        Message
+                        {t('footer_pages.contact_us.message')}
                       </label>
                       <textarea
                         name="message"
                         value={formData.message}
                         onChange={handleInputChange}
                         rows={6}
-                        placeholder="How can we help you?"
+                        placeholder={t('footer_pages.contact_us.msg_placeholder')}
                         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none resize-none focus:ring-2 focus:ring-[#6366F1]/40"
                       />
                     </div>
@@ -342,7 +342,7 @@ export default function ContactUs() {
                       type="submit"
                       className="w-full rounded-xl bg-[#6366F1] text-white font-semibold py-3 hover:bg-[#6366F1]/90 transition"
                     >
-                      Send Message
+                      {t('footer_pages.contact_us.send_button')}
                     </button>
                   </form>
                 </div>
@@ -373,16 +373,16 @@ export default function ContactUs() {
 
                         <div className="min-w-0">
                           <p className="font-bold text-slate-900 leading-tight">
-                            Sketchify HQ
+                            {t('footer_pages.contact_us.hq_name')}
                           </p>
                           <p className="text-sm text-slate-500 truncate">
-                            123 Innovation Drive, Tech City, SF 94103
+                            {t('footer_pages.contact_us.hq_address')}
                           </p>
                         </div>
 
                         <button className="ml-auto rounded-xl bg-[#6366F1] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6366F1]/90 transition flex items-center gap-2">
                           <IconRoute />
-                          Get Directions
+                          {t('footer_pages.contact_us.get_directions')}
                         </button>
                       </div>
                     </div>
@@ -392,7 +392,7 @@ export default function ContactUs() {
                 {/* FAQ */}
                 <div>
                   <h3 className="text-2xl font-bold text-slate-900 mb-4">
-                    Frequently Asked Questions
+                    {t('footer_pages.contact_us.faq_title')}
                   </h3>
 
                   <div className="space-y-4">

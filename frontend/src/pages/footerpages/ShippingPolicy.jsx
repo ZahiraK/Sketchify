@@ -1,8 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function ShippingPolicy() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,13 +15,11 @@ export default function ShippingPolicy() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Shipping Policy
+                {t('footer_pages.shipping_policy.title')}
               </h1>
-              <content>
-                <p className="text-white/80 text-lg font-medium">
-                  Information about our digital delivery and shipping practices
-                </p>
-              </content>
+              <p className="text-white/80 text-lg font-medium">
+                {t('footer_pages.shipping_policy.subtitle')}
+              </p>
             </div>
           </section>
 
@@ -27,98 +27,94 @@ export default function ShippingPolicy() {
           <div className="prose prose-slate max-w-none">
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Digital Delivery
+                {t('footer_pages.shipping_policy.digital_delivery')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                Sketchify is a digital-first platform. All products and services
-                are delivered digitally:
+                {t('footer_pages.shipping_policy.digital_delivery_desc')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Digital sketchbooks and artwork files</li>
-                <li>Subscription access and licenses</li>
-                <li>Digital tools and resources</li>
-                <li>Download links and access codes</li>
+                <li>{t('footer_pages.shipping_policy.digital_item1')}</li>
+                <li>{t('footer_pages.shipping_policy.digital_item2')}</li>
+                <li>{t('footer_pages.shipping_policy.digital_item3')}</li>
+                <li>{t('footer_pages.shipping_policy.digital_item4')}</li>
               </ul>
               <p className="text-slate-600 leading-relaxed">
-                No physical items are shipped unless specifically stated
-                otherwise.
+                {t('footer_pages.shipping_policy.digital_delivery_note')}
               </p>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Instant Access
+                {t('footer_pages.shipping_policy.instant_access')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                Upon successful purchase, you will receive:
+                {t('footer_pages.shipping_policy.instant_access_desc')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Immediate email with download links</li>
-                <li>Access to your purchased digital content</li>
-                <li>License certificates and documentation</li>
-                <li>Support and tutorial resources</li>
+                <li>{t('footer_pages.shipping_policy.instant_item1')}</li>
+                <li>{t('footer_pages.shipping_policy.instant_item2')}</li>
+                <li>{t('footer_pages.shipping_policy.instant_item3')}</li>
+                <li>{t('footer_pages.shipping_policy.instant_item4')}</li>
               </ul>
               <p className="text-slate-600 leading-relaxed">
-                Download links are typically valid for 30 days from purchase
-                date.
+                {t('footer_pages.shipping_policy.instant_access_note')}
               </p>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                File Formats
+                {t('footer_pages.shipping_policy.file_formats')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                We support industry-standard digital formats:
+                {t('footer_pages.shipping_policy.file_formats_desc')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>High-resolution images (PNG, JPG)</li>
-                <li>Vector files (SVG, AI, EPS)</li>
-                <li>Digital sketchbook files (PDF, PSD)</li>
-                <li>Video tutorials and guides</li>
-                <li>License and documentation files</li>
+                <li>{t('footer_pages.shipping_policy.format_item1')}</li>
+                <li>{t('footer_pages.shipping_policy.format_item2')}</li>
+                <li>{t('footer_pages.shipping_policy.format_item3')}</li>
+                <li>{t('footer_pages.shipping_policy.format_item4')}</li>
+                <li>{t('footer_pages.shipping_policy.format_item5')}</li>
               </ul>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Download Process
+                {t('footer_pages.shipping_policy.download_process')}
               </h2>
               <div className="space-y-4">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Step 1: Purchase
+                    {t('footer_pages.shipping_policy.step1_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Complete your purchase through our secure checkout process.
+                    {t('footer_pages.shipping_policy.step1_desc')}
                   </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Step 2: Email Confirmation
+                    {t('footer_pages.shipping_policy.step2_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Receive an email with your download links and access codes.
+                    {t('footer_pages.shipping_policy.step2_desc')}
                   </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-1xl font-bold text-[#6567f1] mb-3">
-                    Step 3: Download
+                    {t('footer_pages.shipping_policy.step3_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Click the download links to access your digital files
-                    instantly.
+                    {t('footer_pages.shipping_policy.step3_desc')}
                   </p>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-1xl font-bold text-[#6567f1] mb-3">
-                    Step 4: Enjoy
+                    {t('footer_pages.shipping_policy.step4_title')}
                   </h3>
                   <p className="text-slate-600">
-                    Start using your digital content immediately.
+                    {t('footer_pages.shipping_policy.step4_desc')}
                   </p>
                 </div>
               </div>
@@ -126,91 +122,72 @@ export default function ShippingPolicy() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Download Limits
+                {t('footer_pages.shipping_policy.download_limits')}
               </h2>
               <div className="space-y-4 text-slate-600">
-                <p>To ensure fair use and system stability:</p>
+                <p>{t('footer_pages.shipping_policy.download_limits_intro')}</p>
                 <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                  <li>Download links are time-limited (typically 30 days)</li>
-                  <li>Large files may be split into multiple parts</li>
-                  <li>Bandwidth limitations may apply for bulk downloads</li>
-                  <li>Multiple download attempts may be restricted</li>
+                  <li>{t('footer_pages.shipping_policy.limit_item1')}</li>
+                  <li>{t('footer_pages.shipping_policy.limit_item2')}</li>
+                  <li>{t('footer_pages.shipping_policy.limit_item3')}</li>
+                  <li>{t('footer_pages.shipping_policy.limit_item4')}</li>
                 </ul>
               </div>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Backup and Recovery
+                {t('footer_pages.shipping_policy.backup_recovery')}
               </h2>
               <p className="space-y-4 text-slate-600 leading-relaxed">
-                We recommend:
+                {t('footer_pages.shipping_policy.backup_recovery_intro')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Save your files to multiple locations</li>
-                <li>Keep your purchase confirmation emails</li>
-                <li>Create regular backups of important content</li>
-                <li>Contact support if you lose access to downloads</li>
+                <li>{t('footer_pages.shipping_policy.backup_item1')}</li>
+                <li>{t('footer_pages.shipping_policy.backup_item2')}</li>
+                <li>{t('footer_pages.shipping_policy.backup_item3')}</li>
+                <li>{t('footer_pages.shipping_policy.backup_item4')}</li>
               </ul>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Refunds
+                {t('footer_pages.shipping_policy.refunds')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                Due to the digital nature of our products:
+                {t('footer_pages.shipping_policy.refunds_desc')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>All digital sales are final</li>
-                <li>No refunds for downloaded content</li>
-                <li>Refunds only for technical issues</li>
-                <li>Contact support within 48 hours for assistance</li>
+                <li>{t('footer_pages.shipping_policy.refund_item1')}</li>
+                <li>{t('footer_pages.shipping_policy.refund_item2')}</li>
+                <li>{t('footer_pages.shipping_policy.refund_item3')}</li>
+                <li>{t('footer_pages.shipping_policy.refund_item4')}</li>
               </ul>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Technical Requirements
+                {t('footer_pages.shipping_policy.contact_support')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                To access your digital content, you need:
-              </p>
-              <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Modern web browser (Chrome, Firefox, Safari, Edge)</li>
-                <li>Stable internet connection</li>
-                <li>Sufficient storage space on your device</li>
-                <li>Compatible software for file formats</li>
-              </ul>
-            </section>
-
-            <section className="mb-12">
-              <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Support
-              </h2>
-              <p className="text-slate-600 leading-relaxed">
-                If you encounter any issues with downloads or access:
+                {t('footer_pages.shipping_policy.contact_support_desc')}
               </p>
               <div className="bg-[#6567f1]/5 rounded-lg p-4">
                 <a
                   href="mailto:sketchify.plateforme@gmail.com?subject=Shipping%20Policy%20Inquiry"
                   className="text-[#6567f1] hover:text-[#6567f1]/80 font-medium"
                 >
-                  sketchify.plateforme@gmail.com
+                  {t('footer_pages.shipping_policy.contact_email')}
                 </a>
               </div>
-              <p className="text-slate-600 leading-relaxed">
-                Response time: 24-48 hours
-              </p>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Policy Updates
+                {t('footer_pages.shipping_policy.policy_updates')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                This Shipping Policy was last updated on March 5, 2026. We may
-                update it as our services evolve.
+                {t('footer_pages.shipping_policy.policy_updates_desc')}
               </p>
             </section>
           </div>

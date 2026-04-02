@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { followAPI } from '../api/follow';
+import { followAPI } from "../../api/follow";
+import { useTranslation } from 'react-i18next';
 
 const FollowButton = ({ userId, initialFollowing = false, className = '', size = 'md', showIcon = true }) => {
+  const { t } = useTranslation();
   const [isFollowing, setIsFollowing] = useState(initialFollowing);
   const [loading, setLoading] = useState(false);
 
@@ -52,7 +54,7 @@ const FollowButton = ({ userId, initialFollowing = false, className = '', size =
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C4.586 0 2.292.586 2 1.415v2.17c0 1.877 1.13 3.415 2.828 3.415V12a8 8 0 018-8z"></path>
           </svg>
-          {size === 'sm' ? '' : 'Processing...'}
+          {size === 'sm' ? '' : t('common.processing')}
         </span>
       ) : isFollowing ? (
         <span className="flex items-center justify-center">
@@ -61,7 +63,7 @@ const FollowButton = ({ userId, initialFollowing = false, className = '', size =
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           )}
-          Following
+          {t('user.following')}
         </span>
       ) : (
         <span className="flex items-center justify-center">
@@ -70,7 +72,7 @@ const FollowButton = ({ userId, initialFollowing = false, className = '', size =
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
           )}
-          Follow
+          {t('user.follow')}
         </span>
       )}
     </button>

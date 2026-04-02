@@ -3,55 +3,59 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Like;
+use App\Models\Sketchbook;
 use App\Models\SketchbookView;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class HistoryController extends Controller
 {
     /**
-     * Get paginated sketchbook history for the authenticated user.
+     * Get paginated sketchbook history (using Likes as proxy for now).
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request)
     {
         try {
-            $user = $request->user();
-            $userId = $user->id;
-
-            $search = $request->query('search');
-            $period = $request->query('period', 'all');
+            $userId = Auth::id();
             
-            // We ignore tags for now since it requires deeper JSON querying 
-            // inside sketchbook mediums which is complex for history.
-
+            // Query for sketchbook views (representing history)
             $query = SketchbookView::with(['sketchbook.user'])
                 ->where('user_id', $userId)
-                ->whereHas('sketchbook'); // ensure sketchbook still exists
+                ->whereHas('sketchbook');
 
-            // Period filtering
-            if ($period !== 'all') {
-                if ($period === 'today') {
-                    $query->whereDate('updated_at', today());
-                } elseif ($period === 'week') {
-                    $query->where('updated_at', '>=', now()->startOfWeek());
-                } elseif ($period === 'month') {
-                    $query->where('updated_at', '>=', now()->startOfMonth());
-                }
-            }
-
-            // Search filtering by sketchbook title
-            if ($search) {
-                $query->whereHas('sketchbook', function ($q) use ($search) {
-                    $q->where('title', 'LIKE', '%' . $search . '%');
+            // 1. Search by name
+            if ($request->filled('search')) {
+                $query->whereHas('sketchbook', function($q) use ($request) {
+                    $q->where('title', 'like', '%' . $request->search . '%');
                 });
             }
 
-            $paginator = $query->orderBy('updated_at', 'desc')->paginate(12);
+            // 2. Filter by date/period
+            if ($request->filled('period') && $request->period !== 'all') {
+                $now = now();
+                if ($request->period === 'today') {
+                    $query->whereDate('updated_at', $now->toDateString());
+                } elseif ($request->period === 'week') {
+                    $query->where('updated_at', '>=', $now->copy()->subWeek());
+                } elseif ($request->period === 'month') {
+                    $query->where('updated_at', '>=', $now->copy()->subMonth());
+                }
+            }
 
-            $data = collect($paginator->items())->map(function ($view) use ($userId) {
-                $sketchbook = $view->sketchbook;
-                
-                // Keep the exact same random fallback logic as UserLanding to be consistent
+            // 3. Filter by technique tags
+            if ($request->filled('tag') && $request->tag !== 'All') {
+                $tag = $request->tag;
+                $query->whereHas('sketchbook', function($q) use ($tag) {
+                    // Use JSON_CONTAINS for MySQL compatibility
+                    $q->whereRaw("JSON_CONTAINS(technique_tags, ?)", ['"' . $tag . '"'])
+                      ->orWhereRaw("JSON_SEARCH(technique_tags, 'one', ?) IS NOT NULL", [$tag]);
+                });
+            }
+
+            $history = $query->orderBy('updated_at', 'desc')->paginate(12);
+
+            $data = collect($history->items())->map(function($view) use ($userId) {
                 $fallbacks = [
                     'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800',
                     'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=800',
@@ -61,20 +65,20 @@ class HistoryController extends Controller
                 ];
                 $randomFallback = $fallbacks[$view->sketchbook_id % count($fallbacks)];
                 
-                $isLiked = \App\Models\Like::where('user_id', $userId)
+                $isLiked = Like::where('user_id', $userId)
                     ->where('sketchbook_id', $view->sketchbook_id)
                     ->exists();
 
                 return [
-                    'id' => $view->id,
+                    'id' => $view->user_id . '-' . $view->sketchbook_id,
                     'sketchbook_id' => $view->sketchbook_id,
-                    'title' => $sketchbook->title,
-                    'image' => $sketchbook->cover_image_url ?? $randomFallback,
-                    'last_viewed_at' => $view->updated_at->diffForHumans(),
-                    'artist' => current(array_filter([$sketchbook->user->display_name, $sketchbook->user->username, 'Artist'])),
+                    'title' => $view->sketchbook->title,
+                    'image' => $view->sketchbook->cover_image_url ?? $randomFallback,
+                    'last_viewed_at' => $view->updated_at?->toIso8601String() ?? null,
+                    'created_at' => $view->updated_at?->toIso8601String(),
+                    'technique_tags' => $view->sketchbook->technique_tags ?? [],
+                    'artist' => $view->sketchbook->user ? ($view->sketchbook->user->display_name ?: $view->sketchbook->user->username) : 'Unknown Artist',
                     'is_liked' => $isLiked,
-                    'progress_percent' => rand(20, 80),
-                    'last_page_id' => 1,
                 ];
             });
 
@@ -82,18 +86,16 @@ class HistoryController extends Controller
                 'success' => true,
                 'data' => $data,
                 'meta' => [
-                    'current_page' => $paginator->currentPage(),
-                    'last_page' => $paginator->lastPage(),
-                    'total' => $paginator->total(),
+                    'current_page' => $history->currentPage(),
+                    'last_page' => $history->lastPage(),
+                    'total' => $history->total(),
                 ]
             ]);
 
-        } catch (\Exception $e) {
-            \Log::error('Error in HistoryController@index: ' . $e->getMessage());
+        } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to load history',
-                'data' => []
+                'message' => 'Failed to load history: ' . $e->getMessage()
             ], 500);
         }
     }

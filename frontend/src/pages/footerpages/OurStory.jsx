@@ -1,8 +1,10 @@
 import React from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { useTranslation } from "react-i18next";
 
 export default function OurStory() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,15 +15,19 @@ export default function OurStory() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10 text-center">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-4">
-                Our Journey
+                {t("public_landing.our_story.hero_title")}
               </h1>
 
               <p className="text-white/80 text-lg md:text-xl font-medium max-w-2xl mx-auto mb-8">
-                We are <span className="font-bold">interns (stagiaires)</span>{" "}
-                building <span className="font-bold">Sketchify</span> as our{" "}
-                <span className="font-bold">projet de synthÃ¨se</span>. Our
-                mission is simple: make art learning and sketchbook exploration
-                accessible to everyone.
+                {t("public_landing.our_story.hero_subtitle_1")}{" "}
+                <span className="font-bold">
+                  {t("public_landing.our_story.hero_subtitle_interns")}
+                </span>{" "}
+                {t("public_landing.our_story.hero_subtitle_2")}{" "}
+                <span className="font-bold">
+                  {t("public_landing.our_story.hero_subtitle_project")}
+                </span>
+                . {t("public_landing.our_story.hero_subtitle_3")}
               </p>
 
               <div className="flex flex-wrap justify-center gap-4">
@@ -29,14 +35,14 @@ export default function OurStory() {
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-[#6567f1] text-white text-base font-bold hover:scale-105 transition-transform"
                   onClick={() => (window.location.href = "/auth")}
                 >
-                  Explore Our Work
+                  {t("public_landing.hero.cta_explore")}
                 </button>
 
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-white/10 backdrop-blur-md border border-white/20 text-white text-base font-bold hover:bg-white/20 transition-all"
                   onClick={() => (window.location.href = "/auth")}
                 >
-                  Meet Team
+                  {t("landing.meet_team")}
                 </button>
               </div>
             </div>
@@ -76,7 +82,7 @@ export default function OurStory() {
                   </svg>
                 </div>
                 <h2 className="text-slate-900 text-3xl font-extrabold tracking-tight">
-                  The Sketchify Story (Projet de SynthÃ¨se)
+                  {t("public_landing.our_story.timeline_title")}
                 </h2>
               </div>
 
@@ -108,16 +114,13 @@ export default function OurStory() {
 
                   <div className="pb-12">
                     <h3 className="text-slate-900 text-xl font-bold">
-                      The Start (As Interns)
+                      {t("public_landing.our_story.timeline_start_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 â€¢ Internship & School Project
+                      {t("public_landing.our_story.timeline_start_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      Sketchify started as our end-of-year synthesis project. As
-                      interns, we wanted to create something real: a platform
-                      where artists can share sketchbooks and learners can
-                      explore them page by page.
+                      {t("public_landing.our_story.timeline_start_desc")}
                     </p>
                   </div>
                 </div>
@@ -156,15 +159,13 @@ export default function OurStory() {
 
                   <div className="pb-12">
                     <h3 className="text-slate-900 text-xl font-bold">
-                      MVP Launch
+                      {t("public_landing.our_story.timeline_mvp_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 â€¢ First Version
+                      {t("public_landing.our_story.timeline_mvp_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      We built first MVP with a modern stack (React + API). Our
-                      focus: clean UI, artist profiles, and a smooth browsing
-                      experience.
+                      {t("public_landing.our_story.timeline_mvp_desc")}
                     </p>
                   </div>
                 </div>
@@ -207,15 +208,13 @@ export default function OurStory() {
 
                   <div className="pb-12">
                     <h3 className="text-slate-900 text-xl font-bold">
-                      Community & Live Sessions
+                      {t("public_landing.our_story.timeline_community_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 â€¢ Learning Together
+                      {t("public_landing.our_story.timeline_community_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      We added live drawing sessions, Q&A, and interactive
-                      features so students can learn directly from creators and
-                      build a creative community.
+                      {t("public_landing.our_story.timeline_community_desc")}
                     </p>
                   </div>
                 </div>
@@ -250,15 +249,13 @@ export default function OurStory() {
 
                   <div>
                     <h3 className="text-slate-900 text-xl font-bold">
-                      The Future of Sketchify
+                      {t("public_landing.our_story.timeline_future_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 & Beyond
+                      {t("public_landing.our_story.timeline_future_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      Next steps: better search, AI-assisted sketch processing,
-                      secure digital purchases, and creator monetization â€” while
-                      keeping soul of hand-drawn art.
+                      {t("public_landing.our_story.timeline_future_desc")}
                     </p>
                   </div>
                 </div>
@@ -298,20 +295,16 @@ export default function OurStory() {
                       </svg>
                     </div>
                     <h2 className="text-slate-900 text-2xl font-bold">
-                      A Message from Team (Stagiaires)
+                      {t("public_landing.our_story.team_message_title")}
                     </h2>
                   </div>
 
                   <div className="space-y-4 text-slate-700 italic leading-loose text-lg">
                     <p>
-                      "We are building Sketchify as interns and students. This
-                      project is our chance to prove that we can create a real
-                      product â€” not just a demo."
+                      "{t("public_landing.our_story.team_message_1")}"
                     </p>
                     <p>
-                      "Our goal is to connect artists and learners: real
-                      sketchbooks, real progress, and a platform that celebrates
-                      creativity."
+                      "{t("public_landing.our_story.team_message_2")}"
                     </p>
                   </div>
                 </div>
@@ -363,18 +356,15 @@ export default function OurStory() {
             {/* FUTURE VISION */}
             <section className="text-center max-w-2xl mx-auto">
               <span className="inline-block px-4 py-1.5 rounded-full bg-[#6567f1]/10 text-[#6567f1] text-sm font-bold mb-4 uppercase tracking-widest">
-                Looking Ahead
+                {t('footer_pages.our_story.looking_ahead')}
               </span>
 
               <h2 className="text-slate-900 text-3xl font-extrabold mb-6">
-                Empowering next generation of creators.
+                {t('footer_pages.our_story.future_title')}
               </h2>
 
               <p className="text-slate-600 mb-10 text-lg leading-relaxed">
-                As interns, we're learning while building. Our vision: remove
-                barriers between artists and their canvas â€” with better tools,
-                smarter discovery, and a strong community for students and
-                creators.
+                {t('footer_pages.our_story.future_desc')}
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -400,9 +390,9 @@ export default function OurStory() {
                       />
                     </svg>
                   </div>
-                  <h4 className="font-bold mb-1">Seamless Sync</h4>
+                  <h4 className="font-bold mb-1">{t('footer_pages.our_story.seamless_sync')}</h4>
                   <p className="text-sm text-slate-500">
-                    Physical art â†’ digital assets smoothly.
+                    {t('footer_pages.our_story.seamless_sync_desc')}
                   </p>
                 </div>
 
@@ -428,9 +418,9 @@ export default function OurStory() {
                       />
                     </svg>
                   </div>
-                  <h4 className="font-bold mb-1">True Ownership</h4>
+                  <h4 className="font-bold mb-1">{t('footer_pages.our_story.true_ownership')}</h4>
                   <p className="text-sm text-slate-500">
-                    Protecting artists' work and licensing.
+                    {t('footer_pages.our_story.true_ownership_desc')}
                   </p>
                 </div>
 
@@ -472,9 +462,9 @@ export default function OurStory() {
                       />
                     </svg>
                   </div>
-                  <h4 className="font-bold mb-1">Open Collabs</h4>
+                  <h4 className="font-bold mb-1">{t('footer_pages.our_story.open_collabs')}</h4>
                   <p className="text-sm text-slate-500">
-                    Real-time sessions & collaborative drawing.
+                    {t('footer_pages.our_story.open_collabs_desc')}
                   </p>
                 </div>
               </div>

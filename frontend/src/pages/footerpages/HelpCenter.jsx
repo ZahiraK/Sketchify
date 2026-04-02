@@ -1,55 +1,59 @@
 import React, { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
 
 export default function HelpCenter() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
 
   const categories = useMemo(
     () => [
       {
-        title: "Account",
-        desc: "Manage your profile, passwords, and preferences.",
+        title: t('footer_pages.help_center.category_account'),
+        desc: t('footer_pages.help_center.category_account_desc'),
         icon: <IconUser className="h-6 w-6" />,
       },
       {
-        title: "Orders",
-        desc: "Track shipments, view history, and manage returns.",
+        title: t('footer_pages.help_center.category_orders'),
+        desc: t('footer_pages.help_center.category_orders_desc'),
         icon: <IconBag className="h-6 w-6" />,
       },
       {
-        title: "Sketchbooks",
-        desc: "Details on paper quality, sizes, and care instructions.",
+        title: t('footer_pages.help_center.category_sketchbooks'),
+        desc: t('footer_pages.help_center.category_sketchbooks_desc'),
         icon: <IconBook className="h-6 w-6" />,
       },
       {
-        title: "Artists",
-        desc: "Information for creators about royalties and uploads.",
+        title: t('footer_pages.help_center.category_artists'),
+        desc: t('footer_pages.help_center.category_artists_desc'),
         icon: <IconPalette className="h-6 w-6" />,
       },
     ],
-    [],
+    [t],
   );
 
   const faqs = useMemo(
     () => [
       {
-        q: "How do I track my order?",
-        a: `Once your order is shipped, you will receive an email with a tracking number and a link to the carrier's website. You can also view your order status in your Account Dashboard under "Orders".`,
+        q: t('footer_pages.help_center.faq_q1'),
+        a: t('footer_pages.help_center.faq_a1'),
       },
       {
-        q: "What is the return policy for custom sketchbooks?",
-        a: `Custom sketchbooks are made to order, so returns are generally not accepted unless the item arrives damaged or defective. Contact support within 48 hours of delivery with photos.`,
+        q: t('footer_pages.help_center.faq_q2'),
+        a: t('footer_pages.help_center.faq_a2'),
       },
       {
-        q: "How can I become a featured artist?",
-        a: `Complete your profile, upload consistent high-quality work, engage with the community, and maintain good customer feedback. Our team reviews featured submissions monthly.`,
+        q: t('footer_pages.help_center.faq_q3'),
+        a: t('footer_pages.help_center.faq_a3'),
       },
       {
-        q: "Do you ship internationally?",
-        a: `Yes, we ship internationally. Shipping times and costs depend on your region. Digital products are available instantly with no shipping required.`,
+        q: t('footer_pages.help_center.faq_q4'),
+        a: t('footer_pages.help_center.faq_a4'),
       },
     ],
-    [],
+    [t],
   );
 
   const onSearch = (e) => {
@@ -60,16 +64,17 @@ export default function HelpCenter() {
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+        <Header />
         <main className="flex-1 w-full max-w-5xl mx-auto px-6 py-12">
           {/* Hero / Search */}
           <section className="w-full bg-gradient-to-b from-[#6567f1]/10 to-transparent py-16 px-6 rounded-xl mb-12">
             <div className="max-w-2xl mx-auto text-center space-y-6">
               <div className="space-y-2">
                 <h1 className="text-slate-900 text-4xl md:text-5xl font-extrabold leading-tight">
-                  Help Center
+                  {t('footer_pages.help_center.title')}
                 </h1>
                 <p className="text-slate-600 text-lg font-medium">
-                  How can we help you today?
+                  {t('footer_pages.help_center.subtitle')}
                 </p>
               </div>
 
@@ -82,7 +87,7 @@ export default function HelpCenter() {
 
                     <input
                       className="flex w-full min-w-0 flex-1 resize-none border-none bg-white text-slate-900 focus:outline-0 focus:ring-0 h-full placeholder:text-slate-400 px-4 text-base font-normal"
-                      placeholder="Search for articles, guides, and more..."
+                      placeholder={t('footer_pages.help_center.search_placeholder')}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
@@ -92,7 +97,7 @@ export default function HelpCenter() {
                         type="submit"
                         className="bg-[#6567f1] text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-[#6567f1]/90 transition-opacity"
                       >
-                        Search
+                        {t('footer_pages.help_center.search_button')}
                       </button>
                     </div>
                   </div>
@@ -100,26 +105,26 @@ export default function HelpCenter() {
               </form>
 
               <div className="flex flex-wrap justify-center gap-2 text-sm text-slate-500">
-                <span>Popular:</span>
+                <span>{t('footer_pages.help_center.popular')}</span>
                 <button
                   className="text-[#6567f1] hover:underline"
                   onClick={() => (window.location.href = "/auth")}
                 >
-                  Track Order
+                  {t('footer_pages.help_center.popular_track_order')}
                 </button>
                 ,
                 <button
                   className="text-[#6567f1] hover:underline"
                   onClick={() => (window.location.href = "/auth")}
                 >
-                  Subscription
+                  {t('footer_pages.help_center.popular_subscription')}
                 </button>
                 ,
                 <button
                   className="text-[#6567f1] hover:underline"
                   onClick={() => (window.location.href = "/auth")}
                 >
-                  Artist Payouts
+                  {t('footer_pages.help_center.popular_artist_payouts')}
                 </button>
               </div>
             </div>
@@ -127,7 +132,7 @@ export default function HelpCenter() {
 
           {/* Category Grid */}
           <h2 className="text-slate-900 text-2xl font-bold leading-tight mb-8">
-            Browse by Category
+            {t('footer_pages.help_center.browse_by_category')}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
@@ -155,7 +160,7 @@ export default function HelpCenter() {
           {/* FAQ Accordion */}
           <div className="mb-16">
             <h2 className="text-slate-900 text-2xl font-bold mb-8">
-              Frequently Asked Questions
+              {t('footer_pages.help_center.faq_title')}
             </h2>
 
             <div className="space-y-4">
@@ -199,26 +204,26 @@ export default function HelpCenter() {
 
               <div className="space-y-2">
                 <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
-                  Still need help?
+                  {t('footer_pages.help_center.still_need_help')}
                 </h2>
                 <p className="text-slate-600">
-                  Our support team is available Monday through Friday, 9am - 5pm
-                  EST. We usually respond within 24 hours.
+                  {t('footer_pages.help_center.support_availability')}
                 </p>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                 <a
-                  href="mailto:sketchify.platform@gmail.com"
+                  href="mailto:sketchify.plateforme@gmail.com"
                   className="bg-[#6567f1] text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-[#6567f1]/90 transition-all flex items-center justify-center gap-2"
                 >
                   <IconMail className="h-5 w-5" />
-                  Contact Support
+                  {t('footer_pages.help_center.contact_support')}
                 </a>
               </div>
             </div>
           </section>
         </main>
+        <Footer />
       </div>
     </div>
   );
@@ -230,220 +235,77 @@ export default function HelpCenter() {
 
 function IconSearch({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M16.5 16.5 21 21"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" strokeWidth="2" />
+      <path d="M16.5 16.5 21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconChevron({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="m6 9 6 6 6-6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconUser({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M20 21a8 8 0 1 0-16 0"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z" stroke="currentColor" strokeWidth="2" />
+      <path d="M20 21a8 8 0 1 0-16 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconBag({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M6 8h12l-1 13H7L6 8Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9 8a3 3 0 1 1 6 0"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 8h12l-1 13H7L6 8Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M9 8a3 3 0 1 1 6 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconBook({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M6 4h12v16H6a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M8 8h7"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8 12h7"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 4h12v16H6a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="2" />
+      <path d="M8 8h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M8 12h7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconPalette({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 3a9 9 0 1 0 0 18h2a3 3 0 0 0 0-6h-1.5a1.5 1.5 0 0 1 0-3H14a4 4 0 0 0 0-8h-2Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M7.5 10h.01"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M9.5 7.5h.01"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12.5 7h.01"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M14.5 9.5h.01"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3a9 9 0 1 0 0 18h2a3 3 0 0 0 0-6h-1.5a1.5 1.5 0 0 1 0-3H14a4 4 0 0 0 0-8h-2Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M7.5 10h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M9.5 7.5h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M12.5 7h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M14.5 9.5h.01" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconHeadset({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M4 12a8 8 0 0 1 16 0v6a2 2 0 0 1-2 2h-1"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M4 12v6a2 2 0 0 0 2 2h1"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M7 12v5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M17 12v5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 12a8 8 0 0 1 16 0v6a2 2 0 0 1-2 2h-1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M4 12v6a2 2 0 0 0 2 2h1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M7 12v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M17 12v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconMail({ className = "" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="m3 7 9 6 9-6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="m3 7 9 6 9-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

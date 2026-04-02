@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
-
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import Header from "../components/Header";
 
@@ -25,6 +25,7 @@ import miniImg from "../assets/images/landing/mini.png";
 =========================== */
 
 export function OurStory() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -35,34 +36,29 @@ export function OurStory() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10 text-center">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-4">
-                Our Journey
+                {t("public_landing.our_story.hero_title")}
               </h1>
 
               <p className="text-white/80 text-lg md:text-xl font-medium max-w-2xl mx-auto mb-8">
-                We are <span className="font-bold">interns (stagiaires)</span>{" "}
-                building <span className="font-bold">Sketchify</span> as our{" "}
-                <span className="font-bold">projet de synthèse</span>. Our
-                mission is simple: make art learning and sketchbook exploration
-                accessible to everyone.
+                {t("public_landing.our_story.hero_subtitle_1")}{" "}
+                <span className="font-bold">{t("public_landing.our_story.hero_subtitle_interns")}</span>{" "}
+                {t("public_landing.our_story.hero_subtitle_2")}{" "}
+                <span className="font-bold">{t("public_landing.our_story.hero_subtitle_project")}</span>. {t("public_landing.our_story.hero_subtitle_3")}
               </p>
 
               <div className="flex flex-wrap justify-center gap-4">
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-[#6567f1] text-white text-base font-bold hover:scale-105 transition-transform"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "register" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Explore Our Work
+                  {t("landing.explore_work")}
                 </button>
 
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-white/10 backdrop-blur-md border border-white/20 text-white text-base font-bold hover:bg-white/20 transition-all"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "register" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Meet Team
+                  {t("landing.meet_team")}
                 </button>
               </div>
             </div>
@@ -102,7 +98,7 @@ export function OurStory() {
                   </svg>
                 </div>
                 <h2 className="text-slate-900 text-3xl font-extrabold tracking-tight">
-                  The Sketchify Story (Projet de Synthèse)
+                  {t("public_landing.our_story.timeline_title")}
                 </h2>
               </div>
 
@@ -134,16 +130,13 @@ export function OurStory() {
 
                   <div className="pb-12">
                     <h3 className="text-slate-900 text-xl font-bold">
-                      The Start (As Interns)
+                      {t("public_landing.our_story.timeline_start_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 • Internship & School Project
+                      {t("public_landing.our_story.timeline_start_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      Sketchify started as our end-of-year synthesis project. As
-                      interns, we wanted to create something real: a platform
-                      where artists can share sketchbooks and learners can
-                      explore them page by page.
+                      {t("public_landing.our_story.timeline_start_desc")}
                     </p>
                   </div>
                 </div>
@@ -182,15 +175,13 @@ export function OurStory() {
 
                   <div className="pb-12">
                     <h3 className="text-slate-900 text-xl font-bold">
-                      MVP Launch
+                      {t("public_landing.our_story.timeline_mvp_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 • First Version
+                      {t("public_landing.our_story.timeline_mvp_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      We built first MVP with a modern stack (React + API). Our
-                      focus: clean UI, artist profiles, and a smooth browsing
-                      experience.
+                      {t("public_landing.our_story.timeline_mvp_desc")}
                     </p>
                   </div>
                 </div>
@@ -233,15 +224,13 @@ export function OurStory() {
 
                   <div className="pb-12">
                     <h3 className="text-slate-900 text-xl font-bold">
-                      Community & Live Sessions
+                      {t("public_landing.our_story.timeline_community_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 • Learning Together
+                      {t("public_landing.our_story.timeline_community_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      We added live drawing sessions, Q&A, and interactive
-                      features so students can learn directly from creators and
-                      build a creative community.
+                      {t("public_landing.our_story.timeline_community_desc")}
                     </p>
                   </div>
                 </div>
@@ -276,15 +265,13 @@ export function OurStory() {
 
                   <div>
                     <h3 className="text-slate-900 text-xl font-bold">
-                      The Future of Sketchify
+                      {t("public_landing.our_story.timeline_future_title")}
                     </h3>
                     <p className="text-[#6567f1] font-semibold text-sm mb-2 tracking-wide uppercase">
-                      2026 & Beyond
+                      {t("public_landing.our_story.timeline_future_date")}
                     </p>
                     <p className="text-slate-600 leading-relaxed">
-                      Next steps: better search, AI-assisted sketch processing,
-                      secure digital purchases, and creator monetization — while
-                      keeping soul of hand-drawn art.
+                      {t("public_landing.our_story.timeline_future_desc")}
                     </p>
                   </div>
                 </div>
@@ -324,20 +311,16 @@ export function OurStory() {
                       </svg>
                     </div>
                     <h2 className="text-slate-900 text-2xl font-bold">
-                      A Message from Team (Stagiaires)
+                      {t("public_landing.our_story.team_message_title")}
                     </h2>
                   </div>
 
                   <div className="space-y-4 text-slate-700 italic leading-loose text-lg">
                     <p>
-                      "We are building Sketchify as interns and students. This
-                      project is our chance to prove that we can create a real
-                      product — not just a demo."
+                      "{t("public_landing.our_story.team_message_1")}"
                     </p>
                     <p>
-                      "Our goal is to connect artists and learners: real
-                      sketchbooks, real progress, and a platform that celebrates
-                      creativity."
+                      "{t("public_landing.our_story.team_message_2")}"
                     </p>
                   </div>
                 </div>
@@ -518,55 +501,56 @@ export function OurStory() {
 =========================== */
 
 export function HelpCenter() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
 
   const categories = useMemo(
     () => [
       {
-        title: "Account",
-        desc: "Manage your profile, passwords, and preferences.",
+        title: t("help.account"),
+        desc: t("help.account_desc"),
         icon: <IconUser className="h-6 w-6" />,
       },
       {
-        title: "Orders",
-        desc: "Track shipments, view history, and manage returns.",
+        title: t("help.orders"),
+        desc: t("help.orders_desc"),
         icon: <IconBag className="h-6 w-6" />,
       },
       {
-        title: "Sketchbooks",
-        desc: "Details on paper quality, sizes, and care instructions.",
+        title: t("help.sketchbooks"),
+        desc: t("help.sketchbooks_desc"),
         icon: <IconBook className="h-6 w-6" />,
       },
       {
-        title: "Artists",
-        desc: "Information for creators about royalties and uploads.",
+        title: t("help.artists"),
+        desc: t("help.artists_desc"),
         icon: <IconPalette className="h-6 w-6" />,
       },
     ],
-    [],
+    [t],
   );
 
   const faqs = useMemo(
     () => [
       {
-        q: "How do I track my order?",
-        a: `Once your order is shipped, you will receive an email with a tracking number and a link to the carrier's website. You can also view your order status in your Account Dashboard under "Orders".`,
+        q: t("help.faq_q1"),
+        a: t("help.faq_a1"),
       },
       {
-        q: "What is the return policy for custom sketchbooks?",
-        a: `Custom sketchbooks are made to order, so returns are generally not accepted unless the item arrives damaged or defective. Contact support within 48 hours of delivery with photos.`,
+        q: t("help.faq_q2"),
+        a: t("help.faq_a2"),
       },
       {
-        q: "How can I become a featured artist?",
-        a: `Complete your profile, upload consistent high-quality work, engage with the community, and maintain good customer feedback. Our team reviews featured submissions monthly.`,
+        q: t("help.faq_q3"),
+        a: t("help.faq_a3"),
       },
       {
-        q: "Do you ship internationally?",
-        a: `Yes, we ship internationally. Shipping times and costs depend on your region. Digital products are available instantly with no shipping required.`,
+        q: t("help.faq_q4"),
+        a: t("help.faq_a4"),
       },
     ],
-    [],
+    [t],
   );
 
   const onSearch = (e) => {
@@ -584,10 +568,10 @@ export function HelpCenter() {
             <div className="max-w-2xl mx-auto text-center space-y-6">
               <div className="space-y-2">
                 <h1 className="text-slate-900 text-4xl md:text-5xl font-extrabold leading-tight">
-                  Help Center
+                  {t("help.title")}
                 </h1>
                 <p className="text-slate-600 text-lg font-medium">
-                  How can we help you today?
+                  {t("help.subtitle")}
                 </p>
               </div>
 
@@ -600,7 +584,7 @@ export function HelpCenter() {
 
                     <input
                       className="flex w-full min-w-0 flex-1 resize-none border-none bg-white text-slate-900 focus:outline-0 focus:ring-0 h-full placeholder:text-slate-400 px-4 text-base font-normal"
-                      placeholder="Search for articles, guides, and more..."
+                      placeholder={t("help.search_placeholder")}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />
@@ -610,7 +594,7 @@ export function HelpCenter() {
                         type="submit"
                         className="bg-[#6567f1] text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-[#6567f1]/90 transition-opacity"
                       >
-                        Search
+                        {t("common.search")}
                       </button>
                     </div>
                   </div>
@@ -618,32 +602,26 @@ export function HelpCenter() {
               </form>
 
               <div className="flex flex-wrap justify-center gap-2 text-sm text-slate-500">
-                <span>Popular:</span>
+                <span>{t("common.popular")}</span>
                 <button
                   className="text-[#6567f1] hover:underline"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "register" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Track Order
+                  {t("help.track_order")}
                 </button>
                 ,
                 <button
                   className="text-[#6567f1] hover:underline"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "register" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Subscription
+                  {t("help.subscription")}
                 </button>
                 ,
                 <button
                   className="text-[#6567f1] hover:underline"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "login" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Artist Payouts
+                  {t("help.artist_payouts")}
                 </button>
               </div>
             </div>
@@ -651,7 +629,7 @@ export function HelpCenter() {
 
           {/* Category Grid */}
           <h2 className="text-slate-900 text-2xl font-bold leading-tight mb-8">
-            Browse by Category
+            {t("help.browse_category")}
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
@@ -659,7 +637,7 @@ export function HelpCenter() {
               <button
                 key={c.title}
                 type="button"
-                onClick={() => navigate("/auth", { state: { view: "login" } })}
+                onClick={() => (window.location.href = "/auth")}
                 className="text-left flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 hover:shadow-md transition-shadow cursor-pointer group"
               >
                 <div className="w-12 h-12 flex items-center justify-center bg-[#6567f1]/10 text-[#6567f1] rounded-lg group-hover:bg-[#6567f1] group-hover:text-white transition-colors">
@@ -679,7 +657,7 @@ export function HelpCenter() {
           {/* FAQ Accordion */}
           <div className="mb-16">
             <h2 className="text-slate-900 text-2xl font-bold mb-8">
-              Frequently Asked Questions
+              {t("help.faq_title")}
             </h2>
 
             <div className="space-y-4">
@@ -697,9 +675,8 @@ export function HelpCenter() {
                     >
                       <span className="font-semibold">{f.q}</span>
                       <IconChevron
-                        className={`h-5 w-5 text-slate-500 transition-transform ${
-                          active ? "rotate-180" : ""
-                        }`}
+                        className={`h-5 w-5 text-slate-500 transition-transform ${active ? "rotate-180" : ""
+                          }`}
                       />
                     </button>
 
@@ -723,11 +700,10 @@ export function HelpCenter() {
 
               <div className="space-y-2">
                 <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
-                  Still need help?
+                  {t("help.still_need_help")}
                 </h2>
                 <p className="text-slate-600">
-                  Our support team is available Monday through Friday, 9am - 5pm
-                  EST. We usually respond within 24 hours.
+                  {t("help.support_availability")}
                 </p>
               </div>
 
@@ -737,7 +713,7 @@ export function HelpCenter() {
                   className="bg-[#6567f1] text-white px-8 py-3 rounded-xl font-bold shadow-md hover:bg-[#6567f1]/90 transition-all flex items-center justify-center gap-2"
                 >
                   <IconMail className="h-5 w-5" />
-                  Contact Support
+                  {t("help.contact_support")}
                 </a>
               </div>
             </div>
@@ -4168,7 +4144,6 @@ export function AccessibilityStatement() {
 }
 
 export default function PublicLanding() {
-  const navigate = useNavigate();
   return <Hero />;
 }
 
@@ -4179,6 +4154,7 @@ export default function PublicLanding() {
 ========================================================= */
 
 function Stat({ value, label }) {
+  const { t } = useTranslation();
   return (
     <div>
       <div className="text-lg font-extrabold text-slate-900">{value}</div>
@@ -4195,7 +4171,7 @@ function Stat({ value, label }) {
 ========================================================= */
 
 function Hero() {
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   return (
     <>
       <Header />
@@ -4220,7 +4196,7 @@ function Hero() {
 
             <div>
               <h1 className="text-[44px] leading-[1.05] font-extrabold tracking-tight text-slate-900 sm:text-[52px]">
-                Real sketchbooks.
+                {t("public_landing.hero.title_1")}
                 <span className="inline-flex h-10 w-12 overflow-hidden rounded-full ring-4 ring-white shadow-sm">
                   <img
                     src={miniImg}
@@ -4229,51 +4205,42 @@ function Hero() {
                   />
                 </span>
                 <br />
-                Digital
+                {t("public_landing.hero.title_2")}
                 <span className="inline-flex items-center gap-3">
                   <img
                     src={avatarImg}
                     alt="sketchbook"
                     className="h-10 w-10 object-cover inline-block ml-2"
                   />
-                  life
+                  {t("public_landing.hero.title_3")}
                 </span>
               </h1>
 
               <p className="mt-5 max-w-xl text-sm leading-6 text-slate-500">
-                Explore a growing collection of real sketchbooks transformed
-                into interactive digital flipbooks. Browse page by page, zoom
-                into details, and discover how artists think and work. Join live
-                drawing sessions, ask questions in real time, and learn directly
-                from creators. Create an account to buy, download, and build
-                your own library of sketchbooks.
+                {t("public_landing.hero.subtitle")}
               </p>
 
               <div className="hero-actions">
                 <button
                   className="btn-outline"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "register" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Watch live sessions
+                  {t("public_landing.hero.cta_sessions")}
                 </button>
                 <button
                   className="btn-primary"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "register" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  Explore sketchbooks
+                  {t("public_landing.hero.cta_explore")}
                 </button>
               </div>
 
               <div className="mt-10 grid max-w-md grid-cols-3 gap-10">
-                <Stat value="240k+" label="Total Sale" />
+                <Stat value="240k+" label={t("public_landing.hero.stats_sale")} />
 
-                <Stat value="163k+" label="Artists" />
+                <Stat value="163k+" label={t("public_landing.hero.stats_artists")} />
 
-                <Stat value="50k+" label="Live" />
+                <Stat value="50k+" label={t("public_landing.hero.stats_live")} />
               </div>
             </div>
 
@@ -4307,53 +4274,34 @@ function Hero() {
   );
 }
 
-/* =========================================================
-
-function Stat({ value, label }) {
-
-  return (
-
-    <div>
-
-      <div className="text-lg font-extrabold text-slate-900">{value}</div>
-
-      <div className="mt-1 text-xs text-slate-500">{label}</div>
-
-    </div>
-
-  );
-
-}
-
-
 
 /* =========================================================
-
    HOW IT WORKS
-
 ========================================================= */
 
+
 function HowItWorks() {
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   return (
     <section className="py-20 px-4 overflow-hidden bg-white font-sans text-slate-900">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-wrap justify-between items-start gap-4 mb-16">
           <div>
             <h2 className="text-4xl font-extrabold tracking-tight">
-              How It <span className="text-[#6b6bff]">Works</span>
+              {t("public_landing.how_it_works.title_1")}{" "}
+              <span className="text-[#6b6bff]">{t("public_landing.how_it_works.title_2")}</span>
             </h2>
 
             <p className="text-slate-500 mt-2 text-sm">
-              Step by step towards your goal
+              {t("public_landing.how_it_works.subtitle")}
             </p>
           </div>
 
           <button
             className="bg-[#6b6bff] text-white px-6 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
-            onClick={() => navigate("/auth", { state: { view: "login" } })}
+            onClick={() => (window.location.href = "/auth")}
           >
-            See more
+            {t("public_landing.featured.see_more")}
           </button>
         </div>
 
@@ -4400,30 +4348,32 @@ function HowItWorks() {
 
           <StepCard
             number="01"
-            title="Artists upload"
-            text={"Scan real sketchbooks\nAI-assisted processing"}
+            title={t("public_landing.how_it_works.step_1_title")}
+            text={t("public_landing.how_it_works.step_1_desc")}
             top="top-[50px]"
             side="right-[5%]"
           />
 
           <StepCard
             number="02"
-            title="Explore & preview"
-            text={"Flip pages\nZoom details"}
+            title={t("public_landing.how_it_works.step_2_title")}
+            text={t("public_landing.how_it_works.step_2_desc")}
             top="top-[380px]"
             side="left-[5%]"
           />
 
           <StepCard
             number="03"
-            title="Buy, download or learn live"
-            text={"Instant access\nJoin live drawing sessions"}
+            title={t("public_landing.how_it_works.step_3_title")}
+            text={t("public_landing.how_it_works.step_3_desc")}
             top="top-[700px]"
             side="right-[5%]"
           />
 
           <div className="absolute bottom-1 left-[18%] -translate-x-1/2 flex flex-col items-center">
-            <span className="text-3xl font-bold text-[#6b6bff]">Done</span>
+            <span className="text-3xl font-bold text-[#6b6bff]">
+              {t("public_landing.how_it_works.done")}
+            </span>
 
             <svg
               className="mt-[-1px]"
@@ -4488,6 +4438,7 @@ function StepCard({ number, title, text, top, side }) {
 ========================================================= */
 
 function FeaturedSketchbooksSection() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [likedItems, setLikedItems] = useState(new Set());
 
@@ -4552,7 +4503,23 @@ function FeaturedSketchbooksSection() {
       newLikedItems.add(index);
 
       setLikeMessage(
-        ' Like temporaire<br/><a href="#" onClick="window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">Connectez-vous</a> ou <a href="#" onClick="const state = {view: &quot;register&quot;}; sessionStorage.setItem(&quot;authState&quot;, JSON.stringify(state)); window.location.href=&quot;/auth&quot;" class="underline text-blue-600 hover:text-blue-800">inscrivez-vous</a> pour sauvegarder vos likes et personnaliser votre expérience.',
+        <span>
+          {t("public_landing.featured.like_message.temporary")}{" "}
+          <button
+            onClick={() => navigate("/auth")}
+            className="underline text-blue-600 hover:text-blue-800"
+          >
+            {t("public_landing.featured.like_message.connect")}
+          </button>{" "}
+          {t("public_landing.featured.like_message.or")}{" "}
+          <button
+            onClick={() => navigate("/auth", { state: { view: "register" } })}
+            className="underline text-blue-600 hover:text-blue-800"
+          >
+            {t("public_landing.featured.like_message.register")}
+          </button>{" "}
+          {t("public_landing.featured.like_message.save_desc")}
+        </span>
       );
 
       setTimeout(() => setLikeMessage(""), 5000);
@@ -4566,25 +4533,28 @@ function FeaturedSketchbooksSection() {
       <div className="max-w-7xl mx-auto w-full">
         <div className="flex flex-wrap justify-between items-center gap-4 mb-12">
           <h2 className="text-3xl font-bold">
-            Featured <span className="text-indigo-500">Sketchbooks</span>
+            {t("public_landing.featured.title_main")}{" "}
+            <span className="text-indigo-500">
+              {t("public_landing.featured.title_sub")}
+            </span>
           </h2>
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => navigate("/auth", { state: { view: "login" } })}
+            onClick={() => (window.location.href = "/auth")}
           >
-            See more
+            {t("public_landing.featured.see_more")}
           </button>
         </div>
 
         {likeMessage && (
           <div className="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg mb-4 text-sm">
-            <div dangerouslySetInnerHTML={{ __html: likeMessage }} />
+            {likeMessage}
           </div>
         )}
 
         <p className="text-gray-600 mb-8 text-sm">
-          Most popular arts of February 2026
+          {t("public_landing.featured.popular_period")}
         </p>
 
         {/* ✅ RESPONSIVE GRID */}
@@ -4596,21 +4566,22 @@ function FeaturedSketchbooksSection() {
               className="group cursor-pointer min-w-0"
               onClick={() => handleSketchbookClick(book.title)}
             >
-              <div className="relative overflow-hidden rounded-lg mb-3 aspect-square">
+              <div className="relative overflow-hidden rounded-[22px] mb-4 aspect-square shadow-sm">
                 <img
                   src={book.image}
                   alt={book.title}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
-
+                <div className="absolute inset-0 bg-black/5 group-hover:bg-black/0 transition-colors duration-300" />
                 <button
-                  className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:scale-110 transition-transform"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "login" } })
-                  }
+                  className="absolute top-4 right-4 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/40 rounded-full flex items-center justify-center text-white shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    window.location.href = "/auth";
+                  }}
                 >
                   <svg
-                    className="w-4 h-4 text-gray-600"
+                    className="w-6 h-6"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -4619,45 +4590,43 @@ function FeaturedSketchbooksSection() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth={2}
-                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                      d="M7 17L17 7M17 7H7M17 7V17"
                     />
                   </svg>
                 </button>
               </div>
 
-              <div className="flex justify-between items-start">
-                <div className="min-w-0">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-1 leading-tight truncate">
+              <div className="flex justify-between items-start px-1">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xl font-medium text-gray-900 mb-1 truncate">
                     {book.title}
                   </h3>
-
-                  <p className="text-sm text-gray-600">By {book.artist}</p>
-
+                  <p className="text-sm text-gray-400 font-normal">
+                    {t("public_landing.featured.by") || "By"} {book.artist}
+                  </p>
                   <p className="text-md font-bold text-gray-900 mt-2">
                     {book.price} MAD
                   </p>
                 </div>
-
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-
                     toggleLike(index);
                   }}
-                  className="text-gray-400 hover:text-red-500 transition-colors duration-200"
+                  className="ml-4 text-gray-400 hover:text-red-500 transition-colors duration-200"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className={`h-6 w-6 ${likedItems.has(index) ? "text-red-500 fill-current" : ""}`}
+                    className={`h-7 w-7 ${likedItems.has(index) ? "text-red-500 fill-current" : ""}`}
                     fill={likedItems.has(index) ? "currentColor" : "none"}
                     viewBox="0 0 24 24"
                     stroke="currentColor"
-                    strokeWidth={2}
+                    strokeWidth="1.5"
                   >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                      d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
                     />
                   </svg>
                 </button>
@@ -4685,7 +4654,7 @@ function FeaturedSketchbooksSection() {
 ========================================================= */
 
 export function LiveSessions() {
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const sessions = [
     {
       image:
@@ -4748,19 +4717,22 @@ export function LiveSessions() {
       <div className="max-w-7xl w-full mx-auto">
         <div className="flex flex-wrap justify-between items-center gap-4 mb-12">
           <h2 className="text-3xl font-bold mb-2">
-            Live & Upcoming <span className="text-indigo-500">Sessions</span>
+            {t("public_landing.live_sessions.title_main")}{" "}
+            <span className="text-indigo-500">
+              {t("public_landing.live_sessions.title_sub")}
+            </span>
           </h2>
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => navigate("/auth", { state: { view: "login" } })}
+            onClick={() => (window.location.href = "/auth")}
           >
-            See more
+            {t("public_landing.live_sessions.see_more")}
           </button>
         </div>
 
         <p className="text-gray-600 text-sm mb-8">
-          Join live art sessions with professional artists
+          {t("public_landing.live_sessions.subtitle")}
         </p>
 
         {/* ✅ RESPONSIVE GRID + min-w-0 on cards */}
@@ -4777,18 +4749,14 @@ export function LiveSessions() {
                   src={session.image}
                   alt={session.title}
                   className="w-full h-full object-cover cursor-pointer"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "login" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 />
 
                 <div
                   className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded text-xs font-semibold cursor-pointer hover:bg-red-600"
-                  onClick={() =>
-                    navigate("/auth", { state: { view: "login" } })
-                  }
+                  onClick={() => (window.location.href = "/auth")}
                 >
-                  LIVE
+                  {t("public_landing.live_sessions.live_badge")}
                 </div>
               </div>
 
@@ -4820,7 +4788,7 @@ export function LiveSessions() {
 ========================================================= */
 
 export function ForArtistsPlans() {
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const [billing, setBilling] = useState("monthly");
 
   const [selectedPlanId, setSelectedPlanId] = useState("pro");
@@ -4830,59 +4798,58 @@ export function ForArtistsPlans() {
       {
         id: "basic",
 
-        name: "Basic Plan",
+        name: t("public_landing.plans.basic.name"),
 
-        description:
-          "Perfect for beginners starting their digital sketchbook journey.",
+        description: t("public_landing.plans.basic.desc"),
 
         monthly: 0,
 
         yearly: 0 * 10,
 
         features: [
-          "Upload up to 1 sketchbooks",
-          "Basic analytics",
-          "Community support",
+          t("public_landing.plans.basic.feat_1"),
+          t("public_landing.plans.basic.feat_2"),
+          t("public_landing.plans.basic.feat_3"),
         ],
       },
 
       {
         id: "pro",
 
-        name: "Professional Plan",
+        name: t("public_landing.plans.pro.name"),
 
-        description: "Best for active artists who want to grow their audience.",
+        description: t("public_landing.plans.pro.desc"),
 
         monthly: 500,
 
         yearly: 500 * 10,
 
         features: [
-          "Unlimited sketchbooks",
-          "Advanced analytics",
-          "Priority support",
-          "Live drawing sessions",
+          t("public_landing.plans.pro.feat_1"),
+          t("public_landing.plans.pro.feat_2"),
+          t("public_landing.plans.pro.feat_3"),
+          t("public_landing.plans.pro.feat_4"),
         ],
 
-        badge: "Most popular",
+        badge: t("public_landing.plans.most_popular"),
       },
 
       {
         id: "premium",
 
-        name: "Premium Plan",
+        name: t("public_landing.plans.premium.name"),
 
-        description: "For creators who want full control and monetization.",
+        description: t("public_landing.plans.premium.desc"),
 
         monthly: 800,
 
         yearly: 800 * 10,
 
         features: [
-          "Everything in Pro",
-          "Sell digital sketchbooks",
-          "AI sketch processing",
-          "Exclusive promotion",
+          t("public_landing.plans.premium.feat_1"),
+          t("public_landing.plans.premium.feat_2"),
+          t("public_landing.plans.premium.feat_3"),
+          t("public_landing.plans.premium.feat_4"),
         ],
       },
     ],
@@ -4901,12 +4868,14 @@ export function ForArtistsPlans() {
       <div className="max-w-7xl mx-auto w-full">
         <div className="mb-12">
           <h2 className="text-3xl font-bold mb-2">
-            Our Special Plans{" "}
-            <span className="text-indigo-500">For Our Artist</span>
+            {t("public_landing.plans.title_main")}{" "}
+            <span className="text-indigo-500">
+              {t("public_landing.plans.title_sub")}
+            </span>
           </h2>
 
           <p className="text-gray-600 text-sm">
-            Create your own studio and have full control over your design
+            {t("public_landing.plans.subtitle")}
           </p>
         </div>
 
@@ -4914,19 +4883,19 @@ export function ForArtistsPlans() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h3 className="text-lg font-semibold text-white">
-                Create Your Own Studio
+                {t("public_landing.plans.create_studio_title")}
               </h3>
 
               <p className="mt-1 text-[11px] text-white/80">
-                Have Full Control Over Your Design
+                {t("public_landing.plans.create_studio_sub")}
               </p>
             </div>
 
             <button
               className="h-7 rounded-md bg-[#6b6bff] px-3 text-[11px] font-semibold text-white hover:opacity-90"
-              onClick={() => navigate("/auth", { state: { view: "login" } })}
+              onClick={() => (window.location.href = "/auth")}
             >
-              View Plans
+              {t("public_landing.plans.view_plans")}
             </button>
           </div>
 
@@ -4943,7 +4912,7 @@ export function ForArtistsPlans() {
                       : "text-slate-600",
                   ].join(" ")}
                 >
-                  Monthly
+                  {t("public_landing.plans.monthly")}
                 </button>
 
                 <button
@@ -4956,7 +4925,7 @@ export function ForArtistsPlans() {
                       : "text-slate-600",
                   ].join(" ")}
                 >
-                  Yearly
+                  {t("public_landing.plans.yearly")}
                 </button>
               </div>
 
@@ -4974,7 +4943,8 @@ export function ForArtistsPlans() {
 
                   <div className="text-right">
                     <p className="text-sm font-extrabold text-slate-900">
-                      {selectedPlan ? priceFor(selectedPlan) : ""} MAD
+                      {selectedPlan ? priceFor(selectedPlan) : ""}{" "}
+                      {t("public_landing.plans.mad")}
                     </p>
 
                     <p className="text-[10px] text-slate-400">{periodLabel}</p>
@@ -5038,7 +5008,7 @@ export function ForArtistsPlans() {
 
                       <div className="text-right">
                         <p className="text-sm font-bold text-slate-900">
-                          {priceFor(p)} MAD
+                          {priceFor(p)} {t("public_landing.plans.mad")}
                         </p>
 
                         <p className="text-[10px] text-slate-400">
@@ -5169,7 +5139,7 @@ function ContactUs() {
                 <InfoCard
                   icon={<IconMail />}
                   title="Email Us"
-                  lines={["sketchify@platforme.com"]}
+                  lines={["sketchify.platforme@gmail.com"]}
                 />
                 <InfoCard
                   icon={<IconPhone />}

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { BookOpen, MoreVertical, HeartOff, User } from "lucide-react";
-import { getImageUrl } from "../utils/imageUrl";
+import { getImageUrl } from "../../utils/imageUrl";
 
 const LibraryCard = ({ sketchbook, onUnsave }) => {
   const [menuOpen, setMenuOpen] = useState(false);

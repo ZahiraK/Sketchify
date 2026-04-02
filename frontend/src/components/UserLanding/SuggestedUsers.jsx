@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { followAPI } from '../api/follow';
+import { followAPI } from '../../api/follow';
 import FollowButton from './FollowButton';
-import { getImageUrl } from '../utils/imageUrl';
+import { getImageUrl } from '../../utils/imageUrl';
 
 const SuggestedUsers = () => {
   const [users, setUsers] = useState([]);

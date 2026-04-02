@@ -1,8 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function Sustainability() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,17 +15,17 @@ export default function Sustainability() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Sustainability at Sketchify
+                {t('footer_pages.sustainability.title')}
               </h1>
               <p className="text-white/80 text-lg font-medium">
-                Building a sustainable future for digital art and creativity
+                {t('footer_pages.sustainability.subtitle')}
               </p>
             </div>
           </section>
 
           {/* Mission */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">Our Environmental Commitment</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.sustainability.environmental_commitment')}</h2>
             <div className="grid md:grid-cols-2 gap-8">
               <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
                 <div className="w-12 h-12 bg-[#6567f1]/10 rounded-lg flex items-center justify-center mb-4">
@@ -32,20 +34,20 @@ export default function Sustainability() {
                     <path d="M2 17h20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">Digital First</h3>
-                <p className="text-slate-600 mb-4">By keeping our platform digital-first, we eliminate the need for physical materials, reducing waste and carbon footprint associated with traditional art distribution.</p>
+                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">{t('footer_pages.sustainability.digital_first')}</h3>
+                <p className="text-slate-600 mb-4">{t('footer_pages.sustainability.digital_first_desc')}</p>
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-[#6567f1] rounded-full"></div>
-                    <span className="text-sm font-medium">100% Digital Platform</span>
+                    <span className="text-sm font-medium">{t('footer_pages.sustainability.digital_feature_1')}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-[#6567f1] rounded-full"></div>
-                    <span className="text-sm font-medium">Zero Paper Waste</span>
+                    <span className="text-sm font-medium">{t('footer_pages.sustainability.digital_feature_2')}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-[#6567f1] rounded-full"></div>
-                    <span className="text-sm font-medium">Reduced Carbon Emissions</span>
+                    <span className="text-sm font-medium">{t('footer_pages.sustainability.digital_feature_3')}</span>
                   </div>
                 </div>
               </div>
@@ -59,20 +61,20 @@ export default function Sustainability() {
                     <path d="M12 17v.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">Energy Efficient</h3>
-                <p className="text-slate-600 mb-4">Our cloud infrastructure runs on renewable energy sources, and we optimize our code for minimal energy consumption.</p>
+                <h3 className="text-xl font-bold mb-4 text-[#6567f1]">{t('footer_pages.sustainability.energy_efficient')}</h3>
+                <p className="text-slate-600 mb-4">{t('footer_pages.sustainability.energy_efficient_desc')}</p>
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-[#6567f1] rounded-full"></div>
-                    <span className="text-sm font-medium">Renewable Energy Hosting</span>
+                    <span className="text-sm font-medium">{t('footer_pages.sustainability.energy_feature_1')}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-[#6567f1] rounded-full"></div>
-                    <span className="text-sm font-medium">Optimized Code</span>
+                    <span className="text-sm font-medium">{t('footer_pages.sustainability.energy_feature_2')}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-[#6567f1] rounded-full"></div>
-                    <span className="text-sm font-medium">Carbon Neutral Operations</span>
+                    <span className="text-sm font-medium">{t('footer_pages.sustainability.energy_feature_3')}</span>
                   </div>
                 </div>
               </div>
@@ -81,30 +83,30 @@ export default function Sustainability() {
 
           {/* Impact Metrics */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">Our Impact</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.sustainability.our_impact')}</h2>
             <div className="grid md:grid-cols-4 gap-6">
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center">
                 <div className="text-3xl font-bold text-[#6567f1] mb-2">0</div>
-                <p className="text-sm text-slate-600">Tons of Paper Waste</p>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.impact_metric_1')}</p>
               </div>
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center">
                 <div className="text-3xl font-bold text-[#6567f1] mb-2">100%</div>
-                <p className="text-sm text-slate-600">Digital Distribution</p>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.impact_metric_2')}</p>
               </div>
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center">
                 <div className="text-3xl font-bold text-[#6567f1] mb-2">85%</div>
-                <p className="text-sm text-slate-600">Energy from Renewables</p>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.impact_metric_3')}</p>
               </div>
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center">
                 <div className="text-3xl font-bold text-[#6567f1] mb-2">24/7</div>
-                <p className="text-sm text-slate-600">Carbon Offset Monitoring</p>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.impact_metric_4')}</p>
               </div>
             </div>
           </section>
 
           {/* Initiatives */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">Our Initiatives</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.sustainability.initiatives_title')}</h2>
             <div className="space-y-6">
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                 <div className="flex items-start gap-4">
@@ -115,8 +117,8 @@ export default function Sustainability() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-slate-900">Green Hosting Partnership</h3>
-                    <p className="text-slate-600">We partner with cloud providers that run on 100% renewable energy and are committed to carbon neutrality.</p>
+                    <h3 className="text-xl font-bold mb-2 text-slate-900">{t('footer_pages.sustainability.initiative_1_title')}</h3>
+                    <p className="text-slate-600">{t('footer_pages.sustainability.initiative_1_desc')}</p>
                   </div>
                 </div>
               </div>
@@ -131,8 +133,8 @@ export default function Sustainability() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-slate-900">Artist Education Program</h3>
-                    <p className="text-slate-600">We educate artists on sustainable digital practices and provide tools for eco-friendly digital art creation.</p>
+                    <h3 className="text-xl font-bold mb-2 text-slate-900">{t('footer_pages.sustainability.initiative_2_title')}</h3>
+                    <p className="text-slate-600">{t('footer_pages.sustainability.initiative_2_desc')}</p>
                   </div>
                 </div>
               </div>
@@ -146,8 +148,8 @@ export default function Sustainability() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-slate-900">Carbon Offset Program</h3>
-                    <p className="text-slate-600">We offset our carbon footprint through investments in reforestation and renewable energy projects.</p>
+                    <h3 className="text-xl font-bold mb-2 text-slate-900">{t('footer_pages.sustainability.initiative_3_title')}</h3>
+                    <p className="text-slate-600">{t('footer_pages.sustainability.initiative_3_desc')}</p>
                   </div>
                 </div>
               </div>
@@ -160,8 +162,8 @@ export default function Sustainability() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold mb-2 text-slate-900">Community Impact</h3>
-                    <p className="text-slate-600">We support environmental art projects and donate 1% of profits to environmental causes.</p>
+                    <h3 className="text-xl font-bold mb-2 text-slate-900">{t('footer_pages.sustainability.initiative_4_title')}</h3>
+                    <p className="text-slate-600">{t('footer_pages.sustainability.initiative_4_desc')}</p>
                   </div>
                 </div>
               </div>
@@ -170,34 +172,33 @@ export default function Sustainability() {
 
           {/* Goals */}
           <section className="mb-16">
-            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">Our Sustainability Goals</h2>
+            <h2 className="text-slate-900 text-3xl font-extrabold mb-8">{t('footer_pages.sustainability.goals_title')}</h2>
             <div className="grid md:grid-cols-3 gap-6">
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <div className="text-2xl font-bold mb-2 text-[#6567f1]">2025</div>
-                <h3 className="text-lg font-bold mb-3 text-slate-900">Carbon Neutral</h3>
-                <p className="text-sm text-slate-600">Achieve complete carbon neutrality across all operations and hosting.</p>
+                <div className="text-2xl font-bold mb-2 text-[#6567f1]">{t('footer_pages.sustainability.goal_1_year')}</div>
+                <h3 className="text-lg font-bold mb-3 text-slate-900">{t('footer_pages.sustainability.goal_1_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.goal_1_desc')}</p>
               </div>
               
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <div className="text-2xl font-bold mb-2 text-[#6567f1]">2026</div>
-                <h3 className="text-lg font-bold mb-3 text-slate-900">Zero Waste</h3>
-                <p className="text-sm text-slate-600">Eliminate all physical waste from our operations and supply chain.</p>
+                <div className="text-2xl font-bold mb-2 text-[#6567f1]">{t('footer_pages.sustainability.goal_2_year')}</div>
+                <h3 className="text-lg font-bold mb-3 text-slate-900">{t('footer_pages.sustainability.goal_2_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.goal_2_desc')}</p>
               </div>
               
               <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <div className="text-2xl font-bold mb-2 text-[#6567f1]">2027</div>
-                <h3 className="text-lg font-bold mb-3 text-slate-900">100% Renewable</h3>
-                <p className="text-sm text-slate-600">Power all operations entirely with renewable energy sources.</p>
+                <div className="text-2xl font-bold mb-2 text-[#6567f1]">{t('footer_pages.sustainability.goal_3_year')}</div>
+                <h3 className="text-lg font-bold mb-3 text-slate-900">{t('footer_pages.sustainability.goal_3_title')}</h3>
+                <p className="text-sm text-slate-600">{t('footer_pages.sustainability.goal_3_desc')}</p>
               </div>
             </div>
           </section>
 
           {/* CTA */}
           <section className="bg-[#6567f1] rounded-2xl p-8 md:p-12 text-center text-white">
-            <h2 className="text-2xl md:text-3xl font-extrabold mb-4">Join Our Sustainability Journey</h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold mb-4">{t('footer_pages.sustainability.cta_title')}</h2>
             <p className="text-white/90 mb-8 max-w-2xl mx-auto">
-              We're committed to building a sustainable future for digital art. 
-              Learn more about our initiatives or join us in making a positive impact.
+              {t('footer_pages.sustainability.cta_desc')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
@@ -208,10 +209,10 @@ export default function Sustainability() {
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="m22 6-10-10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Contact Sustainability Team
+                {t('footer_pages.sustainability.contact_button')}
               </a>
               <button className="bg-white/20 backdrop-blur-sm text-white border border-white/30 px-8 py-3 rounded-xl font-bold hover:bg-white/30 transition-all">
-                Download Sustainability Report
+                {t('footer_pages.sustainability.download_report')}
               </button>
             </div>
           </section>

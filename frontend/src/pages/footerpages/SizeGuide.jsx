@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function SizeGuide() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("apparel");
   const [measurementSystem, setMeasurementSystem] = useState("inches");
 
@@ -16,10 +18,10 @@ export default function SizeGuide() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Size Guide
+                {t('footer_pages.size_guide.title')}
               </h1>
               <p className="text-white/80 text-lg font-medium">
-                Find the perfect fit for your artist merchandise
+                {t('footer_pages.size_guide.subtitle')}
               </p>
             </div>
           </section>
@@ -28,9 +30,9 @@ export default function SizeGuide() {
           <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
             <div className="flex overflow-x-auto pb-2 w-full sm:w-auto gap-2 border-b border-slate-200">
               {[
-                { id: "apparel", label: "Apparel" },
-                { id: "prints", label: "Prints & Posters" },
-                { id: "accessories", label: "Accessories" },
+                { id: "apparel", label: t('footer_pages.size_guide.tab_apparel') },
+                { id: "prints", label: t('footer_pages.size_guide.tab_prints') },
+                { id: "accessories", label: t('footer_pages.size_guide.tab_accessories') },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -57,7 +59,7 @@ export default function SizeGuide() {
                       : "text-slate-500 hover:text-slate-700"
                   }`}
                 >
-                  {sys}
+                  {sys === "inches" ? t('footer_pages.size_guide.unit_inches') : t('footer_pages.size_guide.unit_cm')}
                 </button>
               ))}
             </div>
@@ -69,7 +71,7 @@ export default function SizeGuide() {
                 <div className="grid md:grid-cols-2 gap-8 items-center mb-8">
                   <div>
                     <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                      How to Measure
+                      {t('footer_pages.size_guide.how_to_measure')}
                     </h2>
                     <ul className="space-y-4">
                       <li className="flex gap-4">
@@ -77,11 +79,9 @@ export default function SizeGuide() {
                           A
                         </div>
                         <div>
-                          <h4 className="font-bold text-slate-900">Length</h4>
+                          <h4 className="font-bold text-slate-900">{t('footer_pages.size_guide.measurement_length')}</h4>
                           <p className="text-sm text-slate-600">
-                            Place the end of the tape beside the collar at the
-                            top of the tee (Highest Point Shoulder). Pull the
-                            tape measure to the bottom of the shirt.
+                            {t('footer_pages.size_guide.measurement_length_desc')}
                           </p>
                         </div>
                       </li>
@@ -90,18 +90,15 @@ export default function SizeGuide() {
                           B
                         </div>
                         <div>
-                          <h4 className="font-bold text-slate-900">Width</h4>
+                          <h4 className="font-bold text-slate-900">{t('footer_pages.size_guide.measurement_width')}</h4>
                           <p className="text-sm text-slate-600">
-                            Place the end of the tape at the seam under the
-                            sleeve and pull the tape measure across the shirt to
-                            the seam under the opposite sleeve.
+                            {t('footer_pages.size_guide.measurement_width_desc')}
                           </p>
                         </div>
                       </li>
                     </ul>
                     <div className="mt-6 p-4 bg-slate-50 rounded-lg text-sm text-slate-600 border border-slate-100">
-                      <strong>Pro tip:</strong> Measure one of your favorite
-                      shirts laying flat on a table to compare.
+                      {t('footer_pages.size_guide.pro_tip')}
                     </div>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-8 flex items-center justify-center border border-slate-100">
@@ -117,25 +114,25 @@ export default function SizeGuide() {
                         <path d="M7 4V20M17 4V20M4 7H20M4 17H20" />
                         <circle cx="12" cy="12" r="3" />
                       </svg>
-                      <p className="font-medium">Measurement Illustration</p>
+                      <p className="font-medium">{t('footer_pages.size_guide.measurement_illustration')}</p>
                     </div>
                   </div>
                 </div>
 
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-4">
-                    Unisex Classic Tee
+                    {t('footer_pages.size_guide.unisex_classic_tee')}
                   </h3>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 border-b-2 border-slate-200">
-                          <th className="p-4 font-bold text-slate-900">Size</th>
+                          <th className="p-4 font-bold text-slate-900">{t('footer_pages.size_guide.table_size')}</th>
                           <th className="p-4 font-bold text-slate-900">
-                            Length ({measurementSystem})
+                            {t('footer_pages.size_guide.table_length')} ({measurementSystem})
                           </th>
                           <th className="p-4 font-bold text-slate-900">
-                            Width ({measurementSystem})
+                            {t('footer_pages.size_guide.table_width')} ({measurementSystem})
                           </th>
                         </tr>
                       </thead>
@@ -171,19 +168,18 @@ export default function SizeGuide() {
               <div className="space-y-8 animate-fadeIn">
                 <div className="mb-8">
                   <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                    Standard Print Sizes
+                    {t('footer_pages.size_guide.standard_print_sizes')}
                   </h2>
                   <p className="text-slate-600">
-                    Our prints come in standard gallery sizes, making them easy
-                    to frame. Measurements refer to the actual printed area.
+                    {t('footer_pages.size_guide.print_sizes_desc')}
                   </p>
                 </div>
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {[
-                    { name: "Small Art Print", in: "8 x 10", cm: "20.3 x 25.4" },
-                    { name: "Medium Poster", in: "16 x 20", cm: "40.6 x 50.8" },
-                    { name: "Large Gallery", in: "24 x 36", cm: "61.0 x 91.4" },
+                    { name: t('footer_pages.size_guide.small_art_print'), in: "8 x 10", cm: "20.3 x 25.4" },
+                    { name: t('footer_pages.size_guide.medium_poster'), in: "16 x 20", cm: "40.6 x 50.8" },
+                    { name: t('footer_pages.size_guide.large_gallery'), in: "24 x 36", cm: "61.0 x 91.4" },
                   ].map((size) => (
                     <div
                       key={size.name}
@@ -213,9 +209,9 @@ export default function SizeGuide() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                   </svg>
                 </div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-2">One Size Fits All</h2>
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('footer_pages.size_guide.one_size_fits_all')}</h2>
                 <p className="text-slate-500 max-w-md mx-auto">
-                    Most of our accessories, including tote bags, mugs, and phone cases, come in standard universal sizes. Check individual product pages for specific dimensions.
+                    {t('footer_pages.size_guide.accessories_desc')}
                 </p>
               </div>
             )}

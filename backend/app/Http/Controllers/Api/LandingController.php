@@ -52,7 +52,7 @@ class LandingController extends Controller
                         'sketchbook_id' => $view->sketchbook_id,
                         'title' => $view->sketchbook->title,
                         'image' => $view->sketchbook->cover_image_url ?? $randomFallback,
-                        'last_viewed_at' => $view->updated_at->diffForHumans(),
+                        'last_viewed_at' => $view->updated_at?->toIso8601String() ?? null,
                         'artist' => $view->sketchbook->user->display_name ?: $view->sketchbook->user->username,
                         'is_liked' => $isLiked,
                         'progress_percent' => rand(20, 80),
@@ -226,9 +226,9 @@ class LandingController extends Controller
             $query = User::where('is_artist', true)
                 ->where('id', '!=', $userId);
 
-            // Simple filtering if needed (can be expanded)
-            if ($request->has('category') && $request->category !== 'All Artists') {
-                $query->where('art_style', 'like', '%' . $request->category . '%');
+            // Filter by art_style if provided
+            if ($request->has('art_style') && $request->art_style !== 'All') {
+                $query->where('art_style', 'like', '%' . $request->art_style . '%');
             }
 
             if ($request->has('tag') && $request->tag !== 'All') {
@@ -271,6 +271,74 @@ class LandingController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to load artists: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get sketchbooks filtered by technique tag.
+     */
+    public function sketchbooksByTechnique(Request $request)
+    {
+        try {
+            $user = Auth::user();
+            $userId = $user ? $user->id : null;
+            $technique = $request->input('technique');
+
+            $query = Sketchbook::query()
+                ->where('visibility', 'public')
+                ->with(['user:id,username,display_name,avatar_url']);
+
+            // Filter by technique tag if provided (case-insensitive)
+            if ($technique && $technique !== 'All') {
+                $query->whereRaw('LOWER(JSON_EXTRACT(technique_tags, "$")) LIKE ?', ['%' . strtolower($technique) . '%']);
+            }
+
+            $sketchbooks = $query->latest()
+                ->paginate(12);
+
+            $fallbacks = [
+                'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800',
+                'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=800',
+                'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&q=80&w=800',
+                'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&q=80&w=800',
+                'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=80&w=800',
+            ];
+
+            $data = collect($sketchbooks->items())->map(function($sketchbook) use ($fallbacks, $userId) {
+                $randomFallback = $fallbacks[$sketchbook->id % count($fallbacks)];
+                
+                // Check if user has liked this sketchbook
+                $isLiked = $userId ? \App\Models\Like::where('user_id', $userId)
+                    ->where('sketchbook_id', $sketchbook->id)
+                    ->exists() : false;
+
+                return [
+                    'id' => $sketchbook->id,
+                    'title' => $sketchbook->title,
+                    'cover_image' => $sketchbook->cover_image_url ?? $randomFallback,
+                    'artist' => $sketchbook->user->display_name ?: $sketchbook->user->username,
+                    'artist_id' => $sketchbook->user_id,
+                    'artist_avatar' => $sketchbook->user->avatar_url,
+                    'technique_tags' => $sketchbook->technique_tags ?? [],
+                    'is_liked' => $isLiked,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+                'meta' => [
+                    'current_page' => $sketchbooks->currentPage(),
+                    'last_page' => $sketchbooks->lastPage(),
+                    'total' => $sketchbooks->total(),
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load sketchbooks: ' . $e->getMessage()
             ], 500);
         }
     }

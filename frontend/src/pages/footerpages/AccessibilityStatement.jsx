@@ -1,8 +1,10 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 
 export default function AccessibilityStatement() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -13,10 +15,10 @@ export default function AccessibilityStatement() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-tight mb-2">
-                Accessibility Statement
+                {t('footer_pages.accessibility_statement.title')}
               </h1>
               <p className="text-white/80 text-lg font-medium">
-                Our commitment to making Sketchify accessible to everyone
+                {t('footer_pages.accessibility_statement.subtitle')}
               </p>
             </div>
           </section>
@@ -25,77 +27,72 @@ export default function AccessibilityStatement() {
           <div className="prose prose-slate max-w-none">
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Our Commitment
+                {t('footer_pages.accessibility_statement.our_commitment')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                At Sketchify, we are committed to making our digital art
-                platform accessible to all users, regardless of their abilities
-                or disabilities. We believe everyone should have equal access to
-                create, share, and enjoy digital art.
+                {t('footer_pages.accessibility_statement.commitment_p1')}
               </p>
               <p className="text-slate-600 leading-relaxed">
-                This accessibility statement outlines our ongoing efforts to
-                improve accessibility and comply with applicable accessibility
-                standards.
+                {t('footer_pages.accessibility_statement.commitment_p2')}
               </p>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Accessibility Features
+                {t('footer_pages.accessibility_statement.features_title')}
               </h2>
               <div className="space-y-6">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Visual Design
+                    {t('footer_pages.accessibility_statement.visual_design')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>High contrast color combinations</li>
-                    <li>Readable fonts and appropriate sizing</li>
-                    <li>Consistent navigation and layout</li>
-                    <li>Clear visual hierarchy and structure</li>
-                    <li>Responsive design for all devices</li>
+                    <li>{t('footer_pages.accessibility_statement.visual_design_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.visual_design_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.visual_design_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.visual_design_item4')}</li>
+                    <li>{t('footer_pages.accessibility_statement.visual_design_item5')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Keyboard Navigation
+                    {t('footer_pages.accessibility_statement.keyboard_navigation')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Full keyboard access to all features</li>
-                    <li>Tab order navigation for logical flow</li>
-                    <li>Keyboard shortcuts for common actions</li>
-                    <li>Focus indicators for interactive elements</li>
-                    <li>Skip links for main content areas</li>
+                    <li>{t('footer_pages.accessibility_statement.keyboard_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.keyboard_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.keyboard_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.keyboard_item4')}</li>
+                    <li>{t('footer_pages.accessibility_statement.keyboard_item5')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Screen Reader Support
+                    {t('footer_pages.accessibility_statement.screen_reader')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>ARIA labels and descriptions</li>
-                    <li>Alt text for all images</li>
-                    <li>Proper heading structure</li>
-                    <li>Landmarks and navigation aids</li>
-                    <li>Form labels and error messages</li>
-                    <li>Dynamic content announcements</li>
+                    <li>{t('footer_pages.accessibility_statement.screen_reader_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.screen_reader_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.screen_reader_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.screen_reader_item4')}</li>
+                    <li>{t('footer_pages.accessibility_statement.screen_reader_item5')}</li>
+                    <li>{t('footer_pages.accessibility_statement.screen_reader_item6')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Assistive Technology
+                    {t('footer_pages.accessibility_statement.assistive_tech')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Voice navigation support</li>
-                    <li>Text-to-speech functionality</li>
-                    <li>Screen reader compatibility</li>
-                    <li>High contrast mode support</li>
-                    <li>Adjustable text sizing</li>
-                    <li>Closed captions for video content</li>
+                    <li>{t('footer_pages.accessibility_statement.assistive_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.assistive_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.assistive_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.assistive_item4')}</li>
+                    <li>{t('footer_pages.accessibility_statement.assistive_item5')}</li>
+                    <li>{t('footer_pages.accessibility_statement.assistive_item6')}</li>
                   </ul>
                 </div>
               </div>
@@ -103,58 +100,57 @@ export default function AccessibilityStatement() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                WCAG 2.1 Compliance
+                {t('footer_pages.accessibility_statement.wcag_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                We strive to meet Web Content Accessibility Guidelines (WCAG)
-                2.1 Level AA:
+                {t('footer_pages.accessibility_statement.wcag_intro')}
               </p>
               <div className="space-y-4">
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Perceivable
+                    {t('footer_pages.accessibility_statement.perceivable')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Color contrast ratios meet minimum requirements</li>
-                    <li>Text remains readable when resized</li>
-                    <li>Audio content has captions available</li>
-                    <li>Images have descriptive alternatives</li>
+                    <li>{t('footer_pages.accessibility_statement.perceivable_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.perceivable_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.perceivable_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.perceivable_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Operable
+                    {t('footer_pages.accessibility_statement.operable')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>All functionality available via keyboard</li>
-                    <li>No keyboard traps or focus issues</li>
-                    <li>Consistent and predictable navigation</li>
-                    <li>Sufficient time for interaction</li>
+                    <li>{t('footer_pages.accessibility_statement.operable_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.operable_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.operable_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.operable_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Understandable
+                    {t('footer_pages.accessibility_statement.understandable')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Clear and simple language</li>
-                    <li>Consistent terminology and labels</li>
-                    <li>Instructions are easy to follow</li>
-                    <li>Error messages are helpful and specific</li>
+                    <li>{t('footer_pages.accessibility_statement.understandable_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.understandable_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.understandable_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.understandable_item4')}</li>
                   </ul>
                 </div>
 
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                   <h3 className="text-xl font-bold text-[#6567f1] mb-3">
-                    Robust
+                    {t('footer_pages.accessibility_statement.robust')}
                   </h3>
                   <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                    <li>Compatible with assistive technologies</li>
-                    <li>Works across different browsers and devices</li>
-                    <li>Content remains accessible during updates</li>
-                    <li>Error prevention and recovery</li>
+                    <li>{t('footer_pages.accessibility_statement.robust_item1')}</li>
+                    <li>{t('footer_pages.accessibility_statement.robust_item2')}</li>
+                    <li>{t('footer_pages.accessibility_statement.robust_item3')}</li>
+                    <li>{t('footer_pages.accessibility_statement.robust_item4')}</li>
                   </ul>
                 </div>
               </div>
@@ -162,80 +158,77 @@ export default function AccessibilityStatement() {
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Testing and Feedback
+                {t('footer_pages.accessibility_statement.testing_title')}
               </h2>
               <div className="space-y-4 text-slate-600">
-                <p>We regularly test our platform with:</p>
+                <p>{t('footer_pages.accessibility_statement.testing_intro')}</p>
                 <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                  <li>Automated accessibility testing tools</li>
-                  <li>Manual testing with screen readers</li>
-                  <li>Keyboard navigation testing</li>
-                  <li>Color contrast analysis</li>
-                  <li>User testing with diverse participants</li>
+                  <li>{t('footer_pages.accessibility_statement.testing_item1')}</li>
+                  <li>{t('footer_pages.accessibility_statement.testing_item2')}</li>
+                  <li>{t('footer_pages.accessibility_statement.testing_item3')}</li>
+                  <li>{t('footer_pages.accessibility_statement.testing_item4')}</li>
+                  <li>{t('footer_pages.accessibility_statement.testing_item5')}</li>
                 </ul>
               </div>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Ongoing Improvements
+                {t('footer_pages.accessibility_statement.improvements_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                We are continuously working to improve accessibility:
+                {t('footer_pages.accessibility_statement.improvements_intro')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Regular accessibility audits and assessments</li>
-                <li>Staff training on accessibility best practices</li>
-                <li>User feedback incorporation</li>
-                <li>Technology updates and improvements</li>
-                <li>Industry standard compliance</li>
+                <li>{t('footer_pages.accessibility_statement.improvements_item1')}</li>
+                <li>{t('footer_pages.accessibility_statement.improvements_item2')}</li>
+                <li>{t('footer_pages.accessibility_statement.improvements_item3')}</li>
+                <li>{t('footer_pages.accessibility_statement.improvements_item4')}</li>
+                <li>{t('footer_pages.accessibility_statement.improvements_item5')}</li>
               </ul>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Contact Us
+                {t('footer_pages.accessibility_statement.contact_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                We welcome feedback on accessibility:
+                {t('footer_pages.accessibility_statement.contact_intro')}
               </p>
               <div className="bg-[#6567f1]/5 rounded-lg p-4">
                 <a
                   href="mailto:sketchify.plateforme@gmail.com?subject=Accessibility%20Feedback"
                   className="text-[#6567f1] hover:text-[#6567f1]/80 font-medium"
                 >
-                  sketchify.plateforme@gmail.com
+                  {t('footer_pages.accessibility_statement.contact_email')}
                 </a>
               </div>
               <p className="text-slate-600 leading-relaxed">
-                Response time: 24-48 hours
+                {t('footer_pages.accessibility_statement.contact_response')}
               </p>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Third-Party Services
+                {t('footer_pages.accessibility_statement.third_party_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                We work with third-party services that also prioritize
-                accessibility:
+                {t('footer_pages.accessibility_statement.third_party_intro')}
               </p>
               <ul className="list-disc pl-6 space-y-2 text-slate-600">
-                <li>Payment processors with accessible checkout flows</li>
-                <li>Analytics platforms with accessible dashboards</li>
-                <li>Video hosting with caption support</li>
-                <li>Email services with accessible interfaces</li>
+                <li>{t('footer_pages.accessibility_statement.third_party_item1')}</li>
+                <li>{t('footer_pages.accessibility_statement.third_party_item2')}</li>
+                <li>{t('footer_pages.accessibility_statement.third_party_item3')}</li>
+                <li>{t('footer_pages.accessibility_statement.third_party_item4')}</li>
               </ul>
             </section>
 
             <section className="mb-12">
               <h2 className="text-2xl font-bold text-slate-900 mb-4">
-                Policy Updates
+                {t('footer_pages.accessibility_statement.policy_updates_title')}
               </h2>
               <p className="text-slate-600 leading-relaxed">
-                This Accessibility Statement was last updated on March 5, 2026.
-                We review and update it regularly to reflect our ongoing
-                efforts.
+                {t('footer_pages.accessibility_statement.policy_updates_text')}
               </p>
             </section>
           </div>
