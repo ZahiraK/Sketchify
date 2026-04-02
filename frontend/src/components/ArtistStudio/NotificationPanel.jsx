@@ -103,7 +103,7 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
       setLoading(true);
       try {
         const res = await axiosInstance.get("/artist/notifications");
-        setNotifications(res.data.notifications.data);
+        setNotifications(res.data.data);
         setUnreadCount(res.data.unread_count);
         onUnreadCountChange?.(res.data.unread_count);
       } catch {

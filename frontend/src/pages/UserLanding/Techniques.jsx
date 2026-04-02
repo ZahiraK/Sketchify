@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Header from "../../components/Header";
@@ -7,6 +7,10 @@ import Footer from "../../components/Footer";
 const Techniques = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
 
     const techniques = [
         {

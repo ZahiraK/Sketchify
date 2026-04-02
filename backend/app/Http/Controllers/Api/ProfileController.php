@@ -304,10 +304,67 @@ class ProfileController extends Controller
                 'follower_id' => $viewer->id,
                 'followed_id' => $artist->id,
                 'created_at'  => now(),
-                'updated_at'  => now(),
             ]);
 
             // Create notification for the artist
+            \App\Models\Notification::create([
+                'user_id' => $artist->id,
+                'type'    => 'new_follower',
+                'data'    => [
+                    'follower_id'     => $viewer->id,
+                    'follower_name'   => $viewer->display_name ?? $viewer->username,
+                    'follower_avatar' => $viewer->avatar_url,
+                ],
+            ]);
+
+            $isFollowing = true;
+        }
+
+        $followersCount = DB::table('follows')
+            ->where('followed_id', $artist->id)
+            ->count();
+
+        return response()->json([
+            'is_following'    => $isFollowing,
+            'followers_count' => $followersCount,
+            'followers'       => $this->formatCount($followersCount),
+        ]);
+    }
+
+    /**
+     * POST /api/follow/{id}/toggle
+     * Protected — toggles follow/unfollow by User ID instead of username.
+     */
+    public function toggleFollowById(Request $request, int $id)
+    {
+        $artist = User::where('id', $id)
+            ->where('is_artist', true)
+            ->firstOrFail();
+
+        $viewer = $request->user();
+
+        if ($viewer->id === $artist->id) {
+            return response()->json(['message' => 'You cannot follow yourself.'], 422);
+        }
+
+        $existing = DB::table('follows')
+            ->where('follower_id', $viewer->id)
+            ->where('followed_id', $artist->id)
+            ->first();
+
+        if ($existing) {
+            DB::table('follows')
+                ->where('follower_id', $viewer->id)
+                ->where('followed_id', $artist->id)
+                ->delete();
+            $isFollowing = false;
+        } else {
+            DB::table('follows')->insert([
+                'follower_id' => $viewer->id,
+                'followed_id' => $artist->id,
+                'created_at'  => now(),
+            ]);
+
             \App\Models\Notification::create([
                 'user_id' => $artist->id,
                 'type'    => 'new_follower',

@@ -64,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('artist/support', [SupportController::class, 'send']);
 
     // ── Search ───────────────────────────────────────────────────────────────
+    Route::get('/search', [SearchController::class, 'globalSearch']);
     Route::get('artist/search', [SearchController::class, 'search']);
 
     // ── Settings ─────────────────────────────────────────────────────────────
@@ -82,6 +83,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ── Follow ──────────────────────────────────────────────────────────
     Route::post('profile/{username}/follow', [ProfileController::class, 'follow']);
+    Route::post('/follow/{id}/toggle', [ProfileController::class, 'toggleFollowById']);
 
     // ── Likes ──────────────────────────────────────────────────
     Route::post('profile/{username}/sketchbooks/{id}/like', [ProfileController::class, 'likeToggle']);
@@ -100,8 +102,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('artist/sketchbooks/{id}', [SketchbookController::class, 'destroy']);
     Route::patch('artist/sketchbooks/{id}/archive', [SketchbookController::class, 'toggleArchive']);
 
-    // ── Library ──────────────────────────────────────────────────────────────
+    // ── Library & Discover ───────────────────────────────────────────────────
     Route::get('library', [SketchbookController::class, 'library']);
+    Route::get('sketchbooks/by-technique', [SketchbookController::class, 'byTechnique']);
     Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
 
     // ── Pages ────────────────────────────────────────────────────────────────

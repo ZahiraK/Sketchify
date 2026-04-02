@@ -113,6 +113,7 @@ class LandingController extends Controller
                 ->map(function($artist) use ($user, $userId) {
                     return [
                         'id' => $artist->id,
+                        'username' => $artist->username,
                         'name' => $artist->display_name ?: $artist->username ?: 'Artist',
                         'image' => $artist->avatar_url,
                         'is_following' => $userId ? $user->isFollowing($artist->id) : false,
@@ -172,6 +173,7 @@ class LandingController extends Controller
         return $recommendations->map(function($artist) use ($user, $userId) {
             return [
                 'id' => $artist->id,
+                'username' => $artist->username,
                 'name' => $artist->display_name ?: $artist->username ?: 'Artist',
                 'image' => $artist->avatar_url,
                 'is_following' => $userId ? $user->isFollowing($artist->id) : false,

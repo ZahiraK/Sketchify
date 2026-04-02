@@ -29,8 +29,9 @@ class NotificationController extends Controller
         );
 
         return response()->json([
-            'notifications' => $notifications,
-            'unread_count'  => $unreadCount,
+            'success'      => true,
+            'data'         => $notifications->items(),
+            'unread_count' => $unreadCount,
         ]);
     }
 
@@ -73,7 +74,10 @@ class NotificationController extends Controller
             ->whereNull('read_at')
             ->count();
 
-        return response()->json(['unread_count' => $count]);
+        return response()->json([
+            'success' => true,
+            'count'   => $count
+        ]);
     }
 
     /**
@@ -148,7 +152,7 @@ class NotificationController extends Controller
             'url'        => $url,
             'is_read'    => !is_null($n->read_at),
             'read_at'    => $n->read_at?->toISOString(),
-            'created_at' => $n->created_at->diffForHumans(),
+            'created_at_human' => $n->created_at->diffForHumans(),
             'data'       => $data,
         ];
     }

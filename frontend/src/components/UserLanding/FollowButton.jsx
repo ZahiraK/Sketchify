@@ -18,7 +18,7 @@ const FollowButton = ({ userId, initialFollowing = false, className = '', size =
     try {
       const response = await followAPI.toggle(userId);
       
-      if (response.success) {
+      if (response.is_following !== undefined) {
         setIsFollowing(response.is_following);
       }
     } catch (error) {

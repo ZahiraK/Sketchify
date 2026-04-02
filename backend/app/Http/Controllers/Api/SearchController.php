@@ -95,4 +95,75 @@ class SearchController extends Controller
             'total'       => $total,
         ]);
     }
+
+    /**
+     * GET /api/search?q=term
+     * Global search returning artists and sketchbooks.
+     */
+    public function globalSearch(Request $request)
+    {
+        $request->validate([
+            'q' => 'required|string|min:1|max:100',
+        ]);
+
+        $query = trim($request->q);
+        $user  = $request->user();
+
+        // 1. Search Artists
+        $artists = \App\Models\User::where('is_artist', true)
+            ->where(function ($q) use ($query) {
+                $q->where('username', 'LIKE', "%{$query}%")
+                  ->orWhere('display_name', 'LIKE', "%{$query}%");
+            })
+            ->limit(5)
+            ->get()
+            ->map(fn($u) => [
+                'id'       => $u->id,
+                'username' => $u->username,
+                'image'    => $u->avatar_url,
+                'is_following' => $user ? $user->isFollowing($u->id) : false,
+            ]);
+
+        // 2. Search Sketchbooks
+        $sketchbooksQuery = Sketchbook::where('is_archived', false)
+            ->where(function ($q) use ($query) {
+                $q->where('title', 'LIKE', "%{$query}%")
+                  ->orWhereJsonContains('technique_tags', $query)
+                  ->orWhereHas('user', function ($sub) use ($query) {
+                      $sub->where('username', 'LIKE', "%{$query}%")
+                          ->orWhere('display_name', 'LIKE', "%{$query}%");
+                  });
+                  
+                if (strlen($query) > 2) {
+                    $q->orWhere('description', 'LIKE', "%{$query}%");
+                }
+            })
+            ->with(['user:id,username'])
+            ->limit(8)
+            ->get();
+
+        $sketchbooks = $sketchbooksQuery->map(function ($s) use ($user) {
+            /** @var Sketchbook $s */
+            return [
+            'id'    => $s->id,
+            'title' => $s->title,
+            'cover' => [
+                'image' => $s->cover_image_url,
+                'color' => $s->cover_color ?? '#3B82F6',
+            ],
+            'user' => [
+                'username' => $s->user ? $s->user->username : 'Unknown',
+            ],
+            'is_saved' => $user ? $s->likes()->where('user_id', $user->id)->exists() : false,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'artists'     => $artists,
+                'sketchbooks' => $sketchbooks,
+            ],
+        ]);
+    }
 }

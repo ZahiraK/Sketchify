@@ -70,6 +70,7 @@ class CommentController extends Controller
             'body'         => $request->body,
         ]);
 
+        $comment = $comment->fresh();
         $comment->load('user');
 
         return response()->json([

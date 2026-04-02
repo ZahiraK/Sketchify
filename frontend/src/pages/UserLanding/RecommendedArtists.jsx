@@ -167,7 +167,11 @@ const RecommendedArtists = () => {
                 {/* Artists Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {artists.map((artist, index) => (
-                        <div key={artist.id || index} className="group relative rounded-[32px] bg-[#6f63ff] p-8 text-center text-white shadow-2xl shadow-[#6f63ff]/20 transition-all duration-500 hover:-translate-y-2 hover:shadow-[#6f63ff]/40">
+                        <div 
+                            key={artist.id || index} 
+                            className="group relative rounded-[32px] bg-[#6f63ff] p-8 text-center text-white shadow-2xl shadow-[#6f63ff]/20 transition-all duration-500 hover:-translate-y-2 hover:shadow-[#6f63ff]/40 cursor-pointer"
+                            onClick={() => navigate(`/profile/${artist.username}`)}
+                        >
                             
                             <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/20 shadow-xl group-hover:scale-105 transition-transform duration-500">
                                 {artist.image ? (
@@ -178,12 +182,12 @@ const RecommendedArtists = () => {
                                     />
                                 ) : (
                                     <div className="h-full w-full bg-indigo-400 flex items-center justify-center text-white text-3xl font-black">
-                                        {artist.name.charAt(0)}
+                                        {artist.name?.charAt(0) || artist.username?.charAt(0)}
                                     </div>
                                 )}
                             </div>
 
-                            <h3 className="text-xl font-black tracking-tight mb-1">{artist.name}</h3>
+                            <h3 className="text-xl font-black tracking-tight mb-1 group-hover:text-white/90 transition-colors">{artist.name}</h3>
                             <p className="mb-8 text-[10px] font-black text-white/60 uppercase tracking-[2px]">
                                 {artist.art_style || t("user.recommended_default_artist") || "Sketchify Artist"}
                             </p>
@@ -193,6 +197,7 @@ const RecommendedArtists = () => {
                                 initialFollowing={artist.is_following}
                                 size="md"
                                 showIcon={false}
+                                onClick={(e) => e.stopPropagation()}
                                 className="w-full rounded-2xl bg-white py-4 text-sm font-black text-[#6f63ff] hover:bg-gray-50 shadow-lg transition-all active:scale-95"
                             />
                         </div>

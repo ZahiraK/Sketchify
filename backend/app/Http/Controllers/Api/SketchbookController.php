@@ -110,6 +110,62 @@ class SketchbookController extends Controller
         return response()->json($sketchbooks);
     }
 
+    // ── BY TECHNIQUE (DISCOVER) ──────────────────────────────────────────────
+    /**
+     * GET /api/sketchbooks/by-technique
+     * Returns public sketchbooks matching a specific technique tag.
+     */
+    public function byTechnique(Request $request)
+    {
+        $technique = $request->query('technique');
+
+        $query = Sketchbook::where('is_archived', false)
+            ->withCount('pages')
+            ->with('user:id,username');
+
+        if ($technique) {
+            $query->where(function ($q) use ($technique) {
+                // Using LIKE allows case-insensitive matching across JSON text and regular strings
+                $q->where('technique_tags', 'LIKE', "%{$technique}%")
+                  ->orWhere('description', 'LIKE', "%{$technique}%")
+                  ->orWhereHas('user', function ($sub) use ($technique) {
+                      $sub->where('mediums', 'LIKE', "%{$technique}%")
+                          ->orWhere('art_style', 'LIKE', "%{$technique}%");
+                  });
+            });
+        }
+
+        // Sort options
+        match ($request->get('sort', 'newest')) {
+            'popular' => $query->orderBy('views_count', 'desc')->orderBy('likes_count', 'desc'),
+            'newest' => $query->orderBy('created_at', 'desc'),
+            default => $query->orderBy('created_at', 'desc'),
+        };
+
+        $sketchbooks = $query->paginate($request->get('per_page', 12));
+
+        $sketchbooks->getCollection()->transform(function ($s) use ($request) {
+            $formatted = $this->formatSketchbook($s);
+            $formatted['user'] = [
+                'username' => $s->user ? $s->user->username : 'Unknown',
+            ];
+            $formatted['is_saved'] = $request->user() ? $s->likes()->where('user_id', $request->user()->id)->exists() : false;
+            return $formatted;
+        });
+
+        // SketchbooksByTechnique.jsx probably needs success: true, or expects paginated object
+        // Many frontend loops just use `response.data.data` so we return the paginator directly or wrap it
+        return response()->json([
+            'success' => true,
+            'data' => $sketchbooks->items(),
+            'meta' => [
+                'current_page' => $sketchbooks->currentPage(),
+                'last_page' => $sketchbooks->lastPage(),
+                'total' => $sketchbooks->total(),
+            ]
+        ]);
+    }
+
     // ── STORE ────────────────────────────────────────────────────────────────
     /**
      * POST /api/artist/sketchbooks
@@ -247,16 +303,19 @@ class SketchbookController extends Controller
             ->with('pages')
             ->findOrFail($id);
 
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $storage */
+        $storage = Storage::disk($this->disk);
+
         // Delete all page image files from local storage
         foreach ($sketchbook->pages as $page) {
             foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
                 if ($page->$field) {
                     $filePath = str_replace(
-                        Storage::url(''),
+                        $storage->url(''),
                         '',
                         $page->$field
                     );
-                    Storage::disk($this->disk)->delete($filePath);
+                    $storage->delete($filePath);
                 }
             }
         }
@@ -264,11 +323,11 @@ class SketchbookController extends Controller
         // Delete cover image file from local storage
         if ($sketchbook->cover_image_url) {
             $filePath = str_replace(
-                Storage::disk($this->disk)->url(''),
+                $storage->url(''),
                 '',
                 $sketchbook->cover_image_url
             );
-            Storage::disk($this->disk)->delete($filePath);
+            $storage->delete($filePath);
         }
 
         $sketchbook->delete(); // Cascades to pages via FK ON DELETE CASCADE

@@ -1,0 +1,109 @@
+Total sketchbooks: 52
+
+ID: 1 | Title: Elena Rostova - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1544273677-242d22277d32?auto=format&fit=crop&q=80&w=400'
+ID: 2 | Title: Elena Rostova - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=400'
+ID: 3 | Title: Elena Rostova - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1545641203-7d072a14e3b2?auto=format&fit=crop&q=80&w=400'
+ID: 4 | Title: Marcus Thorne - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1525909002-1b05e0c869d8?auto=format&fit=crop&q=80&w=400'
+ID: 5 | Title: Marcus Thorne - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1549490349-8643362247b5?auto=format&fit=crop&q=80&w=400'
+ID: 6 | Title: Marcus Thorne - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1515405299443-f71bb7bb8856?auto=format&fit=crop&q=80&w=400'
+ID: 7 | Title: Sarah Jenkins - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=80&w=400'
+ID: 8 | Title: Sarah Jenkins - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=400'
+ID: 9 | Title: Sarah Jenkins - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&q=80&w=400'
+ID: 10 | Title: David Chen - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=80&w=400'
+ID: 11 | Title: David Chen - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?auto=format&fit=crop&q=80&w=400'
+ID: 12 | Title: David Chen - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1582201942988-13e60e4556ee?auto=format&fit=crop&q=80&w=400'
+ID: 13 | Title: Nina West - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=400'
+ID: 14 | Title: Nina West - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=81&w=400'
+ID: 15 | Title: Nina West - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=82&w=400'
+ID: 16 | Title: Leo Russo - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1525909002-1b05e0c869d8?auto=format&fit=crop&q=80&w=400'
+ID: 17 | Title: Leo Russo - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1525909002-1b05e0c869d8?auto=format&fit=crop&q=81&w=400'
+ID: 18 | Title: Leo Russo - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1525909002-1b05e0c869d8?auto=format&fit=crop&q=82&w=400'
+ID: 19 | Title: Chloe Baker - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=80&w=400'
+ID: 20 | Title: Chloe Baker - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=81&w=400'
+ID: 21 | Title: Chloe Baker - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=82&w=400'
+ID: 22 | Title: Julian M. - Collection 1 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=80&w=400'
+ID: 23 | Title: Julian M. - Collection 2 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=81&w=400'
+ID: 24 | Title: Julian M. - Collection 3 | vis: private
+  cover_image_url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=82&w=400'
+ID: 25 | Title: Neon Nights | vis: public
+  cover_image_url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=400'
+ID: 26 | Title: Character Exploration 2026 | vis: public
+  cover_image_url: 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&q=80&w=400'
+ID: 27 | Title: Street Art Sketchbook | vis: public
+  cover_image_url: NULL
+ID: 28 | Title: Pen Drawing Sketchbook | vis: public
+  cover_image_url: NULL
+ID: 29 | Title: Mini Sketchbook | vis: public
+  cover_image_url: NULL
+ID: 30 | Title: Illustrations Sketchbook | vis: public
+  cover_image_url: NULL
+ID: 31 | Title: Urban Sketches Vol. 1 | vis: public
+  cover_image_url: NULL
+ID: 32 | Title: Architecture Studies | vis: public
+  cover_image_url: NULL
+ID: 33 | Title: Figure Drawing Practice | vis: public
+  cover_image_url: NULL
+ID: 34 | Title: Nature & Botany | vis: public
+  cover_image_url: NULL
+ID: 35 | Title: Character Design Notes | vis: public
+  cover_image_url: NULL
+ID: 36 | Title: Travel Sketches Morocco | vis: public
+  cover_image_url: NULL
+ID: 37 | Title: Portraits Collection | vis: public
+  cover_image_url: NULL
+ID: 38 | Title: Abstract Experiments | vis: public
+  cover_image_url: NULL
+ID: 39 | Title: Ink & Wash Studies | vis: public
+  cover_image_url: NULL
+ID: 40 | Title: Gesture Drawing Daily | vis: public
+  cover_image_url: NULL
+ID: 41 | Title: Comic Pages Draft | vis: public
+  cover_image_url: NULL
+ID: 42 | Title: Color Theory Practice | vis: public
+  cover_image_url: NULL
+ID: 43 | Title: Landscape Studies | vis: public
+  cover_image_url: NULL
+ID: 44 | Title: Pattern & Texture Work | vis: public
+  cover_image_url: NULL
+ID: 45 | Title: Anatomy Reference | vis: public
+  cover_image_url: NULL
+ID: 46 | Title: Sketchbook 2024 | vis: public
+  cover_image_url: NULL
+ID: 47 | Title: Sketchbook 2025 Vol. 1 | vis: public
+  cover_image_url: NULL
+ID: 48 | Title: Sketchbook 2025 Vol. 2 | vis: public
+  cover_image_url: NULL
+ID: 49 | Title: Client Work Sketches | vis: public
+  cover_image_url: NULL
+ID: 50 | Title: Experimental Mixed Media | vis: public
+  cover_image_url: NULL
+ID: 51 | Title: test | vis: public
+  cover_image_url: 'http://localhost/storage/sketchbooks/23/pages/51/y0B9b46LiT0JEd1ZN8DwgoGeMWfWKmdPvkELZp6n.webp'
+ID: 52 | Title: test2 | vis: public
+  cover_image_url: 'http://localhost/storage/sketchbooks/23/pages/52/Up60kI6TFCTs0KHdyWoSbG3y1GjBAtl0m1gVcI5F.png'
+
+Aya user ID: 9
+Avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150'

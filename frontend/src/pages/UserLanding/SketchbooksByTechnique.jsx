@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import toast from "react-hot-toast";
 import axiosInstance from "../../api/axios";
 import { getImageUrl } from "../../utils/imageUrl";
 import Header from "../../components/Header";
@@ -31,6 +32,7 @@ const SketchbooksByTechnique = () => {
     const currentTechnique = techniqueNames[techniqueParam.toLowerCase()] || techniqueParam;
 
     useEffect(() => {
+        window.scrollTo(0, 0);
         fetchSketchbooks(1, techniqueParam);
     }, [techniqueParam]);
 
@@ -70,13 +72,19 @@ const SketchbooksByTechnique = () => {
     const handleLikeToggle = async (sketchbookId) => {
         try {
             const response = await axiosInstance.post(`/sketchbooks/${sketchbookId}/like`);
-            if (response.data.success) {
+            if (response.status === 200) {
                 setSketchbooks(prev => prev.map(sb => 
-                    sb.id === sketchbookId ? { ...sb, is_liked: response.data.is_liked } : sb
+                    sb.id === sketchbookId ? { ...sb, is_liked: response.data.liked } : sb
                 ));
+                if (response.data.liked) {
+                    toast.success(t("user.saved_library") || "Added to library");
+                } else {
+                    toast.success(t("user.removed_library") || "Removed from library");
+                }
             }
         } catch (error) {
             console.error("Error toggling like:", error);
+            toast.error("Failed to update library");
         }
     };
 

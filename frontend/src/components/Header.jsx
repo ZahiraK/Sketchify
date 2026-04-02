@@ -269,14 +269,17 @@ export default function Header() {
               <LanguageSwitcher />
               
               {/* Avatar - Last Item */}
-              <div className="h-9 w-9 overflow-hidden rounded-full border border-gray-200 cursor-pointer relative" onClick={() => navigate("/user")}>
+              <div className="h-9 w-9 overflow-hidden rounded-full border border-gray-200 cursor-pointer relative" onClick={() => navigate("/profile/" + user.username)}>
                 {user.avatar_url ? (
                   <>
                     <img 
                       src={getImageUrl(user.avatar_url)} 
                       alt={user.username} 
                       className="h-full w-full object-cover" 
-                      onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
+                      onError={(e) => { 
+                        e.target.style.display = 'none'; 
+                        if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'; 
+                      }}
                     />
                     <div className="h-full w-full bg-[#6f63ff] hidden items-center justify-center text-white text-xs font-bold absolute inset-0">
                       {user.username?.charAt(0).toUpperCase()}
@@ -326,17 +329,26 @@ export default function Header() {
               
               {/* Avatar - Last Item Mobile */}
               <button 
-                onClick={() => navigate("/user")}
-                className="h-8 w-8 overflow-hidden rounded-full border border-gray-200"
+                onClick={() => navigate("/profile/" + user.username)}
+                className="h-8 w-8 overflow-hidden rounded-full border border-gray-200 relative"
               >
                 {user.avatar_url ? (
-                  <img 
-                    src={getImageUrl(user.avatar_url)} 
-                    alt={user.username} 
-                    className="h-full w-full object-cover" 
-                  />
+                  <>
+                    <img 
+                      src={getImageUrl(user.avatar_url)} 
+                      alt={user.username} 
+                      className="h-full w-full object-cover" 
+                      onError={(e) => { 
+                        e.target.style.display = 'none'; 
+                        if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'; 
+                      }}
+                    />
+                    <div className="h-full w-full bg-[#6f63ff] hidden items-center justify-center text-white text-[10px] font-bold absolute inset-0">
+                      {user.username?.charAt(0).toUpperCase()}
+                    </div>
+                  </>
                 ) : (
-                  <div className="h-full w-full bg-[#6f63ff] flex items-center justify-center text-white text-xs font-bold">
+                  <div className="h-full w-full bg-[#6f63ff] flex items-center justify-center text-white text-[10px] font-bold">
                     {user.username?.charAt(0).toUpperCase()}
                   </div>
                 )}

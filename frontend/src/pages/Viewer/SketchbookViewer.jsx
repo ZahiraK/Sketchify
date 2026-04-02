@@ -10,6 +10,13 @@ import { useSelector } from "react-redux";
 
 const fmt = (url) => {
   if (!url) return url;
+  if (url.startsWith('http://localhost')) {
+    return url
+      .replace('http://localhost:8000', 'http://127.0.0.1:8000')
+      .replace('http://localhost:80', 'http://127.0.0.1:8000')
+      .replace('http://localhost/', 'http://127.0.0.1:8000/')
+      .replace('http://localhost', 'http://127.0.0.1:8000');
+  }
   if (url.startsWith('http')) return url;
   // Avoid double-prefixing /storage/
   if (url.startsWith('/storage/')) return `http://127.0.0.1:8000${url}`;

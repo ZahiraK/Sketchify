@@ -44,6 +44,9 @@ import SketchbookHistory from "./pages/UserLanding/SketchbookHistory";
 import RecommendedArtists from "./pages/UserLanding/RecommendedArtists";
 import Artists from "./pages/UserLanding/Artists";
 import LiveSessionsPage from "./pages/UserLanding/LiveSessionsPage";
+import Search from "./pages/UserLanding/Search";
+import Techniques from "./pages/UserLanding/Techniques";
+import SketchbooksByTechnique from "./pages/UserLanding/SketchbooksByTechnique";
 
 function App() {
   const dispatch = useDispatch();
@@ -118,6 +121,9 @@ function App() {
           <Route path="/recommended-artists" element={<RecommendedArtists />} />
           <Route path="/artists" element={<Artists />} />
           <Route path="/live-sessions" element={<LiveSessionsPage />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/techniques" element={<Techniques />} />
+          <Route path="/sketchbooks/technique" element={<SketchbooksByTechnique />} />
         </Route>
 
         {/* Redirect to auth */}

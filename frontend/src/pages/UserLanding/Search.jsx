@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Bookmark, BookmarkCheck } from "lucide-react";
+import toast from "react-hot-toast";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FollowButton from "../../components/UserLanding/FollowButton";
@@ -14,8 +15,11 @@ const ArtistCard = ({ artist }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1">
-      <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md">
+    <div 
+      className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+      onClick={() => navigate(`/profile/${artist.username}`)}
+    >
+      <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md transition-transform duration-300 group-hover:scale-105">
         {artist.image ? (
           <img
             src={getImageUrl(artist.image)}
@@ -28,7 +32,7 @@ const ArtistCard = ({ artist }) => {
           </div>
         )}
       </div>
-      <h3 className="text-xl font-bold tracking-tight truncate">{artist.username}</h3>
+      <h3 className="text-xl font-bold tracking-tight truncate group-hover:text-white/90">{artist.username}</h3>
       <p className="mb-8 mt-1 text-xs font-medium text-white/70 uppercase tracking-wider">
         {t("user.sketchify_suggested")}
       </p>
@@ -38,6 +42,7 @@ const ArtistCard = ({ artist }) => {
         initialFollowing={artist.is_following}
         size="md"
         showIcon={false}
+        onClick={(e) => e.stopPropagation()}
         className="w-full rounded-2xl bg-white py-3 text-sm font-bold text-[#6f63ff] hover:bg-[#f8f7ff] shadow-md transition-all active:scale-[0.98]"
       />
     </div>
@@ -59,8 +64,14 @@ const SketchbookCard = ({ sketchbook }) => {
     try {
       const response = await axiosInstance.post(`/sketchbooks/${sketchbook.id}/like`);
       setIsSaved(response.data.liked);
+      if (response.data.liked) {
+          toast.success(t("user.saved_library") || "Added to library");
+      } else {
+          toast.success(t("user.removed_library") || "Removed from library");
+      }
     } catch (error) {
       console.error("Error saving sketchbook:", error);
+      toast.error("Failed to update library");
     } finally {
       setIsLoading(false);
     }

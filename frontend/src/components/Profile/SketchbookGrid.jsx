@@ -2,8 +2,18 @@ import React from "react";
 import { BookOpen } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const fmt = (url) =>
-  url && !url.startsWith("http") ? `http://127.0.0.1:8000/storage/${url}` : url;
+const fmt = (url) => {
+  if (!url) return null;
+  if (url.startsWith('http://localhost')) {
+    return url
+      .replace('http://localhost:8000', 'http://127.0.0.1:8000')
+      .replace('http://localhost:80', 'http://127.0.0.1:8000')
+      .replace('http://localhost/', 'http://127.0.0.1:8000/')
+      .replace('http://localhost', 'http://127.0.0.1:8000');
+  }
+  if (url.startsWith('http')) return url;
+  return `http://127.0.0.1:8000/storage/${url}`;
+};
 
 
 

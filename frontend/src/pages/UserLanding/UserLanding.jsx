@@ -403,11 +403,16 @@ const UserLanding = () => {
             ))
           ) : translatedData.recommendedForUser.length > 0 ? (
             translatedData.recommendedForUser.map((artist) => (
-              <div key={artist.id} className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1">
+              <div 
+                key={artist.id} 
+                className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+                onClick={() => navigate(`/profile/${artist.username}`)}
+              >
                 {/* Dismiss Button */}
                 <button
-                  className="absolute top-4 right-4 p-1 text-white/60 hover:text-white transition-colors"
-                  onClick={() => {
+                  className="absolute top-4 right-4 p-1 text-white/60 hover:text-white transition-colors z-10"
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setLandingData(prev => ({
                       ...prev,
                       recommendedForUser: prev.recommendedForUser.filter(a => a.id !== artist.id)
@@ -419,14 +424,14 @@ const UserLanding = () => {
                   </svg>
                 </button>
 
-                <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md">
+                <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md transition-transform duration-300 group-hover:scale-105">
                   <img
                     src={getImageUrl(artist.image) || `https://i.pravatar.cc/150?u=${artist.id}`}
                     alt={artist.name}
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <h3 className="text-xl font-bold tracking-tight">{artist.name}</h3>
+                <h3 className="text-xl font-bold tracking-tight group-hover:text-white/90">{artist.name}</h3>
                 <p className="mb-8 mt-1 text-xs font-medium text-white/70 uppercase tracking-wider">{t("user.sketchify_suggested")}</p>
 
                 <FollowButton
@@ -434,6 +439,7 @@ const UserLanding = () => {
                   initialFollowing={artist.is_following}
                   size="md"
                   showIcon={false}
+                  onClick={(e) => e.stopPropagation()}
                   className="w-full rounded-2xl bg-white py-3 text-sm font-bold text-[#6f63ff] hover:bg-[#f8f7ff] shadow-md transition-all active:scale-[0.98]"
                 />
               </div>

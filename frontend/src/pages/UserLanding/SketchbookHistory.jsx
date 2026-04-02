@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import toast from "react-hot-toast";
 import i18n from "../../i18n";
 import axiosInstance from "../../api/axios";
 import { getImageUrl } from "../../utils/imageUrl";
@@ -80,19 +81,19 @@ const SketchbookHistory = () => {
     const handleSaveToggle = async (sketchbookId) => {
         try {
             const response = await axiosInstance.post(`/sketchbooks/${sketchbookId}/like`);
-            if (response.data.success) {
+            if (response.status === 200) {
                 // Update local state
                 setHistory(prev => prev.map(item => {
                     if (item.sketchbook_id === sketchbookId) {
-                        return { ...item, is_liked: response.data.is_liked };
+                        return { ...item, is_liked: response.data.liked };
                     }
                     return item;
                 }));
 
-                if (response.data.is_liked) {
-                    toast.success("Added to library");
+                if (response.data.liked) {
+                    toast.success(t("user.saved_library") || "Added to library");
                 } else {
-                    toast.success("Removed from library");
+                    toast.success(t("user.removed_library") || "Removed from library");
                 }
             }
         } catch (error) {

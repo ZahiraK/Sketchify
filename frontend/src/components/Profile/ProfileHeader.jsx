@@ -12,6 +12,7 @@ import {
   Globe,
   ExternalLink,
 } from "lucide-react";
+import { getImageUrl } from "../../utils/imageUrl";
 
 const ProfileHeader = ({
   profile,
@@ -47,7 +48,7 @@ const ProfileHeader = ({
         <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden border-4 border-white shadow-xl">
           {profile.avatar_url ? (
             <img
-              src={profile.avatar_url}
+              src={getImageUrl(profile.avatar_url)}
               alt={profile.display_name}
               className="w-full h-full object-cover"
             />
