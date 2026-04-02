@@ -1,11 +1,3 @@
-/**
- * PdfImportModal
- *
- * 1. User picks a PDF file.
- * 2. We render every page on a canvas using pdfjs-dist.
- * 3. User picks which sketchbook to import into (or creates a new one first).
- * 4. We POST each canvas-blob as a page image to the backend.
- */
 
 import React, { useState, useRef, useCallback } from "react";
 import * as pdfjsLib from "pdfjs-dist";

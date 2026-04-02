@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check, Clock, CheckCircle2 } from 'lucide-react';
+import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../api/axios';
 
 const CATEGORIES = [
-  { id: 'in_progress', label: 'In Progress', Icon: Clock        },
-  { id: 'completed',   label: 'Completed',   Icon: CheckCircle2 },
+  { id: 'in_progress', label: 'In Progress' },
+  { id: 'completed',   label: 'Completed' },
 ];
 
 const ALL_SUGGESTIONS = [
@@ -306,8 +306,7 @@ const EditSketchbookModal = ({ sketchbook, brand = '#6366F1', onClose, onSuccess
                       {data.category === cat.id && (
                         <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
                       )}
-                    </div>
-                    <cat.Icon size={14} />
+                    </div> 
                     {cat.label}
                   </button>
                 ))}

@@ -5,7 +5,7 @@ import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import SketchbookCard from "../../components/ArtistStudio/SketchbookCard";
 import SketchbookCardSkeleton from "../../components/ArtistStudio/SketchbookCardSkeleton";
-import CustomDropdown from "../../components/ArtistStudio/Customdropdown";
+import CustomDropdown from "../../components/ArtistStudio/CustomDropdown";
 import EmptyCollection from "../../components/ArtistStudio/EmptyCollection";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
 import DeleteConfirmModal from "../../components/ArtistStudio/DeleteConfirmModal";

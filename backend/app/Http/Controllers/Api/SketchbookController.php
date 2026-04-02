@@ -30,13 +30,6 @@ class SketchbookController extends Controller
     // ── LIST ─────────────────────────────────────────────────────────────────
     /**
      * GET /api/artist/sketchbooks
-     *
-     * Query params:
-     *  ?category=in_progress|completed             → filter tabs
-     *  ?sort=recently_opened|newest|oldest|title   → sort dropdown
-     *  ?per_page=12                                → pagination
-     *
-     * Only returns NON-archived sketchbooks.
      */
     public function index(Request $request)
     {

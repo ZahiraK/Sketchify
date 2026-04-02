@@ -1,17 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
 
-/**
- * CustomDropdown — replaces native <select> everywhere in the studio.
- *
- * Props:
- *  - options: [{ label: string, value: string }]
- *  - value: current selected value
- *  - onChange: (value) => void
- *  - brand: hex color string
- *  - prefix: optional label shown before selected value e.g. "Sort By :"
- *  - align: "left" | "right" — which side the menu opens from (default: "left")
- */
+
 const CustomDropdown = ({
   options = [],
   value,
