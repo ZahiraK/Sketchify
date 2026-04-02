@@ -87,8 +87,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('profile/{username}/sketchbooks/{id}/like', [ProfileController::class, 'likeToggle']);
 
     // ── Comments ──────────────────────────────────────────────
-    Route::post  ('profile/{username}/sketchbooks/{id}/comments',           [CommentController::class, 'store']);
-    Route::delete('profile/{username}/sketchbooks/{id}/comments/{commentId}',[CommentController::class, 'destroy']);
+    Route::post('profile/{username}/sketchbooks/{id}/comments', [CommentController::class, 'store']);
+    Route::delete('profile/{username}/sketchbooks/{id}/comments/{commentId}', [CommentController::class, 'destroy']);
 
 
     // ── Sketchbooks ──────────────────────────────────────────────────────────
@@ -105,8 +105,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
 
     // ── Pages ────────────────────────────────────────────────────────────────
-    Route::post  ('artist/sketchbooks/{sketchbook}/pages',          [PageController::class, 'store']);
-    Route::patch ('artist/sketchbooks/{sketchbook}/pages/reorder',  [PageController::class, 'reorder']);
-    Route::delete('artist/sketchbooks/{sketchbook}/pages/{page}',   [PageController::class, 'destroy']);
+    Route::post('artist/sketchbooks/{sketchbook}/pages', [PageController::class, 'store']);
+    Route::patch('artist/sketchbooks/{sketchbook}/pages/reorder', [PageController::class, 'reorder']);
+    Route::delete('artist/sketchbooks/{sketchbook}/pages/{page}', [PageController::class, 'destroy']);
 });
 

@@ -36,12 +36,12 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
   const location = useLocation();
 
   const NAV = [
-    { label: "My Sketchbooks", to: "/artist/sketchbooks", icon: <BookOpen size={18} />      },
-    { label: "Dashboard",      to: "/artist/dashboard",   icon: <LayoutDashboard size={18} />},
-    { label: "Marketplace",    to: "#",                   icon: <ShoppingBag size={18} />    },
-    { label: "AI Tools",       to: "#",                   icon: <Cpu size={18} />            },
-    { label: "Settings",       to: "/artist/settings",    icon: <Settings size={18} />       },
-    { label: "Support",        to: "/artist/support",     icon: <LifeBuoy size={18} />       },
+    { label: "My Sketchbooks", to: "/artist/sketchbooks", icon: <BookOpen size={18} /> },
+    { label: "Dashboard", to: "/artist/dashboard", icon: <LayoutDashboard size={18} /> },
+    { label: "Marketplace", to: "#", icon: <ShoppingBag size={18} /> },
+    { label: "AI Tools", to: "#", icon: <Cpu size={18} /> },
+    { label: "Settings", to: "/artist/settings", icon: <Settings size={18} /> },
+    { label: "Support", to: "/artist/support", icon: <LifeBuoy size={18} /> },
   ];
 
   // Close drawer on route change
@@ -63,9 +63,8 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
 
       {/* Drawer panel */}
       <div
-        className={`fixed top-0 left-0 h-full w-[280px] bg-white z-40 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed top-0 left-0 h-full w-[280px] bg-white z-40 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         {/* Drawer header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
@@ -90,8 +89,8 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
             {user?.avatar_url
               ? <img src={user.avatar_url} alt="avatar" className="w-full h-full object-cover" />
               : <div className="w-full h-full flex items-center justify-center text-white text-[13px] font-bold" style={{ backgroundColor: brand }}>
-                  {user?.display_name?.[0]?.toUpperCase() || "A"}
-                </div>
+                {user?.display_name?.[0]?.toUpperCase() || "A"}
+              </div>
             }
           </div>
           <div className="min-w-0">
@@ -147,10 +146,10 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
 
 // ── Shared Header ─────────────────────────────────────────────────────────────
 const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNotifOpen, unreadCount = 0 }) => {
-  const location      = useLocation();
+  const location = useLocation();
   const isSketchbooks = location.pathname === "/artist/sketchbooks";
-  const isDashboard   = location.pathname.includes("dashboard");
-  const user          = useSelector((state) => state.auth?.user);
+  const isDashboard = location.pathname.includes("dashboard");
+  const user = useSelector((state) => state.auth?.user);
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
@@ -183,18 +182,16 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNo
             <Link
               to="/artist/sketchbooks"
               style={isSketchbooks ? { color: brand, borderBottomColor: brand } : {}}
-              className={`text-[14px] font-semibold transition-colors pb-0.5 ${
-                isSketchbooks ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
-              }`}
+              className={`text-[14px] font-semibold transition-colors pb-0.5 ${isSketchbooks ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
+                }`}
             >
               My Sketchbooks
             </Link>
             <Link
               to="/artist/dashboard"
               style={isDashboard ? { color: brand, borderBottomColor: brand } : {}}
-              className={`text-[14px] font-semibold transition-colors pb-0.5 ${
-                isDashboard ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
-              }`}
+              className={`text-[14px] font-semibold transition-colors pb-0.5 ${isDashboard ? "border-b-2" : "text-[#8895A6] hover:text-[#0F172A]"
+                }`}
             >
               Dashboard
             </Link>
@@ -232,8 +229,8 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNo
             {user?.avatar_url
               ? <img src={user.avatar_url} alt="avatar" className="w-full h-full object-cover" />
               : <div className="w-full h-full flex items-center justify-center text-white text-[13px] font-bold" style={{ backgroundColor: brand }}>
-                  {user?.display_name?.[0]?.toUpperCase() || "A"}
-                </div>
+                {user?.display_name?.[0]?.toUpperCase() || "A"}
+              </div>
             }
           </Link>
         </div>
@@ -277,24 +274,24 @@ const StudioFooter = ({ brand = "#6366F1" }) => (
 // ── Dashboard Sidebar Layout ──────────────────────────────────────────────────
 // Wraps dashboard, sales, settings with a persistent sidebar
 const DashboardLayout = ({ brand = "#6366F1" }) => {
-  const location   = useLocation();
-  const user       = useSelector((state) => state.auth?.user);
+  const location = useLocation();
+  const user = useSelector((state) => state.auth?.user);
   const brandLight = `${brand}12`;
   const brandShadow = `0 4px 14px ${brand}40`;
 
   const NAV = [
-    { label: "Dashboard",   icon: <LayoutDashboard size={16} />, to: "/artist/dashboard"  },
-    { label: "Sketchbook",  icon: <BookOpen        size={16} />, to: "/artist/sketchbooks"},
-    { label: "Marketplace", icon: <ShoppingBag     size={16} />, to: "#"                  },
-    { label: "AI Tools",    icon: <Cpu             size={16} />, to: "#"                  },
-    { label: "Settings",    icon: <Settings        size={16} />, to: "/artist/settings"   },
-    { label: "Support",     icon: <LifeBuoy        size={16} />, to: "/artist/support"    },
+    { label: "Dashboard", icon: <LayoutDashboard size={16} />, to: "/artist/dashboard" },
+    { label: "Sketchbook", icon: <BookOpen size={16} />, to: "/artist/sketchbooks" },
+    { label: "Marketplace", icon: <ShoppingBag size={16} />, to: "#" },
+    { label: "AI Tools", icon: <Cpu size={16} />, to: "#" },
+    { label: "Settings", icon: <Settings size={16} />, to: "/artist/settings" },
+    { label: "Support", icon: <LifeBuoy size={16} />, to: "/artist/support" },
   ];
 
   // Storage from Redux user — storage_used_mb and storage_limit_mb are in MB
-  const storageUsedMb  = user?.storage_used_mb  ?? 0;
+  const storageUsedMb = user?.storage_used_mb ?? 0;
   const storageLimitMb = user?.storage_limit_mb ?? 512;
-  const storageUsedGb  = storageUsedMb  > 0 ? (storageUsedMb  / 1024).toFixed(1) : "0.0";
+  const storageUsedGb = storageUsedMb > 0 ? (storageUsedMb / 1024).toFixed(1) : "0.0";
   const storageLimitGb = storageLimitMb > 0 ? (storageLimitMb / 1024).toFixed(1) : "0.5";
   const storagePercent = storageLimitMb > 0
     ? Math.min(Math.round((storageUsedMb / storageLimitMb) * 100), 100)
@@ -351,25 +348,25 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
 
 // ── Shell ─────────────────────────────────────────────────────────────────────
 const ArtistStudio = () => {
-  const location    = useLocation();
-  const user        = useSelector((state) => state.auth?.user);
-  const brand       = user?.brand_color || "#6366F1";
+  const location = useLocation();
+  const user = useSelector((state) => state.auth?.user);
+  const brand = user?.brand_color || "#6366F1";
   const isDashboard = location.pathname.includes("dashboard");
-  const [drawerOpen, setDrawerOpen]       = useState(false);
-  const [notifOpen, setNotifOpen]     = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
   // Fetch unread count on mount so bell badge shows immediately
   useEffect(() => {
     axiosInstance.get("/artist/notifications")
       .then((res) => setUnreadCount(res.data.unread_count ?? 0))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const cssVars = {
-    "--brand":        brand,
-    "--brand-light":  hexToRgba(brand, 0.08),
-    "--brand-mid":    hexToRgba(brand, 0.15),
+    "--brand": brand,
+    "--brand-light": hexToRgba(brand, 0.08),
+    "--brand-mid": hexToRgba(brand, 0.15),
     "--brand-shadow": hexToRgba(brand, 0.25),
   };
 
@@ -397,34 +394,34 @@ const ArtistStudio = () => {
       {/* Page content */}
       <div className="flex-1 flex flex-col">
         <StudioContext.Provider value={{ openNotifications: () => setNotifOpen(true) }}>
-        <Routes>
-          <Route index                        element={<Navigate to="sketchbooks" replace />} />
-          <Route path="sketchbooks"           element={<MySketchbooks brand={brand} />} />
-          <Route path="sketchbooks/create"    element={<CreateSketchbook />} />
-          <Route path="sketchbooks/archived"  element={<ArchivedSketchbooks brand={brand} />} />
-          <Route path="sketchbooks/:id"       element={<SketchbookOverview />} />
-          <Route element={<DashboardLayout brand={brand} />}>
-            <Route path="dashboard" element={<ArtistDashboard brand={brand} />} />
-            <Route path="sales"     element={<SalesPage brand={brand} />} />
-            <Route path="settings"  element={<SettingsPage brand={brand} onBrandChange={(c) => {}} />} />
-            <Route path="support"   element={<SupportPage brand={brand} />} />
-            <Route path="support"   element={<SupportPage brand={brand} />} />
-          </Route>
-          {/* Profile routes — keep studio header */}
-          <Route
-            path="profile/:username"
-            element={<PublicProfileContent backTo="/artist/sketchbooks" backLabel="Back to Studio" />}
-          />
-          <Route
-            path="profile/:username/sketchbook/:id"
-            element={<StorefrontSketchbook backToPrefix="/artist" />}
-          />
-          <Route
-            path="profile/:username/sketchbook/:id/read"
-            element={<SketchbookViewer backToPrefix="/artist" />}
-          />
-          <Route path="*"                     element={<Navigate to="sketchbooks" replace />} />
-        </Routes>
+          <Routes>
+            <Route index element={<Navigate to="sketchbooks" replace />} />
+            <Route path="sketchbooks" element={<MySketchbooks brand={brand} />} />
+            <Route path="sketchbooks/create" element={<CreateSketchbook />} />
+            <Route path="sketchbooks/archived" element={<ArchivedSketchbooks brand={brand} />} />
+            <Route path="sketchbooks/:id" element={<SketchbookOverview />} />
+            <Route element={<DashboardLayout brand={brand} />}>
+              <Route path="dashboard" element={<ArtistDashboard brand={brand} />} />
+              <Route path="sales" element={<SalesPage brand={brand} />} />
+              <Route path="settings" element={<SettingsPage brand={brand} onBrandChange={(c) => { }} />} />
+              <Route path="support" element={<SupportPage brand={brand} />} />
+              <Route path="support" element={<SupportPage brand={brand} />} />
+            </Route>
+            {/* Profile routes — keep studio header */}
+            <Route
+              path="profile/:username"
+              element={<PublicProfileContent backTo="/artist/sketchbooks" backLabel="Back to Studio" />}
+            />
+            <Route
+              path="profile/:username/sketchbook/:id"
+              element={<StorefrontSketchbook backToPrefix="/artist" />}
+            />
+            <Route
+              path="profile/:username/sketchbook/:id/read"
+              element={<SketchbookViewer backToPrefix="/artist" />}
+            />
+            <Route path="*" element={<Navigate to="sketchbooks" replace />} />
+          </Routes>
         </StudioContext.Provider>
       </div>
 

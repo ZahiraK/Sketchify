@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Edit2, Trash2, Archive, BookOpen, Heart } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Edit2, Trash2, Archive, BookOpen, Heart, MoreVertical } from "lucide-react";
 
 const fmt = (url) => url && !url.startsWith("http") ? `http://127.0.0.1:8000${url}` : url;
 
@@ -30,6 +30,18 @@ const SketchbookCard = ({
   onClick,
 }) => {
   const [hovered, setHovered] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleCardClick = (e) => {
     // Don't navigate if clicking an action button
@@ -188,135 +200,85 @@ const SketchbookCard = ({
             </div>
           )}
         </div>
-
-        {/* ── Hover Action Buttons (Only if actions provided) ────── */}
-        {(onEdit || onArchive || onDelete) && (
-          <div
-            className="card-controls absolute inset-0 flex items-end justify-center gap-2 pb-3"
-            style={{ zIndex: 10 }}
-          >
-            <div
-              style={{
-                display: "flex",
-                gap: "8px",
-                opacity: hovered ? 1 : 0,
-                transform: hovered ? "translateY(0)" : "translateY(8px)",
-                transition: "opacity 0.22s ease, transform 0.22s ease",
-              }}
-            >
-              {onEdit && (
-                <button
-                  data-action="edit"
-                  onClick={(e) => { e.stopPropagation(); onEdit(sketchbook); }}
-                  title="Edit sketchbook"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: "50%",
-                    backgroundColor: "rgba(255,255,255,0.95)",
-                    border: "1px solid rgba(0,0,0,0.08)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backdropFilter: "blur(6px)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.18)",
-                    cursor: "pointer",
-                    transition: "transform 0.15s ease, box-shadow 0.15s ease",
-                    color: "#374151",
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.12)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
-                >
-                  <Edit2 size={13} />
-                </button>
-              )}
-
-              {onArchive && (
-                <button
-                  data-action="archive"
-                  onClick={(e) => { e.stopPropagation(); onArchive(sketchbook.id); }}
-                  title="Archive sketchbook"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: "50%",
-                    backgroundColor: "rgba(255,255,255,0.95)",
-                    border: "1px solid rgba(0,0,0,0.08)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backdropFilter: "blur(6px)",
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.18)",
-                    cursor: "pointer",
-                    transition: "transform 0.15s ease",
-                    color: "#374151",
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.12)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
-                >
-                  <Archive size={13} />
-                </button>
-              )}
-
-              {onDelete && (
-                <button
-                  data-action="delete"
-                  onClick={(e) => { e.stopPropagation(); onDelete(sketchbook); }}
-                  title="Delete sketchbook"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: "50%",
-                    backgroundColor: "rgba(254,226,226,0.97)",
-                    border: "1px solid rgba(239,68,68,0.2)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    backdropFilter: "blur(6px)",
-                    boxShadow: "0 4px 12px rgba(239,68,68,0.2)",
-                    cursor: "pointer",
-                    transition: "transform 0.15s ease, background-color 0.15s ease",
-                    color: "#EF4444",
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.12)"; e.currentTarget.style.backgroundColor = "rgba(254,202,202,0.98)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.backgroundColor = "rgba(254,226,226,0.97)"; }}
-                >
-                  <Trash2 size={13} />
-                </button>
-              )}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* ── Info below card ──────────────────────────────────────────────── */}
-      <div>
-        <h3
-          className="font-bold text-[#0F172A] truncate"
-          style={{ fontSize: "13px", marginBottom: "2px" }}
-        >
-          {sketchbook.title}
-        </h3>
-        <div
-          className="flex items-center gap-1.5 text-[#94A3B8]"
-          style={{ fontSize: "11px" }}
-        >
-          <BookOpen size={10} />
-          <span>{sketchbook.page_count} pg</span>
-          {(sketchbook.likes_count ?? 0) > 0 && (
-            <>
-              <span>·</span>
-              <Heart size={10} className="ml-0.5" />
-              <span>{sketchbook.likes_count}</span>
-            </>
-          )}
-          {sketchbook.updated_at && (
-            <>
-              <span>·</span>
-              <span className="truncate">{sketchbook.updated_at}</span>
-            </>
-          )}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <h3
+            className="font-bold text-[#0F172A] truncate"
+            style={{ fontSize: "13px", marginBottom: "2px" }}
+          >
+            {sketchbook.title}
+          </h3>
+          <div
+            className="flex items-center gap-1.5 text-[#94A3B8]"
+            style={{ fontSize: "11px" }}
+          >
+            <BookOpen size={10} />
+            <span>{sketchbook.page_count} pg</span>
+            {(sketchbook.likes_count ?? 0) > 0 && (
+              <>
+                <span>·</span>
+                <Heart size={10} className="ml-0.5" />
+                <span>{sketchbook.likes_count}</span>
+              </>
+            )}
+            {sketchbook.updated_at && (
+              <>
+                <span>·</span>
+                <span className="truncate">{sketchbook.updated_at}</span>
+              </>
+            )}
+          </div>
         </div>
+
+        {/* ── 3 Dots Menu ─────────────────────────────────────────────── */}
+        {(onEdit || onArchive || onDelete) && (
+          <div className="relative flex-shrink-0" ref={menuRef}>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen(!menuOpen);
+              }}
+              className="p-1 rounded-md hover:bg-gray-100 text-gray-400 transition-colors"
+            >
+              <MoreVertical size={16} />
+            </button>
+            
+            {menuOpen && (
+              <div 
+                className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-100 shadow-xl rounded-xl overflow-hidden py-1 z-[99] text-[13px]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {onEdit && (
+                  <button
+                    onClick={() => { setMenuOpen(false); onEdit(sketchbook); }}
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-[#0F172A] hover:bg-gray-50 transition-colors font-medium"
+                  >
+                    <Edit2 size={14} className="text-[#64748B]" /> Edit Details
+                  </button>
+                )}
+                {onArchive && (
+                  <button
+                    onClick={() => { setMenuOpen(false); onArchive(sketchbook.id); }}
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-[#0F172A] hover:bg-gray-50 transition-colors font-medium"
+                  >
+                    <Archive size={14} className="text-[#64748B]" /> Archive
+                  </button>
+                )}
+                {onDelete && (
+                  <button
+                    onClick={() => { setMenuOpen(false); onDelete(sketchbook); }}
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-red-600 hover:bg-red-50 transition-colors font-medium"
+                  >
+                    <Trash2 size={14} className="text-red-500" /> Delete
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

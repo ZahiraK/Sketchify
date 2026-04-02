@@ -81,16 +81,6 @@ const EmptyArchive = ({ brand, onBack }) => (
     <p className="text-[#8895A6] text-[13px] max-w-xs leading-relaxed mb-6">
       Sketchbooks you archive will appear here. You can restore them anytime.
     </p>
-    <button
-      onClick={onBack}
-      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-bold text-[13px] transition-all"
-      style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
-      onMouseEnter={(e) => e.currentTarget.style.opacity = "0.85"}
-      onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
-    >
-      <ArrowLeft size={15} />
-      Back to Collection
-    </button>
   </div>
 );
 

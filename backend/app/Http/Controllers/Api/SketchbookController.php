@@ -52,10 +52,10 @@ class SketchbookController extends Controller
         // Sort options
         match ($request->get('sort', 'recently_opened')) {
             'recently_opened' => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
-            'newest'          => $query->orderBy('created_at', 'desc'),
-            'oldest'          => $query->orderBy('created_at', 'asc'),
-            'title'           => $query->orderBy('title', 'asc'),
-            default           => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
+            'newest' => $query->orderBy('created_at', 'desc'),
+            'oldest' => $query->orderBy('created_at', 'asc'),
+            'title' => $query->orderBy('title', 'asc'),
+            default => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
         };
 
         $sketchbooks = $query->paginate($request->get('per_page', 12));
@@ -76,21 +76,21 @@ class SketchbookController extends Controller
     {
         $userId = $request->user()->id;
 
-        $query = Sketchbook::whereHas('likes', function($q) use ($userId) {
-                $q->where('user_id', $userId);
-            })
+        $query = Sketchbook::whereHas('likes', function ($q) use ($userId) {
+            $q->where('user_id', $userId);
+        })
             ->withCount('pages')
             ->with('user');
 
         // Search filter
         if ($request->filled('search')) {
             $searchTerm = '%' . $request->search . '%';
-            $query->where(function($q) use ($searchTerm) {
+            $query->where(function ($q) use ($searchTerm) {
                 $q->where('title', 'like', $searchTerm)
-                  ->orWhereHas('user', function($userQuery) use ($searchTerm) {
-                      $userQuery->where('display_name', 'like', $searchTerm)
-                                ->orWhere('username', 'like', $searchTerm);
-                  });
+                    ->orWhereHas('user', function ($userQuery) use ($searchTerm) {
+                        $userQuery->where('display_name', 'like', $searchTerm)
+                            ->orWhere('username', 'like', $searchTerm);
+                    });
             });
         }
 
@@ -102,10 +102,10 @@ class SketchbookController extends Controller
         // Sort options
         match ($request->get('sort', 'recently_opened')) {
             'recently_opened' => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
-            'newest'          => $query->orderBy('created_at', 'desc'),
-            'oldest'          => $query->orderBy('created_at', 'asc'),
-            'title'           => $query->orderBy('title', 'asc'),
-            default           => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
+            'newest' => $query->orderBy('created_at', 'desc'),
+            'oldest' => $query->orderBy('created_at', 'asc'),
+            'title' => $query->orderBy('title', 'asc'),
+            default => $query->orderByRaw('COALESCE(last_opened_at, created_at) DESC'),
         };
 
         $sketchbooks = $query->paginate($request->get('per_page', 12));
@@ -137,25 +137,25 @@ class SketchbookController extends Controller
         }
 
         $sketchbook = Sketchbook::create([
-            'user_id'         => $user->id,
-            'title'           => $request->title,
-            'description'     => $request->description,
-            'category'        => $request->category,
+            'user_id' => $user->id,
+            'title' => $request->title,
+            'description' => $request->description,
+            'category' => $request->category,
             'cover_image_url' => $coverImageUrl,
-            'cover_color'     => $request->cover_color ?? '#3B82F6',
-            'paper_brand'     => $request->paper_brand,
-            'paper_format'    => $request->paper_format,
-            'paper_type'      => $request->paper_type,
-            'technique_tags'  => $request->technique_tags,
-            'visibility'      => $request->visibility ?? 'private',
-            'is_for_sale'     => $request->boolean('is_for_sale', false),
-            'price'           => $request->price,
-            'license_type'    => $request->license_type ?? 'personal',
-            'allow_comments'  => $request->boolean('allow_comments', true),
+            'cover_color' => $request->cover_color ?? '#3B82F6',
+            'paper_brand' => $request->paper_brand,
+            'paper_format' => $request->paper_format,
+            'paper_type' => $request->paper_type,
+            'technique_tags' => $request->technique_tags,
+            'visibility' => $request->visibility ?? 'private',
+            'is_for_sale' => $request->boolean('is_for_sale', false),
+            'price' => $request->price,
+            'license_type' => $request->license_type ?? 'personal',
+            'allow_comments' => $request->boolean('allow_comments', true),
         ]);
 
         return response()->json([
-            'message'    => 'Sketchbook created successfully.',
+            'message' => 'Sketchbook created successfully.',
             'sketchbook' => $this->formatSketchbook($sketchbook->loadCount('pages')),
         ], 201);
     }
@@ -176,17 +176,17 @@ class SketchbookController extends Controller
 
         return response()->json([
             'sketchbook' => $this->formatSketchbook($sketchbook),
-            'pages'      => $sketchbook->pages()
+            'pages' => $sketchbook->pages()
                 ->where('is_visible', true)
                 ->orderBy('order_index')
                 ->get()
                 ->map(fn($page) => [
-                    'id'          => $page->id,
+                    'id' => $page->id,
                     'order_index' => $page->order_index,
-                    'is_starred'  => $page->is_starred,
-                    'thumbnail'   => $page->image_url_thumbnail,
-                    'display'     => $page->display_image,
-                    'ai_status'   => $page->ai_status,
+                    'is_starred' => $page->is_starred,
+                    'thumbnail' => $page->image_url_thumbnail,
+                    'display' => $page->display_image,
+                    'ai_status' => $page->ai_status,
                 ]),
         ]);
     }
@@ -200,9 +200,18 @@ class SketchbookController extends Controller
         $sketchbook = Sketchbook::where('user_id', $request->user()->id)->findOrFail($id);
 
         $data = $request->only([
-            'title', 'description', 'category', 'cover_color',
-            'paper_brand', 'paper_format', 'paper_type',
-            'technique_tags', 'visibility', 'is_for_sale', 'price', 'license_type',
+            'title',
+            'description',
+            'category',
+            'cover_color',
+            'paper_brand',
+            'paper_format',
+            'paper_type',
+            'technique_tags',
+            'visibility',
+            'is_for_sale',
+            'price',
+            'license_type',
             'allow_comments',
         ]);
 
@@ -229,7 +238,7 @@ class SketchbookController extends Controller
         $sketchbook->update($data);
 
         return response()->json([
-            'message'    => 'Sketchbook updated.',
+            'message' => 'Sketchbook updated.',
             'sketchbook' => $this->formatSketchbook($sketchbook->loadCount('pages')),
         ]);
     }
@@ -338,25 +347,25 @@ class SketchbookController extends Controller
     private function formatSketchbook(Sketchbook $sketchbook): array
     {
         return [
-            'id'             => $sketchbook->id,
-            'title'          => $sketchbook->title,
-            'description'    => $sketchbook->description,
-            'category'       => $sketchbook->category,
-            'cover'          => [
+            'id' => $sketchbook->id,
+            'title' => $sketchbook->title,
+            'description' => $sketchbook->description,
+            'category' => $sketchbook->category,
+            'cover' => [
                 'image' => $sketchbook->cover_image_url,   // null = use color instead
                 'color' => $sketchbook->cover_color ?? '#3B82F6',
             ],
-            'page_count'     => $sketchbook->pages_count ?? 0,
-            'visibility'     => $sketchbook->visibility,
-            'is_for_sale'    => (bool) $sketchbook->is_for_sale,
-            'price'          => $sketchbook->price,
-            'is_archived'    => (bool) $sketchbook->is_archived,
+            'page_count' => $sketchbook->pages_count ?? 0,
+            'visibility' => $sketchbook->visibility,
+            'is_for_sale' => (bool) $sketchbook->is_for_sale,
+            'price' => $sketchbook->price,
+            'is_archived' => (bool) $sketchbook->is_archived,
             'allow_comments' => $sketchbook->allow_comments !== false, // default true
             'technique_tags' => $sketchbook->technique_tags ?? [],
-            'paper_format'   => $sketchbook->paper_format,
+            'paper_format' => $sketchbook->paper_format,
             'last_opened_at' => $sketchbook->last_opened_at?->diffForHumans(),
-            'updated_at'     => $sketchbook->updated_at->diffForHumans(),
-            'created_at'     => $sketchbook->created_at->toDateString(),
+            'updated_at' => $sketchbook->updated_at->diffForHumans(),
+            'created_at' => $sketchbook->created_at->toDateString(),
         ];
     }
 }

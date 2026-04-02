@@ -5,9 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 
-import ProfileHeader   from "../../components/Profile/ProfileHeader";
-import SketchbookGrid  from "../../components/Profile/SketchbookGrid";
-import ReviewsTab      from "../../components/Profile/ReviewsTab";
+import ProfileHeader from "../../components/Profile/ProfileHeader";
+import SketchbookGrid from "../../components/Profile/SketchbookGrid";
+import ReviewsTab from "../../components/Profile/ReviewsTab";
 import ProfileSkeleton from "../../components/Profile/ProfileSkeleton";
 
 /**
@@ -26,19 +26,19 @@ import ProfileSkeleton from "../../components/Profile/ProfileSkeleton";
  */
 const PublicProfileContent = ({ backTo, backLabel }) => {
   const { username } = useParams();
-  const navigate     = useNavigate();
-  const authUser     = useSelector((state) => state.auth?.user);
+  const navigate = useNavigate();
+  const authUser = useSelector((state) => state.auth?.user);
 
-  const [profile, setProfile]               = useState(null);
-  const [sketchbooks, setSketchbooks]       = useState([]);
-  const [reviews, setReviews]               = useState([]);
-  const [loading, setLoading]               = useState(true);
+  const [profile, setProfile] = useState(null);
+  const [sketchbooks, setSketchbooks] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [contentLoading, setContentLoading] = useState(false);
-  const [activeTab, setActiveTab]           = useState("sketchbooks");
-  const [following, setFollowing]           = useState(false);
-  const [followLoading, setFollowLoading]   = useState(false);
-  const [pagination, setPagination]         = useState({ current_page: 1, last_page: 1 });
-  const [page, setPage]                     = useState(1);
+  const [activeTab, setActiveTab] = useState("sketchbooks");
+  const [following, setFollowing] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
+  const [pagination, setPagination] = useState({ current_page: 1, last_page: 1 });
+  const [page, setPage] = useState(1);
 
   const brand = profile?.brand_color || "#6366F1";
 
@@ -82,7 +82,7 @@ const PublicProfileContent = ({ backTo, backLabel }) => {
           setReviews(res.data.data ?? []);
           setPagination({
             current_page: res.data.current_page,
-            last_page:    res.data.last_page,
+            last_page: res.data.last_page,
           });
         } else {
           const res = await axiosInstance.get(`/profile/${username}/sketchbooks`, {
@@ -91,7 +91,7 @@ const PublicProfileContent = ({ backTo, backLabel }) => {
           setSketchbooks(res.data.data ?? []);
           setPagination({
             current_page: res.data.current_page,
-            last_page:    res.data.last_page,
+            last_page: res.data.last_page,
           });
         }
       } catch {
@@ -117,7 +117,7 @@ const PublicProfileContent = ({ backTo, backLabel }) => {
         ...p,
         stats: {
           ...p.stats,
-          followers:       res.data.followers,
+          followers: res.data.followers,
           followers_count: res.data.followers_count,
         },
       }));
@@ -136,12 +136,12 @@ const PublicProfileContent = ({ backTo, backLabel }) => {
   // ── Tabs config ────────────────────────────────────────────────────────────
   const TABS = [
     {
-      id:    "sketchbooks",
+      id: "sketchbooks",
       label: `Sketchbooks${profile ? ` (${profile.stats.sketchbooks})` : ""}`,
     },
     { id: "prints", label: "Individual Prints" },
     {
-      id:    "reviews",
+      id: "reviews",
       label: `Reviews${profile?.stats.avg_rating ? ` (${profile.stats.avg_rating} ★)` : ""}`,
     },
   ];
@@ -152,112 +152,112 @@ const PublicProfileContent = ({ backTo, backLabel }) => {
 
   return (
     <div className="flex-1 bg-[#F8FAFC]" style={{ minHeight: "100vh" }}>
-    <div className="max-w-5xl mx-auto px-4 py-6 md:py-10 w-full">
+      <div className="max-w-5xl mx-auto px-4 py-6 md:py-10 w-full">
 
-      {/* ── Back button — only shown when coming from a shell ─────────────── */}
-      {backTo && (
-        <button
-          onClick={() => navigate(backTo)}
-          className="flex items-center gap-2 text-[13px] font-semibold text-[#8895A6] hover:text-[#0F172A] transition-colors mb-6"
-        >
-          <ChevronLeft size={16} />
-          {backLabel || "Back"}
-        </button>
-      )}
-
-      {/* ── Profile header ────────────────────────────────────────────────── */}
-      <ProfileHeader
-        profile={profile}
-        following={following}
-        followLoading={followLoading}
-        onFollow={handleFollow}
-        authUser={authUser}
-        brand={brand}
-      />
-
-      {/* ── Tabs — sticky so they stay visible while scrolling ─────────── */}
-      <div className="flex items-center border-b border-gray-200 mb-6 md:mb-8 gap-6 overflow-x-auto sticky top-[57px] md:top-[73px] bg-[#F8FAFC] z-10 py-1">
-        {TABS.map((tab) => (
+        {/* ── Back button — only shown when coming from a shell ─────────────── */}
+        {backTo && (
           <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className="pb-3 text-[13px] md:text-[14px] font-semibold whitespace-nowrap border-b-2 transition-all"
-            style={
-              activeTab === tab.id
-                ? { color: brand, borderBottomColor: brand }
-                : { color: "#8895A6", borderBottomColor: "transparent" }
-            }
+            onClick={() => navigate(backTo)}
+            className="flex items-center gap-2 text-[13px] font-semibold text-[#8895A6] hover:text-[#0F172A] transition-colors mb-6"
           >
-            {tab.label}
+            <ChevronLeft size={16} />
+            {backLabel || "Back"}
           </button>
-        ))}
-      </div>
+        )}
 
-      {/* ── Tab content — fixed min height prevents layout jump ────────── */}
-      <div style={{ minHeight: "calc(100vh - 73px)", opacity: contentLoading ? 0.4 : 1, transition: "opacity 0.15s ease", pointerEvents: contentLoading ? "none" : "auto" }}>
-      {/* Single render based on active tab — min-h-[70vh] on wrapper prevents shrink */}
-      {activeTab === "reviews"
-        ? <ReviewsTab reviews={reviews} />
-        : <SketchbookGrid
-            sketchbooks={sketchbooks}
-            username={username}
-            brand={brand}
-            baseViewerPath={backTo?.startsWith("/artist") ? "/artist" : backTo?.startsWith("/user") ? "/user" : ""}
-          />
-      }
+        {/* ── Profile header ────────────────────────────────────────────────── */}
+        <ProfileHeader
+          profile={profile}
+          following={following}
+          followLoading={followLoading}
+          onFollow={handleFollow}
+          authUser={authUser}
+          brand={brand}
+        />
 
-      </div>
+        {/* ── Tabs — sticky so they stay visible while scrolling ─────────── */}
+        <div className="flex items-center border-b border-gray-200 mb-6 md:mb-8 gap-6 overflow-x-auto sticky top-[57px] md:top-[73px] bg-[#F8FAFC] z-10 py-1">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className="pb-3 text-[13px] md:text-[14px] font-semibold whitespace-nowrap border-b-2 transition-all"
+              style={
+                activeTab === tab.id
+                  ? { color: brand, borderBottomColor: brand }
+                  : { color: "#8895A6", borderBottomColor: "transparent" }
+              }
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-      {/* ── Pagination ────────────────────────────────────────────────────── */}
-      {pagination.last_page > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-10">
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-gray-200 text-[#8895A6] disabled:opacity-40 transition-all"
-          >
-            <ChevronLeft size={15} />
-          </button>
-
-          {Array.from({ length: pagination.last_page }, (_, i) => i + 1)
-            .filter((p) => p === 1 || p === pagination.last_page || Math.abs(p - page) <= 1)
-            .reduce((acc, p, idx, arr) => {
-              if (idx > 0 && p - arr[idx - 1] > 1) acc.push("...");
-              acc.push(p);
-              return acc;
-            }, [])
-            .map((p, i) =>
-              p === "..." ? (
-                <span key={"d" + i} className="text-[#8895A6] text-[13px] px-1">...</span>
-              ) : (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className="w-9 h-9 flex items-center justify-center rounded-xl text-[13px] font-semibold border-2 transition-all"
-                  style={
-                    page === p
-                      ? { backgroundColor: brand, color: "#fff", borderColor: brand }
-                      : { color: "#8895A6", borderColor: "#E5E7EB" }
-                  }
-                  onMouseEnter={(e) => { if (page !== p) { e.currentTarget.style.borderColor = brand; e.currentTarget.style.color = brand; } }}
-                  onMouseLeave={(e) => { if (page !== p) { e.currentTarget.style.borderColor = "#E5E7EB"; e.currentTarget.style.color = "#8895A6"; } }}
-                >
-                  {p}
-                </button>
-              )
-            )
+        {/* ── Tab content — fixed min height prevents layout jump ────────── */}
+        <div style={{ minHeight: "calc(100vh - 73px)", opacity: contentLoading ? 0.4 : 1, transition: "opacity 0.15s ease", pointerEvents: contentLoading ? "none" : "auto" }}>
+          {/* Single render based on active tab — min-h-[70vh] on wrapper prevents shrink */}
+          {activeTab === "reviews"
+            ? <ReviewsTab reviews={reviews} />
+            : <SketchbookGrid
+              sketchbooks={sketchbooks}
+              username={username}
+              brand={brand}
+              baseViewerPath={backTo?.startsWith("/artist") ? "/artist" : backTo?.startsWith("/user") ? "/user" : ""}
+            />
           }
 
-          <button
-            onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))}
-            disabled={page === pagination.last_page}
-            className="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-gray-200 text-[#8895A6] disabled:opacity-40 transition-all"
-          >
-            <ChevronRight size={15} />
-          </button>
         </div>
-      )}
-    </div>
+
+        {/* ── Pagination ────────────────────────────────────────────────────── */}
+        {pagination.last_page > 1 && (
+          <div className="flex items-center justify-center gap-2 mt-10">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-gray-200 text-[#8895A6] disabled:opacity-40 transition-all"
+            >
+              <ChevronLeft size={15} />
+            </button>
+
+            {Array.from({ length: pagination.last_page }, (_, i) => i + 1)
+              .filter((p) => p === 1 || p === pagination.last_page || Math.abs(p - page) <= 1)
+              .reduce((acc, p, idx, arr) => {
+                if (idx > 0 && p - arr[idx - 1] > 1) acc.push("...");
+                acc.push(p);
+                return acc;
+              }, [])
+              .map((p, i) =>
+                p === "..." ? (
+                  <span key={"d" + i} className="text-[#8895A6] text-[13px] px-1">...</span>
+                ) : (
+                  <button
+                    key={p}
+                    onClick={() => setPage(p)}
+                    className="w-9 h-9 flex items-center justify-center rounded-xl text-[13px] font-semibold border-2 transition-all"
+                    style={
+                      page === p
+                        ? { backgroundColor: brand, color: "#fff", borderColor: brand }
+                        : { color: "#8895A6", borderColor: "#E5E7EB" }
+                    }
+                    onMouseEnter={(e) => { if (page !== p) { e.currentTarget.style.borderColor = brand; e.currentTarget.style.color = brand; } }}
+                    onMouseLeave={(e) => { if (page !== p) { e.currentTarget.style.borderColor = "#E5E7EB"; e.currentTarget.style.color = "#8895A6"; } }}
+                  >
+                    {p}
+                  </button>
+                )
+              )
+            }
+
+            <button
+              onClick={() => setPage((p) => Math.min(pagination.last_page, p + 1))}
+              disabled={page === pagination.last_page}
+              className="w-9 h-9 flex items-center justify-center rounded-xl border-2 border-gray-200 text-[#8895A6] disabled:opacity-40 transition-all"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
