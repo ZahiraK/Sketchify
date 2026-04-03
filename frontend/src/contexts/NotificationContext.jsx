@@ -19,6 +19,7 @@ export const NotificationProvider = ({ children }) => {
 
     // Fetch notifications
     const fetchNotifications = useCallback(async () => {
+        if (!localStorage.getItem('token')) return;
         try {
             const response = await axiosInstance.get('/artist/notifications');
             if (response.data.success) {
@@ -31,6 +32,7 @@ export const NotificationProvider = ({ children }) => {
 
     // Fetch unread count
     const fetchUnreadCount = useCallback(async () => {
+        if (!localStorage.getItem('token')) return;
         try {
             const response = await axiosInstance.get('/artist/notifications/unread-count');
             if (response.data.success) {

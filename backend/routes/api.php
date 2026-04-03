@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\LandingController;
 use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\LiveSessionController;
+use App\Http\Controllers\Api\LibraryListController;
+use App\Http\Controllers\Api\ConversationController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -51,6 +53,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/artists', [LandingController::class, 'artists']);
     Route::get('/history', [HistoryController::class, 'index']);
     Route::get('/live-sessions', [LiveSessionController::class, 'index']);
+    Route::post('/live-sessions/{id}/notify', [LiveSessionController::class, 'notify']);
+    Route::post('/live-sessions/{id}/mock-start', [LiveSessionController::class, 'mockStart']);
+
+    // ── Chat / Conversations ──────────────────────────────────────────────────
+    Route::get('conversations/unread-count', [ConversationController::class, 'unreadCount']);
+    Route::get('conversations', [ConversationController::class, 'index']);
+    Route::post('conversations', [ConversationController::class, 'store']);
+    Route::get('conversations/{id}/messages', [ConversationController::class, 'messages']);
+    Route::post('conversations/{id}/messages', [ConversationController::class, 'sendMessage']);
+    Route::patch('messages/{id}', [ConversationController::class, 'updateMessage']);
+    Route::delete('messages/{id}', [ConversationController::class, 'deleteMessage']);
+    Route::post('conversations/{id}/typing', [ConversationController::class, 'typing']);
 
     // ── Dashboard ────────────────────────────────────────────────────────────
     Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
@@ -103,9 +117,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('artist/sketchbooks/{id}/archive', [SketchbookController::class, 'toggleArchive']);
 
     // ── Library & Discover ───────────────────────────────────────────────────
+    Route::get('library/recommendations', [SketchbookController::class, 'libraryRecommendations']);
     Route::get('library', [SketchbookController::class, 'library']);
     Route::get('sketchbooks/by-technique', [SketchbookController::class, 'byTechnique']);
     Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
+
+    // ── Custom Lists ─────────────────────────────────────────────────────────
+    Route::get('library-lists', [LibraryListController::class, 'index']);
+    Route::post('library-lists', [LibraryListController::class, 'store']);
+    Route::get('library-lists/{id}', [LibraryListController::class, 'show']);
+    Route::post('library-lists/{id}/items', [LibraryListController::class, 'addSketchbook']);
+    Route::delete('library-lists/{id}/items/{sketchbookId}', [LibraryListController::class, 'removeSketchbook']);
+    Route::delete('library-lists/{id}', [LibraryListController::class, 'destroy']);
 
     // ── Pages ────────────────────────────────────────────────────────────────
     Route::post('artist/sketchbooks/{sketchbook}/pages', [PageController::class, 'store']);

@@ -16,7 +16,8 @@ const NotificationBell = () => {
     const navigate = useNavigate();
 
     // Get notification icon based on type
-    const getNotificationIcon = (type) => {
+    const getNotificationIcon = (notification) => {
+        const { type, data } = notification;
         const icons = {
             new_follower: (
                 <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,9 +75,15 @@ const NotificationBell = () => {
                 </svg>
             ),
             system_alert: (
-                <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z" />
-                </svg>
+                data?.icon === 'bell' ? (
+                    <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                ) : (
+                    <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z" />
+                    </svg>
+                )
             ),
         };
         return icons[type] || icons.system_alert;
@@ -99,7 +106,7 @@ const NotificationBell = () => {
             live: `${fromUser} is live now 🔴`,
             live_start: `${fromUser} is live now 🔴`,
             save: `${fromUser} saved your sketchbook`,
-            system_alert: data?.alert_type === 'new_post' ? `New sketchbook from ${fromUser}` : `${fromUser} saved your sketchbook`,
+            system_alert: data?.message || (data?.alert_type === 'new_post' ? `New sketchbook from ${fromUser}` : `${fromUser} saved your sketchbook`),
         };
         return messages[type] || 'New notification';
     };
@@ -215,7 +222,7 @@ const NotificationBell = () => {
                                     >
                                         {/* Icon */}
                                         <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                                            {getNotificationIcon(notification.type)}
+                                            {getNotificationIcon(notification)}
                                         </div>
 
                                         {/* Content */}
@@ -313,7 +320,7 @@ const NotificationBell = () => {
                                     >
                                         {/* Icon */}
                                         <div className="flex-shrink-0 w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                                            {getNotificationIcon(notification.type)}
+                                            {getNotificationIcon(notification)}
                                         </div>
 
                                         {/* Content */}

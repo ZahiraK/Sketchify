@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { getImageUrl } from "../../utils/imageUrl";
+import { useChat } from "../../contexts/ChatContext";
 
 const ProfileHeader = ({
   profile,
@@ -23,13 +24,14 @@ const ProfileHeader = ({
   brand,
 }) => {
   const navigate = useNavigate();
+  const { startConversation } = useChat();
 
   const handleMessage = () => {
     if (!authUser) {
       navigate("/auth");
       return;
     }
-    // TODO: navigate to messaging when built
+    startConversation(profile.id);
   };
 
   // social_links comes from the API already filtered:

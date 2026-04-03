@@ -10,31 +10,30 @@ import toast from "react-hot-toast";
 
 // ── Type config ───────────────────────────────────────────────────────────────
 const TYPE_CONFIG = {
-  sale_success:      { icon: ShoppingCart, bg: "bg-green-50",  color: "#16A34A" },
-  new_follower:      { icon: UserPlus,     bg: "bg-orange-50", color: "#EA580C" },
-  new_message:       { icon: Bell,         bg: "bg-blue-50",   color: "#2563EB" },
-  sketchbook_like:   { icon: Heart,        bg: "bg-pink-50",   color: "#DB2777" },
-  live_start:        { icon: Radio,        bg: "bg-red-50",    color: "#DC2626" },
-  sketchbook_update: { icon: BookOpen,     bg: "bg-purple-50", color: "#7C3AED" },
-  system_alert:      { icon: AlertCircle,  bg: "bg-gray-50",   color: "#6B7280" },
+  sale_success: { icon: ShoppingCart, bg: "bg-green-50", color: "#16A34A" },
+  new_follower: { icon: UserPlus, bg: "bg-orange-50", color: "#EA580C" },
+  new_message: { icon: Bell, bg: "bg-blue-50", color: "#2563EB" },
+  sketchbook_like: { icon: Heart, bg: "bg-pink-50", color: "#DB2777" },
+  live_start: { icon: Radio, bg: "bg-red-50", color: "#DC2626" },
+  sketchbook_update: { icon: BookOpen, bg: "bg-purple-50", color: "#7C3AED" },
+  system_alert: { icon: AlertCircle, bg: "bg-gray-50", color: "#6B7280" },
 };
 
 // ── Single item ───────────────────────────────────────────────────────────────
 const NotificationItem = ({ notification, brand, onRead, onDelete, onNavigate }) => {
-  const cfg  = TYPE_CONFIG[notification.type] ?? TYPE_CONFIG.system_alert;
+  const cfg = TYPE_CONFIG[notification.type] ?? TYPE_CONFIG.system_alert;
   const Icon = cfg.icon;
 
   const handleClick = () => {
     if (!notification.is_read) onRead(notification.id);
-    if (notification.url)      onNavigate(notification.url);
+    if (notification.url) onNavigate(notification.url);
   };
 
   return (
     <div
       onClick={handleClick}
-      className={`flex items-start gap-3 px-4 py-3.5 cursor-pointer group border-b border-gray-50 last:border-0 transition-colors ${
-        !notification.is_read ? "bg-[var(--brand-light,#6366F108)]" : "hover:bg-gray-50"
-      }`}
+      className={`flex items-start gap-3 px-4 py-3.5 cursor-pointer group border-b border-gray-50 last:border-0 transition-colors ${!notification.is_read ? "bg-[var(--brand-light,#6366F108)]" : "hover:bg-gray-50"
+        }`}
     >
       {/* Icon */}
       <div className={`w-9 h-9 rounded-full ${cfg.bg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
@@ -93,8 +92,8 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
   const navigate = useNavigate();
 
   const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount]     = useState(0);
-  const [loading, setLoading]             = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(false);
 
   // Fetch when panel opens
   useEffect(() => {
@@ -158,23 +157,21 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
   const handleNavigate = (url) => { navigate(url); onClose(); };
 
   const unread = notifications.filter((n) => !n.is_read);
-  const read   = notifications.filter((n) => n.is_read);
+  const read = notifications.filter((n) => n.is_read);
 
   return (
     <>
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className={`fixed inset-0 bg-black/30 z-40 transition-opacity duration-300 ${
-          open ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 bg-black/30 z-40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
       />
 
       {/* Slide-in panel from right */}
       <div
-        className={`fixed top-0 right-0 h-full w-full sm:w-[380px] bg-white z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed top-0 right-0 h-full w-full sm:w-[380px] bg-white z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">

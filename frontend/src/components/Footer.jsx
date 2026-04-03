@@ -12,11 +12,11 @@ export default function Footer() {
           <div>
             <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">{t("footer.product")}</h5>
             <ul className="space-y-4 text-sm text-gray-500">
-              <li><a href="/contact-us" className="hover:text-[#6f63ff]">{t("footer.contact_us")}</a></li>
+              <li><a href="/contact" className="hover:text-[#6f63ff]">{t("footer.contact_us")}</a></li>
               <li><a href="/shipping-delivery" className="hover:text-[#6f63ff]">{t("footer.shipping")}</a></li>
               <li><a href="/shipping-delivery" className="hover:text-[#6f63ff]">{t("footer.returns")}</a></li>
               <li><a href="/size-guide" className="hover:text-[#6f63ff]">{t("footer.size_guide")}</a></li>
-              <li><a href="/help-center" className="hover:text-[#6f63ff]">{t("footer.faq")}</a></li>
+              <li><a href="/help" className="hover:text-[#6f63ff]">{t("footer.faq")}</a></li>
             </ul>
           </div>
           <div>
@@ -26,7 +26,7 @@ export default function Footer() {
               <li><a href="/sustainability" className="hover:text-[#6f63ff]">{t("footer.sustainability")}</a></li>
               <li><a href="/careers" className="hover:text-[#6f63ff]">{t("footer.careers")}</a></li>
               <li><a href="/press" className="hover:text-[#6f63ff]">{t("footer.press")}</a></li>
-              <li><a href="/affiliates" className="hover:text-[#6f63ff]">{t("footer.affiliates")}</a></li>
+              <li><a href="/affiliate" className="hover:text-[#6f63ff]">{t("footer.affiliates")}</a></li>
             </ul>
           </div>
           <div>
@@ -35,7 +35,7 @@ export default function Footer() {
               <li><a href="/privacy" className="hover:text-[#6f63ff]">{t("footer.privacy")}</a></li>
               <li><a href="/terms" className="hover:text-[#6f63ff]">{t("footer.terms")}</a></li>
               <li><a href="/cookies" className="hover:text-[#6f63ff]">{t("footer.cookies")}</a></li>
-              <li><a href="/shipping-policy" className="hover:text-[#6f63ff]">{t("footer.shipping_policy")}</a></li>
+              <li><a href="/shipping" className="hover:text-[#6f63ff]">{t("footer.shipping_policy")}</a></li>
               <li><a href="/accessibility" className="hover:text-[#6f63ff]">{t("footer.accessibility")}</a></li>
             </ul>
           </div>

@@ -17,7 +17,13 @@ const ArtistCard = ({ artist }) => {
   return (
     <div 
       className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
-      onClick={() => navigate(`/profile/${artist.username}`)}
+      onClick={() => {
+        if (artist.username) {
+          navigate(`/profile/${artist.username}`);
+        } else {
+          console.warn("Artist username missing in search result for ID:", artist.id);
+        }
+      }}
     >
       <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md transition-transform duration-300 group-hover:scale-105">
         {artist.image ? (

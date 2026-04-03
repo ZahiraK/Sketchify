@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Search, ChevronDown, Calendar, Bell, Check } from "lucide-react";
+import toast from "react-hot-toast";
 import axiosInstance from "../../api/axios";
 import { getImageUrl } from "../../utils/imageUrl";
 import Header from "../../components/Header";
@@ -19,6 +21,59 @@ const LiveSessionsPage = () => {
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState("All");
     const [activeTag, setActiveTag] = useState("All");
+    const [notifiedSessions, setNotifiedSessions] = useState([]);
+    const [activeDropdown, setActiveDropdown] = useState(null);
+
+    // Close dropdown on outside click
+    useEffect(() => {
+        const handleOutsideClick = () => setActiveDropdown(null);
+        window.addEventListener('click', handleOutsideClick);
+        return () => window.removeEventListener('click', handleOutsideClick);
+    }, []);
+
+    const handleNotifyClick = async (e, sessionId) => {
+        e.stopPropagation();
+        try {
+            const res = await axiosInstance.post(`/live-sessions/${sessionId}/notify`);
+            if (res.data.action === 'added') {
+                setNotifiedSessions(prev => [...prev, sessionId]);
+                toast.success(t("live.notify_success", "Reminder set successfully!"));
+            } else {
+                setNotifiedSessions(prev => prev.filter(id => id !== sessionId));
+                toast.success(t("live.notify_removed", "Reminder removed."));
+            }
+        } catch (error) {
+            toast.error("Could not process reminder action");
+        }
+    };
+
+    const handleMockStart = async (e, sessionId) => {
+        e.stopPropagation();
+        try {
+            toast.loading(t("live.starting", "Starting Session..."), { id: 'mockStart' });
+            await axiosInstance.post(`/live-sessions/${sessionId}/mock-start`);
+            toast.success(t("live.started", "Session Live! Notifications dispatched."), { id: 'mockStart' });
+            // Refresh sessions list silently
+            fetchSessions(page, search, status, activeTag);
+        } catch (error) {
+            toast.error("Failed to mock start session", { id: 'mockStart' });
+        }
+    };
+
+    const handleShareSession = (e, sessionId) => {
+        e.stopPropagation();
+        const url = `${window.location.origin}/live/${sessionId}`;
+        navigator.clipboard.writeText(url)
+            .then(() => toast.success(t("live.share_success", "Link copied to clipboard!"), { icon: '🔗' }))
+            .catch(() => toast.error("Failed to copy link"));
+        setActiveDropdown(null);
+    };
+
+    const handleReportActivity = (e) => {
+        e.stopPropagation();
+        toast.success(t("live.report_sent", "Report submitted to moderators."), { icon: '🛡️' });
+        setActiveDropdown(null);
+    };
 
     const tags = [
         { label: t("artists.all"), value: "All" },
@@ -45,10 +100,14 @@ const LiveSessionsPage = () => {
                 params: { page: pageNum, search: s, status: st, tag: t }
             });
             if (response.data.success) {
+                const fetchedSessions = response.data.data;
+                const remindedIds = fetchedSessions.filter(session => session.is_reminded).map(session => session.id);
+                setNotifiedSessions(prev => Array.from(new Set([...prev, ...remindedIds])));
+                
                 if (pageNum === 1) {
-                    setSessions(response.data.data);
+                    setSessions(fetchedSessions);
                 } else {
-                    setSessions(prev => [...prev, ...response.data.data]);
+                    setSessions(prev => [...prev, ...fetchedSessions]);
                 }
                 setHasMore(response.data.meta.current_page < response.data.meta.last_page);
                 setPage(pageNum);
@@ -61,6 +120,9 @@ const LiveSessionsPage = () => {
     };
 
     const handleLoadMore = () => fetchSessions(page + 1, search, status, activeTag);
+
+    const scheduledSessions = sessions.filter(s => s.status === 'scheduled');
+    const liveSessions = sessions.filter(s => s.status === 'live');
 
     return (
         <div className="min-h-screen bg-[#F9FAFB] flex flex-col font-sans">
@@ -97,96 +159,223 @@ const LiveSessionsPage = () => {
                 </div>
 
                 {/* Filters Section */}
-                <div className="bg-white rounded-[40px] p-8 shadow-sm border border-gray-100 mb-12">
-                    <div className="relative mb-8">
+                <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-12 border-t border-gray-100 pt-8">
+                    {/* Search */}
+                    <div className="flex-1 w-full relative">
                         <input
                             type="text"
-                            placeholder={t("live.search_placeholder")}
+                            placeholder={t("live.search_placeholder") || "Search for lives or artists..."}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-14 pr-6 py-5 rounded-3xl bg-gray-50 border-none focus:ring-2 focus:ring-[#6f63ff] font-medium text-lg transition-all"
+                            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-gray-200 focus:border-[#6f63ff] focus:ring-2 focus:ring-[#6f63ff]/20 outline-none text-gray-700 font-medium transition-all shadow-sm"
                         />
-                        <svg className="w-7 h-7 absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+                        <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                     </div>
 
-                    <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
-                        <span className="text-xs font-black text-gray-300 uppercase tracking-widest mr-2 whitespace-nowrap">{t("live.filter_by")}:</span>
-                        {tags.map(tagObj => (
-                            <button
-                                key={tagObj.value}
-                                onClick={() => setActiveTag(tagObj.value)}
-                                className={`px-6 py-3 rounded-2xl text-sm font-bold transition-all whitespace-nowrap ${
-                                    activeTag === tagObj.value
-                                        ? "bg-[#6f63ff] text-white shadow-lg shadow-indigo-100"
-                                        : "bg-gray-50 text-gray-400 hover:bg-gray-100"
-                                }`}
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                        <span className="text-xs font-black text-gray-300 uppercase tracking-widest hidden lg:block mr-2">{t("live.filter_by", "Technique")}:</span>
+                        {/* Technique Dropdown */}
+                        <div className="relative flex-1 sm:flex-none">
+                            <select
+                                value={activeTag}
+                                onChange={(e) => setActiveTag(e.target.value)}
+                                className="w-full sm:min-w-[180px] appearance-none bg-[#6f63ff] border border-transparent rounded-2xl py-3 pl-4 pr-10 font-bold text-white text-sm shadow-sm hover:bg-[#5a45d1] focus:ring-2 focus:ring-offset-2 focus:ring-[#6f63ff] outline-none cursor-pointer transition-all"
                             >
-                                {tagObj.label}
-                            </button>
-                        ))}
+                                {tags.map(tagObj => (
+                                    <option key={tagObj.value} value={tagObj.value}>{tagObj.label}</option>
+                                ))}
+                            </select>
+                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/80 pointer-events-none" />
+                        </div>
                     </div>
                 </div>
 
-                {/* Sessions Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                    {sessions.map((session, index) => (
-                        <div 
-                            key={session.id || index} 
-                            onClick={() => navigate(`/live/${session.id}`)}
-                            className="group cursor-pointer bg-white rounded-[40px] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-700 border border-transparent hover:border-indigo-50"
-                        >
-                            <div className="relative aspect-video overflow-hidden">
-                                <img
-                                    src={getImageUrl(session.image) || "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800"}
-                                    alt={session.title}
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1.5s]"
-                                />
-                                
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
-                                
-                                {session.status === 'live' && (
-                                    <div className="absolute top-4 left-4">
-                                        <div className="bg-red-500 text-white text-[10px] font-black px-3 py-1.5 rounded-full flex items-center gap-1.5 animate-pulse">
-                                            <span className="h-1.5 w-1.5 bg-white rounded-full"></span>
-                                            {t("live.live_now")}
+                {/* Scheduled Sessions Horizontal List */}
+                {scheduledSessions.length > 0 && (
+                    <div className="mb-14">
+                        <div className="flex items-center gap-3 mb-6">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6f63ff] to-[#5a45d1] flex items-center justify-center shadow-lg shadow-[#6f63ff]/20">
+                                <Calendar className="w-5 h-5 text-white" />
+                            </div>
+                            <h2 className="text-2xl font-black text-gray-900 tracking-tight">{t("live.upcoming_schedule", "Upcoming Schedule")}</h2>
+                        </div>
+                        
+                        <div className="flex flex-col gap-5">
+                            {scheduledSessions.map((session, index) => (
+                                <div 
+                                    key={session.id || index}
+                                    onClick={() => navigate(`/live/${session.id}`)}
+                                    className="group cursor-pointer bg-white rounded-[32px] overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-transparent hover:border-[#6f63ff]/20 flex flex-col sm:flex-row p-4 gap-6"
+                                >
+                                    {/* Left - Thumbnail */}
+                                    <div 
+                                        onDoubleClick={(e) => handleMockStart(e, session.id)}
+                                        className="w-full sm:w-64 aspect-video relative rounded-2xl overflow-hidden shrink-0 shadow-sm group/thumb"
+                                    >
+                                        <img
+                                            src={getImageUrl(session.image) || "https://images.unsplash.com/photo-1545641203-7d072a14e3b2?auto=format&fit=crop&q=80&w=400"}
+                                            alt={session.title}
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-[#6f63ff] text-[10px] font-black tracking-widest px-3 py-1.5 rounded-xl uppercase shadow-lg border border-white flex items-center gap-1.5">
+                                            <span className="w-1.5 h-1.5 bg-[#6f63ff] rounded-full animate-pulse"></span>
+                                            {t("live.scheduled", "Scheduled")}
+                                        </div>
+                                        {/* Easter Egg Note */}
+                                        <div className="absolute bottom-2 right-2 opacity-0 group-hover/thumb:opacity-100 transition-opacity bg-black/60 text-white text-[8px] px-2 py-1 rounded backdrop-blur-sm pointer-events-none">
+                                            Double-click to simul-start
                                         </div>
                                     </div>
-                                )}
 
-                                <div className="absolute bottom-4 left-4 right-4 text-white">
-                                    <h3 className="text-xl font-black mb-1 line-clamp-1 group-hover:text-[#BAB3FF] transition-colors">{session.title}</h3>
-                                    <p className="text-xs font-bold text-gray-300">{t("live.with")} {session.artist}</p>
-                                </div>
-                            </div>
+                                    {/* Center - Content */}
+                                    <div className="flex-1 min-w-0 flex flex-col py-1 relative">
+                                        <h3 className="text-xl sm:text-2xl font-black text-gray-900 mb-2 line-clamp-1 group-hover:text-[#6f63ff] transition-colors">{session.title}</h3>
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <img src={getImageUrl(session.artist_avatar) || `https://ui-avatars.com/api/?name=${session.artist}&background=6f63ff&color=fff&rounded=true`} className="w-6 h-6 rounded-full shadow-sm" alt="avatar" />
+                                            <span className="text-sm text-gray-500 font-medium">
+                                                by <span 
+                                                    onClick={(e) => { e.stopPropagation(); navigate("/profile/" + session.artist_username); }} 
+                                                    className="font-bold text-gray-700 hover:text-[#6f63ff] hover:underline cursor-pointer"
+                                                >
+                                                    {session.artist}
+                                                </span>
+                                            </span>
+                                        </div>
+                                        
+                                        <p className="text-gray-600 text-[13px] leading-relaxed mb-4 line-clamp-2 pr-4 flex-1">
+                                            {session.message || t("live.scheduled_message", "Join me to discover new techniques and ask your questions live. Bring your sketchbook!")}
+                                        </p>
+                                        
+                                        <div className="flex items-center gap-2 text-[#6f63ff] bg-[#f4f2ff] w-fit px-4 py-2 rounded-xl border border-[#6f63ff]/10">
+                                            <Calendar className="w-4 h-4" />
+                                            <span className="text-xs font-bold tracking-wide">
+                                                {new Date(session.scheduled_at).toLocaleDateString(undefined, {month: 'long', day:'numeric'})} at {new Date(session.scheduled_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                            </span>
+                                        </div>
+                                    </div>
 
-                            <div className="p-6 flex items-center justify-between">
-                                <div className="flex flex-col">
-                                    <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest leading-none mb-1">{t("live.status")}</span>
-                                    <span className={`text-xs font-black uppercase tracking-widest ${session.status === 'live' ? 'text-red-500' : 'text-[#6f63ff]'}`}>
-                                        {session.status}
-                                    </span>
+                                    {/* Right - Actions */}
+                                    <div className="sm:border-l sm:border-gray-100 sm:pl-6 sm:ml-2 flex flex-col justify-center gap-3 w-full sm:w-auto mt-4 sm:mt-0 relative">
+                                        <button 
+                                            onClick={(e) => handleNotifyClick(e, session.id)}
+                                            className={`w-full sm:w-[150px] h-12 rounded-2xl text-[12px] uppercase tracking-wider font-black transition-all flex items-center justify-center gap-2 ${
+                                                notifiedSessions.includes(session.id)
+                                                ? "bg-green-500 hover:bg-green-600 text-white shadow-lg shadow-green-500/20" 
+                                                : "bg-[#f4f2ff] hover:bg-[#6f63ff] text-[#6f63ff] hover:text-white"
+                                            }`}
+                                        >
+                                            {notifiedSessions.includes(session.id) ? (
+                                                <><Check className="w-4 h-4" /> Reminder Set</>
+                                            ) : (
+                                                <><Bell className="w-4 h-4" /> Remind Me</>
+                                            )}
+                                        </button>
+                                        
+                                        <div className="relative">
+                                            <button 
+                                                onClick={(e) => {
+                                                    e.stopPropagation(); 
+                                                    setActiveDropdown(activeDropdown === session.id ? null : session.id);
+                                                }}
+                                                className="w-full sm:w-[150px] h-11 rounded-2xl border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-900 flex items-center justify-center transition-colors font-bold text-sm gap-2"
+                                            >
+                                                More Options
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
+                                            </button>
+
+                                            {activeDropdown === session.id && (
+                                                <div 
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className="absolute bottom-full right-0 mb-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-20 animate-in fade-in slide-in-from-bottom-2 duration-200"
+                                                >
+                                                    <div className="py-2">
+                                                        <button 
+                                                            onClick={(e) => { e.stopPropagation(); toast.success("Saved to List", {icon: '📚'}); setActiveDropdown(null); }}
+                                                            className="w-full text-left px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#6f63ff] transition-colors"
+                                                        >
+                                                            Save to List
+                                                        </button>
+                                                        <button 
+                                                            onClick={(e) => handleShareSession(e, session.id)}
+                                                            className="w-full text-left px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#6f63ff] transition-colors"
+                                                        >
+                                                            Share Session
+                                                        </button>
+                                                        <div className="h-px bg-gray-100 my-1 mx-3"></div>
+                                                        <button 
+                                                            onClick={(e) => handleReportActivity(e)}
+                                                            className="w-full text-left px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors"
+                                                        >
+                                                            Report Activity
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <button 
-                                        onClick={(e) => { e.stopPropagation(); }}
-                                        className="text-gray-300 hover:text-[#6f63ff] transition-colors p-2"
-                                    >
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-                                        </svg>
-                                    </button>
-                                    <button className="bg-gray-50 p-3 rounded-2xl group-hover:bg-[#6f63ff] group-hover:text-white transition-colors">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
+                    </div>
+                )}
+
+                {/* Live Sessions Grid */}
+                {liveSessions.length > 0 && (
+                    <div className="mb-4">
+                        <h2 className="text-2xl font-black text-gray-900 tracking-tight mb-6 flex items-center gap-2">
+                            <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse ring-4 ring-red-500/20"></span>
+                            {t("live.live_now", "Live Now")}
+                        </h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                            {liveSessions.map((session, index) => (
+                                <div 
+                                    key={session.id || index} 
+                                    onClick={() => navigate(`/live/${session.id}`)}
+                                    className="group cursor-pointer bg-white rounded-[40px] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-700 border border-transparent hover:border-indigo-50 flex flex-col h-full"
+                                >
+                                    <div className="relative aspect-video overflow-hidden mt-2 mx-2 rounded-[32px]">
+                                        <img
+                                            src={getImageUrl(session.image) || "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800"}
+                                            alt={session.title}
+                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1.5s]"
+                                        />
+                                        
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                                        
+                                        <div className="absolute top-4 left-4">
+                                            <div className="bg-red-500 text-white text-[10px] font-black px-3 py-1.5 rounded-full flex items-center gap-1.5 animate-pulse shadow-md">
+                                                <span className="h-1.5 w-1.5 bg-white rounded-full"></span>
+                                                {t("live.live_now")}
+                                            </div>
+                                        </div>
+
+                                        <div className="absolute bottom-4 left-4 right-4 text-white">
+                                            <h3 className="text-xl font-black mb-1 line-clamp-1 group-hover:text-[#BAB3FF] transition-colors">{session.title}</h3>
+                                            <p className="text-xs font-bold text-gray-300 shadow-sm">{t("live.with")} {session.artist}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-6 pt-5 flex items-center justify-between">
+                                        <div className="flex flex-col">
+                                            <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest leading-none mb-1">{t("live.status", "Status")}</span>
+                                            <span className="text-xs font-black uppercase tracking-widest text-red-500">
+                                                {t("live.live_now", "Live Now")}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <button className="bg-gray-50 text-gray-400 p-2.5 rounded-xl hover:bg-[#6f63ff] hover:text-white transition-colors">
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {/* Loading State */}
                 {loading && (
@@ -232,5 +421,6 @@ const LiveSessionsPage = () => {
         </div>
     );
 };
+
 
 export default LiveSessionsPage;

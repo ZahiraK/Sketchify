@@ -40,11 +40,14 @@ import ProtectedRoute from "./components/ProtectedRoute";
 // UserLanding Subpages
 
 import MyLibrary from "./pages/UserLanding/MyLibrary";
+import LibraryListView from "./pages/UserLanding/LibraryListView";
 import SketchbookHistory from "./pages/UserLanding/SketchbookHistory";
 import RecommendedArtists from "./pages/UserLanding/RecommendedArtists";
 import Artists from "./pages/UserLanding/Artists";
 import LiveSessionsPage from "./pages/UserLanding/LiveSessionsPage";
 import Search from "./pages/UserLanding/Search";
+import ChatPage from "./pages/UserLanding/ChatPage";
+import ChatPanel from "./components/UserLanding/ChatPanel";
 import Techniques from "./pages/UserLanding/Techniques";
 import SketchbooksByTechnique from "./pages/UserLanding/SketchbooksByTechnique";
 
@@ -81,6 +84,9 @@ function App() {
           },
         }}
       />
+      
+      <ChatPanel />
+
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<PublicLanding />} />
@@ -117,6 +123,7 @@ function App() {
           <Route path="/artist/*" element={<ArtistStudio />} />
 
           <Route path="/library" element={<MyLibrary />} />
+          <Route path="/library/lists/:id" element={<LibraryListView />} />
           <Route path="/history" element={<SketchbookHistory />} />
           <Route path="/recommended-artists" element={<RecommendedArtists />} />
           <Route path="/artists" element={<Artists />} />
@@ -124,6 +131,9 @@ function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/techniques" element={<Techniques />} />
           <Route path="/sketchbooks/technique" element={<SketchbooksByTechnique />} />
+          
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/chat/:id" element={<ChatPage />} />
         </Route>
 
         {/* Redirect to auth */}

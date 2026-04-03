@@ -145,16 +145,16 @@ class SearchController extends Controller
         $sketchbooks = $sketchbooksQuery->map(function ($s) use ($user) {
             /** @var \App\Models\Sketchbook $s */
             return [
-            'id'    => $s->id,
-            'title' => $s->title,
-            'cover' => [
-                'image' => $s->cover_image_url,
-                'color' => $s->cover_color ?? '#3B82F6',
-            ],
-            'user' => [
-                'username' => $s->user ? $s->user->username : 'Unknown',
-            ],
-            'is_saved' => $user ? $s->likes()->where('user_id', $user->id)->exists() : false,
+                'id'    => $s->id,
+                'title' => $s->title,
+                'cover' => [
+                    'image' => $s->cover_image_url,
+                    'color' => $s->cover_color ?? '#3B82F6',
+                ],
+                'user' => [
+                    'username' => $s->user ? $s->user->username : 'Unknown',
+                ],
+                'is_saved' => $user ? $s->likes()->where('user_id', $user->id)->exists() : false,
             ];
         });
 

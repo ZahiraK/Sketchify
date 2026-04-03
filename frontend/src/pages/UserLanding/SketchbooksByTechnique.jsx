@@ -6,6 +6,8 @@ import axiosInstance from "../../api/axios";
 import { getImageUrl } from "../../utils/imageUrl";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import SaveToListModal from "../../components/UserLanding/SaveToListModal";
+import { BookmarkPlus } from "lucide-react";
 
 const SketchbooksByTechnique = () => {
     const navigate = useNavigate();
@@ -16,6 +18,9 @@ const SketchbooksByTechnique = () => {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
+    
+    // Modal
+    const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
     
     const techniqueParam = searchParams.get("technique") || "All";
     
@@ -69,25 +74,6 @@ const SketchbooksByTechnique = () => {
         navigate(`/sketchbook/${sketchbookId}`);
     };
 
-    const handleLikeToggle = async (sketchbookId) => {
-        try {
-            const response = await axiosInstance.post(`/sketchbooks/${sketchbookId}/like`);
-            if (response.status === 200) {
-                setSketchbooks(prev => prev.map(sb => 
-                    sb.id === sketchbookId ? { ...sb, is_liked: response.data.liked } : sb
-                ));
-                if (response.data.liked) {
-                    toast.success(t("user.saved_library") || "Added to library");
-                } else {
-                    toast.success(t("user.removed_library") || "Removed from library");
-                }
-            }
-        } catch (error) {
-            console.error("Error toggling like:", error);
-            toast.error("Failed to update library");
-        }
-    };
-
     return (
         <div className="min-h-screen bg-[#F9FAFB] flex flex-col font-sans">
             <Header />
@@ -126,15 +112,11 @@ const SketchbooksByTechnique = () => {
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleLikeToggle(sketchbook.id);
+                                        setSaveModalOpenFor(sketchbook.id);
                                     }}
-                                    className={`absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg transition-all duration-300 ${
-                                        sketchbook.is_liked ? "text-[#6f63ff]" : "text-gray-400 hover:text-[#6f63ff]"
-                                    }`}
+                                    className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg transition-all duration-300 text-gray-400 hover:text-[#6f63ff]"
                                 >
-                                    <svg className="w-5 h-5" fill={sketchbook.is_liked ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-                                        <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-                                    </svg>
+                                    <BookmarkPlus strokeWidth={2} className="w-5 h-5" />
                                 </button>
                             </div>
 
@@ -171,6 +153,12 @@ const SketchbooksByTechnique = () => {
                         </div>
                     ))}
                 </div>
+
+                <SaveToListModal
+                    isOpen={!!saveModalOpenFor}
+                    onClose={() => setSaveModalOpenFor(null)}
+                    sketchbookId={saveModalOpenFor}
+                />
 
                 {/* Loading State */}
                 {loading && (

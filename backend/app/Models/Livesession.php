@@ -12,6 +12,7 @@ class LiveSession extends Model
     protected $fillable = [
         'user_id',
         'title',
+        'message',
         'status',
         'stream_url',
         'started_at',
@@ -36,6 +37,11 @@ class LiveSession extends Model
     public function isLive(): bool
     {
         return $this->status === 'live';
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->status === 'scheduled';
     }
 
     public function end(): void

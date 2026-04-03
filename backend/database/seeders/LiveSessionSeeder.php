@@ -48,6 +48,27 @@ class LiveSessionSeeder extends Seeder
                 'started_at' => now(),
                 'ended_at' => null,
             ],
+            [
+                'title' => 'Interactive Q&A: Getting Started with Digital Art',
+                'status' => 'scheduled',
+                'message' => 'Hey artists! 👋 I will be hosting an interactive Q&A session this Friday to answer all your questions about transitioning from traditional to digital mediums. Prepare your questions!',
+                'started_at' => now()->addDays(2)->setHour(18)->setMinute(0),
+                'ended_at' => null,
+            ],
+            [
+                'title' => 'Mastering Procreate Brushes',
+                'status' => 'scheduled',
+                'message' => 'I’ve prepared a massive collection of custom brushes and I’m going to show you exactly how I use them. Set your reminders so you don’t miss the drop! 🎨🚀',
+                'started_at' => now()->addDays(5)->setHour(15)->setMinute(30),
+                'ended_at' => null,
+            ],
+            [
+                'title' => 'Speedpaint Challenge Analysis',
+                'status' => 'scheduled',
+                'message' => 'Starting in 5 minutes! Grab your tools and let\'s analyze some speedpaints.',
+                'started_at' => now()->addMinutes(5),
+                'ended_at' => null,
+            ],
         ];
 
         $artImages = [
@@ -64,6 +85,7 @@ class LiveSessionSeeder extends Seeder
                 'user_id' => $artists[$index % $artists->count()]->id,
                 'title' => $data['title'],
                 'status' => $data['status'],
+                'message' => $data['message'] ?? null,
                 'started_at' => $data['started_at'],
                 'ended_at' => $data['ended_at'],
                 'stream_url' => $artImages[$index % count($artImages)],

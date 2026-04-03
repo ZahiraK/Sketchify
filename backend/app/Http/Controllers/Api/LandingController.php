@@ -185,24 +185,67 @@ class LandingController extends Controller
     private function getLiveSessions($user)
     {
         $userId = $user->id;
+        
         $followedIds = Follow::where('follower_id', $userId)->pluck('followed_id')->toArray();
+        $likedArtistIds = \App\Models\Like::where('user_id', $userId)
+            ->with('sketchbook')
+            ->get()
+            ->pluck('sketchbook.user_id')
+            ->filter()
+            ->unique()
+            ->toArray();
 
-        // 1. Get Live Sessions from followed artists
-        $followedSessions = Livesession::with(['user'])
-            ->where('status', 'live')
-            ->whereIn('user_id', $followedIds)
+        $interactedIds = array_unique(array_merge($followedIds, $likedArtistIds));
+        
+        $preferredStyles = User::whereIn('id', $interactedIds)
+            ->whereNotNull('art_style')
+            ->pluck('art_style')
+            ->toArray();
+            
+        $styleCounts = array_count_values($preferredStyles);
+        arsort($styleCounts);
+        $topStyles = array_slice(array_keys($styleCounts), 0, 2);
+
+        // 1. Sessions from interacted artists
+        $interactedSessions = Livesession::with(['user'])
+            ->whereIn('status', ['live', 'scheduled'])
+            ->whereIn('user_id', $interactedIds)
             ->orderBy('started_at', 'desc')
+            ->limit(4)
             ->get();
 
-        // 2. Fallback to other live sessions
-        $otherSessions = Livesession::with(['user'])
-            ->where('status', 'live')
-            ->whereNotIn('id', $followedSessions->pluck('id')->toArray())
-            ->inRandomOrder()
-            ->limit(4 - $followedSessions->count())
-            ->get();
+        $sessions = $interactedSessions;
 
-        $sessions = $followedSessions->concat($otherSessions);
+        // 2. Sessions based on styles
+        if ($sessions->count() < 4 && !empty($topStyles)) {
+            $styledSessions = Livesession::with(['user'])
+                ->whereIn('status', ['live', 'scheduled'])
+                ->whereNotIn('id', $sessions->pluck('id')->toArray())
+                ->whereHas('user', function($q) use ($topStyles) {
+                    $q->where(function($subQ) use ($topStyles) {
+                        foreach ($topStyles as $style) {
+                            $subQ->orWhere('art_style', 'like', "%{$style}%");
+                        }
+                    });
+                })
+                ->inRandomOrder()
+                ->limit(4 - $sessions->count())
+                ->get();
+                
+            $sessions = $sessions->concat($styledSessions);
+        }
+
+        // 3. Fallback to other sessions
+        if ($sessions->count() < 4) {
+            $otherSessions = Livesession::with(['user'])
+                ->whereIn('status', ['live', 'scheduled'])
+                ->whereNotIn('id', $sessions->pluck('id')->toArray())
+                ->inRandomOrder()
+                ->limit(4 - $sessions->count())
+                ->get();
+
+            $sessions = $sessions->concat($otherSessions);
+        }
 
         return $sessions->map(function($session) {
             return [
@@ -321,6 +364,7 @@ class LandingController extends Controller
                     'cover_image' => $sketchbook->cover_image_url ?? $randomFallback,
                     'artist' => $sketchbook->user->display_name ?: $sketchbook->user->username,
                     'artist_id' => $sketchbook->user_id,
+                    'artist_username' => $sketchbook->user->username,
                     'artist_avatar' => $sketchbook->user->avatar_url,
                     'technique_tags' => $sketchbook->technique_tags ?? [],
                     'is_liked' => $isLiked,

@@ -9,6 +9,8 @@ import { getImageUrl } from "../../utils/imageUrl";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { formatRelativeTime } from "../../utils/dateFormat";
+import SaveToListModal from "../../components/UserLanding/SaveToListModal";
+import { BookmarkPlus, ChevronDown, Search } from "lucide-react";
 
 const SketchbookHistory = () => {
     const navigate = useNavigate();
@@ -17,6 +19,9 @@ const SketchbookHistory = () => {
     const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
+    
+    // Modal
+    const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
     
     // Filters
     const [search, setSearch] = useState("");
@@ -78,30 +83,6 @@ const SketchbookHistory = () => {
         fetchHistory(page + 1, search, period, activeTag);
     };
 
-    const handleSaveToggle = async (sketchbookId) => {
-        try {
-            const response = await axiosInstance.post(`/sketchbooks/${sketchbookId}/like`);
-            if (response.status === 200) {
-                // Update local state
-                setHistory(prev => prev.map(item => {
-                    if (item.sketchbook_id === sketchbookId) {
-                        return { ...item, is_liked: response.data.liked };
-                    }
-                    return item;
-                }));
-
-                if (response.data.liked) {
-                    toast.success(t("user.saved_library") || "Added to library");
-                } else {
-                    toast.success(t("user.removed_library") || "Removed from library");
-                }
-            }
-        } catch (error) {
-            console.error("Error toggling save:", error);
-            toast.error("Failed to update library");
-        }
-    };
-
     return (
         <div className="min-h-screen bg-[#F9FAFB] flex flex-col font-sans">
             <Header />
@@ -115,56 +96,47 @@ const SketchbookHistory = () => {
                 </div>
 
                 {/* Filters Section */}
-                <div className="bg-white rounded-[32px] p-6 shadow-sm border border-gray-100 mb-12">
-                    <div className="flex flex-col lg:flex-row gap-6">
-                        {/* Search */}
-                        <div className="flex-1 relative">
-                            <input
-                                type="text"
-                                placeholder={t("library.search_placeholder") || "Search in your library..."}
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                className="w-full pl-12 pr-4 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-[#6f63ff] font-medium transition-all"
-                            />
-                            <svg className="w-6 h-6 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </div>
-
-                        {/* Period Filter */}
-                        <div className="flex gap-2 p-1 bg-gray-50 rounded-2xl">
-                            {periods.map(p => (
-                                <button
-                                    key={p.id}
-                                    onClick={() => setPeriod(p.id)}
-                                    className={`px-4 py-3 rounded-xl text-sm font-bold transition-all ${
-                                        period === p.id 
-                                            ? "bg-white text-[#6f63ff] shadow-sm" 
-                                            : "text-gray-400 hover:text-gray-600"
-                                    }`}
-                                >
-                                    {p.label}
-                                </button>
-                            ))}
-                        </div>
+                <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-12">
+                    {/* Search */}
+                    <div className="flex-1 w-full relative">
+                        <input
+                            type="text"
+                            placeholder={t("library.search_placeholder") || "Search your history..."}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white border border-gray-200 focus:border-[#6f63ff] focus:ring-2 focus:ring-[#6f63ff]/20 outline-none text-gray-700 font-medium transition-all shadow-sm"
+                        />
+                        <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                     </div>
 
-                    {/* Tag Filters */}
-                    <div className="mt-8 flex items-center gap-3 overflow-x-auto no-scrollbar pb-2">
-                        <span className="text-xs font-black text-gray-300 uppercase tracking-widest mr-2">{t("user.techniques") || "Techniques"}:</span>
-                        {tags.map(tag => (
-                            <button
-                                key={tag.key}
-                                onClick={() => setActiveTag(tag.key)}
-                                className={`px-5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                                    activeTag === tag.key
-                                        ? "bg-[#6f63ff] text-white"
-                                        : "bg-gray-50 text-gray-400 hover:bg-gray-100"
-                                }`}
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                        {/* Period Dropdown */}
+                        <div className="relative flex-1 sm:flex-none">
+                            <select
+                                value={period}
+                                onChange={(e) => setPeriod(e.target.value)}
+                                className="w-full appearance-none bg-white border border-gray-200 rounded-2xl py-3 pl-4 pr-10 font-bold text-gray-700 text-sm shadow-sm focus:ring-2 focus:ring-[#6f63ff]/20 focus:border-[#6f63ff] outline-none cursor-pointer transition-all"
                             >
-                                {tag.label}
-                            </button>
-                        ))}
+                                {periods.map(p => (
+                                    <option key={p.id} value={p.id}>{p.label}</option>
+                                ))}
+                            </select>
+                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                        </div>
+
+                        {/* Technique Dropdown */}
+                        <div className="relative flex-1 sm:flex-none">
+                            <select
+                                value={activeTag}
+                                onChange={(e) => setActiveTag(e.target.value)}
+                                className="w-full appearance-none bg-[#6f63ff] border border-transparent rounded-2xl py-3 pl-4 pr-10 font-bold text-white text-sm shadow-sm hover:bg-[#5a45d1] focus:ring-2 focus:ring-offset-2 focus:ring-[#6f63ff] outline-none cursor-pointer transition-all"
+                            >
+                                {tags.map(tag => (
+                                    <option key={tag.key} value={tag.key}>{tag.label}</option>
+                                ))}
+                            </select>
+                            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/80 pointer-events-none" />
+                        </div>
                     </div>
                 </div>
 
@@ -203,19 +175,23 @@ const SketchbookHistory = () => {
                                     <button 
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            handleSaveToggle(item.sketchbook_id);
+                                            setSaveModalOpenFor(item.sketchbook_id);
                                         }}
-                                        className={`ml-4 transition-colors p-1 ${item.is_liked ? 'text-[#6f63ff]' : 'text-gray-300 hover:text-[#6f63ff]'}`}
+                                        className="ml-4 transition-colors p-1 text-gray-300 hover:text-[#6f63ff]"
                                     >
-                                        <svg className="w-5 h-5" fill={item.is_liked ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-                                            <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-                                        </svg>
+                                        <BookmarkPlus className="w-5 h-5" strokeWidth={2} />
                                     </button>
                                 </div>
                             </div>
                         </div>
                     ))}
                 </div>
+
+                <SaveToListModal
+                    isOpen={!!saveModalOpenFor}
+                    onClose={() => setSaveModalOpenFor(null)}
+                    sketchbookId={saveModalOpenFor}
+                />
 
                 {/* Loading State */}
                 {loading && (

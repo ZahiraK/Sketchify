@@ -3,7 +3,7 @@
  * It ensures that images stored in the 'public' disk are accessible,
  * handling potential domain mismatches (localhost vs 127.0.0.1) or relative paths.
  */
-const BASE_URL = 'http://localhost:8000';
+const BASE_URL = 'http://127.0.0.1:8000';
 
 export const getImageUrl = (url) => {
   if (!url) return null;

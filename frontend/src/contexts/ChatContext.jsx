@@ -1,0 +1,268 @@
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import axiosInstance from '../api/axios';
+
+const ChatContext = createContext();
+
+// Compute display time in browser's LOCAL timezone from an ISO string
+const localTime = (isoString) => {
+    if (!isoString) return '';
+    return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+// Normalize a raw message from API to ensure consistent shape
+const normalizeMsg = (m) => ({
+    ...m,
+    time_formatted: localTime(m.created_at),
+});
+
+export const useChat = () => {
+    const ctx = useContext(ChatContext);
+    if (!ctx) throw new Error('useChat must be used within ChatProvider');
+    return ctx;
+};
+
+export const ChatProvider = ({ children }) => {
+    const [isOpen, setIsOpen]                     = useState(false);
+    const [conversations, setConversations]       = useState([]);
+    const [activeConvId, setActiveConvId]         = useState(null);
+    const [messages, setMessages]                 = useState([]);
+    const [otherUser, setOtherUser]               = useState(null);
+    const [unreadTotal, setUnreadTotal]           = useState(0);
+    const [loadingConvs, setLoadingConvs]         = useState(false);
+    const [loadingMsgs, setLoadingMsgs]           = useState(false);
+    const [otherUserTyping, setOtherUserTyping]   = useState(false);
+    
+    // Polling refs
+    const activeConvPollRef = useRef(null);
+    const typingPingRef = useRef(null);
+
+    // ── Fetch conversations list ───────────────────────────────────────────
+    const fetchConversations = useCallback(async () => {
+        if (!localStorage.getItem('token')) return;
+        try {
+            setLoadingConvs(true);
+            const res = await axiosInstance.get('/conversations');
+            if (res.data.success) {
+                setConversations(res.data.data);
+            }
+        } catch (e) {
+            console.error('fetchConversations:', e);
+        } finally {
+            setLoadingConvs(false);
+        }
+    }, []);
+
+    // ── Fetch unread count ─────────────────────────────────────────────────
+    const fetchUnreadCount = useCallback(async () => {
+        if (!localStorage.getItem('token')) return;
+        try {
+            const res = await axiosInstance.get('/conversations/unread-count');
+            if (res.data.success) {
+                setUnreadTotal(res.data.count);
+            }
+        } catch (e) { /* silent */ }
+    }, []);
+
+    // ── Fetch messages for a specific conversation ─────────────────────────
+    const fetchMessages = useCallback(async (convId, isPolling = false) => {
+        if (!localStorage.getItem('token')) return;
+        if (!convId) return;
+        if (!isPolling) setLoadingMsgs(true);
+        try {
+            const res = await axiosInstance.get(`/conversations/${convId}/messages`);
+            if (res.data.success) {
+                setMessages(res.data.data.map(normalizeMsg));
+                setOtherUser(res.data.other_user);
+                setOtherUserTyping(res.data.is_other_typing || false);
+                
+                // Update local conversation list if unread
+                setConversations(prev => {
+                    return prev.map(c => c.id === convId ? { ...c, unread_count: 0 } : c);
+                });
+                
+                if (!isPolling) fetchUnreadCount();
+            }
+        } catch (e) {
+            console.error('fetchMessages:', e);
+        } finally {
+            if (!isPolling) setLoadingMsgs(false);
+        }
+    }, [fetchUnreadCount]);
+
+    // ── Open a specific conversation and start polling ────────────────────
+    const openConversation = useCallback(async (convId) => {
+        setActiveConvId(convId);
+        await fetchMessages(convId, false);
+        fetchUnreadCount();
+    }, [fetchMessages, fetchUnreadCount]);
+
+    // ── Start a new conversation with a user ──────────────────────────────
+    const startConversation = useCallback(async (userId) => {
+        const res = await axiosInstance.post('/conversations', { user_id: userId });
+        if (res.data.success) {
+            await fetchConversations();
+            await openConversation(res.data.conversation_id);
+            setIsOpen(true);
+        }
+        return res.data.conversation_id;
+    }, [fetchConversations, openConversation]);
+
+    // ── Send a message ─────────────────────────────────────────────────────
+    const sendMessage = useCallback(async (content, replyToId = null, imageFile = null) => {
+        if (!activeConvId) return;
+        if (!content?.trim() && !imageFile) return;
+
+        let optimisticReply = null;
+        if (replyToId) {
+            const replyMsg = messages.find(m => m.id === replyToId);
+            if (replyMsg) {
+                optimisticReply = {
+                    id: replyMsg.id,
+                    content: replyMsg.is_deleted ? null : replyMsg.content,
+                    image_url: replyMsg.image_url || null,
+                    is_mine: replyMsg.is_mine,
+                };
+            }
+        }
+
+        // Create temporary local image preview URL
+        const localImagePreview = imageFile ? URL.createObjectURL(imageFile) : null;
+
+        // Optimistic update
+        const optimistic = {
+            id: `tmp-${Date.now()}`,
+            content: content || null,
+            image_url: localImagePreview,
+            is_mine: true,
+            is_read: false,
+            is_edited: false,
+            is_deleted: false,
+            reply_to: optimisticReply,
+            created_at: new Date().toISOString(),
+            time_formatted: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            sender_id: null,
+            _uploading: !!imageFile,
+        };
+        setMessages(prev => [...prev, optimistic]);
+
+        try {
+            const formData = new FormData();
+            if (content?.trim()) formData.append('content', content);
+            if (replyToId) formData.append('reply_to_id', replyToId);
+            if (imageFile) formData.append('image', imageFile);
+
+            const res = await axiosInstance.post(
+                `/conversations/${activeConvId}/messages`,
+                formData,
+                { headers: { 'Content-Type': 'multipart/form-data' } }
+            );
+            if (res.data.success) {
+                if (localImagePreview) URL.revokeObjectURL(localImagePreview);
+                setMessages(prev => prev.map(m => m.id === optimistic.id ? normalizeMsg({ ...res.data.data, is_mine: true }) : m));
+                setConversations(prev => prev.map(c =>
+                    c.id === activeConvId
+                        ? { ...c, last_message: { content: content || 'Image', created_at: 'just now', is_mine: true } }
+                        : c
+                ));
+            }
+        } catch (e) {
+            if (localImagePreview) URL.revokeObjectURL(localImagePreview);
+            setMessages(prev => prev.filter(m => m.id !== optimistic.id));
+        }
+    }, [activeConvId, messages]);
+
+    // ── Edit a message ─────────────────────────────────────────────────────
+    const editMessage = useCallback(async (msgId, newContent) => {
+        if (!newContent.trim()) return;
+        
+        // Optimistic update
+        setMessages(prev => prev.map(m => m.id === msgId ? { ...m, content: newContent, is_edited: true } : m));
+        try {
+            await axiosInstance.patch(`/messages/${msgId}`, { content: newContent });
+            fetchConversations(); // update latest message preview if needed
+        } catch(e) {
+            console.error('editMessage:', e);
+            fetchMessages(activeConvId, true); // Revert on fail
+        }
+    }, [activeConvId, fetchConversations, fetchMessages]);
+
+    // ── Delete a message ───────────────────────────────────────────────────
+    const deleteMessage = useCallback(async (msgId) => {
+        // Optimistic update
+        setMessages(prev => prev.map(m => m.id === msgId ? { ...m, content: null, is_deleted: true } : m));
+        try {
+            await axiosInstance.delete(`/messages/${msgId}`);
+            fetchConversations();
+        } catch(e) {
+            console.error('deleteMessage:', e);
+            fetchMessages(activeConvId, true); // Revert
+        }
+    }, [activeConvId, fetchConversations, fetchMessages]);
+
+    // ── Send Typing Ping ───────────────────────────────────────────────────
+    const sendTypingPing = useCallback(async () => {
+        if (!activeConvId) return;
+        
+        // Throttle to once every 2.5s
+        if (typingPingRef.current && Date.now() - typingPingRef.current < 2500) return;
+        
+        typingPingRef.current = Date.now();
+        try {
+            await axiosInstance.post(`/conversations/${activeConvId}/typing`);
+        } catch(e) {}
+    }, [activeConvId]);
+
+    // ── Panel open/close ──────────────────────────────────────────────────
+    const openChat = useCallback(() => {
+        setIsOpen(true);
+        fetchConversations();
+    }, [fetchConversations]);
+
+    const closeChat = useCallback(() => {
+        setIsOpen(false);
+        setActiveConvId(null);
+        setMessages([]);
+        setOtherUser(null);
+    }, []);
+
+    // ── Poll for active conversation every 3s ─────────────────────────────
+    useEffect(() => {
+        if (activeConvId && isOpen) {
+            activeConvPollRef.current = setInterval(() => {
+                fetchMessages(activeConvId, true);
+            }, 3000);
+        } else {
+            if (activeConvPollRef.current) clearInterval(activeConvPollRef.current);
+        }
+        
+        return () => {
+            if (activeConvPollRef.current) clearInterval(activeConvPollRef.current);
+        };
+    }, [activeConvId, isOpen, fetchMessages]);
+
+    // ── Poll unread count + conversation list every 30s ───────────────────
+    useEffect(() => {
+        fetchUnreadCount();
+        const interval = setInterval(() => {
+            fetchUnreadCount();
+            if (isOpen && !activeConvId) {
+                fetchConversations(); // Update list if open but no active chat
+            }
+        }, 30000);
+        return () => clearInterval(interval);
+    }, [fetchUnreadCount, isOpen, activeConvId, fetchConversations]);
+
+    return (
+        <ChatContext.Provider value={{
+            isOpen, conversations, activeConvId, messages, otherUser, otherUserTyping,
+            unreadTotal, loadingConvs, loadingMsgs,
+            openChat, closeChat, openConversation, startConversation, 
+            sendMessage, editMessage, deleteMessage, sendTypingPing,
+            fetchConversations,
+        }}>
+            {children}
+        </ChatContext.Provider>
+    );
+};
+
+export default ChatContext;

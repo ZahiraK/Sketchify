@@ -6,6 +6,7 @@ import { getImageUrl } from "../utils/imageUrl";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./UserLanding/LanguageSwitcher";
 import NotificationBell from "./UserLanding/NotificationBell";
+import ChatIcon from "./UserLanding/ChatIcon";
 
 import "../styles/theme.css";
 
@@ -252,7 +253,8 @@ export default function Header() {
                 />
               </form>
 
-              {/* Notification Bell - Desktop */}
+              {/* Chat & Notification */}
+              <ChatIcon />
               <NotificationBell />
 
               {/* Logout Icon */}
@@ -315,7 +317,8 @@ export default function Header() {
         <div className="lg:hidden flex items-center gap-1">
           {user && (
             <>
-              {/* Notification Bell - Mobile */}
+              {/* Chat & Notification - Mobile */}
+              <ChatIcon />
               <NotificationBell />
               <button 
                 onClick={handleLogout}

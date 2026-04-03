@@ -14,6 +14,8 @@ import toast from "react-hot-toast";
 import { getImageUrl } from "../../utils/imageUrl";
 import { formatRelativeTime, formatDate } from "../../utils/dateFormat";
 import i18n from "../../i18n";
+import { Heart, BookmarkPlus } from "lucide-react";
+import SaveToListModal from "../../components/UserLanding/SaveToListModal";
 const discoverCards = [
   {
     key: "pen",
@@ -81,6 +83,8 @@ const UserLanding = () => {
     recommendedForUser: [],
     liveSessions: []
   });
+
+  const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
 
   // State for translated dynamic content
   const [translatedData, setTranslatedData] = useState({
@@ -156,27 +160,6 @@ const UserLanding = () => {
     };
     fetchLandingData();
   }, []);
-  const handleLikeToggle = async (sketchbookId) => {
-    try {
-      const res = await axiosInstance.post(`/sketchbooks/${sketchbookId}/like`);
-      const isLiked = res.data.liked;
-      
-      if (isLiked) {
-        toast.success(t("user.saved_library"));
-      } else {
-        toast.success(t("user.removed_library"));
-      }
-      // Update local state to reflect change immediately
-      setLandingData(prev => ({
-        ...prev,
-        continueWhereYouLeftOff: prev.continueWhereYouLeftOff.map(item => 
-          item.sketchbook_id === sketchbookId ? { ...item, is_liked: isLiked } : item
-        )
-      }));
-    } catch (err) {
-      toast.error(t("user.save_error"));
-    }
-  };
   const displayName = user?.display_name || user?.username || "Sara";
   const avatarUrl = user?.avatar_url || null;
   // Lives suggested based on preferences and activity
@@ -367,21 +350,27 @@ const UserLanding = () => {
                               <span key={i18n.language}>{formatRelativeTime(card.last_viewed_at)}</span>
                             </p>
                           </div>
-                           <button
-                             className={`ml-4 transition-colors ${card.is_liked ? "text-[#6f63ff]" : "text-gray-400 hover:text-[#6f63ff]"}`}
-                             onClick={(e) => {
-                               e.stopPropagation();
-                               handleLikeToggle(card.sketchbook_id);
-                             }}
-                           >
-                             <svg className="w-7 h-7" fill={card.is_liked ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-                               <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
-                             </svg>
-                           </button>
+                           <div className="flex gap-2 ml-4">
+                              <button
+                                className="transition-colors text-gray-400 hover:text-[#6f63ff] flex items-center justify-center p-1 rounded-full hover:bg-[#f4f2ff]"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSaveModalOpenFor(card.sketchbook_id);
+                                }}
+                              >
+                                <BookmarkPlus className="w-5 h-5" strokeWidth={1.5} />
+                              </button>
+                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
+
+                  <SaveToListModal
+                    isOpen={!!saveModalOpenFor}
+                    onClose={() => setSaveModalOpenFor(null)}
+                    sketchbookId={saveModalOpenFor}
+                  />
                 </>
               )}
             </div>
@@ -405,12 +394,11 @@ const UserLanding = () => {
             translatedData.recommendedForUser.map((artist) => (
               <div 
                 key={artist.id} 
-                className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
-                onClick={() => navigate(`/profile/${artist.username}`)}
+                className="group relative rounded-[28px] bg-[#6f63ff] p-8 text-center text-white shadow-xl shadow-[#6f63ff]/30 transition-all duration-300 hover:-translate-y-1"
               >
                 {/* Dismiss Button */}
                 <button
-                  className="absolute top-4 right-4 p-1 text-white/60 hover:text-white transition-colors z-10"
+                  className="absolute top-4 right-4 p-1 text-white/60 hover:text-white transition-colors z-10 cursor-pointer"
                   onClick={(e) => {
                     e.stopPropagation();
                     setLandingData(prev => ({
@@ -424,7 +412,16 @@ const UserLanding = () => {
                   </svg>
                 </button>
 
-                <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md transition-transform duration-300 group-hover:scale-105">
+                <div 
+                  className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/10 shadow-md transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+                  onClick={() => {
+                    if (artist.username) {
+                      navigate(`/profile/${artist.username}`);
+                    } else {
+                      console.warn("Artist username is missing for ID:", artist.id);
+                    }
+                  }}
+                >
                   <img
                     src={getImageUrl(artist.image) || `https://i.pravatar.cc/150?u=${artist.id}`}
                     alt={artist.name}
@@ -439,8 +436,7 @@ const UserLanding = () => {
                   initialFollowing={artist.is_following}
                   size="md"
                   showIcon={false}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full rounded-2xl bg-white py-3 text-sm font-bold text-[#6f63ff] hover:bg-[#f8f7ff] shadow-md transition-all active:scale-[0.98]"
+                  className="w-full rounded-2xl bg-white py-3 text-sm font-bold text-[#6f63ff] hover:bg-[#f8f7ff] shadow-md transition-all active:scale-[0.98] cursor-pointer"
                 />
               </div>
             ))

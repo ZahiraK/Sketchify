@@ -1,0 +1,278 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Events\MessageSent;
+use App\Http\Controllers\Controller;
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+
+class ConversationController extends Controller
+{
+    // ── GET /api/conversations ───────────────────────────────────────────────
+    public function index(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        $conversations = Conversation::where('user_one_id', $userId)
+            ->orWhere('user_two_id', $userId)
+            ->with(['userOne', 'userTwo', 'latestMessage'])
+            ->get()
+            ->map(function ($conv) use ($userId) {
+                $other = $conv->getOtherUser($userId);
+                $latest = $conv->latestMessage->first();
+                return [
+                    'id'            => $conv->id,
+                    'other_user'    => [
+                        'id'       => $other?->id,
+                        'username' => $other?->username,
+                        'name'     => $other?->display_name ?? $other?->username,
+                        'avatar'   => $other?->avatar_url,
+                    ],
+                    'last_message'  => $latest ? [
+                        'content'    => $latest->content,
+                        'created_at' => $latest->created_at?->diffForHumans(),
+                        'is_mine'    => $latest->sender_id === $userId,
+                    ] : null,
+                    'unread_count'  => $conv->unreadCountFor($userId),
+                    'updated_at'    => $conv->updated_at?->toIso8601String(),
+                ];
+            })
+            ->sortByDesc('updated_at')
+            ->values();
+
+        return response()->json(['success' => true, 'data' => $conversations]);
+    }
+
+    // ── POST /api/conversations ──────────────────────────────────────────────
+    // Start or retrieve a conversation with another user
+    public function store(Request $request)
+    {
+        $request->validate(['user_id' => 'required|exists:users,id']);
+
+        $authId  = $request->user()->id;
+        $otherId = (int) $request->user_id;
+
+        if ($authId === $otherId) {
+            return response()->json(['message' => 'Cannot chat with yourself.'], 422);
+        }
+
+        // Find existing conversation between the two users
+        $conversation = Conversation::where(function ($q) use ($authId, $otherId) {
+            $q->where('user_one_id', $authId)->where('user_two_id', $otherId);
+        })->orWhere(function ($q) use ($authId, $otherId) {
+            $q->where('user_one_id', $otherId)->where('user_two_id', $authId);
+        })->first();
+
+        if (!$conversation) {
+            $conversation = Conversation::create([
+                'user_one_id' => $authId,
+                'user_two_id' => $otherId,
+            ]);
+        }
+
+        return response()->json(['success' => true, 'conversation_id' => $conversation->id]);
+    }
+
+    // ── GET /api/conversations/{id}/messages ─────────────────────────────────
+    public function messages(Request $request, int $id)
+    {
+        $userId = $request->user()->id;
+        $conversation = Conversation::findOrFail($id);
+
+        // Ensure user is a participant
+        abort_if(
+            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            403
+        );
+
+        // Mark incoming messages as read
+        Message::where('conversation_id', $id)
+            ->where('sender_id', '!=', $userId)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        // Update conversation's updated_at to reflect activity
+        $conversation->touch();
+
+        $messages = $conversation->messages()
+            ->with(['sender:id,username,avatar_url', 'replyTo'])
+            ->reorder()
+            ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->get()
+            ->map(fn($m) => [
+                'id'         => $m->id,
+                'sender_id'  => $m->sender_id,
+                'content'    => $m->is_deleted ? null : $m->content,
+                'is_read'    => $m->is_read,
+                'is_mine'    => $m->sender_id === $userId,
+                'is_edited'  => $m->is_edited,
+                'is_deleted' => $m->is_deleted,
+                'reply_to'   => $m->replyTo ? [
+                    'id' => $m->replyTo->id,
+                    'is_mine' => $m->replyTo->sender_id === $userId,
+                    'content' => $m->replyTo->is_deleted ? null : $m->replyTo->content,
+                    'image_url' => $m->replyTo->image_url,
+                ] : null,
+                'image_url'  => $m->image_url,
+                'created_at' => $m->created_at?->toIso8601String(),
+                'time_formatted' => $m->created_at?->format('H:i'),
+                'sender'     => [
+                    'username' => $m->sender?->username,
+                    'avatar'   => $m->sender?->avatar_url,
+                ],
+            ]);
+
+        $other = $conversation->getOtherUser($userId);
+        return response()->json([
+            'success'  => true,
+            'data'     => $messages,
+            'other_user' => [
+                'id'       => $other?->id,
+                'username' => $other?->username,
+                'name'     => $other?->display_name ?? $other?->username,
+                'avatar'   => $other?->avatar_url,
+            ],
+            'is_other_typing' => Cache::get("typing_{$id}_{$other?->id}", false),
+        ]);
+    }
+
+    // ── POST /api/conversations/{id}/messages ────────────────────────────────
+    public function sendMessage(Request $request, int $id)
+    {
+        $request->validate([
+            'content'     => 'nullable|string|max:2000',
+            'image'       => 'nullable|image|max:10240', // 10MB max
+            'reply_to_id' => 'nullable|exists:messages,id'
+        ]);
+
+        if (!$request->filled('content') && !$request->hasFile('image')) {
+            return response()->json(['message' => 'Content or image is required.'], 422);
+        }
+
+        $userId = $request->user()->id;
+        $conversation = Conversation::findOrFail($id);
+
+        abort_if(
+            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            403
+        );
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('chat_images', 'public');
+        }
+
+        $message = Message::create([
+            'conversation_id' => $id,
+            'sender_id'       => $userId,
+            'content'         => $request->input('content'),
+            'image_path'      => $imagePath,
+            'reply_to_id'     => $request->input('reply_to_id'),
+            'is_read'         => false,
+        ]);
+
+        // Load sender relation for the event
+        $message->load('sender:id,username,avatar_url');
+
+        // Bump conversation timestamp so it sorts to the top
+        $conversation->touch();
+
+        // 🔴 Broadcast via WebSocket (Reverb)
+        broadcast(new MessageSent($message))->toOthers();
+
+        return response()->json([
+            'success' => true,
+            'data'    => [
+                'id'         => $message->id,
+                'sender_id'  => $message->sender_id,
+                'content'    => $message->content,
+                'image_url'  => $message->image_url,
+                'is_read'    => $message->is_read,
+                'is_mine'    => true,
+                'is_edited'  => false,
+                'is_deleted' => false,
+                'reply_to'   => null,
+                'time_formatted' => $message->created_at?->format('H:i'),
+                'created_at' => $message->created_at?->toIso8601String(),
+            ],
+        ], 201);
+    }
+
+    // ── GET /api/conversations/unread-count ──────────────────────────────────
+    public function unreadCount(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        $convIds = Conversation::where('user_one_id', $userId)
+            ->orWhere('user_two_id', $userId)
+            ->pluck('id');
+
+        $count = Message::whereIn('conversation_id', $convIds)
+            ->where('sender_id', '!=', $userId)
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json(['success' => true, 'count' => $count]);
+    }
+
+    // ── PATCH /api/messages/{id} ─────────────────────────────────────────────
+    public function updateMessage(Request $request, int $id)
+    {
+        $request->validate(['content' => 'required|string|max:2000']);
+        $userId = $request->user()->id;
+        
+        $message = Message::findOrFail($id);
+
+        if ($message->sender_id !== $userId || $message->is_deleted) {
+            return response()->json(['message' => 'Unauthorized or deleted'], 403);
+        }
+
+        $message->update([
+            'content' => $request->input('content'),
+            'is_edited' => true,
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    // ── DELETE /api/messages/{id} ────────────────────────────────────────────
+    public function deleteMessage(Request $request, int $id)
+    {
+        $userId = $request->user()->id;
+        $message = Message::findOrFail($id);
+
+        if ($message->sender_id !== $userId) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        $message->update([
+            'content' => null,
+            'is_deleted' => true,
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    // ── POST /api/conversations/{id}/typing ──────────────────────────────────
+    public function typing(Request $request, int $id)
+    {
+        $userId = $request->user()->id;
+        $conversation = Conversation::findOrFail($id);
+
+        abort_if(
+            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            403
+        );
+
+        Cache::put("typing_{$id}_{$userId}", true, 5); // expires in 5 seconds
+
+        return response()->json(['success' => true]);
+    }
+}

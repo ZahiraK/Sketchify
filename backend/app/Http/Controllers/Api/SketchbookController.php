@@ -109,7 +109,76 @@ class SketchbookController extends Controller
 
         return response()->json($sketchbooks);
     }
+    // ── LIBRARY RECOMMENDATIONS ──────────────────────────────────────────────
+    /**
+     * GET /api/library/recommendations
+     * Returns sketchbooks recommended based on what the user has saved.
+     */
+    public function libraryRecommendations(Request $request)
+    {
+        $userId = $request->user()->id;
 
+        // Get saved in lists + likes
+        $likedIds = Like::where('user_id', $userId)->pluck('sketchbook_id')->toArray();
+        $listedIds = \App\Models\LibraryListItem::whereHas('libraryList', function($q) use ($userId) {
+            $q->where('user_id', $userId);
+        })->pluck('sketchbook_id')->toArray();
+
+        $allSavedIds = array_unique(array_merge($likedIds, $listedIds));
+
+        // Get tags from those sketchbooks
+        $savedSketchbooks = Sketchbook::whereIn('id', $allSavedIds)->get(['technique_tags', 'category']);
+
+        $tags = [];
+        $categories = [];
+
+        foreach ($savedSketchbooks as $sb) {
+            if ($sb->category) $categories[] = $sb->category;
+            if ($sb->technique_tags && is_array($sb->technique_tags)) {
+                $tags = array_merge($tags, $sb->technique_tags);
+            }
+        }
+
+        $tags = array_unique($tags);
+        $categories = array_unique($categories);
+
+        $query = Sketchbook::whereNotIn('id', $allSavedIds)
+            ->where('is_archived', false)
+            ->where('visibility', 'public') // only recommend public
+            ->withCount('pages')
+            ->with('user:id,username,display_name');
+
+        if (count($tags) > 0 || count($categories) > 0) {
+            $query->where(function($q) use ($tags, $categories) {
+                if (count($categories) > 0) {
+                    $q->whereIn('category', $categories);
+                }
+                foreach ($tags as $tag) {
+                    $q->orWhere('technique_tags', 'LIKE', '%' . $tag . '%');
+                }
+            });
+        }
+
+        $recommended = $query->orderBy('views_count', 'desc')
+                             ->orderBy('likes_count', 'desc')
+                             ->take(8)
+                             ->get();
+
+        $recommended->transform(function ($s) {
+            $formatted = $this->formatSketchbook($s);
+            $formatted['user'] = [
+                'username' => $s->user ? $s->user->username : 'Unknown',
+                'display_name' => $s->user ? $s->user->display_name : null,
+            ];
+            $formatted['artist'] = $s->user ? ($s->user->display_name ?? $s->user->username) : 'Unknown';
+            return $formatted;
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $recommended
+        ]);
+    }
     // ── BY TECHNIQUE (DISCOVER) ──────────────────────────────────────────────
     /**
      * GET /api/sketchbooks/by-technique
@@ -303,31 +372,30 @@ class SketchbookController extends Controller
             ->with('pages')
             ->findOrFail($id);
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $storage */
-        $storage = Storage::disk($this->disk);
-
         // Delete all page image files from local storage
         foreach ($sketchbook->pages as $page) {
             foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
                 if ($page->$field) {
                     $filePath = str_replace(
-                        $storage->url(''),
+                        Storage::url(''),
                         '',
                         $page->$field
                     );
-                    $storage->delete($filePath);
+                    Storage::disk($this->disk)->delete($filePath);
                 }
             }
         }
 
         // Delete cover image file from local storage
         if ($sketchbook->cover_image_url) {
+            /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+            $disk = Storage::disk($this->disk);
             $filePath = str_replace(
-                $storage->url(''),
+                $disk->url(''),
                 '',
                 $sketchbook->cover_image_url
             );
-            $storage->delete($filePath);
+            $disk->delete($filePath);
         }
 
         $sketchbook->delete(); // Cascades to pages via FK ON DELETE CASCADE

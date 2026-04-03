@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Conversation extends Model
 {
-    public $timestamps = false;
+    public $timestamps = true;
+    const CREATED_AT = null; // No created_at column
     const UPDATED_AT = 'updated_at';
 
     protected $fillable = [

@@ -169,11 +169,19 @@ const RecommendedArtists = () => {
                     {artists.map((artist, index) => (
                         <div 
                             key={artist.id || index} 
-                            className="group relative rounded-[32px] bg-[#6f63ff] p-8 text-center text-white shadow-2xl shadow-[#6f63ff]/20 transition-all duration-500 hover:-translate-y-2 hover:shadow-[#6f63ff]/40 cursor-pointer"
-                            onClick={() => navigate(`/profile/${artist.username}`)}
+                            className="group relative rounded-[32px] bg-[#6f63ff] p-8 text-center text-white shadow-2xl shadow-[#6f63ff]/20 transition-all duration-500 hover:-translate-y-2 hover:shadow-[#6f63ff]/40"
                         >
                             
-                            <div className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/20 shadow-xl group-hover:scale-105 transition-transform duration-500">
+                            <div 
+                              className="mx-auto mb-6 h-32 w-32 overflow-hidden rounded-full border-4 border-white/20 shadow-xl group-hover:scale-105 transition-transform duration-500 cursor-pointer"
+                              onClick={() => {
+                                  if (artist.username) {
+                                      navigate(`/profile/${artist.username}`);
+                                  } else {
+                                      console.warn("Artist username missing for ID:", artist.id);
+                                  }
+                              }}
+                            >
                                 {artist.image ? (
                                     <img
                                         src={getImageUrl(artist.image)}
@@ -197,8 +205,7 @@ const RecommendedArtists = () => {
                                 initialFollowing={artist.is_following}
                                 size="md"
                                 showIcon={false}
-                                onClick={(e) => e.stopPropagation()}
-                                className="w-full rounded-2xl bg-white py-4 text-sm font-black text-[#6f63ff] hover:bg-gray-50 shadow-lg transition-all active:scale-95"
+                                className="w-full rounded-2xl bg-white py-4 text-sm font-black text-[#6f63ff] hover:bg-gray-50 shadow-lg transition-all active:scale-95 cursor-pointer"
                             />
                         </div>
                     ))}
