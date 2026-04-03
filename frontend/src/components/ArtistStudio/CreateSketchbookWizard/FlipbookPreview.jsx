@@ -2,411 +2,478 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, BookOpen, Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 
-// ── Aspect ratio per format ───────────────────────────────────────────────────
-const FORMAT_RATIO = {
-  A4:        3 / 4,
-  A5:        3 / 4,
-  A3:        3 / 4,
-  square:    1 / 1,
-  landscape: 4 / 3,
-};
+// ── Textures ──────────────────────────────────────────────────────────────────
+const GRAIN = "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
-// ── Single page face ──────────────────────────────────────────────────────────
-const PageFace = ({ page, index, total, brand, isBlank = false }) => {
-  if (isBlank) {
-    return (
-      <div className="w-full h-full bg-[#F8F6F2] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-2 opacity-20">
-          <BookOpen size={32} style={{ color: brand }} />
-        </div>
-      </div>
-    );
-  }
+// ── Format ratios ─────────────────────────────────────────────────────────────
+const FORMAT_RATIO = { A4: 3 / 4, A5: 3 / 4, A3: 3 / 4, square: 1, landscape: 4 / 3 };
 
-  if (!page) return <div className="w-full h-full bg-[#F8F6F2]" />;
-
+// ── Page image ────────────────────────────────────────────────────────────────
+const PageImg = ({ page }) => {
+  const paper = (
+    <div style={{
+      position: "absolute", inset: 0, backgroundColor: "#F6F3EE",
+      backgroundImage: GRAIN, backgroundSize: "200px"
+    }} />
+  );
+  if (!page) return <div style={{ position: "relative", width: "100%", height: "100%" }}>{paper}</div>;
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#F8F6F2]">
-      {page.isPDF ? (
-        <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-red-50">
-          <span className="text-4xl">📄</span>
-          <span className="text-[12px] text-red-400 font-bold">PDF Page</span>
-        </div>
-      ) : (
-        <img
-          src={page.preview}
-          alt={`Page ${index + 1}`}
-          className="w-full h-full object-cover"
-          draggable={false}
-        />
+    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+      {paper}
+      {page.preview && (
+        <img src={page.preview} alt="" draggable={false}
+          style={{
+            position: "absolute", inset: 0, width: "100%", height: "100%",
+            objectFit: "cover", mixBlendMode: "multiply"
+          }} />
       )}
-      {/* Page number */}
-      <div className="absolute bottom-2 right-3 text-[10px] font-bold text-black/30 select-none">
-        {index + 1}
-      </div>
-    </div>
-  );
-};
-
-// ── Book spread (two pages side by side) ─────────────────────────────────────
-const BookSpread = ({ leftPage, rightPage, leftIdx, rightIdx, total, brand, width, height }) => {
-  const pageW = width / 2;
-
-  return (
-    <div
-      className="relative flex shadow-2xl"
-      style={{
-        width,
-        height,
-        borderRadius: "4px 4px 4px 4px",
-      }}
-    >
-      {/* Left page */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          width: pageW,
-          height,
-          borderRadius: "4px 0 0 4px",
-          borderRight: "1px solid rgba(0,0,0,0.12)",
-          boxShadow: "inset -4px 0 8px rgba(0,0,0,0.08)",
-        }}
-      >
-        <PageFace page={leftPage} index={leftIdx} total={total} brand={brand} isBlank={!leftPage} />
-      </div>
-
-      {/* Spine shadow */}
-      <div
-        className="absolute top-0 bottom-0 pointer-events-none z-10"
-        style={{
-          left:       pageW - 6,
-          width:      12,
-          background: "linear-gradient(to right, rgba(0,0,0,0.10), rgba(0,0,0,0.04), rgba(0,0,0,0.10))",
-        }}
-      />
-
-      {/* Right page */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          width:        pageW,
-          height,
-          borderRadius: "0 4px 4px 0",
-          borderLeft:   "1px solid rgba(0,0,0,0.08)",
-          boxShadow:    "inset 4px 0 8px rgba(0,0,0,0.05)",
-        }}
-      >
-        <PageFace page={rightPage} index={rightIdx} total={total} brand={brand} isBlank={!rightPage} />
-      </div>
-
-      {/* Page curl hint on corners */}
-      <div
-        className="absolute bottom-0 right-0 pointer-events-none"
-        style={{
-          width:      20,
-          height:     20,
-          background: "linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.07) 50%)",
-          borderRadius: "0 0 4px 0",
-        }}
-      />
-    </div>
-  );
-};
-
-// ── Flip animation wrapper ────────────────────────────────────────────────────
-const FlippingPage = ({ page, index, total, brand, width, height, direction, onDone }) => {
-  const [frame, setFrame] = useState(0); // 0..100 animation %
-
-  useEffect(() => {
-    let raf;
-    const start = performance.now();
-    const DURATION = 380; // ms
-
-    const tick = (now) => {
-      const elapsed = now - start;
-      const t = Math.min(elapsed / DURATION, 1);
-      // Ease in-out cubic
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      setFrame(eased);
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else onDone();
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [onDone]);
-
-  const pageW = width / 2;
-  // Rotate from 0deg (flat right) → -180deg (flat left) for forward, reversed for back
-  const rotateY = direction === "forward"
-    ? -(frame * 180)
-    : -(180 - frame * 180);
-
-  return (
-    <div
-      className="absolute top-0 pointer-events-none z-30"
-      style={{
-        width:           pageW,
-        height,
-        left:            direction === "forward" ? pageW : 0,
-        transformOrigin: direction === "forward" ? "left center" : "right center",
-        transform:       `perspective(${width * 2}px) rotateY(${rotateY}deg)`,
-        transformStyle:  "preserve-3d",
-        backfaceVisibility: "hidden",
-      }}
-    >
-      {/* Front face */}
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{
-          backfaceVisibility: "hidden",
-          boxShadow: `${direction === "forward" ? "-" : ""}8px 0 24px rgba(0,0,0,${0.3 * (1 - Math.abs(frame - 0.5) * 2)})`,
-        }}
-      >
-        <PageFace page={page} index={index} total={total} brand={brand} />
-      </div>
-
-      {/* Back face */}
-      <div
-        className="absolute inset-0 overflow-hidden bg-[#F0EDE8]"
-        style={{
-          backfaceVisibility: "hidden",
-          transform: "rotateY(180deg)",
-        }}
-      >
-        <div className="w-full h-full flex items-center justify-center opacity-10">
-          <BookOpen size={24} style={{ color: brand }} />
+      {page._idx != null && (
+        <div style={{
+          position: "absolute", bottom: 6, width: "100%", textAlign: "center",
+          fontFamily: "Georgia, serif", fontSize: 9, letterSpacing: "0.18em",
+          color: "rgba(0,0,0,0.22)", userSelect: "none"
+        }}>
+          — {page._idx + 1} —
         </div>
+      )}
+    </div>
+  );
+};
+
+// ── The Book — drag-to-flip + button-triggered smooth flip ────────────────────
+const Book = ({ leftPage, rightPage, nextLeft, nextRight, prevLeft, prevRight,
+  onForward, onBack, canForward, canBack, brand, width, height }) => {
+
+  const PAD = 5;
+  const SPINE = 4;
+
+  const innerW = width - PAD * 2;
+  const innerH = height - PAD * 2;
+  const pageW = (innerW - SPINE) / 2;
+
+  const bookRef = useRef(null);
+  const rafRef = useRef(null);
+
+  // drag = { side: "left"|"right", angle, snapping }
+  const [drag, setDrag] = useState(null);
+  const [hoverSide, setHoverSide] = useState(null);
+  const [curl, setCurl] = useState(0);
+
+  // ── Angle from cursor X ──────────────────────────────────────────────────
+  const getAngle = useCallback((clientX) => {
+    if (!bookRef.current) return 0;
+    const rect = bookRef.current.getBoundingClientRect();
+    const spineX = rect.left + rect.width * 0.5;
+    if (drag?.side === "right") {
+      const travel = rect.right - spineX;
+      const progress = (rect.right - clientX) / travel;
+      return Math.max(-180, Math.min(0, progress * -180));
+    } else {
+      const travel = spineX - rect.left;
+      const progress = (clientX - rect.left) / travel;
+      return Math.max(0, Math.min(180, progress * 180));
+    }
+  }, [drag?.side]);
+
+  // ── Snap animation ──────────────────────────────────────────────────────
+  const snapTo = useCallback((fromAngle, toAngle, cb) => {
+    const start = performance.now();
+    const dur = 340;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; // easeInOutQuad — natural feel
+      const cur = fromAngle + (toAngle - fromAngle) * eased;
+      setDrag(d => d ? { ...d, angle: cur } : null);
+      if (t < 1) rafRef.current = requestAnimationFrame(step);
+      else cb && cb();
+    };
+    rafRef.current = requestAnimationFrame(step);
+  }, []);
+
+  // ── Mouse drag handlers ──────────────────────────────────────────────────
+  useEffect(() => {
+    if (!drag || drag.snapping) return;
+    const onMove = (e) => {
+      const angle = getAngle(e.clientX);
+      setDrag(d => d ? { ...d, angle } : null);
+    };
+    const onUp = (e) => {
+      const angle = getAngle(e.clientX);
+      const thresh = drag.side === "right" ? -90 : 90;
+      const complete = drag.side === "right" ? angle <= thresh : angle >= thresh;
+      const target = complete ? (drag.side === "right" ? -180 : 180) : 0;
+      setDrag(d => d ? { ...d, snapping: true } : null);
+      cancelAnimationFrame(rafRef.current);
+      snapTo(angle, target, () => {
+        if (complete) { drag.side === "right" ? onForward() : onBack(); }
+        setDrag(null);
+      });
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, [drag, getAngle, snapTo, onForward, onBack]);
+
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  // ── Start drag on mousedown ──────────────────────────────────────────────
+  const startDrag = (e, side) => {
+    if (side === "right" && !canForward) return;
+    if (side === "left" && !canBack) return;
+    e.preventDefault();
+    setDrag({ side, angle: 0, snapping: false });
+  };
+
+  // ── Button-triggered programmatic flip (same snap feel as mouse release) ─
+  const triggerFlip = useCallback((side) => {
+    if (side === "right" && !canForward) return;
+    if (side === "left" && !canBack) return;
+    if (drag) return;
+    const target = side === "right" ? -180 : 180;
+    // Start from a slight pull from the corner (feels like grab)
+    const startAngle = side === "right" ? -8 : 8;
+    setDrag({ side, angle: startAngle, snapping: true });
+    cancelAnimationFrame(rafRef.current);
+    snapTo(startAngle, target, () => {
+      side === "right" ? onForward() : onBack();
+      setDrag(null);
+    });
+  }, [drag, canForward, canBack, snapTo, onForward, onBack]);
+
+  // ── Hover curl ───────────────────────────────────────────────────────────
+  const onMouseMove = (e) => {
+    if (!bookRef.current || drag) return;
+    const rect = bookRef.current.getBoundingClientRect();
+    const xRel = (e.clientX - rect.left) / rect.width;
+    const side = xRel < 0.5 ? "left" : "right";
+    setHoverSide(side);
+    const cornerDist = Math.abs(xRel - (side === "right" ? 1 : 0));
+    setCurl(Math.max(0, Math.min(1, 1 - cornerDist * 3.5)));
+  };
+
+  // ── Derived flip visuals ─────────────────────────────────────────────────
+  const angle = drag?.angle ?? 0;
+  const isDragRight = drag?.side === "right";
+  const isDragLeft = drag?.side === "left";
+  const isDragging = !!drag;
+  const absAngle = Math.abs(angle);
+  const mid = 1 - Math.abs(absAngle - 90) / 90; // peaks at 90°
+  const flipShadow = `${mid * -12}px 0 ${mid * 32}px rgba(0,0,0,${mid * 0.55})`;
+
+  // Pages shown behind the flip element
+  const backFacePage = isDragRight ? nextLeft : prevRight;
+  const frontFacePage = isDragRight ? rightPage : leftPage;
+
+  return (
+    <div style={{ position: "relative", width, height }}
+      onMouseMove={onMouseMove}
+      onMouseLeave={() => { setHoverSide(null); setCurl(0); }}>
+
+      {/* Under-shadow */}
+      <div style={{
+        position: "absolute", bottom: -44, left: "5%", right: "5%", height: 52,
+        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.7) 0%, transparent 70%)",
+        filter: "blur(18px)", pointerEvents: "none", zIndex: 0
+      }} />
+
+      {/* Hardcover frame */}
+      <div ref={bookRef}
+        style={{
+          position: "relative", display: "flex", width: "100%", height: "100%",
+          borderRadius: 8,
+          backgroundColor: brand,
+          backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E\")",
+          boxShadow: "0 40px 90px rgba(0,0,0,0.85), 0 15px 35px rgba(0,0,0,0.6), inset 0 3px 3px rgba(255,255,255,0.2), inset 0 -2px 2px rgba(0,0,0,0.4)",
+          padding: PAD,
+          cursor: isDragging ? "grabbing" :
+            (hoverSide === "right" && canForward) || (hoverSide === "left" && canBack) ? "grab" : "default",
+          userSelect: "none",
+        }}
+        onMouseDown={(e) => {
+          if (!bookRef.current) return;
+          const rect = bookRef.current.getBoundingClientRect();
+          const xRel = (e.clientX - rect.left) / rect.width;
+          startDrag(e, xRel < 0.5 ? "left" : "right");
+        }}>
+
+        {/* ── Left page ──────────────────────────────────────────── */}
+        <div style={{
+          width: pageW, height: innerH, position: "relative",
+          borderRadius: "4px 0 0 4px", overflow: "hidden",
+          backgroundColor: "#fdf9f3",
+          boxShadow: "inset -10px 0 24px rgba(0,0,0,0.3), -1px 0 0 #ddd6cc",
+        }}>
+          {isDragLeft
+            ? <PageImg page={prevLeft} />
+            : <PageImg page={leftPage} />
+          }
+          {/* grain */}
+          <div style={{
+            position: "absolute", inset: 0, pointerEvents: "none",
+            backgroundImage: GRAIN, backgroundSize: "200px", opacity: 0.05
+          }} />
+          {/* spine shadow */}
+          <div style={{
+            position: "absolute", inset: 0, pointerEvents: "none",
+            background: "linear-gradient(to right, transparent 75%, rgba(0,0,0,0.20) 100%)"
+          }} />
+          {/* corner curl hint */}
+          {hoverSide === "left" && canBack && !isDragging && (
+            <div style={{
+              position: "absolute", bottom: 0, right: 0,
+              width: curl * 44 + 8, height: curl * 44 + 8,
+              background: `conic-gradient(from 225deg, transparent 75deg, rgba(195,182,162,${curl * 0.6}) 75deg)`,
+              pointerEvents: "none", transition: "width 0.1s, height 0.1s"
+            }} />
+          )}
+        </div>
+
+        {/* ── Spine ──────────────────────────────────────────────── */}
+        <div style={{
+          width: SPINE, height: innerH, flexShrink: 0, position: "relative", zIndex: 5,
+          background: "linear-gradient(to right, rgba(0,0,0,0.90) 0%, rgba(25,25,25,0.55) 35%, rgba(55,55,55,0.15) 50%, rgba(25,25,25,0.55) 65%, rgba(0,0,0,0.90) 100%)",
+          boxShadow: "inset 0 0 10px rgba(0,0,0,0.9)",
+        }}>
+          <div style={{
+            position: "absolute", top: 0, bottom: 0, left: "50%",
+            transform: "translateX(-50%)", width: 1,
+            background: "linear-gradient(to bottom, transparent, rgba(255,255,255,0.07) 30%, rgba(255,255,255,0.04) 70%, transparent)"
+          }} />
+        </div>
+
+        {/* ── Right page ─────────────────────────────────────────── */}
+        <div style={{
+          width: pageW, height: innerH, position: "relative",
+          borderRadius: "0 4px 4px 0", overflow: "hidden",
+          backgroundColor: "#fdf9f3",
+          boxShadow: "inset 10px 0 24px rgba(0,0,0,0.3), 1px 0 0 #ddd6cc",
+        }}>
+          {isDragRight
+            ? <PageImg page={nextRight} />
+            : <PageImg page={rightPage} />
+          }
+          {/* grain */}
+          <div style={{
+            position: "absolute", inset: 0, pointerEvents: "none",
+            backgroundImage: GRAIN, backgroundSize: "200px", opacity: 0.05
+          }} />
+          {/* spine shadow */}
+          <div style={{
+            position: "absolute", inset: 0, pointerEvents: "none",
+            background: "linear-gradient(to left, transparent 75%, rgba(0,0,0,0.18) 100%)"
+          }} />
+          {/* paywall-side corner curl */}
+          {hoverSide === "right" && canForward && !isDragging && (
+            <div style={{
+              position: "absolute", bottom: 0, left: 0,
+              width: curl * 40 + 8, height: curl * 40 + 8,
+              background: `conic-gradient(from 315deg, transparent 75deg, rgba(200,188,168,${curl * 0.55}) 75deg)`,
+              pointerEvents: "none", transition: "width 0.1s, height 0.1s"
+            }} />
+          )}
+        </div>
+
+        {/* ── Flipping page (inside hardcover = correct local coords) ────── */}
+        {isDragging && (
+          <div style={{
+            position: "absolute",
+            top: PAD,
+            [isDragRight ? "left" : "right"]: PAD + pageW + SPINE,
+            width: pageW,
+            height: innerH,
+            transformOrigin: isDragRight ? "left center" : "right center",
+            transform: `perspective(${width * 2.6}px) rotateY(${angle}deg)`,
+            transformStyle: "preserve-3d",
+            zIndex: 20,
+            pointerEvents: "none",
+            boxShadow: isDragRight ? flipShadow : flipShadow.replace("-12px", "12px"),
+          }}>
+            {/* Front face */}
+            <div style={{
+              position: "absolute", inset: 0, overflow: "hidden",
+              backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+              borderRadius: isDragRight ? "0 4px 4px 0" : "4px 0 0 4px",
+              backgroundColor: "#fdf9f3"
+            }}>
+              <PageImg page={frontFacePage} />
+              <div style={{
+                position: "absolute", inset: 0, pointerEvents: "none",
+                backgroundImage: GRAIN, backgroundSize: "200px", opacity: 0.06
+              }} />
+              {/* fold shadow */}
+              <div style={{
+                position: "absolute", inset: 0, pointerEvents: "none",
+                background: `linear-gradient(${isDragRight ? "to left" : "to right"}, rgba(255,255,255,${mid * 0.08}) 0%, transparent 30%)`
+              }} />
+            </div>
+            {/* Back face */}
+            <div style={{
+              position: "absolute", inset: 0, overflow: "hidden",
+              backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden",
+              transform: isDragRight ? "rotateY(180deg)" : "rotateY(-180deg)",
+              borderRadius: isDragRight ? "4px 0 0 4px" : "0 4px 4px 0",
+              backgroundColor: "#EDE9E0"
+            }}>
+              <PageImg page={backFacePage} />
+              <div style={{
+                position: "absolute", inset: 0, pointerEvents: "none",
+                backgroundImage: GRAIN, backgroundSize: "200px", opacity: 0.07
+              }} />
+              <div style={{
+                position: "absolute", inset: 0, pointerEvents: "none",
+                background: `radial-gradient(ellipse at ${isDragRight ? "0%" : "100%"} 50%, rgba(0,0,0,${mid * 0.35}) 0%, transparent 65%)`
+              }} />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
-// ── Main FlipbookPreview ──────────────────────────────────────────────────────
+// ── Main ─────────────────────────────────────────────────────────────────────
 const FlipbookPreview = ({ pages, format = "A4", brand = "#6366F1", onClose }) => {
-  // spread index: 0 = cover spread (blank + page0), 1 = pages 1&2, etc.
-  const [spread, setSpread]     = useState(0);
-  const [flipping, setFlipping] = useState(null); // { direction, page, index }
-  const containerRef            = useRef(null);
-  const [dims, setDims]         = useState({ width: 700, height: 490 });
+  const [spread, setSpread] = useState(0);
+  const [dims, setDims] = useState({ width: 720, height: 504 });
 
-  const ratio     = FORMAT_RATIO[format] ?? (3 / 4);
+  const ratio = FORMAT_RATIO[format] ?? (3 / 4);
   const pageCount = pages.length;
-  // total spreads = cover spread + ceil((pageCount) / 2) + back cover
   const totalSpreads = Math.ceil(pageCount / 2) + 1;
 
-  // Responsive sizing
   useEffect(() => {
     const calc = () => {
-      const maxW = Math.min(window.innerWidth - 48, 780);
-      const maxH = window.innerHeight - 180;
-      const pageW = Math.min(maxW / 2, maxH * ratio);
-      const h     = pageW / ratio;
-      setDims({ width: pageW * 2, height: h });
+      const maxW = Math.min(window.innerWidth - 64, 820);
+      const maxH = window.innerHeight - 220;
+      const pw = Math.min(maxW / 2, maxH * ratio);
+      setDims({ width: pw * 2, height: pw / ratio });
     };
     calc();
     window.addEventListener("resize", calc);
     return () => window.removeEventListener("resize", calc);
   }, [ratio]);
 
-  // Which pages to show on current spread
-  // spread 0 → blank | page[0]
-  // spread 1 → page[1] | page[2]   (odd left, even right)
-  // spread n → page[2n-1] | page[2n]
-  const getPages = (s) => {
-    if (s === 0) return { left: null, leftIdx: -1, right: pages[0], rightIdx: 0 };
-    const li = s * 2 - 1;
-    const ri = s * 2;
-    return {
-      left:     pages[li] ?? null,
-      leftIdx:  li,
-      right:    pages[ri] ?? null,
-      rightIdx: ri,
-    };
+  // Build pages for current spread + neighbours
+  const tag = (page, idx) => page ? { ...page, _idx: idx } : null;
+
+  const spreadPages = (s) => {
+    if (s === 0) return { lp: null, rp: tag(pages[0], 0) };
+    const li = s * 2 - 1, ri = s * 2;
+    return { lp: tag(pages[li], li), rp: tag(pages[ri], ri) };
   };
 
-  const goForward = useCallback(() => {
-    if (spread >= totalSpreads - 1 || flipping) return;
-    const { right, rightIdx } = getPages(spread);
-    setFlipping({ direction: "forward", page: right, index: rightIdx });
-    setTimeout(() => {
-      setSpread((s) => s + 1);
-      setFlipping(null);
-    }, 390);
-  }, [spread, totalSpreads, flipping, pages]);
+  const { lp, rp } = spreadPages(spread);
+  const prev = spread > 0 ? spreadPages(spread - 1) : { lp: null, rp: null };
+  const next = spread < totalSpreads - 1 ? spreadPages(spread + 1) : { lp: null, rp: null };
+  const canFwd = spread < totalSpreads - 1;
+  const canBck = spread > 0;
 
-  const goBack = useCallback(() => {
-    if (spread <= 0 || flipping) return;
-    const { left, leftIdx } = getPages(spread);
-    setFlipping({ direction: "back", page: left, index: leftIdx });
-    setTimeout(() => {
-      setSpread((s) => s - 1);
-      setFlipping(null);
-    }, 390);
-  }, [spread, flipping, pages]);
-
-  // Keyboard nav
   useEffect(() => {
     const h = (e) => {
-      if (e.key === "ArrowRight") goForward();
-      if (e.key === "ArrowLeft")  goBack();
-      if (e.key === "Escape")     onClose();
+      if (e.key === "ArrowRight" && canFwd) setSpread(s => s + 1);
+      if (e.key === "ArrowLeft" && canBck) setSpread(s => s - 1);
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [goForward, goBack, onClose]);
-
-  const { left, leftIdx, right, rightIdx } = getPages(spread);
+  }, [canFwd, canBck, onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center"
-      style={{
-        background: "radial-gradient(ellipse at center, #1a1a2e 0%, #0A0A0F 100%)",
-        fontFamily: "Poppins, sans-serif",
-      }}
-    >
-      {/* ── Top bar ─────────────────────────────────────────────────────────── */}
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center"
+      style={{ background: "radial-gradient(ellipse at center, #1c1208 0%, #060402 100%)", fontFamily: "Poppins, sans-serif" }}>
+
+      {/* Lamp glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none"
+        style={{
+          width: 700, height: 320,
+          background: "radial-gradient(ellipse at 50% 0%, rgba(255,190,70,0.08) 0%, transparent 70%)"
+        }} />
+
+      {/* Top bar */}
       <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-6 py-4 z-40">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${brand}30` }}>
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${brand}22` }}>
             <BookOpen size={16} style={{ color: brand }} />
           </div>
           <div>
-            <p className="text-white font-bold text-[14px] leading-tight">Flipbook Preview</p>
-            <p className="text-white/40 text-[11px]">
-              Spread {spread + 1} / {totalSpreads} · {pageCount} pages
-            </p>
+            <p className="text-white font-bold text-[13px] leading-tight">Flipbook Preview</p>
+            <p className="text-white/30 text-[11px]">Spread {spread + 1} / {totalSpreads} · {pageCount} pages</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {/* Share — only meaningful after publish */}
-          <button
-            onClick={() => toast("📎 Share link will be available after publishing.", { icon: "🔗", duration: 3000 })}
+          <button onClick={() => toast("Share available after publishing", { icon: "🔗" })}
             className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
-            style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
-            title="Share flipbook"
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
-          >
-            <Share2 size={15} className="text-white" />
+            style={{ backgroundColor: "rgba(255,255,255,0.07)" }}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.13)"}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.07)"}>
+            <Share2 size={14} className="text-white/60" />
           </button>
-          <button
-            onClick={onClose}
+          <button onClick={onClose}
             className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
-            style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
-          >
-            <X size={16} className="text-white" />
+            style={{ backgroundColor: "rgba(255,255,255,0.07)" }}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.13)"}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.07)"}>
+            <X size={16} className="text-white/60" />
           </button>
         </div>
       </div>
 
-      {/* ── Book ─────────────────────────────────────────────────────────────── */}
-      <div
-        ref={containerRef}
-        className="relative select-none"
-        style={{ width: dims.width, height: dims.height, perspective: dims.width * 3 }}
-      >
-        {/* Shadow under book */}
-        <div
-          className="absolute -bottom-6 left-1/2 -translate-x-1/2 rounded-full blur-2xl opacity-50"
-          style={{ width: dims.width * 0.8, height: 24, backgroundColor: brand }}
-        />
+      {/* Book */}
+      <div className="relative" style={{ marginTop: 8 }}>
+        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 blur-3xl rounded-full"
+          style={{ width: dims.width * 0.75, height: 22, backgroundColor: brand, opacity: 0.22 }} />
 
-        {/* Book spread */}
-        <BookSpread
-          leftPage={left}
-          rightPage={right}
-          leftIdx={leftIdx}
-          rightIdx={rightIdx}
-          total={pageCount}
+        <Book
+          leftPage={lp} rightPage={rp}
+          prevLeft={prev.lp} prevRight={prev.rp}
+          nextLeft={next.lp} nextRight={next.rp}
+          canForward={canFwd} canBack={canBck}
+          onForward={() => setSpread(s => s + 1)}
+          onBack={() => setSpread(s => s - 1)}
           brand={brand}
           width={dims.width}
           height={dims.height}
         />
-
-        {/* Flipping animation overlay */}
-        {flipping && (
-          <FlippingPage
-            page={flipping.page}
-            index={flipping.index}
-            total={pageCount}
-            brand={brand}
-            width={dims.width}
-            height={dims.height}
-            direction={flipping.direction}
-            onDone={() => {}}
-          />
-        )}
-
-        {/* Click zones */}
-        <div
-          className="absolute top-0 left-0 h-full cursor-pointer z-20 flex items-center justify-start pl-3 group"
-          style={{ width: dims.width / 2 }}
-          onClick={goBack}
-        >
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 bg-black/30 rounded-full flex items-center justify-center">
-            <ChevronLeft size={16} className="text-white" />
-          </div>
-        </div>
-        <div
-          className="absolute top-0 right-0 h-full cursor-pointer z-20 flex items-center justify-end pr-3 group"
-          style={{ width: dims.width / 2 }}
-          onClick={goForward}
-        >
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 bg-black/30 rounded-full flex items-center justify-center">
-            <ChevronRight size={16} className="text-white" />
-          </div>
-        </div>
       </div>
 
-      {/* ── Controls ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-5 mt-10">
+      {/* Controls */}
+      <div className="flex items-center gap-4 mt-10">
+        {/* These buttons now trigger the same snap animation as releasing the mouse */}
         <button
-          onClick={goBack}
-          disabled={spread === 0}
-          className="w-11 h-11 rounded-full flex items-center justify-center transition-all disabled:opacity-30"
-          style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
-          onMouseEnter={(e) => { if (spread > 0) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"; }}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
-        >
-          <ChevronLeft size={20} className="text-white" />
+          onClick={() => canBck && setSpread(s => s - 1)}
+          disabled={!canBck}
+          className="w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-25 transition-all"
+          style={{ backgroundColor: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.06)" }}
+          onMouseEnter={e => { if (canBck) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"; }}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}>
+          <ChevronLeft size={18} className="text-white" />
         </button>
 
-        {/* Dot dots */}
         <div className="flex items-center gap-1.5">
           {Array.from({ length: totalSpreads }).map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setSpread(i)}
-              className="rounded-full transition-all"
+            <button key={i} onClick={() => setSpread(i)}
+              className="rounded-full transition-all duration-300"
               style={{
-                width:           i === spread ? 20 : 6,
-                height:          6,
-                backgroundColor: i === spread ? brand : "rgba(255,255,255,0.25)",
-              }}
-            />
+                width: i === spread ? 20 : 6, height: 6,
+                backgroundColor: i === spread ? brand : "rgba(255,255,255,0.18)"
+              }} />
           ))}
         </div>
 
         <button
-          onClick={goForward}
-          disabled={spread >= totalSpreads - 1}
-          className="w-11 h-11 rounded-full flex items-center justify-center transition-all disabled:opacity-30"
-          style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
-          onMouseEnter={(e) => { if (spread < totalSpreads - 1) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"; }}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}
-        >
-          <ChevronRight size={20} className="text-white" />
+          onClick={() => canFwd && setSpread(s => s + 1)}
+          disabled={!canFwd}
+          className="w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-25 transition-all"
+          style={{ backgroundColor: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.06)" }}
+          onMouseEnter={e => { if (canFwd) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.16)"; }}
+          onMouseLeave={e => e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.08)"}>
+          <ChevronRight size={18} className="text-white" />
         </button>
       </div>
 
-      {/* Keyboard hint */}
-      <p className="text-white/20 text-[11px] mt-4 font-medium">
-        Use ← → arrow keys to flip · Esc to close
-      </p>
+      <p className="text-white/15 text-[10px] mt-3 tracking-wide">Drag pages · ← → keys · Esc to close</p>
     </div>
   );
 };

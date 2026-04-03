@@ -117,10 +117,12 @@ const CreateSketchbook = () => {
           { headers: { "Content-Type": "multipart/form-data" } }
         );
 
-        // ── COVER FIX: capture the starred page's image URL ─────────────────
+        // ── COVER FIX ───────────────────────────────────────────────────────────
+        // `thumbnail` is null at upload time (filled later by queue job).
+        // `display` = image_url_original — always available right after upload.
         if (page.isCover && res.data?.page) {
           const p = res.data.page;
-          coverImageUrl = p.image_url_thumbnail || p.image_url_original || p.thumbnail || p.display;
+          coverImageUrl = p.display || p.thumbnail || p.image_url_original;
         }
 
         setUploadProgress({ current: i + 1, total: orderedPages.length });

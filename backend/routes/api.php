@@ -34,6 +34,8 @@ Route::get('profile/{username}', [ProfileController::class, 'show']);
 Route::get('profile/{username}/sketchbooks', [ProfileController::class, 'sketchbooks']);
 Route::get('profile/{username}/sketchbooks/{id}', [ProfileController::class, 'sketchbookShow']);
 Route::get('profile/{username}/reviews', [ProfileController::class, 'reviews']);
+Route::get('profile/{username}/followers', [ProfileController::class, 'followers']);
+Route::get('profile/{username}/following', [ProfileController::class, 'following']);
 Route::get('profile/{username}/sketchbooks/{id}/comments', [CommentController::class, 'index']);
 
 // Protected Routes (Only logged-in users with a token can access)
@@ -64,7 +66,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('conversations/{id}/messages', [ConversationController::class, 'sendMessage']);
     Route::patch('messages/{id}', [ConversationController::class, 'updateMessage']);
     Route::delete('messages/{id}', [ConversationController::class, 'deleteMessage']);
+    Route::post('messages/bulk-delete', [ConversationController::class, 'bulkDelete']);
+    Route::delete('conversations/{id}', [ConversationController::class, 'deleteConversation']);
     Route::post('conversations/{id}/typing', [ConversationController::class, 'typing']);
+    Route::post('messages/{id}/react', [ConversationController::class, 'toggleReaction']);
 
     // ── Dashboard ────────────────────────────────────────────────────────────
     Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
@@ -105,6 +110,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Comments ──────────────────────────────────────────────
     Route::post('profile/{username}/sketchbooks/{id}/comments', [CommentController::class, 'store']);
     Route::delete('profile/{username}/sketchbooks/{id}/comments/{commentId}', [CommentController::class, 'destroy']);
+    Route::post('profile/{username}/sketchbooks/{id}/comments/{commentId}/like', [CommentController::class, 'toggleLike']);
+
 
 
     // ── Sketchbooks ──────────────────────────────────────────────────────────

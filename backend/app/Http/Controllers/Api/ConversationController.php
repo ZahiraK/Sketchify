@@ -6,6 +6,7 @@ use App\Events\MessageSent;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\MessageReaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +20,14 @@ class ConversationController extends Controller
     {
         $userId = $request->user()->id;
 
-        $conversations = Conversation::where('user_one_id', $userId)
-            ->orWhere('user_two_id', $userId)
+        $conversations = Conversation::where(function($q) use ($userId) {
+                $q->where('user_one_id', $userId)
+                  ->orWhere('user_two_id', $userId);
+            })
+            ->where(function($q) use ($userId) {
+                $q->whereNull('hidden_for_ids')
+                  ->orWhereJsonDoesntContain('hidden_for_ids', $userId);
+            })
             ->with(['userOne', 'userTwo', 'latestMessage'])
             ->get()
             ->map(function ($conv) use ($userId) {
@@ -101,7 +108,11 @@ class ConversationController extends Controller
         $conversation->touch();
 
         $messages = $conversation->messages()
-            ->with(['sender:id,username,avatar_url', 'replyTo'])
+            ->where(function($q) use ($userId) {
+                $q->whereNull('hidden_for_ids')
+                  ->orWhereJsonDoesntContain('hidden_for_ids', $userId);
+            })
+            ->with(['sender:id,username,avatar_url', 'replyTo', 'reactions'])
             ->reorder()
             ->orderBy('created_at', 'asc')
             ->orderBy('id', 'asc')
@@ -119,14 +130,21 @@ class ConversationController extends Controller
                     'is_mine' => $m->replyTo->sender_id === $userId,
                     'content' => $m->replyTo->is_deleted ? null : $m->replyTo->content,
                     'image_url' => $m->replyTo->image_url,
+                    'audio_url' => $m->replyTo->audio_url,
                 ] : null,
                 'image_url'  => $m->image_url,
+                'audio_url'  => $m->audio_url,
                 'created_at' => $m->created_at?->toIso8601String(),
                 'time_formatted' => $m->created_at?->format('H:i'),
                 'sender'     => [
                     'username' => $m->sender?->username,
                     'avatar'   => $m->sender?->avatar_url,
                 ],
+                'reactions'  => $m->reactions->groupBy('reaction')->map(fn($group) => [
+                    'emoji' => $group->first()->reaction,
+                    'count' => $group->count(),
+                    'me'    => $group->contains('user_id', $userId),
+                ])->values(),
             ]);
 
         $other = $conversation->getOtherUser($userId);
@@ -149,11 +167,12 @@ class ConversationController extends Controller
         $request->validate([
             'content'     => 'nullable|string|max:2000',
             'image'       => 'nullable|image|max:10240', // 10MB max
+            'audio'       => 'nullable|file|mimes:webm,mp3,wav,ogg,m4a,mp4|max:10240',
             'reply_to_id' => 'nullable|exists:messages,id'
         ]);
 
-        if (!$request->filled('content') && !$request->hasFile('image')) {
-            return response()->json(['message' => 'Content or image is required.'], 422);
+        if (!$request->filled('content') && !$request->hasFile('image') && !$request->hasFile('audio')) {
+            return response()->json(['message' => 'Content, image or audio is required.'], 422);
         }
 
         $userId = $request->user()->id;
@@ -169,14 +188,23 @@ class ConversationController extends Controller
             $imagePath = $request->file('image')->store('chat_images', 'public');
         }
 
+        $audioPath = null;
+        if ($request->hasFile('audio')) {
+            $audioPath = $request->file('audio')->store('chat_audio', 'public');
+        }
+
         $message = Message::create([
             'conversation_id' => $id,
             'sender_id'       => $userId,
             'content'         => $request->input('content'),
             'image_path'      => $imagePath,
+            'audio_path'      => $audioPath,
             'reply_to_id'     => $request->input('reply_to_id'),
             'is_read'         => false,
         ]);
+
+        // Unhide conversation for both users if it was hidden
+        $conversation->update(['hidden_for_ids' => null]);
 
         // Load sender relation for the event
         $message->load('sender:id,username,avatar_url');
@@ -194,6 +222,7 @@ class ConversationController extends Controller
                 'sender_id'  => $message->sender_id,
                 'content'    => $message->content,
                 'image_url'  => $message->image_url,
+                'audio_url'  => $message->audio_url,
                 'is_read'    => $message->is_read,
                 'is_mine'    => true,
                 'is_edited'  => false,
@@ -201,6 +230,7 @@ class ConversationController extends Controller
                 'reply_to'   => null,
                 'time_formatted' => $message->created_at?->format('H:i'),
                 'created_at' => $message->created_at?->toIso8601String(),
+                'reactions'  => [],
             ],
         ], 201);
     }
@@ -247,15 +277,98 @@ class ConversationController extends Controller
     {
         $userId = $request->user()->id;
         $message = Message::findOrFail($id);
+        $mode = $request->input('mode', 'everyone'); // 'me' or 'everyone'
 
-        if ($message->sender_id !== $userId) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+        $conversation = $message->conversation;
+        abort_if(
+            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            403
+        );
+
+        if ($mode === 'everyone') {
+            if ($message->sender_id !== $userId) {
+                return response()->json(['message' => 'Unauthorized to delete for everyone'], 403);
+            }
+            $message->update([
+                'content' => null,
+                'is_deleted' => true,
+            ]);
+        } else {
+            // Mode 'me'
+            $hiddens = $message->hidden_for_ids ?? [];
+            if (!in_array($userId, $hiddens)) {
+                $hiddens[] = $userId;
+                $message->update(['hidden_for_ids' => $hiddens]);
+            }
         }
 
-        $message->update([
-            'content' => null,
-            'is_deleted' => true,
+        return response()->json(['success' => true]);
+    }
+
+    // ── DELETE /api/conversations/{id} ───────────────────────────────────────
+    public function deleteConversation(Request $request, int $id)
+    {
+        $userId = $request->user()->id;
+        $conversation = Conversation::findOrFail($id);
+
+        abort_if(
+            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            403
+        );
+
+        // Hide the conversation
+        $hiddens = $conversation->hidden_for_ids ?? [];
+        if (!in_array($userId, $hiddens)) {
+            $hiddens[] = $userId;
+            $conversation->update(['hidden_for_ids' => $hiddens]);
+        }
+
+        // Also hide all existing messages for this user (Delete for me effect)
+        Message::where('conversation_id', $id)
+            ->where(function($q) use ($userId) {
+                $q->whereNull('hidden_for_ids')
+                  ->orWhereJsonDoesntContain('hidden_for_ids', $userId);
+            })
+            ->each(function($msg) use ($userId) {
+                $h = $msg->hidden_for_ids ?? [];
+                $h[] = $userId;
+                $msg->update(['hidden_for_ids' => $h]);
+            });
+
+        return response()->json(['success' => true]);
+    }
+
+    // ── POST /api/messages/bulk-delete ───────────────────────────────────────
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'exists:messages,id',
+            'mode' => 'required|in:me,everyone'
         ]);
+
+        $userId = $request->user()->id;
+        $mode = $request->input('mode');
+        $ids = $request->input('ids');
+
+        $messages = Message::whereIn('id', $ids)->get();
+
+        foreach ($messages as $message) {
+            $conversation = $message->conversation;
+            if (!$conversation || ($conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId)) continue;
+
+            if ($mode === 'everyone') {
+                if ($message->sender_id === $userId) {
+                    $message->update(['content' => null, 'is_deleted' => true]);
+                }
+            } else {
+                $hiddens = $message->hidden_for_ids ?? [];
+                if (!in_array($userId, $hiddens)) {
+                    $hiddens[] = $userId;
+                    $message->update(['hidden_for_ids' => $hiddens]);
+                }
+            }
+        }
 
         return response()->json(['success' => true]);
     }
@@ -275,4 +388,38 @@ class ConversationController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    public function toggleReaction(Request $request, int $id)
+    {
+        $request->validate(['reaction' => 'required|string']);
+        $userId = $request->user()->id;
+        $reactionType = $request->input('reaction');
+
+        $message = Message::findOrFail($id);
+        $conversation = $message->conversation;
+
+        abort_if(
+            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            403
+        );
+
+        $existing = MessageReaction::where([
+            'message_id' => $id,
+            'user_id'    => $userId,
+            'reaction'   => $reactionType,
+        ])->first();
+
+        if ($existing) {
+            $existing->delete();
+        } else {
+            MessageReaction::create([
+                'message_id' => $id,
+                'user_id'    => $userId,
+                'reaction'   => $reactionType,
+            ]);
+        }
+
+        return response()->json(['success' => true]);
+    }
 }
+

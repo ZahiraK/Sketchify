@@ -3,9 +3,8 @@ import { X, DollarSign, MessageCircle, BookOpen, Eye, Upload, Check } from "luci
 import FlipbookPreview from "./FlipbookPreview";
 
 const CATEGORIES = [
-  { value: "personal",     label: "Personal" },
-  { value: "professional", label: "Professional" },
-  { value: "completed",    label: "Completed" },
+  { value: "in_progress", label: "In Progress" },
+  { value: "completed",   label: "Completed"   },
 ];
 
 const ALL_TAG_SUGGESTIONS = [

@@ -15,10 +15,12 @@ class Conversation extends Model
     protected $fillable = [
         'user_one_id',
         'user_two_id',
+        'hidden_for_ids',
     ];
 
     protected $casts = [
         'updated_at' => 'datetime',
+        'hidden_for_ids' => 'array',
     ];
 
     // ── Relationships ─────────────────────────────────────────────────────────

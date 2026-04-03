@@ -18,21 +18,24 @@ class Message extends Model
         'sender_id',
         'content',
         'image_path',
+        'audio_path',
         'is_read',
         'reply_to_id',
         'is_edited',
         'is_deleted',
+        'hidden_for_ids',
     ];
 
     protected $casts = [
         'is_read'    => 'boolean',
         'is_edited'  => 'boolean',
-        'is_deleted' => 'boolean',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'is_deleted'     => 'boolean',
+        'hidden_for_ids' => 'array',
+        'created_at'     => 'datetime',
+        'updated_at'     => 'datetime',
     ];
 
-    protected $appends = ['image_url'];
+    protected $appends = ['image_url', 'audio_url'];
 
     public function getImageUrlAttribute(): ?string
     {
@@ -40,6 +43,14 @@ class Message extends Model
         // Use Storage::url() to correctly handle Windows backslash paths
         return Storage::disk('public')->url(
             str_replace('\\', '/', $this->image_path)
+        );
+    }
+
+    public function getAudioUrlAttribute(): ?string
+    {
+        if (!$this->audio_path) return null;
+        return Storage::disk('public')->url(
+            str_replace('\\', '/', $this->audio_path)
         );
     }
 

@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { getImageUrl } from "../../utils/imageUrl";
 import { useChat } from "../../contexts/ChatContext";
+import UserListModal from "./UserListModal";
+import UserSettingsModal from "./UserSettingsModal";
 
 const ProfileHeader = ({
   profile,
@@ -25,6 +27,8 @@ const ProfileHeader = ({
 }) => {
   const navigate = useNavigate();
   const { startConversation } = useChat();
+  const [listModalState, setListModalState] = React.useState({ isOpen: false, tab: "followers" });
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = React.useState(false);
 
   const handleMessage = () => {
     if (!authUser) {
@@ -70,13 +74,19 @@ const ProfileHeader = ({
         )}
       </div>
 
-      {/* ── Name + Art style ────────────────────────────────────────────── */}
+      {/* ── Name + Art style / Username ──────────────────────────────── */}
       <h1 className="text-[22px] md:text-[28px] font-bold text-[#0F172A] tracking-tight mb-1">
         {profile.display_name}
       </h1>
-      {profile.art_style && (
-        <p className="text-[13px] font-semibold mb-2" style={{ color: brand }}>
-          {profile.art_style}
+      {profile.is_artist ? (
+        profile.art_style && (
+          <p className="text-[13px] font-semibold mb-2" style={{ color: brand }}>
+            {profile.art_style}
+          </p>
+        )
+      ) : (
+        <p className="text-[13px] font-medium mb-2" style={{ color: brand }}>
+          @{profile.username}
         </p>
       )}
 
@@ -148,11 +158,10 @@ const ProfileHeader = ({
         </div>
       )}
 
-      {/* ── Action Buttons ──────────────────────────────────────────────── */}
       <div className="flex items-center gap-3 mb-6">
         {profile.is_own_profile ? (
           <button
-            onClick={() => navigate("/artist/settings")}
+            onClick={() => authUser?.is_artist ? navigate("/artist/settings") : setIsSettingsModalOpen(true)}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 text-[13px] font-bold transition-all"
             style={{ borderColor: brand, color: brand }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = `${brand}10`)}
@@ -196,11 +205,24 @@ const ProfileHeader = ({
 
       {/* ── Stats ───────────────────────────────────────────────────────── */}
       <div className="flex items-stretch justify-center gap-0 border border-gray-100 rounded-2xl overflow-hidden bg-white shadow-sm mt-2">
-        <div className="flex flex-col items-center justify-center px-8 md:px-12 py-4">
-          <p className="text-[22px] md:text-[26px] font-bold text-[#0F172A] leading-tight">
+        <div 
+          className="flex flex-col items-center justify-center px-8 md:px-12 py-4 cursor-pointer hover:bg-gray-50 transition-colors"
+          onClick={() => setListModalState({ isOpen: true, tab: "followers" })}
+        >
+          <p className="text-[22px] md:text-[26px] font-bold text-[#0F172A] leading-tight group-hover:text-[#6366F1]">
             {profile.stats.followers}
           </p>
           <p className="text-[12px] text-[#8895A6] font-medium mt-0.5">Followers</p>
+        </div>
+        <div className="w-px bg-gray-100 my-3" />
+        <div 
+          className="flex flex-col items-center justify-center px-8 md:px-12 py-4 cursor-pointer hover:bg-gray-50 transition-colors"
+          onClick={() => setListModalState({ isOpen: true, tab: "following" })}
+        >
+          <p className="text-[22px] md:text-[26px] font-bold text-[#0F172A] leading-tight">
+            {profile.stats.following || "0"}
+          </p>
+          <p className="text-[12px] text-[#8895A6] font-medium mt-0.5">Following</p>
         </div>
         <div className="w-px bg-gray-100 my-3" />
         <div className="flex flex-col items-center justify-center px-8 md:px-12 py-4">
@@ -222,6 +244,19 @@ const ProfileHeader = ({
           </>
         )}
       </div>
+
+      <UserListModal
+        isOpen={listModalState.isOpen}
+        onClose={() => setListModalState((p) => ({ ...p, isOpen: false }))}
+        username={profile.username}
+        defaultTab={listModalState.tab}
+        brand={brand}
+      />
+
+      <UserSettingsModal 
+        isOpen={isSettingsModalOpen}
+        onClose={() => setIsSettingsModalOpen(false)}
+      />
     </div>
   );
 };

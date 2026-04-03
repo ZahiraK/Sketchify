@@ -42,6 +42,11 @@ const PublicProfileContent = ({ backTo, backLabel }) => {
 
   const brand = profile?.brand_color || "#6366F1";
 
+  // ── Scroll to top on mount ─────────────────────────────────────────────────
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [username]);
+
   // ── Fetch profile ──────────────────────────────────────────────────────────
   useEffect(() => {
     const load = async () => {

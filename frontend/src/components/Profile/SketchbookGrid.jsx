@@ -12,6 +12,9 @@ const fmt = (url) => {
       .replace('http://localhost', 'http://127.0.0.1:8000');
   }
   if (url.startsWith('http')) return url;
+  // Relative paths like /storage/... from Laravel's Storage::url()
+  if (url.startsWith('/storage/')) return `http://127.0.0.1:8000${url}`;
+  if (url.startsWith('/')) return `http://127.0.0.1:8000${url}`;
   return `http://127.0.0.1:8000/storage/${url}`;
 };
 

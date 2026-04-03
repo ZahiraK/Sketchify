@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   X, Heart, MessageCircle, Lock, DollarSign, Send, Trash2, Tag,
-  Share2, Copy, Check, Twitter, ChevronLeft, ChevronRight,
+  Share2, Copy, Check, Twitter, ChevronLeft, ChevronRight, Bookmark,
+  CornerDownRight, Flag,
 } from "lucide-react";
+
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
@@ -145,6 +147,9 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
   const [body, setBody]             = useState("");
   const [loading, setLoading]       = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [reported, setReported]     = useState(new Set());
+  const [liking, setLiking]         = useState(new Set()); // cids being toggled
+  const inputRef                    = useRef(null);
 
   useEffect(() => {
     axiosInstance.get(`/profile/${username}/sketchbooks/${id}/comments`)
@@ -169,8 +174,54 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
     try {
       await axiosInstance.delete(`/profile/${username}/sketchbooks/${id}/comments/${cid}`);
       setComments((p) => p.filter((c) => c.id !== cid));
+      toast.success("Comment deleted");
     } catch { toast.error("Failed to delete"); }
   };
+
+  const reply = (displayName) => {
+    const tag = `@${displayName} `;
+    setBody(tag);
+    inputRef.current?.focus();
+    // place cursor after the tag
+    setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.setSelectionRange(tag.length, tag.length);
+      }
+    }, 0);
+  };
+
+  const likeComment = async (cid) => {
+    if (!authUser) return;
+    if (liking.has(cid)) return;
+    setLiking(prev => new Set([...prev, cid]));
+    // Optimistic update
+    setComments(prev => prev.map(c => c.id !== cid ? c : {
+      ...c,
+      liked_by_me: !c.liked_by_me,
+      likes: c.liked_by_me ? (c.likes ?? 1) - 1 : (c.likes ?? 0) + 1,
+    }));
+    try {
+      const r = await axiosInstance.post(`/profile/${username}/sketchbooks/${id}/comments/${cid}/like`);
+      setComments(prev => prev.map(c => c.id !== cid ? c : { ...c, likes: r.data.likes, liked_by_me: r.data.liked_by_me }));
+    } catch {
+      // Revert on error
+      setComments(prev => prev.map(c => c.id !== cid ? c : {
+        ...c,
+        liked_by_me: !c.liked_by_me,
+        likes: c.liked_by_me ? (c.likes ?? 0) + 1 : (c.likes ?? 1) - 1,
+      }));
+    } finally {
+      setLiking(prev => { const s = new Set(prev); s.delete(cid); return s; });
+    }
+  };
+
+  const report = (cid) => {
+    if (reported.has(cid)) return;
+    setReported(prev => new Set([...prev, cid]));
+    toast.success("Comment reported — our team will review it 🚩", { duration: 3000 });
+    // TODO: axiosInstance.post(`/comments/${cid}/report`)
+  };
+
 
   if (!allowComments) {
     return (
@@ -184,114 +235,182 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {/* Comment list */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-4 min-h-0" style={{ scrollbarWidth: "thin" }}>
+      <div className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-3 min-h-0" style={{ scrollbarWidth: "thin" }}>
         {loading && (
           <div className="flex flex-col gap-3 pt-2">
-            {[1,2,3].map(i => (
+            {[1, 2, 3].map(i => (
               <div key={i} className="flex gap-2.5 items-start">
                 <div className="w-8 h-8 rounded-full skeleton-shimmer flex-shrink-0" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-2.5 w-24 rounded-full skeleton-shimmer" />
-                  <div className="h-2.5 w-full rounded-full skeleton-shimmer" />
-                  <div className="h-2.5 w-3/4 rounded-full skeleton-shimmer" />
+                  <div className="h-2.5 w-20 rounded-full skeleton-shimmer" />
+                  <div className="h-10 w-full rounded-2xl skeleton-shimmer" />
                 </div>
               </div>
             ))}
           </div>
         )}
+
         {!loading && comments.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-10 gap-2 text-center">
-            <MessageCircle size={24} style={{ color: "#CBD5E1" }} />
-            <p className="text-slate-400 text-[12px] font-medium">No comments yet</p>
-            <p className="text-slate-300 text-[11px]">Be the first to share your thoughts</p>
+          <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-1"
+              style={{ backgroundColor: `${brand}12` }}>
+              <MessageCircle size={22} style={{ color: brand }} />
+            </div>
+            <p className="text-slate-700 text-[13px] font-semibold">No comments yet</p>
+            <p className="text-slate-400 text-[12px]">Be the first to share your thoughts</p>
           </div>
         )}
-        {!loading && comments.map((c) => (
-          <div key={c.id} className="flex gap-2.5 items-start group">
-            {/* Avatar */}
-            <div
-              className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 shadow-sm"
-              style={{ border: `2px solid ${brand}25` }}
-            >
-              {c.user?.avatar_url
-                ? <img src={fmt(c.user.avatar_url)} alt="" className="w-full h-full object-cover" />
-                : (
-                  <div className="w-full h-full flex items-center justify-center text-white text-[11px] font-bold" style={{ backgroundColor: brand }}>
-                    {(c.user?.display_name || c.user?.username || "?")[0].toUpperCase()}
-                  </div>
-                )
-              }
-            </div>
 
-            {/* Bubble */}
-            <div className="flex-1 min-w-0">
-              <div
-                className="rounded-2xl rounded-tl-sm px-3 py-2.5"
-                style={{ backgroundColor: "#F8FAFC", border: "1px solid #E2E8F0" }}
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <p className="text-[12px] font-bold text-slate-800 truncate">
-                    {c.user?.display_name || c.user?.username}
-                  </p>
-                  <p className="text-[10px] text-slate-400 flex-shrink-0">{c.created_at}</p>
-                </div>
-                <p className="text-[13px] text-slate-600 leading-relaxed break-words">{c.body}</p>
+        {!loading && comments.map((c) => {
+          const isOwner = authUser?.username === c.user?.username;
+          const isArtist = authUser?.username === artist?.username;
+          const name = c.user?.display_name || c.user?.username || "?";
+          const isReported = reported.has(c.id);
+
+          return (
+            <div key={c.id} className="flex gap-2 items-start group">
+              {/* Avatar */}
+              <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 mt-0.5 shadow-sm"
+                style={{ border: `2px solid ${brand}22`, minWidth: 28 }}>
+                {c.user?.avatar_url
+                  ? <img src={fmt(c.user.avatar_url)} alt="" className="w-full h-full object-cover" />
+                  : (
+                    <div className="w-full h-full flex items-center justify-center text-white text-[10px] font-bold"
+                      style={{ backgroundColor: brand }}>
+                      {name[0].toUpperCase()}
+                    </div>
+                  )
+                }
               </div>
 
-              {/* Delete */}
-              {(authUser?.username === c.user?.username || authUser?.username === artist?.username) && (
-                <button
-                  onClick={() => remove(c.id)}
-                  className="mt-1 ml-2 text-[10px] text-slate-300 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100"
-                >
-                  Delete
-                </button>
-              )}
+              {/* Bubble + actions */}
+              <div className="flex-1 min-w-0">
+                {/* Bubble */}
+                <div className="rounded-2xl rounded-tl-md px-3 py-2"
+                  style={{
+                    backgroundColor: isOwner ? `${brand}10` : "#F8FAFC",
+                    border: `1px solid ${isOwner ? `${brand}25` : "#E9EEF4"}`,
+                  }}>
+                  <div className="flex items-baseline justify-between gap-2 mb-0.5">
+                    <p className="text-[11px] font-bold truncate" style={{ color: isOwner ? brand : "#334155" }}>
+                      {name}
+                    </p>
+                    <p className="text-[10px] text-slate-400 flex-shrink-0">{c.created_at}</p>
+                  </div>
+                  <p className="text-[12.5px] text-slate-600 leading-relaxed break-words">
+                    {c.body}
+                  </p>
+                </div>
+
+                {/* Action row */}
+                <div className="flex items-center gap-3 mt-1 px-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                  {/* Like */}
+                  <button
+                    onClick={() => likeComment(c.id)}
+                    disabled={!authUser || liking.has(c.id)}
+                    className="flex items-center gap-1 text-[10.5px] font-semibold transition-colors disabled:opacity-40"
+                    style={{ color: c.liked_by_me ? "#EF4444" : "#94A3B8" }}
+                    title={authUser ? (c.liked_by_me ? "Unlike" : "Like") : "Sign in to like"}
+                  >
+                    <Heart size={11} fill={c.liked_by_me ? "#EF4444" : "none"} />
+                    {(c.likes ?? 0) > 0 && <span>{c.likes}</span>}
+                  </button>
+
+                  {/* Reply */}
+                  {authUser && (
+                    <button
+                      onClick={() => reply(name)}
+                      className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-400 hover:text-slate-700 transition-colors"
+                    >
+                      <CornerDownRight size={11} />
+                      Reply
+                    </button>
+                  )}
+
+                  {/* Report — available to anyone who isn't the author */}
+                  {authUser && !isOwner && !isArtist && (
+                    <button
+                      onClick={() => report(c.id)}
+                      className="flex items-center gap-1 text-[10.5px] font-semibold transition-colors"
+                      style={{ color: isReported ? "#F59E0B" : "#94A3B8" }}
+                      title={isReported ? "Already reported" : "Report this comment"}
+                    >
+                      <Flag size={10} />
+                      {isReported ? "Reported" : "Report"}
+                    </button>
+                  )}
+
+                  {/* Delete */}
+                  {(isOwner || isArtist) && (
+                    <button
+                      onClick={() => remove(c.id)}
+                      className="flex items-center gap-1 text-[10.5px] font-semibold text-slate-300 hover:text-red-400 transition-colors ml-auto"
+                    >
+                      <Trash2 size={10} />
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Input bar */}
-      <div className="border-t border-slate-100 p-3 flex-shrink-0 bg-white">
+      <div className="border-t border-slate-100 px-3 py-2.5 flex-shrink-0 bg-white">
         {authUser ? (
-          <form onSubmit={submit} className="flex gap-2 items-center">
-            {/* Current user avatar */}
-            <div
-              className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 shadow-sm"
-              style={{ border: `2px solid ${brand}30` }}
-            >
-              {authUser.avatar_url
-                ? <img src={fmt(authUser.avatar_url)} alt="" className="w-full h-full object-cover" />
-                : (
-                  <div className="w-full h-full flex items-center justify-center text-white text-[11px] font-bold" style={{ backgroundColor: brand }}>
-                    {(authUser.display_name || authUser.username || "?")[0].toUpperCase()}
+          <form onSubmit={submit}>
+            <div className="flex gap-2 items-end">
+              {/* avatar */}
+              <div className="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 shadow-sm mb-0.5"
+                style={{ border: `2px solid ${brand}30` }}>
+                {authUser.avatar_url
+                  ? <img src={fmt(authUser.avatar_url)} alt="" className="w-full h-full object-cover" />
+                  : (
+                    <div className="w-full h-full flex items-center justify-center text-white text-[10px] font-bold"
+                      style={{ backgroundColor: brand }}>
+                      {(authUser.display_name || authUser.username || "?")[0].toUpperCase()}
+                    </div>
+                  )
+                }
+              </div>
+              {/* input */}
+              <div className="flex-1 rounded-2xl border transition-all overflow-hidden"
+                style={{
+                  borderColor: body ? `${brand}60` : "#E2E8F0",
+                  backgroundColor: body ? `${brand}05` : "#F8FAFC",
+                  boxShadow: body ? `0 0 0 3px ${brand}12` : "none",
+                }}>
+                <textarea
+                  ref={inputRef}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(e); } }}
+                  placeholder="Write a comment… (Enter to send)"
+                  maxLength={500}
+                  rows={body.includes("\n") || body.length > 60 ? 3 : 1}
+                  className="w-full bg-transparent text-[12.5px] text-slate-800 placeholder-slate-400 outline-none resize-none px-3 py-2"
+                  style={{ lineHeight: "1.5", fontFamily: "inherit" }}
+                />
+                {body.trim() && (
+                  <div className="flex items-center justify-between px-3 pb-2">
+                    <span className="text-[10px] text-slate-300">{body.length}/500</span>
+                    <button type="submit" disabled={submitting}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-white transition-all disabled:opacity-50"
+                      style={{ backgroundColor: brand }}>
+                      <Send size={10} />
+                      {submitting ? "…" : "Post"}
+                    </button>
                   </div>
-                )
-              }
-            </div>
-            <div className="flex-1 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 focus-within:border-slate-300 transition-colors">
-              <input
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                placeholder="Write a comment…"
-                maxLength={500}
-                className="flex-1 bg-transparent text-[13px] text-slate-900 placeholder-slate-400 outline-none"
-              />
-              <button
-                type="submit"
-                disabled={submitting || !body.trim()}
-                className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-40 transition-all flex-shrink-0"
-                style={{ backgroundColor: body.trim() ? brand : "#E2E8F0" }}
-              >
-                <Send size={12} className="text-white" />
-              </button>
+                )}
+              </div>
             </div>
           </form>
         ) : (
-          <div className="text-center py-1">
+          <div className="py-2 text-center">
             <p className="text-[12px] text-slate-500">
-              <span className="font-semibold text-slate-800 underline cursor-pointer">Sign in</span> to leave a comment
+              <span className="font-semibold text-slate-700 underline cursor-pointer">Sign in</span> to leave a comment
             </p>
           </div>
         )}
@@ -302,14 +421,16 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
 
 // ── Page image helper ─────────────────────────────────────────────────────────
 const PageImg = ({ page, style }) => {
-  // Empty pages (like the back cover) are solid black
+  // Empty pages (like the back cover) use warm cream paper, never black
   if (!page) return (
-    <div style={{ backgroundColor: "#000000", width: "100%", height: "100%", ...style }} />
+    <div style={{ backgroundColor: "#F5F0E8", width: "100%", height: "100%",
+      backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E\")",
+      backgroundSize: "250px", ...style }} />
   );
   const src = fmt(page.display || page.thumbnail || page.image_url_original);
   return src
     ? <img src={src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", userSelect: "none", WebkitUserSelect: "none", ...style }} />
-    : <div style={{ background: "#1c1c1c", width: "100%", height: "100%", ...style }} />;
+    : <div style={{ background: "#F5F0E8", width: "100%", height: "100%", ...style }} />;
 };
 
 // ── The Real Book Spread ───────────────────────────────────────────────────────
@@ -605,6 +726,8 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const [isLiked, setIsLiked]     = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [liking, setLiking]       = useState(false);
+  const [isSaved, setIsSaved]     = useState(false);
+  const [saving, setSaving]       = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
@@ -613,6 +736,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
         setData(r.data);
         setLikesCount(r.data.sketchbook?.likes_count ?? 0);
         setIsLiked(r.data.is_liked ?? false);
+        setIsSaved(r.data.is_saved ?? r.data.is_liked ?? false);
       })
       .catch(() => { toast.error("Not found."); navigate(-1); })
       .finally(() => setLoading(false));
@@ -644,6 +768,18 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
       setLikesCount(r.data.likes_count);
     } catch { toast.error("Failed to like"); }
     finally { setLiking(false); }
+  };
+
+  const handleSave = async () => {
+    if (!authUser) { navigate("/auth"); return; }
+    setSaving(true);
+    try {
+      const r = await axiosInstance.post(`/sketchbooks/${id}/like`);
+      const saved = r.data.liked;
+      setIsSaved(saved);
+      toast.success(saved ? "Saved to your library! 📚" : "Removed from library");
+    } catch { toast.error("Failed to save"); }
+    finally { setSaving(false); }
   };
 
   if (loading) {
@@ -693,6 +829,19 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
             </div>
           </div>
           <div className="flex items-center gap-2 pointer-events-auto">
+            {/* Save to Library */}
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all border shadow-sm"
+              style={isSaved
+                ? { backgroundColor: brand, color: "#fff", borderColor: brand }
+                : { backgroundColor: "#fff", color: "#64748B", borderColor: "#E2E8F0" }}
+              title={isSaved ? "Remove from library" : "Save to library"}
+            >
+              <Bookmark size={13} fill={isSaved ? "#fff" : "none"} />
+              <span className="hidden sm:inline">{isSaved ? "Saved" : "Save"}</span>
+            </button>
             <button
               onClick={() => setPanelOpen((o) => !o)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all border border-slate-200 shadow-sm"

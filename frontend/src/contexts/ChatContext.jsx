@@ -108,9 +108,9 @@ export const ChatProvider = ({ children }) => {
     }, [fetchConversations, openConversation]);
 
     // ── Send a message ─────────────────────────────────────────────────────
-    const sendMessage = useCallback(async (content, replyToId = null, imageFile = null) => {
+    const sendMessage = useCallback(async (content, replyToId = null, imageFile = null, audioFile = null) => {
         if (!activeConvId) return;
-        if (!content?.trim() && !imageFile) return;
+        if (!content?.trim() && !imageFile && !audioFile) return;
 
         let optimisticReply = null;
         if (replyToId) {
@@ -133,6 +133,7 @@ export const ChatProvider = ({ children }) => {
             id: `tmp-${Date.now()}`,
             content: content || null,
             image_url: localImagePreview,
+            audio_url: audioFile ? URL.createObjectURL(audioFile) : null,
             is_mine: true,
             is_read: false,
             is_edited: false,
@@ -141,7 +142,7 @@ export const ChatProvider = ({ children }) => {
             created_at: new Date().toISOString(),
             time_formatted: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             sender_id: null,
-            _uploading: !!imageFile,
+            _uploading: !!(imageFile || audioFile),
         };
         setMessages(prev => [...prev, optimistic]);
 
@@ -150,6 +151,7 @@ export const ChatProvider = ({ children }) => {
             if (content?.trim()) formData.append('content', content);
             if (replyToId) formData.append('reply_to_id', replyToId);
             if (imageFile) formData.append('image', imageFile);
+            if (audioFile) formData.append('audio', audioFile);
 
             const res = await axiosInstance.post(
                 `/conversations/${activeConvId}/messages`,
@@ -158,15 +160,17 @@ export const ChatProvider = ({ children }) => {
             );
             if (res.data.success) {
                 if (localImagePreview) URL.revokeObjectURL(localImagePreview);
+                if (optimistic.audio_url) URL.revokeObjectURL(optimistic.audio_url);
                 setMessages(prev => prev.map(m => m.id === optimistic.id ? normalizeMsg({ ...res.data.data, is_mine: true }) : m));
                 setConversations(prev => prev.map(c =>
                     c.id === activeConvId
-                        ? { ...c, last_message: { content: content || 'Image', created_at: 'just now', is_mine: true } }
+                        ? { ...c, last_message: { content: content || (audioFile ? '🎤 Audio' : '📷 Image'), created_at: 'just now', is_mine: true } }
                         : c
                 ));
             }
         } catch (e) {
             if (localImagePreview) URL.revokeObjectURL(localImagePreview);
+            if (optimistic.audio_url) URL.revokeObjectURL(optimistic.audio_url);
             setMessages(prev => prev.filter(m => m.id !== optimistic.id));
         }
     }, [activeConvId, messages]);
@@ -187,17 +191,59 @@ export const ChatProvider = ({ children }) => {
     }, [activeConvId, fetchConversations, fetchMessages]);
 
     // ── Delete a message ───────────────────────────────────────────────────
-    const deleteMessage = useCallback(async (msgId) => {
+    const deleteMessage = useCallback(async (msgId, mode = 'everyone') => {
         // Optimistic update
-        setMessages(prev => prev.map(m => m.id === msgId ? { ...m, content: null, is_deleted: true } : m));
+        if (mode === 'everyone') {
+            setMessages(prev => prev.map(m => m.id === msgId ? { ...m, content: null, is_deleted: true } : m));
+        } else {
+            setMessages(prev => prev.filter(m => m.id !== msgId));
+        }
+
         try {
-            await axiosInstance.delete(`/messages/${msgId}`);
+            await axiosInstance.delete(`/messages/${msgId}`, { data: { mode } });
             fetchConversations();
         } catch(e) {
             console.error('deleteMessage:', e);
             fetchMessages(activeConvId, true); // Revert
         }
     }, [activeConvId, fetchConversations, fetchMessages]);
+
+    // ── Bulk delete messages ───────────────────────────────────────────────
+    const deleteBulkMessages = useCallback(async (msgIds, mode = 'everyone') => {
+        // Optimistic update
+        if (mode === 'everyone') {
+            setMessages(prev => prev.map(m => msgIds.includes(m.id) ? { ...m, content: null, is_deleted: true } : m));
+        } else {
+            setMessages(prev => prev.filter(m => !msgIds.includes(m.id)));
+        }
+
+        try {
+            await axiosInstance.post('/messages/bulk-delete', { ids: msgIds, mode });
+            fetchConversations();
+        } catch(e) {
+            console.error('bulkDelete:', e);
+            fetchMessages(activeConvId, true);
+        }
+    }, [activeConvId, fetchConversations, fetchMessages]);
+
+    // ── Delete conversation ────────────────────────────────────────────────
+    const deleteConversation = useCallback(async (convId) => {
+        // Optimistic
+        setConversations(prev => prev.filter(c => c.id !== convId));
+        if (activeConvId === convId) {
+            setActiveConvId(null);
+            setMessages([]);
+            setOtherUser(null);
+        }
+        try {
+            await axiosInstance.delete(`/conversations/${convId}`);
+            fetchUnreadCount();
+        } catch(e) {
+            console.error('deleteConversation:', e);
+            fetchConversations();
+        }
+    }, [activeConvId, fetchConversations, fetchUnreadCount]);
+
 
     // ── Send Typing Ping ───────────────────────────────────────────────────
     const sendTypingPing = useCallback(async () => {
@@ -211,6 +257,46 @@ export const ChatProvider = ({ children }) => {
             await axiosInstance.post(`/conversations/${activeConvId}/typing`);
         } catch(e) {}
     }, [activeConvId]);
+    
+    // ── Toggle Reaction ────────────────────────────────────────────────────
+    const toggleReaction = useCallback(async (msgId, emoji) => {
+        // Optimistic update
+        setMessages(prev => prev.map(m => {
+            if (m.id !== msgId) return m;
+
+            const existing = m.reactions?.find(r => r.emoji === emoji);
+            let nextReactions = [...(m.reactions || [])];
+
+            if (existing) {
+                if (existing.me) {
+                    // Remove my reaction
+                    if (existing.count === 1) {
+                        nextReactions = nextReactions.filter(r => r.emoji !== emoji);
+                    } else {
+                        nextReactions = nextReactions.map(r => 
+                            r.emoji === emoji ? { ...r, count: r.count - 1, me: false } : r
+                        );
+                    }
+                } else {
+                    // Add my reaction to existing emoji counts
+                    nextReactions = nextReactions.map(r => 
+                        r.emoji === emoji ? { ...r, count: r.count + 1, me: true } : r
+                    );
+                }
+            } else {
+                // Completely new emoji for this message
+                nextReactions.push({ emoji, count: 1, me: true });
+            }
+            return { ...m, reactions: nextReactions };
+        }));
+
+        try {
+            await axiosInstance.post(`/messages/${msgId}/react`, { reaction: emoji });
+        } catch(e) {
+            console.error('toggleReaction:', e);
+            fetchMessages(activeConvId, true); // Revert on fail
+        }
+    }, [activeConvId, fetchMessages]);
 
     // ── Panel open/close ──────────────────────────────────────────────────
     const openChat = useCallback(() => {
@@ -257,7 +343,7 @@ export const ChatProvider = ({ children }) => {
             isOpen, conversations, activeConvId, messages, otherUser, otherUserTyping,
             unreadTotal, loadingConvs, loadingMsgs,
             openChat, closeChat, openConversation, startConversation, 
-            sendMessage, editMessage, deleteMessage, sendTypingPing,
+            sendMessage, editMessage, deleteMessage, deleteBulkMessages, deleteConversation, toggleReaction, sendTypingPing,
             fetchConversations,
         }}>
             {children}

@@ -12,15 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
-    /**
-     * GET /api/profile/:username
-     * Public — no auth required.
-     * Returns full profile data + stats + is_following status.
-     */
     public function show(Request $request, string $username)
     {
         $artist = User::where('username', $username)
-            ->where('is_artist', true)
             ->firstOrFail();
 
         // Stats
@@ -82,6 +76,7 @@ class ProfileController extends Controller
             'mediums'      => $artist->mediums ?? [],
             'social_links' => $exposedSocials,
             'is_verified'  => $artist->is_verified,
+            'is_artist'    => $artist->is_artist,
             'account_plan' => $artist->account_plan,
             'stats'        => [
                 'followers'       => $this->formatCount($followersCount),
@@ -429,6 +424,82 @@ class ProfileController extends Controller
             'is_liked'    => $isLiked,
             'likes_count' => $sketchbook->fresh()->likes_count,
         ]);
+    }
+
+    /**
+     * GET /api/profile/:username/followers
+     * Public — returns paginated list of users following this profile.
+     */
+    public function followers(Request $request, string $username)
+    {
+        $artist = User::where('username', $username)->firstOrFail();
+        $viewer = auth('sanctum')->user();
+
+        $followersQuery = DB::table('follows')
+            ->join('users', 'follows.follower_id', '=', 'users.id')
+            ->where('follows.followed_id', $artist->id)
+            ->select('users.id', 'users.username', 'users.display_name', 'users.avatar_url')
+            ->orderBy('follows.created_at', 'desc');
+
+        $followers = $followersQuery->paginate(15);
+
+        $followers->getCollection()->transform(function ($user) use ($viewer) {
+            $isFollowing = false;
+            if ($viewer) {
+                // Determine if the viewer is following this follower
+                $isFollowing = DB::table('follows')
+                    ->where('follower_id', $viewer->id)
+                    ->where('followed_id', $user->id)
+                    ->exists();
+            }
+            return [
+                'id'           => $user->id,
+                'username'     => $user->username,
+                'display_name' => $user->display_name,
+                'avatar_url'   => $user->avatar_url,
+                'is_following' => $isFollowing,
+            ];
+        });
+
+        return response()->json($followers);
+    }
+
+    /**
+     * GET /api/profile/:username/following
+     * Public — returns paginated list of users this profile is following.
+     */
+    public function following(Request $request, string $username)
+    {
+        $artist = User::where('username', $username)->firstOrFail();
+        $viewer = auth('sanctum')->user();
+
+        $followingQuery = DB::table('follows')
+            ->join('users', 'follows.followed_id', '=', 'users.id')
+            ->where('follows.follower_id', $artist->id)
+            ->select('users.id', 'users.username', 'users.display_name', 'users.avatar_url')
+            ->orderBy('follows.created_at', 'desc');
+
+        $following = $followingQuery->paginate(15);
+
+        $following->getCollection()->transform(function ($user) use ($viewer) {
+            $isFollowing = false;
+            if ($viewer) {
+                // Determine if the viewer is following this user
+                $isFollowing = DB::table('follows')
+                    ->where('follower_id', $viewer->id)
+                    ->where('followed_id', $user->id)
+                    ->exists();
+            }
+            return [
+                'id'           => $user->id,
+                'username'     => $user->username,
+                'display_name' => $user->display_name,
+                'avatar_url'   => $user->avatar_url,
+                'is_following' => $isFollowing,
+            ];
+        });
+
+        return response()->json($following);
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
