@@ -143,7 +143,7 @@ class SearchController extends Controller
             ->get();
 
         $sketchbooks = $sketchbooksQuery->map(function ($s) use ($user) {
-            /** @var Sketchbook $s */
+            /** @var \App\Models\Sketchbook $s */
             return [
             'id'    => $s->id,
             'title' => $s->title,

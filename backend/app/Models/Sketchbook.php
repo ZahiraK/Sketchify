@@ -6,6 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $title
+ * @property string|null $cover_image_url
+ * @property string|null $cover_color
+ * @property int $user_id
+ */
 class Sketchbook extends Model
 {
     protected $fillable = [
