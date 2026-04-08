@@ -31,14 +31,24 @@ class ProfileController extends Controller
         $avgRating = Review::whereHas('sketchbook', fn($q) => $q->where('user_id', $artist->id))
             ->avg('rating');
 
+        $salesCount = DB::table('transactions')
+            ->where('seller_id', $artist->id)
+            ->where('status', 'completed')
+            ->count();
+
         $isFollowing  = false;
         $isOwnProfile = false;
+        $followsYou   = false;
         $viewer = auth('sanctum')->user();
         if ($viewer) {
             $isOwnProfile = $viewer->id === $artist->id;
             $isFollowing  = DB::table('follows')
                 ->where('follower_id', $viewer->id)
                 ->where('followed_id', $artist->id)
+                ->exists();
+            $followsYou = DB::table('follows')
+                ->where('follower_id', $artist->id)
+                ->where('followed_id', $viewer->id)
                 ->exists();
         }
 
@@ -84,9 +94,11 @@ class ProfileController extends Controller
                 'following'       => $this->formatCount($followingCount),
                 'sketchbooks'     => $sketchbookCount,
                 'total_likes'     => $this->formatCount($totalLikes),
+                'sales'           => $this->formatCount($salesCount),
                 'avg_rating'      => $avgRating ? round($avgRating, 1) : null,
             ],
             'is_following'   => $isFollowing,
+            'follows_you'    => $followsYou,
             'is_own_profile' => $isOwnProfile,
         ]);
     }
@@ -102,6 +114,7 @@ class ProfileController extends Controller
         $query = Sketchbook::where('user_id', $artist->id)
             ->where('visibility', 'public')
             ->where('is_archived', false)
+            ->with(['user:id,username'])
             ->withCount('pages')
             ->withCount('likes')
             ->orderBy('last_opened_at', 'desc');
@@ -116,6 +129,7 @@ class ProfileController extends Controller
             'id'          => $s->id,
             'title'       => $s->title,
             'description' => $s->description,
+            'artist'      => $s->user ? ['username' => $s->user->username] : ['username' => $artist->username],
             'cover'       => [
                 'image' => $s->cover_image_url,
                 'color' => $s->cover_color ?? '#3B82F6',

@@ -11,7 +11,11 @@ const FollowButton = ({ userId, initialFollowing = false, className = '', size =
     setIsFollowing(initialFollowing);
   }, [initialFollowing]);
 
-  const handleToggleFollow = async () => {
+  const handleToggleFollow = async (e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     if (loading) return;
 
     setLoading(true);

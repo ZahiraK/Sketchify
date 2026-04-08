@@ -20,7 +20,7 @@ const fmt = (url) => {
 
 
 
-/* ── Card — matches Figma exactly ─────────────────────────────────────────── */
+/* ── Card ─────────────────────────────────────────── */
 
 const SketchbookCard = ({ sketchbook, username, brand, baseViewerPath }) => {
   const navigate = useNavigate();
@@ -30,7 +30,8 @@ const SketchbookCard = ({ sketchbook, username, brand, baseViewerPath }) => {
 
   const go = () => {
     const base = baseViewerPath || "";
-    navigate(`${base}/profile/${username}/sketchbook/${sketchbook.id}/read`);
+    const targetUsername = sketchbook.artist?.username || username;
+    navigate(`${base}/profile/${targetUsername}/sketchbook/${sketchbook.id}/read`);
   };
 
   return (

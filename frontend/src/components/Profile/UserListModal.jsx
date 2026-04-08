@@ -5,22 +5,28 @@ import { getImageUrl } from "../../utils/imageUrl";
 import { useNavigate } from "react-router-dom";
 import FollowButton from "../UserLanding/FollowButton";
 
-const UserListModal = ({ isOpen, onClose, username, defaultTab = "followers", brand = "#6366F1" }) => {
-  const [activeTab, setActiveTab] = useState(defaultTab);
+const UserListModal = ({ isOpen, onClose, username, brand = "#6366F1", authUser }) => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-    setActiveTab(defaultTab);
-  }, [defaultTab, isOpen]);
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
     const fetchUsers = async () => {
       setLoading(true);
       try {
-        const res = await axiosInstance.get(`/profile/${username}/${activeTab}`);
+        const res = await axiosInstance.get(`/profile/${username}/followers`);
         setUsers(res.data.data || []);
       } catch (err) {
         setUsers([]);
@@ -29,7 +35,7 @@ const UserListModal = ({ isOpen, onClose, username, defaultTab = "followers", br
       }
     };
     fetchUsers();
-  }, [isOpen, activeTab, username]);
+  }, [isOpen, username]);
 
   if (!isOpen) return null;
 
@@ -46,34 +52,9 @@ const UserListModal = ({ isOpen, onClose, username, defaultTab = "followers", br
           <X size={20} />
         </button>
 
-        {/* Tabs */}
-        <div className="flex border-b border-gray-100 flex-shrink-0 relative">
-          <button
-            onClick={() => setActiveTab("followers")}
-            className="flex-1 py-4 text-[14px] font-bold text-center transition-colors"
-            style={{ 
-              color: activeTab === "followers" ? brand : "#8895A6" 
-            }}
-          >
-            Followers
-          </button>
-          <button
-            onClick={() => setActiveTab("following")}
-            className="flex-1 py-4 text-[14px] font-bold text-center transition-colors"
-            style={{ 
-              color: activeTab === "following" ? brand : "#8895A6" 
-            }}
-          >
-            Following
-          </button>
-          
-          <div 
-            className="absolute bottom-0 left-0 h-0.5 bg-current transition-transform duration-300 ease-out w-1/2"
-            style={{ 
-              color: brand, 
-              transform: activeTab === "followers" ? "translateX(0%)" : "translateX(100%)" 
-            }}
-          />
+        {/* Header */}
+        <div className="flex border-b border-gray-100 flex-shrink-0 px-6 py-4">
+          <h2 className="text-[16px] font-bold text-[#0F172A]">Followers</h2>
         </div>
 
         {/* List Content */}
@@ -85,12 +66,10 @@ const UserListModal = ({ isOpen, onClose, username, defaultTab = "followers", br
           ) : users.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center p-12 h-64">
               <p className="text-[#0F172A] font-bold mb-1">
-                {activeTab === "followers" ? "No Followers Yet" : "Not Following Anyone"}
+                No Followers Yet
               </p>
               <p className="text-[#8895A6] text-sm">
-                {activeTab === "followers" 
-                  ? "When someone follows them, they'll show up here."
-                  : "When they follow someone, they'll show up here."}
+                When someone follows them, they'll show up here.
               </p>
             </div>
           ) : (
@@ -125,13 +104,15 @@ const UserListModal = ({ isOpen, onClose, username, defaultTab = "followers", br
                       <p className="text-[11px] font-medium text-[#8895A6] truncate">@{user.username}</p>
                     </div>
                   </div>
-                  <div className="flex-shrink-0">
-                     <FollowButton 
-                        userId={user.id} 
-                        initialFollowing={user.is_following}
-                        size="sm"
-                     />
-                  </div>
+                  {authUser?.id !== user.id && (
+                    <div className="flex-shrink-0">
+                       <FollowButton 
+                          userId={user.id} 
+                          initialFollowing={user.is_following}
+                          size="sm"
+                       />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

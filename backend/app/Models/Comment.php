@@ -30,6 +30,6 @@ class Comment extends Model
     public function likedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'comment_likes', 'comment_id', 'user_id')
-                    ->withTimestamps();
+                    ->withPivot('created_at');
     }
 }
