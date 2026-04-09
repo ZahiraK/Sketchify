@@ -191,7 +191,7 @@ class ProfileController extends Controller
 
         // ── Is liked by current viewer ────────────────────────────────────────
         $isLiked = false;
-        if ($viewer && $viewer->id !== $artist->id) {
+        if ($viewer) {
             $isLiked = DB::table('likes')
                 ->where('user_id', $viewer->id)
                 ->where('sketchbook_id', $sketchbook->id)

@@ -8,6 +8,8 @@ use App\Models\Page;
 use App\Models\Sketchbook;
 use App\Jobs\ProcessSketchbookPageJob;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class PageController extends Controller
@@ -32,6 +34,39 @@ class PageController extends Controller
         $sketchbook = Sketchbook::where('user_id', $request->user()->id)
             ->findOrFail($sketchbookId);
 
+        // ── AI Art Validation ─────────────────────────────────────────────────
+        // Call the Python microservice to verify this is actual artwork before
+        // wasting storage on a non-artwork image.
+        $imageB64 = base64_encode(
+            file_get_contents($request->file('image')->path())
+        );
+
+        try {
+            $aiResponse = Http::timeout(30)
+                ->post('http://localhost:8001/analyze', ['image_b64' => $imageB64]);
+
+            if ($aiResponse->successful()) {
+                $aiResult = $aiResponse->json();
+
+                if (!($aiResult['is_art'] ?? true)) {
+                    return response()->json([
+                        'message' => 'This image does not appear to be artwork.',
+                        'reason'  => $aiResult['reason'] ?? 'Our AI could not identify this as a drawing or painting.',
+                        'ai_art_score'     => $aiResult['art_score']     ?? null,
+                        'ai_non_art_score' => $aiResult['non_art_score'] ?? null,
+                    ], 422);
+                }
+            } else {
+                // If AI service is down, log and allow upload (fail-open so users aren't blocked)
+                Log::warning('AI service returned non-200. Allowing upload.', [
+                    'status' => $aiResponse->status(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            // AI service unreachable — allow upload but log it
+            Log::warning('AI service unreachable. Allowing upload.', ['error' => $e->getMessage()]);
+        }
+
         // Determine next order index (append to end)
         $nextIndex = $sketchbook->pages()->max('order_index') + 1 ?? 0;
 
@@ -47,8 +82,8 @@ class PageController extends Controller
             'order_index'         => $request->input('order_index', $nextIndex),
             'is_starred'          => $request->boolean('is_starred', false),
             'image_url_original'  => $imageUrl,
-            'image_url_processed' => null,       // AI pipeline fills this later
-            'image_url_thumbnail' => null,       // Queue job fills this later
+            'image_url_processed' => null,
+            'image_url_thumbnail' => null,
             'ai_status'           => 'pending',
             'is_preview_ready'    => false,
             'is_visible'          => true,

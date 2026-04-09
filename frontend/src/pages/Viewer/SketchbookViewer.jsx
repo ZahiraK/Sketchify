@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   X, Heart, MessageCircle, Lock, DollarSign, Send, Trash2, Tag,
   Share2, Copy, Check, Twitter, ChevronLeft, ChevronRight, Bookmark,
-  CornerDownRight, Flag,
+  CornerDownRight, Flag, FileText, Eye
 } from "lucide-react";
 
 import axiosInstance from "../../api/axios";
@@ -143,6 +143,174 @@ const ShareModal = ({ url, title, onClose }) => {
     </div>
   );
 };
+
+// ── Mobile Single-Page Viewer ─────────────────────────────────────────────────
+// On mobile, shows one page at a time in portrait orientation.
+// Uses the same snap-flip animation as the desktop book.
+const _wmMobileIds = { current: 0 };
+
+const MobileSinglePage = forwardRef(({ page, prevPage, nextPage, brand, canGoForward, canGoBackward, onForward, onBackward, artistUsername }, ref) => {
+  const wmId = React.useRef(`wm-mob-${++_wmMobileIds.current}`).current;
+
+  // ── Flip state ───────────────────────────────────────────────────────────────
+  const [flipping, setFlipping]   = useState(null); // null | 'forward' | 'backward'
+  const [angle, setAngle]         = useState(0);
+  const rafRef                    = useRef(null);
+  const touchRef                  = useRef(null);
+
+  const snapTo = useCallback((from, to, cb) => {
+    cancelAnimationFrame(rafRef.current);
+    const start = performance.now();
+    const dur   = 360;
+    const step  = (now) => {
+      const t      = Math.min(1, (now - start) / dur);
+      const eased  = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      const current = from + (to - from) * eased;
+      setAngle(current);
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        // First update parent page index so the new page image is ready
+        cb?.();
+        // Then remove the flip element a frame later to avoid flash
+        requestAnimationFrame(() => { setFlipping(null); setAngle(0); });
+      }
+    };
+    rafRef.current = requestAnimationFrame(step);
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  // Freeze image URLs when a flip starts so mid-animation prop changes don't glitch
+  const flipSnapRef = useRef({ front: null, back: null, bg: null });
+
+  const triggerFlip = useCallback((dir) => {
+    if (flipping) return;
+    if (dir === 'forward'  && !canGoForward)  return;
+    if (dir === 'backward' && !canGoBackward) return;
+
+    const curSrc  = resolveUrl(page);
+    const nxtSrc  = resolveUrl(nextPage);
+    const prvSrc  = resolveUrl(prevPage);
+
+    if (dir === 'forward') {
+      flipSnapRef.current = { front: curSrc, back: nxtSrc, bg: nxtSrc };
+    } else {
+      flipSnapRef.current = { front: prvSrc, back: curSrc, bg: curSrc };
+    }
+
+    // Forward: current page flies out left  (-6  → -180)
+    // Backward: previous page slides in left (-170 →   0)
+    const from = dir === 'forward' ? -6   : -170;
+    const to   = dir === 'forward' ? -180 :    0;
+    setFlipping(dir);
+    setAngle(from);
+    snapTo(from, to, dir === 'forward' ? onForward : onBackward);
+  }, [flipping, canGoForward, canGoBackward, onForward, onBackward, snapTo]);
+
+  // Expose flipForward / flipBackward to parent via ref
+  useImperativeHandle(ref, () => ({
+    flipForward:  () => triggerFlip('forward'),
+    flipBackward: () => triggerFlip('backward'),
+  }), [triggerFlip]);
+
+  const onTouchStart = (e) => { touchRef.current = { x: e.touches[0].clientX, time: Date.now() }; };
+  const onTouchEnd   = (e) => {
+    if (!touchRef.current || flipping) return;
+    const dx = e.changedTouches[0].clientX - touchRef.current.x;
+    const dt = Date.now() - touchRef.current.time;
+    touchRef.current = null;
+    if (dx < -50 && dt < 450) triggerFlip('forward');
+    if (dx >  50 && dt < 450) triggerFlip('backward');
+  };
+
+  const resolveUrl = (p) => p ? (p.preview || fmt(p.display || p.thumbnail || p.image_url_original)) : null;
+  const src = resolveUrl(page);
+
+  // Image sources come from the frozen snapRef during animation to avoid mid-flip glitch
+  const flipFrontSrc = flipping ? flipSnapRef.current.front : null;
+  const flipBackSrc  = flipping ? flipSnapRef.current.back  : null;
+  const bgDuringSrc  = flipping ? flipSnapRef.current.bg    : null;
+
+  const absAngle   = Math.abs(angle);
+  const shadowPeak = 1 - Math.abs(absAngle - 90) / 90;
+
+  return (
+    <div
+      style={{
+        width: '100%', height: '100%', position: 'relative',
+        borderRadius: 8, overflow: 'hidden',
+        backgroundColor: '#fefcf8',
+        boxShadow: '0 28px 60px rgba(0,0,0,0.50), 0 8px 24px rgba(0,0,0,0.32)',
+      }}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Static background page */}
+      <div style={{ position: 'absolute', inset: 0 }}>
+        {flipping && bgDuringSrc && (
+          <img src={bgDuringSrc} alt="" draggable={false} onContextMenu={e => e.preventDefault()}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />
+        )}
+        {!flipping && src && (
+          <img src={src} alt="" draggable={false} onContextMenu={e => e.preventDefault()}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />
+        )}
+        {/* Watermark */}
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', mixBlendMode: 'overlay', opacity: 0.045, zIndex: 3 }}>
+          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style={{ position: 'absolute', inset: 0 }}>
+            <defs>
+              <pattern id={wmId} x="0" y="0" width="200" height="100" patternUnits="userSpaceOnUse" patternTransform="rotate(-28 100 50)">
+                <text x="100" y="54" textAnchor="middle" dominantBaseline="middle" fontSize="11" fontFamily="sans-serif" fontWeight="600" fill="#000" opacity="1">sketchify — {artistUsername || 'protected'}</text>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill={`url(#${wmId})`} />
+          </svg>
+        </div>
+      </div>
+
+      {/* Flipping page card — GPU-composited for smooth animation */}
+      {flipping && (
+        <div style={{
+          position: 'absolute', inset: 0,
+          transformOrigin: 'left center',
+          transform: `perspective(1400px) rotateY(${angle}deg)`,
+          transformStyle: 'preserve-3d',
+          willChange: 'transform',
+          zIndex: 10,
+          boxShadow: `${shadowPeak * -16}px 0 ${shadowPeak * 44}px rgba(0,0,0,${(shadowPeak * 0.52).toFixed(2)})`,
+        }}>
+          {/* Front face */}
+          <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', backgroundColor: '#fefcf8', overflow: 'hidden' }}>
+            {flipFrontSrc && <img src={flipFrontSrc} alt="" draggable={false} onContextMenu={e => e.preventDefault()} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />}
+            <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to left, rgba(255,255,255,${(shadowPeak * 0.12).toFixed(2)}) 0%, transparent 40%)`, pointerEvents: 'none' }} />
+          </div>
+          {/* Back face */}
+          <div style={{ position: 'absolute', inset: 0, transform: 'rotateY(180deg)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', backgroundColor: '#fefaf4', overflow: 'hidden' }}>
+            {flipBackSrc && <img src={flipBackSrc} alt="" draggable={false} onContextMenu={e => e.preventDefault()} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />}
+          </div>
+        </div>
+      )}
+
+      {/* Tap zones */}
+      {!flipping && (
+        <>
+          {canGoBackward && (
+            <button onClick={() => triggerFlip('backward')}
+              style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '35%', zIndex: 5, background: 'transparent', border: 'none', cursor: 'pointer' }}
+              aria-label="Previous page" />
+          )}
+          {canGoForward && (
+            <button onClick={() => triggerFlip('forward')}
+              style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '35%', zIndex: 5, background: 'transparent', border: 'none', cursor: 'pointer' }}
+              aria-label="Next page" />
+          )}
+        </>
+      )}
+    </div>
+  );
+});
+
 
 // ── Comment Panel ─────────────────────────────────────────────────────────────
 const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) => {
@@ -284,18 +452,18 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
 
               {/* Bubble + actions */}
               <div className="flex-1 min-w-0">
-                <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5"
+                <div className="rounded-[20px] rounded-tl-sm px-4 py-3 shadow-[0_2px_12px_rgb(0,0,0,0.03)]"
                   style={{
-                    backgroundColor: isOwner ? `${brand}0D` : "#F8FAFC",
-                    border: `1px solid ${isOwner ? `${brand}30` : "#E9EEF4"}`,
+                    backgroundColor: isOwner ? `${brand}0D` : "#FFFFFF",
+                    border: `1px solid ${isOwner ? `${brand}30` : "#E2E8F0"}`,
                   }}>
-                  <div className="flex items-baseline justify-between gap-2 mb-1">
-                    <p className="text-[11.5px] font-bold truncate" style={{ color: isOwner ? brand : "#334155" }}>
-                      {name}{isOwner && <span style={{ fontSize: 9, fontWeight: 500, marginLeft: 5, color: brand, opacity: 0.7 }}>you</span>}
+                  <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                    <p className="text-[12px] font-extrabold truncate" style={{ color: isOwner ? brand : "#0F172A" }}>
+                      {name}{isOwner && <span style={{ fontSize: 9, fontWeight: 700, marginLeft: 6, color: brand, opacity: 0.8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>you</span>}
                     </p>
-                    <p className="text-[10px] text-slate-400 flex-shrink-0">{c.created_at}</p>
+                    <p className="text-[10px] font-bold text-slate-400 flex-shrink-0 tracking-wide">{c.created_at}</p>
                   </div>
-                  <p className="text-[12.5px] text-slate-600 leading-relaxed break-words">{c.body}</p>
+                  <p className="text-[13px] text-slate-700 leading-relaxed break-words font-medium">{c.body}</p>
                 </div>
 
                 {/* Action row — always visible (no hover fade) */}
@@ -367,30 +535,34 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
                   : <div className="w-full h-full flex items-center justify-center text-white text-[10px] font-bold" style={{ backgroundColor: brand }}>{(authUser.display_name || authUser.username || "?")[0].toUpperCase()}</div>
                 }
               </div>
-              <div className="flex-1 rounded-2xl overflow-hidden transition-all"
+              <div className="flex-1 rounded-[20px] overflow-hidden transition-all duration-300"
                 style={{
                   border: body ? `1px solid ${brand}60` : "1px solid #E2E8F0",
-                  backgroundColor: body ? `${brand}05` : "#F8FAFC",
-                  boxShadow: body ? `0 0 0 3px ${brand}15` : "none",
+                  backgroundColor: body ? `${brand}05` : "#FFFFFF",
+                  boxShadow: body ? `0 4px 15px ${brand}15` : "0 2px 10px rgba(0,0,0,0.02)",
                 }}>
                 <textarea
                   ref={inputRef}
                   value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  onChange={(e) => {
+                    setBody(e.target.value);
+                    e.target.style.height = "auto";
+                    e.target.style.height = (e.target.scrollHeight) + "px";
+                  }}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(e); } }}
                   placeholder="Write a comment… (Enter to send)"
                   maxLength={500}
-                  rows={body.includes("\n") || body.length > 60 ? 3 : 1}
-                  className="w-full bg-transparent text-slate-800 placeholder-slate-400 outline-none resize-none px-3 py-2.5"
-                  style={{ fontSize: 12.5, lineHeight: 1.6, fontFamily: "inherit", caretColor: brand }}
+                  rows={1}
+                  className="w-full bg-transparent text-slate-800 placeholder-slate-400 outline-none resize-none px-4 py-3 font-medium transition-colors overflow-y-auto"
+                  style={{ fontSize: 13, lineHeight: 1.6, fontFamily: "inherit", caretColor: brand, maxHeight: 150 }}
                 />
                 {body.trim() && (
-                  <div className="flex items-center justify-between px-3 pb-2">
-                    <span className="text-[10px] text-slate-300">{body.length}/500</span>
+                  <div className="flex items-center justify-between px-4 pb-3 pt-1 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                    <span className="text-[11px] font-bold text-slate-400">{body.length}/500</span>
                     <button type="submit" disabled={submitting}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold text-white transition-all disabled:opacity-50"
-                      style={{ backgroundColor: brand, boxShadow: `0 4px 10px ${brand}40` }}>
-                      <Send size={10} />
+                      className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[12px] font-bold text-white transition-all disabled:opacity-50 hover:scale-105"
+                      style={{ backgroundColor: brand, boxShadow: `0 4px 12px ${brand}50` }}>
+                      <Send size={12} strokeWidth={2.5} />
                       {submitting ? "…" : "Post"}
                     </button>
                   </div>
@@ -423,7 +595,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const [loading, setLoading]     = useState(true);
   const [spread, setSpread]       = useState(0);
   const [panelTab, setPanelTab]   = useState("comments");
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [isLiked, setIsLiked]     = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [liking, setLiking]       = useState(false);
@@ -431,6 +603,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const [saving, setSaving]       = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [dims, setDims]           = useState({ width: 0, height: 0 });
+  const [isMobile, setIsMobile]   = useState(window.innerWidth < 768);
 
   useEffect(() => {
     axiosInstance.get(`/profile/${username}/sketchbooks/${id}`)
@@ -448,18 +621,26 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const spreads = [];
   for (let i = 0; i < pages.length; i += 2) spreads.push([pages[i] ?? null, pages[i + 1] ?? null]);
   const totalSpreads   = spreads.length;
-  const canGoForward   = spread < totalSpreads - 1 && !data?.is_paywalled;
-  const canGoBackward  = spread > 0;
+  // On mobile: use page index instead of spread index
+  const [pageIdx, setPageIdx] = useState(0);
+  const canGoForward  = isMobile
+    ? pageIdx < pages.length - 1 && !data?.is_paywalled
+    : spread < totalSpreads - 1 && !data?.is_paywalled;
+  const canGoBackward = isMobile ? pageIdx > 0 : spread > 0;
 
   useEffect(() => {
     const h = (e) => {
-      if (e.key === "ArrowRight" && canGoForward)  bookRef.current?.flipForward();
-      if (e.key === "ArrowLeft"  && canGoBackward) bookRef.current?.flipBackward();
-      if (e.key === "Escape")                      navigate(-1);
+      if (e.key === "ArrowRight" && canGoForward) {
+        isMobile ? setPageIdx(i => i + 1) : bookRef.current?.flipForward();
+      }
+      if (e.key === "ArrowLeft" && canGoBackward) {
+        isMobile ? setPageIdx(i => i - 1) : bookRef.current?.flipBackward();
+      }
+      if (e.key === "Escape") navigate(-1);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [canGoForward, canGoBackward, navigate]);
+  }, [canGoForward, canGoBackward, navigate, isMobile]);
 
   const handleLike = async () => {
     if (!authUser) { navigate("/auth"); return; }
@@ -488,10 +669,21 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   
   useEffect(() => {
     const calc = () => {
-      const maxW = Math.min(window.innerWidth - 120, 1200);
-      const maxH = window.innerHeight - 150;
-      const pw = Math.min(maxW / 2, maxH * currentFormatAspect);
-      setDims({ width: pw * 2, height: pw / currentFormatAspect });
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+
+      if (mobile) {
+        // Single-page portrait mode: fill almost the full screen width
+        const maxH = window.innerHeight - 220; // room for header + nav buttons + indicator
+        const pageW = Math.min(window.innerWidth - 8, maxH * currentFormatAspect);
+        setDims({ width: pageW, height: pageW / currentFormatAspect });
+      } else {
+        // Desktop double-spread
+        const maxW = Math.min(window.innerWidth - 140, 1200);
+        const maxH = window.innerHeight - 240;
+        const pw = Math.min(maxW / 2, maxH * currentFormatAspect);
+        setDims({ width: pw * 2, height: pw / currentFormatAspect });
+      }
     };
     calc();
     window.addEventListener("resize", calc);
@@ -519,7 +711,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   if (!data) return null;
 
   const { sketchbook, artist, is_paywalled } = data;
-  const brand = artist.brand_color || "#6366F1";
+  const brand = artist.brand_color || "#6f63ff";
   const [leftPage, rightPage] = spreads[spread] ?? [null, null];
   const [prevLeft, prevRight] = spread > 0               ? (spreads[spread - 1] ?? [null, null]) : [null, null];
   const [nextLeft, nextRight] = spread < totalSpreads - 1 ? (spreads[spread + 1] ?? [null, null]) : [null, null];
@@ -535,56 +727,59 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
       {/* Book area */}
       <div className="flex-1 flex flex-col min-w-0 relative">
 
-        {/* Top bar — clean white */}
-        <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-3 pointer-events-none"
-          style={{ background: "rgba(255,255,255,0.92)", backdropFilter: "blur(12px)", borderBottom: "1px solid #E9EEF5" }}>
-          <div className="flex items-center gap-3 pointer-events-auto">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 flex-shrink-0 bg-white">
+        {/* Floating Premium Header */}
+        <div className="absolute top-5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-between px-3 py-2 pointer-events-none w-[calc(100%-2rem)] max-w-4xl rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-white/60"
+          style={{ background: "rgba(255,255,255,0.85)", backdropFilter: "blur(20px)" }}>
+          <div className="flex items-center gap-3 pointer-events-auto pl-2">
+            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white shadow-sm flex-shrink-0 bg-slate-100">
               {artist.avatar_url
                 ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center text-[11px] font-bold text-white" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
+                : <div className="w-full h-full flex items-center justify-center text-[12px] font-bold text-white" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
               }
             </div>
-            <div>
-              <p className="text-slate-900 font-bold text-[13px] leading-tight">{sketchbook.title}</p>
-              <p className="text-slate-400 text-[11px]">by {artist.display_name}</p>
+            <div className="hidden sm:block pr-4">
+              <p className="text-slate-900 font-bold text-[14px] leading-tight drop-shadow-sm">{sketchbook.title}</p>
+              <p className="text-slate-500 text-[11px] font-medium tracking-wide">by {artist.display_name}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pointer-events-auto">
+          <div className="flex items-center gap-2 pointer-events-auto pr-1">
             <button
               onClick={handleSave} disabled={saving}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all border shadow-sm"
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[12px] font-bold transition-all shadow-sm hover:-translate-y-0.5 relative overflow-hidden group"
               style={isSaved
-                ? { backgroundColor: brand, color: "#fff", borderColor: brand }
-                : { backgroundColor: "#fff", color: "#64748B", borderColor: "#E2E8F0" }}
+                ? { backgroundColor: brand, color: "#fff", boxShadow: `0 8px 20px ${brand}40` }
+                : { backgroundColor: "#fff", color: "#475569", border: "1px solid #E2E8F0" }}
               title={isSaved ? "Remove from library" : "Save to library"}
             >
-              <Bookmark size={13} fill={isSaved ? "#fff" : "none"} />
-              <span className="hidden sm:inline">{isSaved ? "Saved" : "Save"}</span>
+              {!isSaved && <div className="absolute inset-0 bg-slate-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>}
+              <Bookmark size={14} fill={isSaved ? "#fff" : "none"} strokeWidth={isSaved ? 2 : 2.5} className="relative z-10" />
+              <span className="hidden sm:inline relative z-10">{isSaved ? "Saved" : "Save"}</span>
             </button>
             <button
               onClick={() => setPanelOpen((o) => !o)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all border shadow-sm"
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[12px] font-bold transition-all shadow-sm hover:-translate-y-0.5 relative overflow-hidden group"
               style={panelOpen
-                ? { backgroundColor: brand, color: "#fff", borderColor: brand }
-                : { backgroundColor: "#fff", color: "#64748B", borderColor: "#E2E8F0" }}
+                ? { backgroundColor: brand, color: "#fff", boxShadow: `0 8px 20px ${brand}40` }
+                : { backgroundColor: "#fff", color: "#475569", border: "1px solid #E2E8F0" }}
             >
-              <MessageCircle size={13} />
-              <span className="hidden sm:inline">{panelOpen ? "Hide" : "Comments"}</span>
+              {!panelOpen && <div className="absolute inset-0 bg-slate-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>}
+              <MessageCircle size={14} fill={panelOpen ? "#fff" : "none"} strokeWidth={2.5} className="relative z-10" />
+              <span className="hidden sm:inline relative z-10">{panelOpen ? "Close Panel" : "Comments"}</span>
             </button>
+            <div className="w-px h-6 bg-slate-200 mx-1 hidden sm:block"></div>
             <button
               onClick={() => setShareOpen(true)}
-              className="w-9 h-9 rounded-full flex items-center justify-center transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-slate-800 hover:border-slate-300"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-slate-900 hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5 pointer-events-auto"
               title="Share flipbook"
             >
-              <Share2 size={15} />
+              <Share2 size={16} strokeWidth={2.5} />
             </button>
             <button
               onClick={() => navigate(-1)}
-              className="w-9 h-9 rounded-full flex items-center justify-center transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-slate-800 hover:border-slate-300"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-red-500 hover:border-red-200 hover:bg-red-50 hover:-translate-y-0.5 pointer-events-auto"
             >
-              <X size={16} />
+              <X size={18} strokeWidth={2.5} />
             </button>
           </div>
         </div>
@@ -592,64 +787,90 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
         {/* ── Book canvas ── */}
         <div
           className="flex-1 flex items-center justify-center relative"
-          style={{ padding: "80px 40px 80px", maxWidth: "100%", overflow: "hidden" }}
+          style={{
+            padding: isMobile ? "80px 0px 100px" : "100px 40px 80px",
+            maxWidth: "100%",
+            overflow: "hidden",
+          }}
         >
-          {/* Subtle indigo glow behind book */}
-          <div style={{ position: "absolute", top: "40%", left: "50%", transform: "translateX(-50%)",
-            width: "55%", height: "35%", pointerEvents: "none",
-            background: `radial-gradient(ellipse, ${brand}12 0%, transparent 70%)`,
-            filter: "blur(40px)" }} />
+          {/* Subtle dynamic glow behind book */}
+          <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
+            width: dims.width * 1.15, height: dims.height * 1.1, pointerEvents: "none",
+            background: `radial-gradient(ellipse, ${brand}15 0%, transparent 60%)`,
+            filter: "blur(50px)", transition: "width 0.2s, height 0.2s" }} />
 
-          {/* Left nav arrow */}
+          {/* Left nav arrow — only on desktop */}
+          {!isMobile && (
           <button
-            className="viewer-nav-arrow absolute left-4 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 bg-white border border-slate-200 shadow-md text-slate-600"
+            className="viewer-nav-arrow absolute left-6 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 backdrop-blur border border-white shadow-xl text-slate-700"
             style={{ opacity: canGoBackward ? 1 : 0, pointerEvents: canGoBackward ? "auto" : "none", cursor: "pointer" }}
-            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.06)"; e.currentTarget.style.borderColor = brand; e.currentTarget.style.color = brand; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.borderColor = "#E2E8F0"; e.currentTarget.style.color = "#475569"; }}
+            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.color = brand; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.color = "#334155"; }}
             onClick={() => canGoBackward && bookRef.current?.flipBackward()}
             aria-label="Previous pages"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={22} strokeWidth={2.5} />
           </button>
+          )}
 
           <div style={{ width: dims.width, height: dims.height, transition: "width 0.2s, height 0.2s", position: "relative" }}>
-            <RealBook
-              ref={bookRef}
-              leftPage={leftPage} rightPage={rightPage}
-              prevLeft={prevLeft} prevRight={prevRight}
-              nextLeft={nextLeft} nextRight={nextRight}
-              brand={brand}
-              canGoForward={canGoForward} canGoBackward={canGoBackward}
-              onForward={() => setSpread((s) => s + 1)}
-              onBackward={() => setSpread((s) => s - 1)}
-              isPaywalled={spreadIsPaywalled}
-              price={sketchbook.price}
-              onUnlock={() => toast.success("Mock Purchase Successful!")}
-            />
+            {isMobile ? (
+              // ── Mobile: Single-page portrait viewer ────────────────────────────
+              <MobileSinglePage
+                ref={bookRef}
+                page={pages[pageIdx]}
+                prevPage={pages[pageIdx - 1] ?? null}
+                nextPage={pages[pageIdx + 1] ?? null}
+                brand={brand}
+                canGoForward={canGoForward}
+                canGoBackward={canGoBackward}
+                onForward={() => setPageIdx(i => i + 1)}
+                onBackward={() => setPageIdx(i => i - 1)}
+                artistUsername={artist.username}
+              />
+            ) : (
+              // ── Desktop: Double-spread book ─────────────────────────────────
+              <RealBook
+                ref={bookRef}
+                leftPage={leftPage} rightPage={rightPage}
+                prevLeft={prevLeft} prevRight={prevRight}
+                nextLeft={nextLeft} nextRight={nextRight}
+                brand={brand}
+                canGoForward={canGoForward} canGoBackward={canGoBackward}
+                onForward={() => setSpread((s) => s + 1)}
+                onBackward={() => setSpread((s) => s - 1)}
+                isPaywalled={spreadIsPaywalled}
+                price={sketchbook.price}
+                onUnlock={() => toast.success("Mock Purchase Successful!")}
+                artistUsername={artist.username}
+              />
+            )}
           </div>
 
-          {/* Right nav arrow */}
+          {/* Right nav arrow — only on desktop */}
+          {!isMobile && (
           <button
-            className="viewer-nav-arrow absolute right-4 z-20 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 bg-white border border-slate-200 shadow-md text-slate-600"
+            className="viewer-nav-arrow absolute right-6 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 backdrop-blur border border-white shadow-xl text-slate-700"
             style={{ opacity: canGoForward ? 1 : 0, pointerEvents: canGoForward ? "auto" : "none", cursor: "pointer" }}
-            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.06)"; e.currentTarget.style.borderColor = brand; e.currentTarget.style.color = brand; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.borderColor = "#E2E8F0"; e.currentTarget.style.color = "#475569"; }}
+            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.color = brand; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.color = "#334155"; }}
             onClick={() => canGoForward && bookRef.current?.flipForward()}
             aria-label="Next pages"
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={22} strokeWidth={2.5} />
           </button>
+          )}
         </div>
 
-        {/* Spread indicator */}
+        {/* Spread / page indicator */}
         <div className="absolute bottom-5 left-0 right-0 flex flex-col items-center gap-2 z-20 pointer-events-none">
           <div className="flex items-center gap-1.5">
-            {spreads.map((_, i) => (
+            {Array.from({ length: isMobile ? pages.length : spreads.length }).map((_, i) => (
               <div key={i} className="rounded-full transition-all duration-300"
                 style={{
-                  width: i === spread ? 18 : 5, height: 5,
-                  backgroundColor: i === spread ? brand : "#CBD5E1",
-                  boxShadow: i === spread ? `0 0 6px ${brand}60` : "none",
+                  width: i === (isMobile ? pageIdx : spread) ? 18 : 5, height: 5,
+                  backgroundColor: i === (isMobile ? pageIdx : spread) ? brand : "#CBD5E1",
+                  boxShadow: i === (isMobile ? pageIdx : spread) ? `0 0 6px ${brand}60` : "none",
                 }}
               />
             ))}
@@ -660,32 +881,172 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
             padding: "4px 12px", borderRadius: 20, letterSpacing: "0.04em",
             border: "1px solid #E2E8F0", boxShadow: "0 1px 4px rgba(0,0,0,0.06)"
           }}>
-            Pages {spread * 2 + 1}–{Math.min(spread * 2 + 2, pages.length)} of {pages.length}
+            {isMobile
+              ? `Page ${pageIdx + 1} of ${pages.length}`
+              : `Pages ${spread * 2 + 1}–${Math.min(spread * 2 + 2, pages.length)} of ${pages.length}`
+            }
           </div>
+          {/* Mobile prev/next nav buttons — shown below indicator */}
+          {isMobile && (
+            <div className="flex items-center gap-4 mt-1">
+              <button
+                onClick={() => canGoBackward && bookRef.current?.flipBackward()}
+                disabled={!canGoBackward}
+                className="w-11 h-11 rounded-full flex items-center justify-center transition-all bg-white/90 backdrop-blur border border-white shadow-lg text-slate-700 disabled:opacity-30"
+                style={{ color: canGoBackward ? brand : undefined }}
+                aria-label="Previous page"
+              >
+                <ChevronLeft size={20} strokeWidth={2.5} />
+              </button>
+              <button
+                onClick={() => canGoForward && bookRef.current?.flipForward()}
+                disabled={!canGoForward}
+                className="w-11 h-11 rounded-full flex items-center justify-center transition-all bg-white/90 backdrop-blur border border-white shadow-lg text-slate-700 disabled:opacity-30"
+                style={{ color: canGoForward ? brand : undefined }}
+                aria-label="Next page"
+              >
+                <ChevronRight size={20} strokeWidth={2.5} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Side panel */}
+      {/* Side panel — desktop only fixed side column; mobile: bottom sheet overlay */}
       {panelOpen && (
-        <div className="flex flex-col flex-shrink-0 border-l border-slate-200 bg-white shadow-xl"
-          style={{ width: "min(100vw, 320px)" }}>
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
-            <div className="flex gap-1 bg-slate-100 rounded-lg p-0.5">
+        isMobile ? (
+          // ── Mobile bottom sheet ────────────────────────────────────────────────
+          <div
+            className="fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-3xl bg-white shadow-2xl border-t border-slate-200"
+            style={{ maxHeight: '70vh' }}
+          >
+            {/* Drag handle */}
+            <div className="flex justify-center pt-3 pb-2 flex-shrink-0">
+              <div className="w-10 h-1.5 rounded-full bg-slate-300" />
+            </div>
+            <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0">
+              <div className="flex gap-1.5 bg-slate-100/80 p-1 rounded-xl border border-slate-200/50 shadow-inner">
+                {['comments', 'info'].map((tab) => (
+                  <button key={tab} onClick={() => setPanelTab(tab)}
+                    className="px-5 py-1.5 rounded-lg text-[13px] font-bold capitalize transition-all"
+                    style={panelTab === tab
+                      ? { backgroundColor: 'white', color: '#0F172A', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }
+                      : { color: '#64748B', backgroundColor: 'transparent' }}>
+                    {tab}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button onClick={handleLike} disabled={liking}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all"
+                  style={{ backgroundColor: isLiked ? '#FFF1F2' : '#F8FAFC', border: isLiked ? '1px solid #FDA4AF' : '1px solid #E2E8F0', color: isLiked ? '#E11D48' : '#64748B' }}>
+                  <Heart size={14} fill={isLiked ? '#E11D48' : 'none'} strokeWidth={isLiked ? 2 : 2.5} />
+                  <span className="text-[13px] font-extrabold">{likesCount}</span>
+                </button>
+                <button onClick={() => setPanelOpen(false)} className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200">
+                  <X size={14} strokeWidth={2.5} />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto min-h-0" style={{ scrollbarWidth: 'thin' }}>
+              {panelTab === 'comments'
+                ? <CommentPanel username={username} id={id} artist={artist} brand={brand} allowComments={sketchbook.allow_comments !== false} authUser={authUser} />
+                : (
+                  <div className="px-5 py-5 flex flex-col gap-6 bg-[#FAFAFA]" style={{ scrollbarWidth: 'thin' }}>
+                    {/* Title + meta badges */}
+                    <div className="flex flex-col gap-2">
+                      <h1 className="text-slate-900 font-extrabold text-[20px] leading-tight tracking-tight">{sketchbook.title}</h1>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {sketchbook.category && (
+                          <span className="text-[12px] font-bold px-3 py-1 rounded-lg"
+                            style={{ backgroundColor: `${brand}15`, color: brand, border: `1px solid ${brand}30` }}>
+                            {sketchbook.category}
+                          </span>
+                        )}
+                        {sketchbook.paper_format && (
+                          <span className="text-[12px] font-bold px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 shadow-sm">
+                            {sketchbook.paper_format}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Metrics grid */}
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {[{ label: 'Pages', value: sketchbook.page_count }, { label: 'Likes', value: likesCount }, { label: 'Views', value: sketchbook.views_count ?? 0 }].map(({ label, value }) => (
+                        <div key={label} className="bg-white rounded-2xl p-3.5 flex flex-col items-center justify-center border border-slate-200 shadow-sm">
+                          <p className="text-slate-900 font-extrabold text-[18px]">{value}</p>
+                          <p className="text-slate-400 text-[10px] font-semibold uppercase tracking-wider mt-1">{label}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Description */}
+                    {sketchbook.description && (
+                      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-1 h-full" style={{ backgroundColor: brand }} />
+                        <p className="text-slate-700 text-[13px] leading-relaxed font-medium">{sketchbook.description}</p>
+                      </div>
+                    )}
+
+                    {/* Technique tags */}
+                    {sketchbook.technique_tags?.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {sketchbook.technique_tags.map((t) => (
+                          <span key={t} className="text-[12px] font-bold px-3 py-1.5 rounded-lg cursor-default"
+                            style={{ backgroundColor: `${brand}15`, color: brand, border: `1px solid ${brand}30` }}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="w-full h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+
+                    {/* Artist row */}
+                    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer"
+                      onClick={() => navigate(`/profile/${artist.username}`)}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0 border-2 border-white shadow-md">
+                          {artist.avatar_url
+                            ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
+                            : <div className="w-full h-full flex items-center justify-center text-white text-[15px] font-bold" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
+                          }
+                        </div>
+                        <div>
+                          <p className="text-slate-900 font-extrabold text-[13px]">{artist.display_name}</p>
+                          <p className="text-slate-400 text-[11px] font-medium">@{artist.username}</p>
+                        </div>
+                      </div>
+                      <ChevronRight size={16} className="text-slate-300" />
+                    </div>
+                  </div>
+                )
+              }
+            </div>
+          </div>
+        ) : (
+          // ── Desktop side panel ─────────────────────────────────────────────────
+          <div className="flex flex-col flex-shrink-0 border-l border-slate-200 bg-white shadow-2xl relative z-40"
+            style={{ width: "min(100vw, 360px)" }}>
+          
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-white/80 backdrop-blur sticky top-0 z-10">
+            <div className="flex gap-1.5 bg-slate-100/80 p-1 rounded-xl border border-slate-200/50 shadow-inner">
               {["comments", "info"].map((tab) => (
                 <button key={tab} onClick={() => setPanelTab(tab)}
-                  className="px-3 py-1.5 rounded-md text-[12px] font-semibold capitalize transition-all"
+                  className="px-5 py-1.5 rounded-lg text-[13px] font-bold capitalize transition-all"
                   style={panelTab === tab
-                    ? { backgroundColor: brand, color: "#fff", boxShadow: "0 2px 5px rgba(99,102,241,0.25)" }
-                    : { color: "#64748B" }}>
+                    ? { backgroundColor: "white", color: "#0F172A", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" }
+                    : { color: "#64748B", backgroundColor: "transparent" }}>
                   {tab}
                 </button>
               ))}
             </div>
             <button onClick={handleLike} disabled={liking}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all"
-              style={{ backgroundColor: isLiked ? "#FFF1F2" : "#F8FAFC", borderColor: isLiked ? "#FDA4AF" : "#E2E8F0", color: isLiked ? "#E11D48" : "#94A3B8" }}>
-              <Heart size={13} fill={isLiked ? "#E11D48" : "none"} />
-              <span className="text-[12px] font-bold">{likesCount}</span>
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all hover:scale-105"
+              style={{ backgroundColor: isLiked ? "#FFF1F2" : "#F8FAFC", border: isLiked ? "1px solid #FDA4AF" : "1px solid #E2E8F0", color: isLiked ? "#E11D48" : "#64748B" }}>
+              <Heart size={14} fill={isLiked ? "#E11D48" : "none"} strokeWidth={isLiked ? 2 : 2.5} />
+              <span className="text-[13px] font-extrabold">{likesCount}</span>
             </button>
           </div>
 
@@ -696,99 +1057,85 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
                 authUser={authUser}
               />
             : (
-              <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5 min-h-0"
+              <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-8 min-h-0 bg-[#FAFAFA]"
                 style={{ scrollbarWidth: "thin" }}>
 
                 {/* Title + meta */}
-                <div>
-                  <p className="text-slate-900 font-bold text-[18px] leading-snug">{sketchbook.title}</p>
-                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                <div className="flex flex-col gap-3">
+                  <h1 className="text-slate-900 font-extrabold text-[22px] leading-tight tracking-tight drop-shadow-sm">{sketchbook.title}</h1>
+                  <div className="flex items-center gap-2 flex-wrap">
                     {sketchbook.category && (
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
-                        style={{ backgroundColor: `${brand}12`, color: brand }}>
+                      <span className="text-[12px] font-bold px-3 py-1 rounded-lg"
+                        style={{ backgroundColor: `${brand}15`, color: brand, border: `1px solid ${brand}30` }}>
                         {sketchbook.category}
                       </span>
                     )}
                     {sketchbook.paper_format && (
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">
+                      <span className="text-[12px] font-bold px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-500 shadow-sm">
                         {sketchbook.paper_format}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100" />
-
-                {/* Stats */}
-                <div className="flex items-center gap-6">
+                {/* Metrics Grid */}
+                <div className="grid grid-cols-3 gap-3">
                   {[
                     { label: "Pages", value: sketchbook.page_count },
                     { label: "Likes", value: likesCount },
                     { label: "Views", value: sketchbook.views_count ?? 0 },
                   ].map(({ label, value }) => (
-                    <div key={label}>
-                      <p className="text-slate-900 font-bold text-[17px]">{value}</p>
-                      <p className="text-slate-400 text-[11px] mt-0.5">{label}</p>
+                    <div key={label} className="bg-white rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                      <p className="text-slate-900 font-extrabold text-[20px]">{value}</p>
+                      <p className="text-slate-400 text-[11px] font-semibold uppercase tracking-wider mt-1">{label}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Description */}
                 {sketchbook.description && (
-                  <>
-                    <div className="border-t border-slate-100" />
-                    <p className="text-slate-600 text-[13px] leading-relaxed">{sketchbook.description}</p>
-                  </>
+                  <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-1 h-full" style={{ backgroundColor: brand }}></div>
+                    <p className="text-slate-700 text-[14px] leading-relaxed font-medium">{sketchbook.description}</p>
+                  </div>
                 )}
 
                 {/* Tags */}
                 {sketchbook.technique_tags?.length > 0 && (
-                  <>
-                    <div className="border-t border-slate-100" />
-                    <div className="flex flex-wrap gap-1.5">
-                      {sketchbook.technique_tags.map((t) => (
-                        <span key={t} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </>
+                  <div className="flex flex-wrap gap-2">
+                    {sketchbook.technique_tags.map((t) => (
+                      <span key={t} className="text-[12px] font-bold px-3 py-1.5 rounded-lg transition-colors cursor-default" style={{ backgroundColor: `${brand}15`, color: brand, border: `1px solid ${brand}30` }}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 )}
 
-                <div className="border-t border-slate-100" />
+                {/* Vertical Divider */}
+                <div className="w-full h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
 
                 {/* Artist row */}
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-slate-200">
-                    {artist.avatar_url
-                      ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-white text-[12px] font-bold" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
-                    }
+                <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between group hover:border-[#CBD5E1] transition-colors cursor-pointer" onClick={() => navigate(`/profile/${artist.username}`)}>
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 border-2 border-white shadow-md">
+                      {artist.avatar_url
+                        ? <img src={fmt(artist.avatar_url)} alt="" className="w-full h-full object-cover" />
+                        : <div className="w-full h-full flex items-center justify-center text-white text-[16px] font-bold" style={{ backgroundColor: brand }}>{artist.display_name?.[0]?.toUpperCase()}</div>
+                      }
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-slate-900 font-extrabold text-[14px] truncate group-hover:text-slate-700">{artist.display_name}</p>
+                      <p className="text-slate-400 text-[12px] font-medium">@{artist.username}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-slate-900 font-semibold text-[13px] truncate">{artist.display_name}</p>
-                    <p className="text-slate-400 text-[11px]">@{artist.username}</p>
-                  </div>
+                  <ChevronRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors" />
                 </div>
-
-                <div className="border-t border-slate-100" />
-
-                {/* Share */}
-                <button
-                  onClick={() => setShareOpen(true)}
-                  className="flex items-center gap-2 text-[13px] font-semibold transition-colors"
-                  style={{ color: brand }}
-                  onMouseEnter={e => e.currentTarget.style.opacity = "0.7"}
-                  onMouseLeave={e => e.currentTarget.style.opacity = "1"}
-                >
-                  <Share2 size={14} />
-                  Share this flipbook
-                </button>
 
               </div>
             )
           }
-        </div>
+          </div>
+        )
       )}
 
       {/* Share Modal */}

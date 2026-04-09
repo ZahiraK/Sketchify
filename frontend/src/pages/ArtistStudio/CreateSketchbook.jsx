@@ -27,11 +27,8 @@ const CreateSketchbook = () => {
   const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
   const [forceErrors, setForceErrors]   = useState(false);
   const [publishedId, setPublishedId]   = useState(null);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const mainRef = useRef(null);
-
-  useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-  }, [currentStep]);
 
   const [sketchbookData, setSketchbookData] = useState({
     title:           "",
@@ -47,6 +44,24 @@ const CreateSketchbook = () => {
     price:           "",
     customCoverFile: null,
   });
+
+  const hasUnsavedChanges = sketchbookData.files.length > 0 || sketchbookData.pages.length > 0;
+
+  // Unload protection for browser reloads
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges && !publishedId) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges, publishedId]);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentStep]);
 
   // ── Validation ───────────────────────────────────────────────────────────────
   const canAdvance = () => {
@@ -83,11 +98,7 @@ const CreateSketchbook = () => {
       toast.error("Description must be at least 10 characters.");
       return;
     }
-    if (sketchbookData.technique_tags.length === 0) {
-      setForceErrors(true);
-      toast.error("Please select at least one technique tag.");
-      return;
-    }
+    // Technique tags are now optional (AI auto-generates them)
     if (sketchbookData.pages.length === 0) {
       toast.error("You cannot publish an empty sketchbook. Add at least one page.");
       setCurrentStep(2);
@@ -97,6 +108,8 @@ const CreateSketchbook = () => {
     setIsPublishing(true);
     const orderedPages = sketchbookData.pages;
     setUploadProgress({ current: 0, total: orderedPages.length });
+
+    const rejectedPages = []; // Track AI-rejected pages
 
     try {
       // ── A: Create sketchbook metadata ──────────────────────────────────────
@@ -126,18 +139,33 @@ const CreateSketchbook = () => {
         formData.append("order_index", i);
         formData.append("is_starred", page.isCover ? 1 : 0);
 
-        const res = await axiosInstance.post(
-          `/artist/sketchbooks/${sketchbookId}/pages`,
-          formData,
-          { headers: { "Content-Type": "multipart/form-data" } }
-        );
+        try {
+          const res = await axiosInstance.post(
+            `/artist/sketchbooks/${sketchbookId}/pages`,
+            formData,
+            { headers: { "Content-Type": "multipart/form-data" } }
+          );
 
-        // ── COVER FIX ───────────────────────────────────────────────────────────
-        // `thumbnail` is null at upload time (filled later by queue job).
-        // `display` = image_url_original — always available right after upload.
-        if (page.isCover && res.data?.page) {
-          const p = res.data.page;
-          coverImageUrl = p.display || p.thumbnail || p.image_url_original;
+          // ── COVER FIX ─────────────────────────────────────────────────────
+          if (page.isCover && res.data?.page) {
+            const p = res.data.page;
+            coverImageUrl = p.display || p.thumbnail || p.image_url_original;
+          }
+        } catch (pageErr) {
+          const status  = pageErr?.response?.status;
+          const errData = pageErr?.response?.data;
+
+          if (status === 422 && errData?.reason) {
+            // AI rejected this page — track it and continue with rest
+            rejectedPages.push({
+              name:   page.file?.name ?? `Page ${i + 1}`,
+              index:  i + 1,
+              reason: errData.reason,
+            });
+          } else {
+            // Unexpected error on this page — log but keep going
+            console.warn(`Page ${i + 1} upload failed:`, pageErr);
+          }
         }
 
         setUploadProgress({ current: i + 1, total: orderedPages.length });
@@ -163,6 +191,18 @@ const CreateSketchbook = () => {
         }
       }
 
+      if (rejectedPages.length > 0) {
+        // ALWAYS show the modal if there are ANY rejections
+        setIsPublishing(false);
+        setSketchbookData(p => ({
+          ...p,
+          aiRejections: rejectedPages,
+          pendingPublishId: acceptedCount > 0 ? sketchbookId : null // Only set if some passed
+        }));
+        return;
+      }
+
+      // 100% success
       toast.success("Sketchbook published!");
       setPublishedId(sketchbookId);
     } catch (err) {
@@ -216,7 +256,7 @@ const CreateSketchbook = () => {
         {/* Back */}
         <div className="flex items-center gap-3 w-1/3">
           <button
-            onClick={() => navigate("/artist/sketchbooks")}
+            onClick={() => hasUnsavedChanges ? setShowExitConfirm(true) : navigate("/artist/sketchbooks")}
             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
           >
             <ChevronLeft size={20} className="text-[#0F172A]" />
@@ -282,7 +322,7 @@ const CreateSketchbook = () => {
           <div className="bg-white rounded-[24px] shadow-2xl p-8 max-w-sm w-full flex flex-col items-center text-center">
             <div className="relative w-16 h-16 mb-5">
               <div className="absolute inset-0 border-4 border-gray-100 rounded-full" />
-              <div 
+              <div
                 className="absolute inset-0 border-4 rounded-full border-t-transparent animate-spin"
                 style={{ borderColor: brand, borderTopColor: "transparent" }}
               />
@@ -290,19 +330,22 @@ const CreateSketchbook = () => {
                 <UploadCloud size={20} style={{ color: brand }} />
               </div>
             </div>
-            
+
             <h3 className="text-[18px] font-bold text-[#0F172A] mb-1">Publishing Sketchbook</h3>
-            <p className="text-[13px] text-[#8895A6] mb-6">
-              Uploading high-quality pages...
+            <p className="text-[13px] text-[#8895A6] mb-1">
+              Uploading & analysing pages with AI...
+            </p>
+            <p className="text-[11px] text-[#CBD5E1] mb-6">
+              Non-artwork images will be automatically rejected.
             </p>
 
             {/* Progress Bar */}
             <div className="w-full bg-gray-100 rounded-full h-2 mb-2 overflow-hidden">
-              <div 
+              <div
                 className="h-full rounded-full transition-all duration-200 ease-out"
-                style={{ 
+                style={{
                   width: `${(uploadProgress.current / Math.max(1, uploadProgress.total)) * 100}%`,
-                  backgroundColor: brand 
+                  backgroundColor: brand
                 }}
               />
             </div>
@@ -329,6 +372,8 @@ const CreateSketchbook = () => {
           {currentStep === 4 && (
             <Step4Publish data={sketchbookData} setData={setSketchbookData} brand={brand} forceErrors={forceErrors} />
           )}
+
+          {/* AI Rejection Modal & Exit Modal are rendered at the root below */}
 
           {/* ── Navigation ────────────────────────────────────────────────── */}
           <div className="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between pb-10">
@@ -372,6 +417,107 @@ const CreateSketchbook = () => {
           </div>
         </div>
       </main>
+
+      {/* ── Modals ────────────────────────────────────────────────────────────── */}
+
+      {/* Exit Confirmation Modal */}
+      {showExitConfirm && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 animate-fadeIn">
+          <div className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 className="text-lg font-bold text-[#0F172A] mb-2">Discard sketchbook?</h3>
+            <p className="text-[13px] text-[#64748B] mb-6 leading-relaxed">
+              You have unsaved changes. If you leave now, you will lose all uploaded files and edits.
+            </p>
+            <div className="flex items-center gap-3 w-full">
+              <button
+                onClick={() => setShowExitConfirm(false)}
+                className="flex-1 py-2.5 rounded-xl text-[#0F172A] font-bold text-[13px] border-2 border-gray-100 hover:bg-gray-50 transition-colors"
+              >
+                Keep Editing
+              </button>
+              <button
+                onClick={() => navigate("/artist/sketchbooks")}
+                className="flex-1 py-2.5 rounded-xl text-white font-bold text-[13px] bg-red-500 hover:bg-red-600 transition-colors"
+                style={{ boxShadow: "0 4px 14px rgba(239, 68, 68, 0.3)" }}
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AI Rejection Modal */}
+      {sketchbookData.aiRejections?.length > 0 && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 animate-fadeIn">
+          <div className="bg-white rounded-2xl overflow-hidden max-w-lg w-full shadow-2xl flex flex-col max-h-[85vh]">
+            <div className="p-6 pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 flex-shrink-0">
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-[#0F172A]">AI Verification Flag</h3>
+                  <p className="text-[13px] text-[#64748B]">
+                    {sketchbookData.aiRejections.length === sketchbookData.pages.length 
+                      ? "None of your uploads were approved." 
+                      : `${sketchbookData.aiRejections.length} out of ${sketchbookData.pages.length} files were rejected.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="p-6 overflow-y-auto bg-gray-50 flex-1">
+              <p className="text-[12px] font-semibold text-[#0F172A] mb-3 uppercase tracking-wider">Rejected Files</p>
+              <div className="flex flex-col gap-2.5">
+                {sketchbookData.aiRejections.map((r, i) => (
+                  <div key={i} className="bg-white rounded-xl p-3 border border-gray-200 flex flex-col gap-1 shadow-sm">
+                    <div className="flex justify-between items-start gap-3">
+                      <p className="text-[13px] font-bold text-[#0F172A] truncate flex-1">{r.name}</p>
+                      <span className="text-[11px] font-bold text-amber-500 bg-amber-50 px-2 py-0.5 rounded-md">Page {r.index}</span>
+                    </div>
+                    <p className="text-[12px] text-[#64748B] leading-relaxed relative pl-3">
+                      <span className="absolute left-0 top-0.5 text-gray-300">•</span>
+                      {r.reason}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 bg-white border-t border-gray-100 flex flex-col sm:flex-row items-center gap-3">
+              <button
+                onClick={() => {
+                  setSketchbookData(p => ({ ...p, aiRejections: [] }));
+                  setCurrentStep(2);
+                }}
+                className="w-full sm:flex-1 py-3 px-4 rounded-xl text-[#0F172A] font-bold text-[13px] border-2 border-gray-200 hover:bg-gray-50 transition-colors text-center"
+              >
+                Back to Uploads
+              </button>
+              
+              {sketchbookData.aiRejections.length < sketchbookData.pages.length && (
+                <button
+                  onClick={() => {
+                    const remaining = sketchbookData.pages.length - sketchbookData.aiRejections.length;
+                    setSketchbookData(p => ({ ...p, aiRejections: [] }));
+                    toast.success(`Published remaining ${remaining} pages!`);
+                    if (sketchbookData.pendingPublishId) {
+                      setPublishedId(sketchbookData.pendingPublishId);
+                    }
+                  }}
+                  className="w-full sm:flex-1 py-3 px-4 rounded-xl text-white font-bold text-[13px] transition-colors text-center"
+                  style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
+                >
+                  Publish Remaining
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

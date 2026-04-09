@@ -118,13 +118,13 @@ const CoverPicker = ({ pages, coverFile, onChange, brand }) => {
           onClick={() => fileRef.current?.click()}
           className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-lg border transition-all"
           style={{
-            borderColor: coverFile === "custom" ? brand : "#E2E8F0",
-            color: coverFile === "custom" ? brand : "#64748B",
-            backgroundColor: coverFile === "custom" ? `${brand}10` : "transparent"
+            borderColor: coverFile instanceof File ? brand : "#E2E8F0",
+            color: coverFile instanceof File ? brand : "#64748B",
+            backgroundColor: coverFile instanceof File ? `${brand}10` : "transparent"
           }}
         >
           <Upload size={13} />
-          {coverFile === "custom" ? "Custom Selected" : "Upload Custom"}
+          {coverFile instanceof File ? "Custom Selected" : "Upload Custom"}
         </button>
       </div>
 
@@ -136,31 +136,67 @@ const CoverPicker = ({ pages, coverFile, onChange, brand }) => {
         onChange={(e) => e.target.files?.[0] && onChange({ type: "custom", file: e.target.files[0] })}
       />
 
-      {/* Page thumbnails */}
-      {pages.length > 0 && (
-        <div className="bg-gray-50 rounded-xl p-3 border border-gray-100">
-          <p className="text-[11px] font-medium text-[#8895A6] mb-2">Or select from pages:</p>
+      {/* Page thumbnails & Custom Cover */}
+      {(pages.length > 0 || (coverFile instanceof File)) && (
+        <div className="bg-gray-50 rounded-xl p-3 border border-gray-100 mb-4">
+          <p className="text-[11px] font-medium text-[#8895A6] mb-2">Select a cover or upload a custom one:</p>
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {pages.filter((p) => !p.isPDF).map((page, i) => (
+            
+            {/* Custom Cover Preview in list */}
+            {coverFile instanceof File && (
               <button
-                key={page.id}
                 type="button"
-                onClick={() => onChange({ type: "page", page })}
-                className="flex-shrink-0 w-16 h-20 rounded-xl overflow-hidden relative border-2 transition-all"
-                style={{ borderColor: page.isCover ? brand : "transparent" }}
+                className="flex-shrink-0 w-16 h-20 rounded-xl overflow-hidden relative border-2 transition-all opacity-100"
+                style={{ borderColor: brand }}
               >
-                <img src={page.preview} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
-                {page.isCover && (
-                  <div
-                    className="absolute inset-0 flex items-end justify-center pb-1"
-                    style={{ background: `linear-gradient(transparent 50%, ${brand}90)` }}
-                  >
-                    <Check size={10} className="text-white" />
-                  </div>
-                )}
-                <span className="absolute top-0.5 right-1 text-[8px] font-bold text-white drop-shadow">{i + 1}</span>
+                <img src={URL.createObjectURL(coverFile)} alt="Custom Cover" className="w-full h-full object-cover" />
+                <div
+                  className="absolute inset-0 flex items-end justify-center pb-1"
+                  style={{ background: `linear-gradient(transparent 50%, ${brand}90)` }}
+                >
+                  <Check size={10} className="text-white" />
+                </div>
+                <button
+                  onClick={(e) => { e.stopPropagation(); onChange({ type: "custom", file: null }); }}
+                  className="absolute top-1 right-1 w-4 h-4 bg-black/50 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors shadow-sm"
+                  title="Remove custom cover"
+                >
+                  <X size={10} className="text-white" />
+                </button>
               </button>
-            ))}
+            )}
+
+            {/* Recommended Covers from pages */}
+            {pages.filter((p) => !p.isPDF).map((page, i) => {
+              const hasCustom = coverFile instanceof File;
+              // Only selected if there's NO custom cover, and this page isCover is true
+              const isSelected = !hasCustom && page.isCover;
+              // Gray out if a custom cover is present, OR if another page is selected
+              const isGrayedOut = hasCustom || (!page.isCover && pages.some(p => p.isCover));
+
+              return (
+                <button
+                  key={page.id}
+                  type="button"
+                  onClick={() => onChange({ type: "page", page })}
+                  className={`flex-shrink-0 w-16 h-20 rounded-xl overflow-hidden relative border-2 transition-all ${
+                    isGrayedOut ? "opacity-60 grayscale hover:grayscale-0 hover:opacity-100" : "opacity-100"
+                  }`}
+                  style={{ borderColor: isSelected ? brand : "transparent" }}
+                >
+                  <img src={page.preview} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
+                  {isSelected && (
+                    <div
+                      className="absolute inset-0 flex items-end justify-center pb-1"
+                      style={{ background: `linear-gradient(transparent 50%, ${brand}90)` }}
+                    >
+                      <Check size={10} className="text-white" />
+                    </div>
+                  )}
+                  <span className="absolute top-0.5 right-1 text-[8px] font-bold text-white drop-shadow">{i + 1}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -183,9 +219,9 @@ const Step4Publish = ({ data, setData, brand, forceErrors }) => {
         ...p,
         isCover: p.id === page.id,
       }));
-      setData((p) => ({ ...p, pages: updatedPages }));
-    } else if (type === "custom" && file) {
-      set("customCoverFile", file);
+      setData((p) => ({ ...p, pages: updatedPages, customCoverFile: null })); // Clear custom cover!
+    } else if (type === "custom") {
+      set("customCoverFile", file); // Handles both file object and null
     }
   };
 
@@ -271,21 +307,15 @@ const Step4Publish = ({ data, setData, brand, forceErrors }) => {
 
       <div>
         <label className="block text-[13px] font-bold text-[#0F172A] mb-2">
-          Technique Tags <span className="text-red-400">*</span>
+          Technique Tags <span className="text-[#9DAABB] font-normal">(optional — AI will auto-detect matching tags)</span>
         </label>
-        <div className={forceErrors && data.technique_tags.length === 0 ? "p-1 bg-red-50/50 border border-red-200 rounded-[20px]" : ""}>
+        <div>
           <TagInput
             tags={data.technique_tags}
             onChange={(t) => set("technique_tags", t)}
             brand={brand}
-            error={forceErrors && data.technique_tags.length === 0}
           />
         </div>
-        {forceErrors && data.technique_tags.length === 0 && (
-          <p className="text-red-500 text-[11px] mt-1.5 ml-1 font-medium flex items-center gap-1">
-             <AlertCircle size={12} /> Please add at least one technique tag.
-          </p>
-        )}
       </div>
 
       {/* ── Selling ──────────────────────────────────────────────────────────── */}

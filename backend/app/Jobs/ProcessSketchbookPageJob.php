@@ -9,7 +9,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ProcessSketchbookPageJob implements ShouldQueue
 {
@@ -17,28 +19,16 @@ class ProcessSketchbookPageJob implements ShouldQueue
 
     public $page;
 
-    /**
-     * Create a new job instance.
-     */
     public function __construct(Page $page)
     {
         $this->page = $page;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-        // Indicate we've started
         $this->page->update(['ai_status' => 'processing']);
 
-        // 1. Process thumbnail mapping natively (No simulated latency)
-
-        // 2. Simulate Blank Page Detection
-        // Mark it as completed directly.
-
-        // 3. Since we skipped Intervention Image, just map original to processed.
+        // ── 1. Map original → processed (no image manipulation yet) ───────────
         $this->page->update([
             'image_url_processed' => $this->page->image_url_original,
             'image_url_thumbnail' => $this->page->image_url_original,
@@ -47,32 +37,82 @@ class ProcessSketchbookPageJob implements ShouldQueue
             'is_visible'          => true,
         ]);
 
-        // 4. Automated Sketchbook Tagging Simulation
-        // If this page belongs to a sketchbook with less than 5 tags, inject some AI-detected tags.
+        // ── 2. AI Tag Generation via Python microservice ───────────────────────
         $sketchbook = $this->page->sketchbook;
-        $tags = $sketchbook->technique_tags ?? [];
-        
-        if (count($tags) < 5) {
-            $commonTags = [
-                'Stylized', 'Realistic', 'Rendering', 'Texture', 'Value Study',
-                'Color Theory', 'Line Weight', 'Dynamic', 'Gestural', 'Detailed'
-            ];
-            
-            // Pick 1 to 2 unique professional AI-detected tags
-            $addCount = rand(1, 2);
-            $newTags = array_rand(array_flip($commonTags), $addCount);
-            if (!is_array($newTags)) $newTags = [$newTags];
-            
-            foreach ($newTags as $newTag) {
-                if (!in_array($newTag, $tags)) {
-                    $tags[] = $newTag;
+        $existingTags = $sketchbook->technique_tags ?? [];
+
+        // Only run if the sketchbook needs more tags
+        if (count($existingTags) < 10) {
+            try {
+                // Load the image and encode it
+                $imagePath = $this->resolveLocalPath($this->page->image_url_original);
+
+                if ($imagePath && file_exists($imagePath)) {
+                    $imageB64 = base64_encode(file_get_contents($imagePath));
+                } else {
+                    // Try fetching via HTTP if local path not resolved
+                    $imageData = Http::timeout(15)->get($this->page->image_url_original)->body();
+                    $imageB64  = base64_encode($imageData);
                 }
+
+                $response = Http::timeout(30)
+                    ->post('http://localhost:8001/tags', ['image_b64' => $imageB64]);
+
+                if ($response->successful()) {
+                    $aiTags = $response->json('tags') ?? [];
+
+                    Log::info("AI Tags for Page {$this->page->id}: " . implode(', ', $aiTags));
+
+                    // Merge AI tags with existing (no duplicates, max 10)
+                    $merged = $existingTags;
+                    foreach ($aiTags as $tag) {
+                        if (!in_array($tag, $merged) && count($merged) < 10) {
+                            $merged[] = $tag;
+                        }
+                    }
+
+                    $sketchbook->update(['technique_tags' => $merged]);
+                } else {
+                    Log::warning("AI tag service returned {$response->status()} for Page {$this->page->id}");
+                    $this->fallbackTags($sketchbook, $existingTags);
+                }
+            } catch (\Exception $e) {
+                Log::warning("AI tag service unreachable for Page {$this->page->id}: {$e->getMessage()}");
+                $this->fallbackTags($sketchbook, $existingTags);
             }
-            
-            // Only take the first 10
-            $sketchbook->update(['technique_tags' => array_slice($tags, 0, 10)]);
         }
 
         Log::info("AI Pipeline completed for Page ID: {$this->page->id}");
+    }
+
+    /**
+     * Resolve storage URL to an actual file system path.
+     */
+    private function resolveLocalPath(string $url): ?string
+    {
+        $storageUrl = Storage::disk('public')->url('');
+        if (str_starts_with($url, $storageUrl)) {
+            $relative = ltrim(str_replace($storageUrl, '', $url), '/');
+            $fullPath = storage_path("app/public/{$relative}");
+            return $fullPath;
+        }
+        return null;
+    }
+
+    /**
+     * Minimal fallback if AI service is down — add a couple of generic tags
+     * so the sketchbook isn't completely empty. These are neutral/professional.
+     */
+    private function fallbackTags(Sketchbook $sketchbook, array $existing): void
+    {
+        $pool = ['Sketch', 'Illustration', 'Drawing', 'Mixed Media', 'Line Art'];
+        $merged = $existing;
+        foreach ($pool as $tag) {
+            if (!in_array($tag, $merged) && count($merged) < 10) {
+                $merged[] = $tag;
+                break; // Add only 1 fallback tag
+            }
+        }
+        $sketchbook->update(['technique_tags' => $merged]);
     }
 }

@@ -27,8 +27,75 @@ const PageImg = ({ page, style }) => {
   
   const src = page.preview || fmt(page.display || page.thumbnail || page.image_url_original);
   return src
-    ? <img src={src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "cover", userSelect: "none", WebkitUserSelect: "none", ...style }} />
+    ? <img
+        src={src} alt="" draggable={false}
+        onContextMenu={(e) => e.preventDefault()}
+        style={{
+          width: "100%", height: "100%", objectFit: "cover",
+          userSelect: "none", WebkitUserSelect: "none",
+          pointerEvents: "none", // Block direct interaction with image
+          ...style
+        }}
+      />
     : <div style={{ background: "#F5F0E8", width: "100%", height: "100%", ...style }} />;
+};
+
+// Unique IDs prevent SVG pattern collisions between left/right pages rendered simultaneously
+let _wmId = 0;
+const WatermarkOverlay = ({ username }) => {
+  // Stable ref so the id doesn't change on re-render
+  const id = React.useRef(`wm-${++_wmId}`).current;
+  // Pattern tile: 200x100, text centered, rotated -28deg around tile center
+  const patternId = id;
+  const cx = 100; // half of pattern width 200
+  const cy = 50;  // half of pattern height 100
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        overflow: "hidden",
+        mixBlendMode: "overlay",
+        opacity: 0.045,
+        zIndex: 3,
+      }}
+    >
+      <svg
+        width="100%"
+        height="100%"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ position: "absolute", inset: 0 }}
+      >
+        <defs>
+          <pattern
+            id={patternId}
+            x="0" y="0"
+            width="200" height="100"
+            patternUnits="userSpaceOnUse"
+            patternTransform={`rotate(-28 ${cx} ${cy})`}
+          >
+            <text
+              x={cx} y={cy + 4}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize="11"
+              fontFamily="sans-serif"
+              fontWeight="600"
+              fill="#000"
+              opacity="1"
+            >
+              sketchify — {username || "protected"}
+            </text>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+      </svg>
+    </div>
+  );
 };
 
 // ── The Real Book Spread ───────────────────────────────────────────────────────
@@ -39,6 +106,7 @@ const RealBook = forwardRef(({
   brand, canGoForward, canGoBackward,
   onForward, onBackward,
   isPaywalled, price, onUnlock,
+  artistUsername, // for watermark
 }, ref) => {
   const bookRef = useRef(null);
   const flipRef = useRef(null);
@@ -224,6 +292,8 @@ const RealBook = forwardRef(({
             </div>
           )}
           <PageImg page={isDragging && !isDraggingLeft ? leftPage : leftPage} />
+          {/* Screenshot-deterrent watermark — invisible on screen */}
+          <WatermarkOverlay username={artistUsername} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 80%, rgba(0,0,0,0.28) 100%)", pointerEvents: "none" }} />
           <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "180px", pointerEvents: "none" }} />
           {hoverSide === "left" && canGoBackward && !isDragging && (
@@ -252,6 +322,8 @@ const RealBook = forwardRef(({
             </div>
           )}
           <PageImg page={rightPage} />
+          {/* Screenshot-deterrent watermark — invisible on screen */}
+          <WatermarkOverlay username={artistUsername} />
           <div style={{ position: "absolute", inset: 0, opacity: 0.06, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
 
           {isPaywalled && !isDragging && (

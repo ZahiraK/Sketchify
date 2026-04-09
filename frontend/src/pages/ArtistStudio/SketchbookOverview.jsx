@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2 } from "lucide-react";
+import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2, UploadCloud } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
@@ -111,7 +111,11 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
           )}
 
           {/* Hover actions */}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-end justify-center pb-2 gap-1.5 opacity-0 group-hover:opacity-100">
+          <div 
+            className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-end justify-center pb-2 gap-1.5 opacity-0 group-hover:opacity-100 cursor-pointer"
+            onClick={() => setPreviewingPage(page)}
+          >
+            {/* View - hidden but the whole overlay acts as view trigger, though we can add an explicit button too if wanted */}
             {/* Edit */}
             {imgSrc && onEdit && (
               <button
@@ -193,8 +197,11 @@ const SketchbookOverview = () => {
   const [uploading, setUploading] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractProgress, setExtractProgress] = useState({ done: 0, total: 0 });
-  const [editingPage, setEditingPage] = useState(null);
+  const [editing, setEditing]       = useState(null);
+  const [previewingPage, setPreviewingPage] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [aiRejections, setAiRejections] = useState([]);
+  const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0, active: false });
 
   const dragItem = useRef(null);
   const dragOverItem = useRef(null);
@@ -291,31 +298,48 @@ const SketchbookOverview = () => {
     if (allUploads.length === 0) return;
 
     setUploading(true);
-    try {
-      const newPages = await Promise.all(
-        allUploads.map(async (file, i) => {
-          const data = new FormData();
-          data.append("image", file);
-          data.append("order_index", pages.length + i);
-          const res = await axiosInstance.post(
-            `/artist/sketchbooks/${id}/pages`, data,
-            { headers: { "Content-Type": "multipart/form-data" } }
-          );
-          return res.data.page;
-        })
-      );
-      setPages((prev) => [...prev, ...newPages]);
+    setUploadProgress({ current: 0, total: allUploads.length, active: true });
+    const rejected = [];
+    const newPages = [];
+
+    for (let i = 0; i < allUploads.length; i++) {
+      const file = allUploads[i];
+      try {
+        const data = new FormData();
+        data.append("image", file);
+        data.append("order_index", pages.length + newPages.length);
+        const res = await axiosInstance.post(
+          `/artist/sketchbooks/${id}/pages`, data,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        );
+        newPages.push(res.data.page);
+      } catch (err) {
+        const status  = err?.response?.status;
+        const errData = err?.response?.data;
+        if (status === 422 && errData?.reason) {
+          rejected.push({ name: file.name ?? `File ${i + 1}`, index: i + 1, reason: errData.reason });
+        } else {
+          toast.error(`Failed to upload ${file.name}`);
+        }
+      }
+      setUploadProgress({ current: i + 1, total: allUploads.length, active: true });
+    }
+
+    setPages((prev) => [...prev, ...newPages]);
+    setUploadProgress({ current: 0, total: 0, active: false });
+    setUploading(false);
+
+    if (rejected.length > 0) {
+      setAiRejections(rejected);
+    } else if (newPages.length > 0) {
       toast.success(`${newPages.length} page${newPages.length > 1 ? "s" : ""} uploaded`);
-    } catch {
-      toast.error("Failed to upload pages");
-    } finally {
-      setUploading(false);
     }
   };
 
   const handleSlotUpload = async (file, index) => {
     if (!file) return;
     setUploading(true);
+    setUploadProgress({ current: 0, total: 1, active: true });
     try {
       const data = new FormData();
       data.append("image", file);
@@ -325,10 +349,18 @@ const SketchbookOverview = () => {
         { headers: { "Content-Type": "multipart/form-data" } }
       );
       setPages((prev) => { const u = [...prev]; u[index] = res.data.page; return u; });
+      setUploadProgress({ current: 1, total: 1, active: true });
       toast.success("Page uploaded");
-    } catch {
-      toast.error("Failed to upload page");
+    } catch (err) {
+      const status  = err?.response?.status;
+      const errData = err?.response?.data;
+      if (status === 422 && errData?.reason) {
+        setAiRejections([{ name: file.name ?? `Page ${index + 1}`, index: index + 1, reason: errData.reason }]);
+      } else {
+        toast.error("Failed to upload page");
+      }
     } finally {
+      setUploadProgress({ current: 0, total: 0, active: false });
       setUploading(false);
     }
   };
@@ -364,18 +396,18 @@ const SketchbookOverview = () => {
 
   // Image editor callback for already-uploaded pages
   const handleEditorConfirm = async (result) => {
-    if (!editingPage) return;
-    setEditingPage(null);
+    if (!editing) return;
+    setEditing(null);
 
     if (result.type === "single") {
       const { page: edited } = result;
       // Re-upload the edited image
       setUploading(true);
       try {
-        const pageId = editingPage.id;
+        const pageId = editing.id;
         const fd = new FormData();
         fd.append("image", edited.file);
-        fd.append("order_index", editingPage.order_index ?? 0);
+        fd.append("order_index", editing.order_index ?? 0);
         // Upload as new page, then delete old? Or use update endpoint if exists
         const res = await axiosInstance.post(
           `/artist/sketchbooks/${id}/pages`, fd,
@@ -386,13 +418,14 @@ const SketchbookOverview = () => {
       } catch {
         toast.error("Failed to save edit");
       } finally {
+        setEditingPage(null);
         setUploading(false);
       }
     } else if (result.type === "split") {
       // Upload both halves as new pages
       setUploading(true);
       try {
-        const idx = editingPage.order_index ?? pages.findIndex((p) => p.id === editingPage.id);
+        const idx = editing.order_index ?? pages.findIndex((p) => p.id === editing.id);
         const newPages = await Promise.all(
           result.pages.map(async (p, i) => {
             const fd = new FormData();
@@ -405,9 +438,12 @@ const SketchbookOverview = () => {
             return res.data.page;
           })
         );
+        // Delete the original unsplit page from the server
+        await axiosInstance.delete(`/artist/sketchbooks/${id}/pages/${editing.id}`);
+
         // Remove old page and insert two new ones
         setPages((prev) => {
-          const filtered = prev.filter((p) => p.id !== editingPage.id);
+          const filtered = prev.filter((p) => p.id !== editing.id);
           filtered.splice(idx, 0, ...newPages);
           return filtered;
         });
@@ -415,14 +451,15 @@ const SketchbookOverview = () => {
       } catch {
         toast.error("Failed to save split");
       } finally {
+        setEditingPage(null);
         setUploading(false);
       }
     }
   };
 
   // Editor page needs a preview property too
-  const editorPage = editingPage
-    ? { ...editingPage, preview: fmt(editingPage.thumbnail || editingPage.display || editingPage.image_url_original) }
+  const editorPage = editing
+    ? { ...editing, preview: fmt(editing.thumbnail || editing.display || editing.image_url_original) }
     : null;
 
   const isEmpty = pages.length === 0;
@@ -588,7 +625,7 @@ const SketchbookOverview = () => {
               page={page}
               brand={brand}
               onUpload={handleSlotUpload}
-              onEdit={page ? setEditingPage : undefined}
+              onEdit={page ? setEditing : undefined}
               onSetCover={page ? handleSetCover : undefined}
               onDelete={page ? handleDeletePage : undefined}
               dragStart={handleDragStart}
@@ -600,12 +637,12 @@ const SketchbookOverview = () => {
       </div>
 
       {/* ── Image Editor (for already-uploaded pages) ────────────────────────── */}
-      {editingPage && editorPage && (
+      {editing && editorPage && (
         <ImageEditorModal
           page={editorPage}
           brand={brand}
           onConfirm={handleEditorConfirm}
-          onClose={() => setEditingPage(null)}
+          onClose={() => setEditing(null)}
         />
       )}
 
@@ -643,6 +680,122 @@ const SketchbookOverview = () => {
             <div className="flex justify-between w-full text-[13px] font-semibold text-gray-400">
               <span>{Math.round((extractProgress.done / (extractProgress.total || 1)) * 100)}%</span>
               <span>{extractProgress.done} of {extractProgress.total}</span>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Lightbox Preview */}
+      {previewingPage && (
+        <div 
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 md:p-8 animate-fadeIn" 
+          style={{ background: "rgba(5,5,10,0.95)" }}
+          onClick={() => setPreviewingPage(null)}
+        >
+          <div className="relative max-w-full max-h-full flex items-center justify-center">
+            <img 
+              src={fmt(previewingPage.display || previewingPage.image_url_original || previewingPage.thumbnail)} 
+              alt="Page Preview" 
+              className="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            />
+            <button 
+              onClick={() => setPreviewingPage(null)}
+              className="absolute -top-10 right-0 md:-right-10 w-10 h-10 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+            >
+              <X size={24} />
+            </button>
+            <p className="absolute -bottom-8 w-full text-center text-white/60 text-[13px] font-medium tracking-wide">
+              Page {previewingPage.order_index + 1}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── AI Upload Processing Overlay ──────────────────────────────────────── */}
+      {uploadProgress.active && (
+        <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center animate-fadeIn p-6">
+          <div className="bg-white rounded-[24px] shadow-2xl p-8 max-w-sm w-full flex flex-col items-center text-center">
+            <div className="relative w-16 h-16 mb-5">
+              <div className="absolute inset-0 border-4 border-gray-100 rounded-full" />
+              <div
+                className="absolute inset-0 border-4 rounded-full border-t-transparent animate-spin"
+                style={{ borderColor: brand, borderTopColor: "transparent" }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <UploadCloud size={20} style={{ color: brand }} />
+              </div>
+            </div>
+            <h3 className="text-[18px] font-bold text-[#0F172A] mb-1">Uploading Pages</h3>
+            <p className="text-[13px] text-[#8895A6] mb-1">
+              Uploading and analysing with AI...
+            </p>
+            <p className="text-[11px] text-[#CBD5E1] mb-6">
+              Non-artwork images will be automatically rejected.
+            </p>
+            <div className="w-full bg-gray-100 rounded-full h-2 mb-2 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-200 ease-out"
+                style={{
+                  width: `${(uploadProgress.current / Math.max(1, uploadProgress.total)) * 100}%`,
+                  backgroundColor: brand,
+                }}
+              />
+            </div>
+            <p className="text-[12px] font-semibold text-[#0F172A]">
+              {uploadProgress.current} <span className="text-[#8895A6] font-normal">/ {uploadProgress.total}</span>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── AI Rejection Modal ─────────────────────────────────────────────────── */}
+      {aiRejections.length > 0 && (
+        <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 animate-fadeIn">
+          <div className="bg-white rounded-2xl overflow-hidden max-w-lg w-full shadow-2xl flex flex-col max-h-[85vh]">
+            <div className="p-6 pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 flex-shrink-0">
+                  <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-[#0F172A]">AI Verification Flag</h3>
+                  <p className="text-[13px] text-[#64748B]">
+                    {aiRejections.length === 1
+                      ? "1 file was rejected — it didn't appear to be artwork."
+                      : `${aiRejections.length} files were rejected by the AI.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 overflow-y-auto bg-gray-50 flex-1">
+              <p className="text-[12px] font-semibold text-[#0F172A] mb-3 uppercase tracking-wider">Rejected Files</p>
+              <div className="flex flex-col gap-2.5">
+                {aiRejections.map((r, i) => (
+                  <div key={i} className="bg-white rounded-xl p-3 border border-gray-200 flex flex-col gap-1 shadow-sm">
+                    <div className="flex justify-between items-start gap-3">
+                      <p className="text-[13px] font-bold text-[#0F172A] truncate flex-1">{r.name}</p>
+                      <span className="text-[11px] font-bold text-amber-500 bg-amber-50 px-2 py-0.5 rounded-md">File {r.index}</span>
+                    </div>
+                    <p className="text-[12px] text-[#64748B] leading-relaxed relative pl-3">
+                      <span className="absolute left-0 top-0.5 text-gray-300">•</span>
+                      {r.reason}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 bg-white border-t border-gray-100 flex items-center gap-3">
+              <button
+                onClick={() => setAiRejections([])}
+                className="flex-1 py-3 px-4 rounded-xl text-white font-bold text-[13px] transition-colors text-center"
+                style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
+              >
+                Got it
+              </button>
             </div>
           </div>
         </div>

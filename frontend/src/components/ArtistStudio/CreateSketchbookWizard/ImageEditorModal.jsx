@@ -658,26 +658,14 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
 
 // ── Canvas rendering helper ───────────────────────────────────────────────────
 async function renderPage(img, state, part) {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
+  // First, render the completely cropped and rotated image to a full canvas
+  const fullCanvas = document.createElement("canvas");
+  const fctx = fullCanvas.getContext("2d");
 
   let srcX = (state.crop.x / 100) * img.naturalWidth;
   let srcY = (state.crop.y / 100) * img.naturalHeight;
   let srcW = (state.crop.w / 100) * img.naturalWidth;
   let srcH = (state.crop.h / 100) * img.naturalHeight;
-
-  // For split mode, cut srcX/srcW or srcY/srcH
-  if (state.splitMode && part !== "single") {
-    if (state.splitDir === "vertical") {
-      const splitPx = (state.splitPos / 100) * srcW;
-      if (part === "A") { srcW = splitPx; }
-      else              { srcX += splitPx; srcW -= splitPx; }
-    } else {
-      const splitPx = (state.splitPos / 100) * srcH;
-      if (part === "A") { srcH = splitPx; }
-      else              { srcY += splitPx; srcH -= splitPx; }
-    }
-  }
 
   const rad = (state.rotation * Math.PI) / 180;
   const cos = Math.abs(Math.cos(rad));
@@ -685,15 +673,42 @@ async function renderPage(img, state, part) {
   const outW = Math.round(srcW * cos + srcH * sin);
   const outH = Math.round(srcW * sin + srcH * cos);
 
-  canvas.width  = outW;
-  canvas.height = outH;
+  fullCanvas.width  = outW;
+  fullCanvas.height = outH;
 
-  ctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%)`;
-  ctx.translate(outW / 2, outH / 2);
-  ctx.rotate(rad);
-  ctx.drawImage(img, srcX, srcY, srcW, srcH, -srcW / 2, -srcH / 2, srcW, srcH);
+  fctx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%)`;
+  fctx.translate(outW / 2, outH / 2);
+  fctx.rotate(rad);
+  fctx.drawImage(img, srcX, srcY, srcW, srcH, -srcW / 2, -srcH / 2, srcW, srcH);
 
-  return new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.92));
+  // If this is a single page, just return the full canvas blob
+  if (!state.splitMode || part === "single") {
+    return new Promise((res) => fullCanvas.toBlob(res, "image/jpeg", 0.92));
+  }
+
+  // Otherwise, split the visual canvas!
+  const splitCanvas = document.createElement("canvas");
+  const sctx = splitCanvas.getContext("2d");
+
+  let cX = 0, cY = 0, cW = outW, cH = outH;
+
+  if (state.splitDir === "vertical") {
+    // Vertical slice: "Left | Right"
+    const splitPx = Math.round((state.splitPos / 100) * outW);
+    if (part === "A") { cW = splitPx; }
+    else              { cX = splitPx; cW = outW - splitPx; }
+  } else {
+    // Horizontal slice: "Top - Bottom"
+    const splitPx = Math.round((state.splitPos / 100) * outH);
+    if (part === "A") { cH = splitPx; }
+    else              { cY = splitPx; cH = outH - splitPx; }
+  }
+
+  splitCanvas.width = cW;
+  splitCanvas.height = cH;
+  sctx.drawImage(fullCanvas, cX, cY, cW, cH, 0, 0, cW, cH);
+
+  return new Promise((res) => splitCanvas.toBlob(res, "image/jpeg", 0.92));
 }
 
 export default ImageEditorModal;
