@@ -9,8 +9,6 @@ import CustomDropdown from "../../components/ArtistStudio/CustomDropdown";
 import EmptyCollection from "../../components/ArtistStudio/EmptyCollection";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
 import DeleteConfirmModal from "../../components/ArtistStudio/DeleteConfirmModal";
-import PdfImportModal from "../../components/ArtistStudio/PdfImportModal";
-
 const TABS = [
   { label: "All", value: "" },
   { label: "In Progress", value: "in_progress" },
@@ -37,7 +35,6 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
   const [editingSketchbook, setEditingSketchbook] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);  // sketchbook to delete
   const [deleting, setDeleting] = useState(false);
-  const [pdfOpen, setPdfOpen] = useState(false);
 
   const fetchSketchbooks = useCallback(async () => {
     setLoading(true);
@@ -111,7 +108,6 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
         </div>
 
         <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
-          {/* Archive — icon only on mobile, full label on desktop */}
           <button
             onClick={() => navigate("/artist/sketchbooks/archived")}
             className="flex items-center gap-2 px-3 md:px-4 py-2 md:py-2.5 rounded-xl border-2 border-gray-200 text-[12px] md:text-[13px] font-semibold text-[#0F172A] transition-all"
@@ -120,18 +116,6 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
           >
             <Archive size={14} />
             <span className="hidden sm:inline">View Archive</span>
-          </button>
-
-          {/* Import PDF — icon only on mobile */}
-          <button
-            onClick={() => setPdfOpen(true)}
-            className="flex items-center gap-2 px-3 md:px-4 py-2 md:py-2.5 rounded-xl text-white text-[12px] md:text-[13px] font-bold transition-all shadow-md"
-            style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
-            onMouseEnter={(e) => e.currentTarget.style.opacity = "0.85"}
-            onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
-          >
-            <Upload size={14} />
-            <span className="hidden sm:inline">Import PDF</span>
           </button>
         </div>
       </div>
@@ -372,27 +356,12 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
         />
       )}
 
-      {/* ── Delete Confirmation Modal ──────────────────────────────────────── */}
       {pendingDelete && (
         <DeleteConfirmModal
           sketchbook={pendingDelete}
           loading={deleting}
           onConfirm={confirmDelete}
           onClose={() => !deleting && setPendingDelete(null)}
-        />
-      )}
-
-      {/* ── PDF Import Modal ────────────────────────────────────────────────── */}
-      {pdfOpen && (
-        <PdfImportModal
-          brand={brand}
-          sketchbooks={sketchbooks}
-          onClose={() => setPdfOpen(false)}
-          onImported={(targetId) => {
-            setPdfOpen(false);
-            // Refresh the sketchbook that was imported into
-            fetchSketchbooks();
-          }}
         />
       )}
     </main>

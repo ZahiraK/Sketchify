@@ -1,11 +1,21 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings } from "lucide-react";
+import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2 } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
+import * as pdfjsLib from "pdfjs-dist";
 import ImageEditorModal from "../../components/ArtistStudio/CreateSketchbookWizard/ImageEditorModal";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url
+).toString();
+
+const SCALE = 1.8;
+const canvasToBlob = (canvas) =>
+  new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.92));
 
 const fmt = (url) =>
   url && !url.startsWith("http") ? `http://127.0.0.1:8000/storage/${url}` : url;
@@ -159,7 +169,7 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept="image/*,application/pdf"
           className="hidden"
           onChange={(e) => onUpload(e.target.files[0], index)}
         />
@@ -181,6 +191,8 @@ const SketchbookOverview = () => {
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractProgress, setExtractProgress] = useState({ done: 0, total: 0 });
   const [editingPage, setEditingPage] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -235,10 +247,53 @@ const SketchbookOverview = () => {
 
   const handleUploadPages = async (files) => {
     if (!files?.length) return;
+    
+    const fileList = Array.from(files);
+    let extractedBlobs = [];
+    
+    const pdfs = fileList.filter(f => f.type === "application/pdf");
+    const imgs = fileList.filter(f => f.type !== "application/pdf");
+    
+    if (pdfs.length > 0) {
+      setIsExtracting(true);
+      for (const pdfFile of pdfs) {
+        try {
+          const arrayBuffer = await pdfFile.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const pageCount = pdf.numPages;
+          setExtractProgress({ done: 0, total: pageCount });
+
+          for (let i = 1; i <= pageCount; i++) {
+            const page      = await pdf.getPage(i);
+            const viewport  = page.getViewport({ scale: SCALE });
+            const canvas    = document.createElement("canvas");
+            const ctx       = canvas.getContext("2d");
+            canvas.width    = viewport.width;
+            canvas.height   = viewport.height;
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            
+            const blob = await canvasToBlob(canvas);
+            const fileObj = new File([blob], `${pdfFile.name.replace('.pdf','')}-page-${i}.png`, { type: "image/png" });
+            extractedBlobs.push(fileObj);
+            
+            setExtractProgress({ done: i, total: pageCount });
+            await new Promise(resolve => setTimeout(resolve, 0));
+          }
+        } catch (err) {
+          console.error("PDF extract err", err);
+          toast.error(`Failed to read PDF ${pdfFile.name}`);
+        }
+      }
+      setIsExtracting(false);
+    }
+    
+    const allUploads = [...imgs, ...extractedBlobs];
+    if (allUploads.length === 0) return;
+
     setUploading(true);
     try {
       const newPages = await Promise.all(
-        Array.from(files).map(async (file, i) => {
+        allUploads.map(async (file, i) => {
           const data = new FormData();
           data.append("image", file);
           data.append("order_index", pages.length + i);
@@ -413,37 +468,43 @@ const SketchbookOverview = () => {
 
       {/* ── Empty state ────────────────────────────────────────────────────── */}
       {isEmpty && (
-        <div className="flex flex-col items-center justify-center py-10 md:py-16 mb-8 md:mb-12">
-          <div className="relative mb-6 md:mb-8">
-            <div className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-gray-200 rounded-2xl" />
-            <div className="relative bg-white rounded-2xl shadow-lg w-[180px] h-[130px] md:w-[220px] md:h-[160px] flex items-center justify-center border border-gray-100">
+        <div className="flex flex-col items-center justify-center py-10 md:py-16 mb-8 md:mb-8 animate-fadeIn">
+          <div className="relative mb-8 group cursor-pointer hover:-translate-y-1 transition-transform duration-300" onClick={() => uploadRef.current?.click()}>
+            {/* Soft backdrop glow */}
+            <div className="absolute inset-0 bg-white/40 blur-2xl rounded-full scale-150 pointer-events-none" style={{ backgroundColor: `${brand}15` }} />
+            
+            <div className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-[16px] shadow-sm transition-transform duration-300 group-hover:translate-x-3 group-hover:translate-y-3" />
+            
+            <div className="relative bg-white rounded-[16px] shadow-lg w-[140px] h-[100px] md:w-[180px] md:h-[130px] flex items-center justify-center border border-gray-100 overflow-hidden z-10 transition-all duration-300 group-hover:shadow-xl">
+              <div className="absolute inset-0 border-2 border-dashed border-gray-200 rounded-[16px] pointer-events-none m-2.5 opacity-60" />
               {sketchbook?.cover?.image ? (
-                <img src={fmt(sketchbook.cover.image)} alt="cover" className="w-full h-full object-cover rounded-2xl" />
+                <img src={fmt(sketchbook.cover.image)} alt="cover" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-[110px] h-[80px] rounded-xl flex items-center justify-center" style={{ backgroundColor: `${brand}15` }}>
-                  <ImagePlus size={28} style={{ color: brand }} strokeWidth={1.5} />
+                <div className="w-[80px] h-[60px] rounded-xl flex flex-col items-center justify-center gap-1.5" style={{ backgroundColor: `${brand}08` }}>
+                  <ImagePlus size={24} style={{ color: brand }} strokeWidth={1.5} className="opacity-80" />
+                  <span className="text-[9px] font-bold tracking-widest uppercase" style={{ color: brand }}>No Pages</span>
                 </div>
               )}
             </div>
           </div>
 
-          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] mb-2 tracking-tight text-center">
-            Your sketchbook is empty.
+          <h2 className="text-[24px] md:text-[30px] font-bold text-[#0F172A] mb-3 tracking-tight text-center">
+            This sketchbook is empty
           </h2>
-          <p className="text-[#8895A6] text-[13px] md:text-[14px] text-center max-w-xs md:max-w-sm leading-relaxed mb-6 px-4">
-            Bring your physical sketches into the digital realm — start by uploading your first pages.
+          <p className="text-[#8895A6] text-[14px] md:text-[15px] text-center max-w-sm leading-relaxed mb-8 px-4">
+            It looks like all pages have been removed. Upload images or a PDF document to begin filling it up again.
           </p>
 
           <button
             onClick={() => uploadRef.current?.click()}
             disabled={uploading}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-bold text-[14px] transition-all disabled:opacity-60 shadow-lg"
-            style={{ backgroundColor: brand, boxShadow: `0 4px 20px ${brand}40` }}
+            className="flex items-center gap-2 px-8 py-3.5 rounded-2xl text-white font-bold text-[15px] transition-all disabled:opacity-60 shadow-lg group hover:shadow-xl hover:scale-[1.02]"
+            style={{ backgroundColor: brand, boxShadow: `0 8px 24px ${brand}40` }}
           >
-            <Upload size={15} />
+            <Upload size={16} className="transition-transform group-hover:-translate-y-0.5" />
             {uploading ? "Uploading…" : "Upload Pages"}
           </button>
-          <input ref={uploadRef} type="file" accept="image/*" multiple className="hidden"
+          <input ref={uploadRef} type="file" accept="image/*,application/pdf" multiple className="hidden"
             onChange={(e) => handleUploadPages(e.target.files)} />
         </div>
       )}
@@ -480,7 +541,7 @@ const SketchbookOverview = () => {
               <Upload size={14} />
               {uploading ? "Uploading…" : "Add Pages"}
             </button>
-            <input ref={uploadRef} type="file" accept="image/*" multiple className="hidden"
+            <input ref={uploadRef} type="file" accept="image/*,application/pdf" multiple className="hidden"
               onChange={(e) => handleUploadPages(e.target.files)} />
           </div>
         </div>
@@ -559,6 +620,32 @@ const SketchbookOverview = () => {
             setSettingsOpen(false);
           }}
         />
+      )}
+
+      {/* ── Frosted Glass PDF Extraction Overlay ────────────────────────────── */}
+      {isExtracting && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 bg-white/60 backdrop-blur-md">
+          <div className="bg-white rounded-[24px] shadow-2xl border border-gray-100 p-10 flex flex-col items-center max-w-sm w-full relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1" style={{ background: brand }} />
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6" style={{ backgroundColor: `${brand}15` }}>
+              <Loader2 size={32} style={{ color: brand }} className="animate-spin" />
+            </div>
+            <h2 className="text-[22px] font-bold text-gray-900 mb-2 tracking-tight">Extracting PDF</h2>
+            <p className="text-gray-500 text-[14px] text-center mb-8 px-4 leading-relaxed">
+              We are carefully unpacking the pages of your document...
+            </p>
+            <div className="w-full bg-slate-100 rounded-full h-3 mb-3 overflow-hidden shadow-inner">
+              <div
+                className="h-full rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${(extractProgress.done / (extractProgress.total || 1)) * 100}%`, backgroundColor: brand }}
+              />
+            </div>
+            <div className="flex justify-between w-full text-[13px] font-semibold text-gray-400">
+              <span>{Math.round((extractProgress.done / (extractProgress.total || 1)) * 100)}%</span>
+              <span>{extractProgress.done} of {extractProgress.total}</span>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   );

@@ -223,6 +223,7 @@ class ProfileController extends Controller
                 'is_for_sale'    => $sketchbook->is_for_sale,
                 'category'       => $sketchbook->category,
                 'technique_tags' => $sketchbook->technique_tags ?? [],
+                'paper_format'   => $sketchbook->paper_format,
                 'allow_comments' => $sketchbook->allow_comments ?? true,
                 'updated_at'     => $sketchbook->updated_at->diffForHumans(),
             ],

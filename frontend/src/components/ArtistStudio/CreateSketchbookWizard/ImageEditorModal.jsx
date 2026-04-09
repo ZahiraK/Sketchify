@@ -131,18 +131,21 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
       // 1. Sanitize local absolute URLs to use the Vite proxy path
       // This routes requests to localhost:5173/storage instead of 8000,
       // completely bypassing the Strict CORS block that tainted the canvas!
-      let safeUrl = page.preview;
-      if (safeUrl.startsWith("http://127.0.0.1:8000/storage")) {
-        safeUrl = safeUrl.replace("http://127.0.0.1:8000", "");
+      // 1. Sanitize URLs to use the Vite proxy path or blob path
+      let safeUrl = page.preview || (page.display) || (page.image_url_original);
+      if (typeof safeUrl === "string" && safeUrl.includes("/storage/")) {
+        // Strip the entire domain to force it through Vite's local /storage proxy
+        // This is necessary because drawing an cross-origin image to canvas taints the canvas context.
+        safeUrl = safeUrl.substring(safeUrl.indexOf("/storage/"));
       }
       
       const img = new Image();
-      if (!safeUrl.startsWith("blob:") && !safeUrl.startsWith("data:")) {
-        img.crossOrigin = "anonymous";
+      if (typeof safeUrl === "string" && !safeUrl.startsWith("blob:") && !safeUrl.startsWith("data:")) {
+        img.crossOrigin = "anonymous"; // essential for extracting pixels from proxied images
       }
       await new Promise((res, rej) => {
         img.onload = res;
-        img.onerror = () => rej(new Error("Failed to load image. If on local dev, ensure CORS allows image proxying."));
+        img.onerror = () => rej(new Error("Failed to load image. If on local dev, ensure CORS allows image proxying. URL: " + safeUrl));
         img.src = safeUrl;
       });
 

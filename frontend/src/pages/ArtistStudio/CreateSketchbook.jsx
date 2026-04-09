@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { ChevronLeft, Loader2, UploadCloud } from "lucide-react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 
@@ -27,6 +27,11 @@ const CreateSketchbook = () => {
   const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
   const [forceErrors, setForceErrors]   = useState(false);
   const [publishedId, setPublishedId]   = useState(null);
+  const mainRef = useRef(null);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentStep]);
 
   const [sketchbookData, setSketchbookData] = useState({
     title:           "",
@@ -47,6 +52,7 @@ const CreateSketchbook = () => {
   const canAdvance = () => {
     if (currentStep === 1) return sketchbookData.title.trim().length >= 3;
     if (currentStep === 2) return sketchbookData.files.length > 0;
+    if (currentStep === 3) return sketchbookData.pages.length > 0;
     return true;
   };
 
@@ -77,6 +83,16 @@ const CreateSketchbook = () => {
       toast.error("Description must be at least 10 characters.");
       return;
     }
+    if (sketchbookData.technique_tags.length === 0) {
+      setForceErrors(true);
+      toast.error("Please select at least one technique tag.");
+      return;
+    }
+    if (sketchbookData.pages.length === 0) {
+      toast.error("You cannot publish an empty sketchbook. Add at least one page.");
+      setCurrentStep(2);
+      return;
+    }
 
     setIsPublishing(true);
     const orderedPages = sketchbookData.pages;
@@ -104,7 +120,6 @@ const CreateSketchbook = () => {
 
       for (let i = 0; i < orderedPages.length; i++) {
         const page = orderedPages[i];
-        if (page.isPDF) continue;
 
         const formData = new FormData();
         formData.append("image", page.file);
@@ -148,7 +163,7 @@ const CreateSketchbook = () => {
         }
       }
 
-      toast.success("Sketchbook published! 🎨");
+      toast.success("Sketchbook published!");
       setPublishedId(sketchbookId);
     } catch (err) {
       console.error("Publish error:", err);
@@ -261,29 +276,45 @@ const CreateSketchbook = () => {
         </div>
       </header>
 
-      {/* ── Upload progress bar ─────────────────────────────────────────────── */}
+      {/* ── Publishing Overlay ─────────────────────────────────────────────── */}
       {isPublishing && uploadProgress.total > 0 && (
-        <div className="bg-white border-b border-gray-100 px-6 py-2 shrink-0">
-          <div className="max-w-3xl mx-auto">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#8895A6] mb-1">
-              <span>Uploading pages…</span>
-              <span>{uploadProgress.current} / {uploadProgress.total}</span>
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center animate-fadeIn p-6">
+          <div className="bg-white rounded-[24px] shadow-2xl p-8 max-w-sm w-full flex flex-col items-center text-center">
+            <div className="relative w-16 h-16 mb-5">
+              <div className="absolute inset-0 border-4 border-gray-100 rounded-full" />
+              <div 
+                className="absolute inset-0 border-4 rounded-full border-t-transparent animate-spin"
+                style={{ borderColor: brand, borderTopColor: "transparent" }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <UploadCloud size={20} style={{ color: brand }} />
+              </div>
             </div>
-            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{
-                  width: `${(uploadProgress.current / uploadProgress.total) * 100}%`,
-                  backgroundColor: brand,
+            
+            <h3 className="text-[18px] font-bold text-[#0F172A] mb-1">Publishing Sketchbook</h3>
+            <p className="text-[13px] text-[#8895A6] mb-6">
+              Uploading high-quality pages...
+            </p>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-gray-100 rounded-full h-2 mb-2 overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-200 ease-out"
+                style={{ 
+                  width: `${(uploadProgress.current / Math.max(1, uploadProgress.total)) * 100}%`,
+                  backgroundColor: brand 
                 }}
               />
             </div>
+            <p className="text-[12px] font-semibold text-[#0F172A]">
+              {uploadProgress.current} <span className="text-[#8895A6] font-normal">/ {uploadProgress.total}</span>
+            </p>
           </div>
         </div>
       )}
 
       {/* ── Step Content ────────────────────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto p-6 flex justify-center">
+      <main ref={mainRef} className="flex-1 overflow-y-auto p-6 flex justify-center">
         <div className="w-full max-w-3xl">
 
           {currentStep === 1 && (
@@ -296,7 +327,7 @@ const CreateSketchbook = () => {
             <Step3Organize data={sketchbookData} setData={setSketchbookData} brand={brand} />
           )}
           {currentStep === 4 && (
-            <Step4Publish data={sketchbookData} setData={setSketchbookData} brand={brand} />
+            <Step4Publish data={sketchbookData} setData={setSketchbookData} brand={brand} forceErrors={forceErrors} />
           )}
 
           {/* ── Navigation ────────────────────────────────────────────────── */}

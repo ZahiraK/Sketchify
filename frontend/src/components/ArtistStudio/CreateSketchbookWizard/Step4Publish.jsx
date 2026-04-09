@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, DollarSign, MessageCircle, BookOpen, Eye, Upload, Check } from "lucide-react";
+import { X, DollarSign, MessageCircle, BookOpen, Eye, Upload, Check, AlertCircle } from "lucide-react";
 import FlipbookPreview from "./FlipbookPreview";
 
 const CATEGORIES = [
@@ -15,7 +15,7 @@ const ALL_TAG_SUGGESTIONS = [
 ];
 
 // ── Tag Input ──────────────────────────────────────────────────────────────────
-const TagInput = ({ tags, onChange, brand }) => {
+const TagInput = ({ tags, onChange, brand, error }) => {
   const [input, setInput] = useState("");
   const [focused, setFocused] = useState(false);
 
@@ -36,7 +36,10 @@ const TagInput = ({ tags, onChange, brand }) => {
       {/* Tag chips + input */}
       <div
         className="flex flex-wrap gap-2 border-2 rounded-2xl px-3 py-2.5 min-h-[52px] items-center bg-white transition-all"
-        style={{ borderColor: focused ? brand : "#E2E8F0" }}
+        style={{ 
+          borderColor: error ? "#F87171" : focused ? brand : "#E2E8F0",
+          backgroundColor: error ? "#FEF2F2" : "#ffffff"
+        }}
       >
         {tags.map((tag) => (
           <span
@@ -166,7 +169,7 @@ const CoverPicker = ({ pages, coverFile, onChange, brand }) => {
 };
 
 // ── Main ───────────────────────────────────────────────────────────────────────
-const Step4Publish = ({ data, setData, brand }) => {
+const Step4Publish = ({ data, setData, brand, forceErrors }) => {
   const [showPreview, setShowPreview] = useState(false);
   const set = (key, val) => setData((p) => ({ ...p, [key]: val }));
 
@@ -266,16 +269,23 @@ const Step4Publish = ({ data, setData, brand }) => {
         </div>
       </div>
 
-      {/* ── Tags ─────────────────────────────────────────────────────────────── */}
       <div>
         <label className="block text-[13px] font-bold text-[#0F172A] mb-2">
-          Technique Tags <span className="text-[#9DAABB] font-normal">(optional)</span>
+          Technique Tags <span className="text-red-400">*</span>
         </label>
-        <TagInput
-          tags={data.technique_tags}
-          onChange={(t) => set("technique_tags", t)}
-          brand={brand}
-        />
+        <div className={forceErrors && data.technique_tags.length === 0 ? "p-1 bg-red-50/50 border border-red-200 rounded-[20px]" : ""}>
+          <TagInput
+            tags={data.technique_tags}
+            onChange={(t) => set("technique_tags", t)}
+            brand={brand}
+            error={forceErrors && data.technique_tags.length === 0}
+          />
+        </div>
+        {forceErrors && data.technique_tags.length === 0 && (
+          <p className="text-red-500 text-[11px] mt-1.5 ml-1 font-medium flex items-center gap-1">
+             <AlertCircle size={12} /> Please add at least one technique tag.
+          </p>
+        )}
       </div>
 
       {/* ── Selling ──────────────────────────────────────────────────────────── */}

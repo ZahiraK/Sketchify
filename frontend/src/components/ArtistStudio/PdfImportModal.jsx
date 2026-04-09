@@ -1,7 +1,8 @@
 
 import React, { useState, useRef, useCallback } from "react";
 import * as pdfjsLib from "pdfjs-dist";
-import { X, Upload, FileText, CheckCircle2, Loader2, BookOpen, ChevronRight } from "lucide-react";
+import { X, Upload, FileText, CheckCircle2, Loader2, BookOpen, ChevronRight, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 
@@ -20,6 +21,7 @@ const canvasToBlob = (canvas) =>
 // ── Component ────────────────────────────────────────────────────────────────
 const PdfImportModal = ({ brand = "#6366F1", sketchbooks = [], onClose, onImported }) => {
   const fileRef = useRef(null);
+  const navigate = useNavigate();
 
   const [step, setStep] = useState("pick"); // pick | preview | importing | done
   const [pdfFile, setPdfFile]         = useState(null);
@@ -187,9 +189,22 @@ const PdfImportModal = ({ brand = "#6366F1", sketchbooks = [], onClose, onImport
 
               {/* Sketchbook selector */}
               <div>
-                <p className="text-[11px] font-bold text-[#8895A6] uppercase tracking-wide mb-2">
-                  Import into sketchbook
-                </p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-[11px] font-bold text-[#8895A6] uppercase tracking-wide">
+                    Import into sketchbook
+                  </p>
+                  <button
+                    onClick={() => {
+                       onClose();
+                       navigate("/artist/sketchbooks/create", { state: { importedPdf: pdfFile } });
+                    }}
+                    className="flex items-center gap-1 text-[11px] font-bold transition-opacity hover:opacity-70"
+                    style={{ color: brand }}
+                  >
+                    <Plus size={12} strokeWidth={3} />
+                    Create New
+                  </button>
+                </div>
                 {sketchbooks.length === 0 ? (
                   <p className="text-[12px] text-[#94A3B8] bg-white rounded-xl border border-gray-100 p-4">
                     You have no sketchbooks yet. Create one first, then import.

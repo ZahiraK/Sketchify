@@ -22,7 +22,7 @@ class StoreSketchbookRequest extends FormRequest
             'paper_brand'  => 'nullable|string|max:50',
             'paper_format' => 'nullable|string|max:20',
             'paper_type'   => 'nullable|string|max:50',
-            'technique_tags' => 'nullable|array',
+            'technique_tags' => 'required|array|min:1',
             'technique_tags.*' => 'string|max:50',
             'visibility'   => 'nullable|in:public,private,unlisted',
             'is_for_sale'  => 'nullable|boolean',

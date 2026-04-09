@@ -1,5 +1,17 @@
-import React, { useState, useRef, useCallback } from "react";
-import { X, ImagePlus, FileText, AlertCircle } from "lucide-react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
+import { X, ImagePlus, FileText, AlertCircle, Loader2, Lightbulb } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import * as pdfjsLib from "pdfjs-dist";
+import toast from "react-hot-toast";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url
+).toString();
+
+const SCALE = 1.8;
+const canvasToBlob = (canvas) =>
+  new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.92));
 
 const MAX_FILES    = 80;
 const MAX_SIZE_MB  = 10;
@@ -15,16 +27,20 @@ const formatBytes = (bytes) => {
 const Step2Upload = ({ data, setData, brand, forceErrors }) => {
   const [dragOver, setDragOver]   = useState(false);
   const [errors, setErrors]       = useState([]);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const [extractProgress, setExtractProgress] = useState({ done: 0, total: 0 });
   const imageRef = useRef(null);
   const pdfRef   = useRef(null);
+  const location = useLocation();
 
   const filesError = forceErrors && data.files.length === 0
     ? "Please upload at least one image or PDF."
     : "";
 
-  const processFiles = useCallback((incoming) => {
+  const processFiles = useCallback(async (incoming) => {
     const errs   = [];
-    const valid  = [];
+    const validImg = [];
+    const pdfs = [];
     const existing = new Set(data.files.map((f) => f.name + f.size));
 
     Array.from(incoming).forEach((file) => {
@@ -41,18 +57,65 @@ const Step2Upload = ({ data, setData, brand, forceErrors }) => {
         errs.push(`"${file.name}" already added.`);
         return;
       }
-      valid.push(file);
+      if (file.type === "application/pdf") {
+        pdfs.push(file);
+      } else {
+        validImg.push(file);
+      }
     });
 
     setErrors(errs);
 
-    if (valid.length > 0) {
+    let extractedBlobs = [];
+    if (pdfs.length > 0) {
+      setIsExtracting(true);
+      for (const pdfFile of pdfs) {
+         try {
+           const arrayBuffer = await pdfFile.arrayBuffer();
+           const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+           const pageCount = pdf.numPages;
+           setExtractProgress({ done: 0, total: pageCount });
+
+           for (let i = 1; i <= pageCount; i++) {
+             const page      = await pdf.getPage(i);
+             const viewport  = page.getViewport({ scale: SCALE });
+             const canvas    = document.createElement("canvas");
+             const ctx       = canvas.getContext("2d");
+             canvas.width    = viewport.width;
+             canvas.height   = viewport.height;
+             await page.render({ canvasContext: ctx, viewport }).promise;
+             
+             const blob = await canvasToBlob(canvas);
+             const fileObj = new File([blob], `${pdfFile.name.replace('.pdf','')}-page-${i}.png`, { type: "image/png" });
+             extractedBlobs.push(fileObj);
+             
+             setExtractProgress({ done: i, total: pageCount });
+             await new Promise(resolve => setTimeout(resolve, 0));
+           }
+         } catch (err) {
+           console.error("PDF extract err", err);
+           toast.error(`Failed to read PDF ${pdfFile.name}`);
+         }
+      }
+      setIsExtracting(false);
+    }
+
+    const allNewFiles = [...validImg, ...extractedBlobs];
+
+    if (allNewFiles.length > 0) {
       setData((p) => {
-        const merged = [...p.files, ...valid].slice(0, MAX_FILES);
+        const merged = [...p.files, ...allNewFiles].slice(0, MAX_FILES);
         return { ...p, files: merged };
       });
     }
   }, [data.files, setData]);
+
+  useEffect(() => {
+    if (location.state?.importedPdf && data.files.length === 0) {
+      processFiles([location.state.importedPdf]);
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state, processFiles, data.files.length]);
 
   const handleDrop = (e) => {
     e.preventDefault();
@@ -96,7 +159,7 @@ const Step2Upload = ({ data, setData, brand, forceErrors }) => {
             Drag & drop images here, or click to browse
           </p>
           <p className="text-[#9DAABB] text-[11px] mt-1">
-            JPG, PNG, WEBP — max {MAX_SIZE_MB}MB per file · up to {MAX_FILES} pages
+            JPG, PNG, WEBP, PDF — max {MAX_SIZE_MB}MB per file · up to {MAX_FILES} pages
           </p>
         </div>
 
@@ -113,14 +176,15 @@ const Step2Upload = ({ data, setData, brand, forceErrors }) => {
           </button>
           <button
             type="button"
+            disabled={isExtracting}
             onClick={(e) => { e.stopPropagation(); pdfRef.current?.click(); }}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 font-bold text-[13px] transition-all"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 font-bold text-[13px] transition-all disabled:opacity-50"
             style={{ borderColor: brand, color: brand }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = `${brand}08`}
+            onMouseEnter={(e) => { if(!isExtracting) e.currentTarget.style.backgroundColor = `${brand}08` }}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = ""}
           >
-            <FileText size={15} />
-            Import PDF
+            {isExtracting ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />}
+            {isExtracting ? "Extracting..." : "Import PDF"}
           </button>
         </div>
       </div>
@@ -225,9 +289,8 @@ const Step2Upload = ({ data, setData, brand, forceErrors }) => {
         </div>
       )}
 
-      {/* ── Tip ────────────────────────────────────────────────────────────── */}
       <div className="flex items-start gap-3 p-4 bg-white border border-gray-100 rounded-2xl">
-        <span className="text-lg mt-0.5">💡</span>
+        <Lightbulb size={20} className="text-amber-500 mt-0.5 flex-shrink-0" />
         <div>
           <p className="text-[13px] font-semibold text-[#0F172A] mb-0.5">Pro tip</p>
           <p className="text-[12px] text-[#8895A6] leading-relaxed">
@@ -236,6 +299,43 @@ const Step2Upload = ({ data, setData, brand, forceErrors }) => {
           </p>
         </div>
       </div>
+
+      {/* ── Extraction Overlay ────────────────────────────────────────────── */}
+      {isExtracting && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center animate-fadeIn p-6">
+          <div className="bg-white rounded-[24px] shadow-2xl p-8 max-w-sm w-full flex flex-col items-center text-center">
+            <div className="relative w-16 h-16 mb-5">
+              <div className="absolute inset-0 border-4 border-gray-100 rounded-full" />
+              <div 
+                className="absolute inset-0 border-4 rounded-full border-t-transparent animate-spin"
+                style={{ borderColor: brand, borderTopColor: "transparent" }}
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <FileText size={20} style={{ color: brand }} />
+              </div>
+            </div>
+            
+            <h3 className="text-[18px] font-bold text-[#0F172A] mb-1">Extracting PDF</h3>
+            <p className="text-[13px] text-[#8895A6] mb-6">
+              Rendering high-quality pages...
+            </p>
+
+            {/* Progress Bar */}
+            <div className="w-full bg-gray-100 rounded-full h-2 mb-2 overflow-hidden">
+              <div 
+                className="h-full rounded-full transition-all duration-200 ease-out"
+                style={{ 
+                  width: `${(extractProgress.done / Math.max(1, extractProgress.total)) * 100}%`,
+                  backgroundColor: brand 
+                }}
+              />
+            </div>
+            <p className="text-[12px] font-semibold text-[#0F172A]">
+              {extractProgress.done} <span className="text-[#8895A6] font-normal">/ {extractProgress.total}</span>
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

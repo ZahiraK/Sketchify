@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Star, GripVertical, X, Eye, Edit3, RotateCw } from "lucide-react";
+import { Star, GripVertical, X, Eye, Edit3, RotateCw, FileText } from "lucide-react";
 import ImageEditorModal from "./ImageEditorModal";
 
 // Build pages array from files
@@ -151,7 +151,7 @@ const Step3Organize = ({ data, setData, brand }) => {
               {/* Thumbnail */}
               {page.isPDF ? (
                 <div className="w-full h-full bg-red-50 flex flex-col items-center justify-center gap-1">
-                  <span className="text-2xl">📄</span>
+                  <FileText size={28} className="text-red-400 opacity-80" />
                   <span className="text-[10px] text-red-400 font-bold">PDF</span>
                 </div>
               ) : (
