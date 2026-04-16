@@ -4265,6 +4265,40 @@ function Hero() {
 
       <FeaturedSketchbooksSection />
 
+      {/* Marketplace Promo Section */}
+      <section className="py-20 px-4 bg-white">
+        <div className="max-w-6xl mx-auto text-center rounded-[32px] overflow-hidden bg-[#0F172A] p-12 relative shadow-2xl">
+          <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&q=80&w=1600')] bg-cover bg-center mix-blend-luminosity"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#0F172A]"></div>
+          
+          <div className="relative z-10 flex flex-col items-center justify-center max-w-2xl mx-auto mt-8">
+            <span className="px-4 py-1.5 bg-indigo-500/20 text-indigo-300 font-bold text-xs uppercase tracking-wider rounded-full mb-6 border border-indigo-500/30">
+              Introducing Sketchify Marketplace
+            </span>
+            <h2 className="text-4xl md:text-5xl font-extrabold text-white leading-tight mb-6 mt-2">
+              Buy and sell original sketchbooks.
+            </h2>
+            <p className="text-lg text-slate-300 font-medium mb-10 text-center max-w-xl leading-relaxed">
+              Find reference materials and inspiration with personal and commercial licenses. Support independent creators while taking your studies to the next level.
+            </p>
+            <div className="flex gap-4">
+              <button 
+                onClick={() => (window.location.href = "/marketplace")}
+                className="btn-primary shadow-lg shadow-indigo-500/30"
+              >
+                Browse Marketplace
+              </button>
+              <button 
+                onClick={() => (window.location.href = "/auth")}
+                className="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition-colors"
+              >
+                Sell your Art
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <LiveSessions />
 
       <ForArtistsPlans />

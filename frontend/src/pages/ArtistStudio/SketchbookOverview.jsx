@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2, UploadCloud } from "lucide-react";
+import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2, UploadCloud, ShoppingBag } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
@@ -203,6 +203,13 @@ const SketchbookOverview = () => {
   const [aiRejections, setAiRejections] = useState([]);
   const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0, active: false });
 
+  // Marketplace Listing State
+  const [listPanelOpen, setListPanelOpen] = useState(false);
+  const [listPricePersonal, setListPricePersonal] = useState("");
+  const [listPriceCommercial, setListPriceCommercial] = useState("");
+  const [listDesc, setListDesc] = useState("");
+  const [isListing, setIsListing] = useState(false);
+
   const dragItem = useRef(null);
   const dragOverItem = useRef(null);
 
@@ -210,8 +217,16 @@ const SketchbookOverview = () => {
     const load = async () => {
       try {
         const res = await axiosInstance.get(`/artist/sketchbooks/${id}`);
-        setSketchbook(res.data.sketchbook);
+        const s = res.data.sketchbook;
+        setSketchbook(s);
         setPages(res.data.pages || []);
+        
+        if (s.is_for_sale) {
+          setListPanelOpen(true);
+          setListPricePersonal(s.price_personal || "");
+          setListPriceCommercial(s.price_commercial || "");
+          setListDesc(s.marketplace_description || "");
+        }
       } catch {
         toast.error("Failed to load sketchbook");
         navigate("/artist/sketchbooks");
@@ -221,6 +236,41 @@ const SketchbookOverview = () => {
     };
     load();
   }, [id]);
+
+  const handleSaveListing = async () => {
+    try {
+      setIsListing(true);
+      const res = await axiosInstance.post(`/artist/sketchbooks/${id}/list`, {
+        price_personal: listPricePersonal,
+        price_commercial: listPriceCommercial,
+        marketplace_description: listDesc
+      });
+      setSketchbook(res.data.sketchbook);
+      toast.success("Listing saved");
+    } catch (err) {
+      if (err.response?.status === 403 && err.response?.data?.upgrade) {
+        toast.error("Free listing limit reached. Upgrade to Pro.", { duration: 4000 });
+      } else {
+        toast.error(err.response?.data?.message || "Failed to save listing");
+      }
+    } finally {
+      setIsListing(false);
+    }
+  };
+
+  const handleUnlist = async () => {
+    try {
+      setIsListing(true);
+      await axiosInstance.delete(`/artist/sketchbooks/${id}/list`);
+      setSketchbook(s => ({ ...s, is_for_sale: false }));
+      setListPanelOpen(false);
+      toast.success("Listing removed");
+    } catch {
+      toast.error("Failed to remove listing");
+    } finally {
+      setIsListing(false);
+    }
+  };
 
   const handleDragStart = (i) => { dragItem.current = i; };
   const handleDragEnter = (i) => { dragOverItem.current = i; };
@@ -401,16 +451,14 @@ const SketchbookOverview = () => {
 
     if (result.type === "single") {
       const { page: edited } = result;
-      // Re-upload the edited image
       setUploading(true);
       try {
         const pageId = editing.id;
         const fd = new FormData();
         fd.append("image", edited.file);
-        fd.append("order_index", editing.order_index ?? 0);
-        // Upload as new page, then delete old? Or use update endpoint if exists
+        // POST to /replace — updates the existing record in-place
         const res = await axiosInstance.post(
-          `/artist/sketchbooks/${id}/pages`, fd,
+          `/artist/sketchbooks/${id}/pages/${pageId}/replace`, fd,
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         setPages((prev) => prev.map((p) => p.id === pageId ? res.data.page : p));
@@ -418,7 +466,7 @@ const SketchbookOverview = () => {
       } catch {
         toast.error("Failed to save edit");
       } finally {
-        setEditingPage(null);
+        setEditing(null);
         setUploading(false);
       }
     } else if (result.type === "split") {
@@ -602,6 +650,146 @@ const SketchbookOverview = () => {
               Hover over any page tile below and click the star to change it.
             </p>
           </div>
+        </div>
+      )}
+
+      {/* ── Marketplace Listing Panel ──────────────────────────────────────── */}
+      {!isEmpty && (
+        <div className="mb-6 border border-gray-200 rounded-2xl bg-white overflow-hidden shadow-sm transition-all">
+          {/* Header toggler */}
+          <button
+            onClick={() => setListPanelOpen(!listPanelOpen)}
+            className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
+                <ShoppingBag size={18} className="text-green-600" />
+              </div>
+              <div className="text-left">
+                <h3 className="text-[15px] font-bold text-[#0F172A] leading-tight">
+                  {sketchbook?.is_for_sale ? "Listed on Marketplace" : "Sell this sketchbook"}
+                </h3>
+                <p className="text-[12px] text-[#8895A6]">
+                  {sketchbook?.is_for_sale 
+                    ? `Selling for $${sketchbook.price_personal} (Personal) / $${sketchbook.price_commercial} (Commercial)`
+                    : "Earn money by selling digital downloads of this sketchbook."}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              {sketchbook?.is_for_sale && (
+                <span className="px-2 py-1 bg-green-100 text-green-700 text-[11px] font-bold rounded uppercase tracking-wide">
+                  Active
+                </span>
+              )}
+              <svg
+                width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                className={`text-gray-400 transition-transform ${listPanelOpen ? "rotate-180" : ""}`}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+
+          {/* Expanded Content */}
+          {listPanelOpen && (
+            <div className="p-4 md:p-6 border-t border-gray-100 bg-[#f8fafc]">
+              {user?.plan === "free" && !sketchbook?.is_for_sale && (
+                <div className="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-xl flex items-start gap-3">
+                  <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg">
+                    <Star size={14} fill="currentColor" />
+                  </div>
+                  <div>
+                    <h4 className="text-[13px] font-bold text-blue-900 mb-1">Free Seller Limit ({user?.marketplace_listings_count || 0}/2)</h4>
+                    <p className="text-[12px] text-blue-700 leading-relaxed">
+                      Free accounts can list up to 2 sketchbooks for a 20% platform fee. 
+                      Upgrade to Pro for unlimited listings, a 15% fee, and boosted marketplace ranking.
+                    </p>
+                    <button 
+                      onClick={() => navigate("/artist/pro")}
+                      className="mt-3 text-[12px] font-bold text-blue-700 hover:text-blue-900 underline"
+                    >
+                      Upgrade to Pro
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
+                      Personal License Price (USD)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                      <input
+                        type="number" step="0.01" min="0.99"
+                        value={listPricePersonal}
+                        onChange={(e) => setListPricePersonal(e.target.value)}
+                        className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-[#0F172A]"
+                        placeholder="5.99"
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#8895A6] mt-1.5">
+                      For personal reference, study, and non-commercial fan art.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
+                      Commercial License Price (USD)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                      <input
+                        type="number" step="0.01" min="0.99"
+                        value={listPriceCommercial}
+                        onChange={(e) => setListPriceCommercial(e.target.value)}
+                        className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-[#0F172A]"
+                        placeholder="19.99"
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#8895A6] mt-1.5">
+                      For reference in paid client work, products, or advertising. Must be ≥ Personal Price.
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
+                    Marketplace Description
+                  </label>
+                  <textarea
+                    value={listDesc}
+                    onChange={(e) => setListDesc(e.target.value)}
+                    rows={5}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:border-[#0F172A] resize-none"
+                    placeholder="Describe what's inside. Give buyers a reason to add this to their library!"
+                  />
+                  
+                  <div className="flex items-center gap-3 mt-5">
+                    <button
+                      onClick={handleSaveListing}
+                      disabled={isListing || !listPricePersonal}
+                      className="flex-1 py-2.5 bg-[#0F172A] text-white text-[13px] font-bold rounded-lg hover:bg-black transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      {isListing && <Loader2 size={14} className="animate-spin" />}
+                      Save Listing
+                    </button>
+                    {sketchbook?.is_for_sale && (
+                      <button
+                        onClick={handleUnlist}
+                        disabled={isListing}
+                        className="px-4 py-2.5 border border-gray-200 text-red-600 text-[13px] font-bold rounded-lg hover:bg-red-50 hover:border-red-100 transition-colors disabled:opacity-50"
+                      >
+                        Unlist
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

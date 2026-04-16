@@ -235,23 +235,40 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
             className="relative select-none"
             style={{ maxWidth: "min(70vw, 600px)", maxHeight: "70vh" }}
           >
-            {/* Image */}
-            <div
-              style={{
-                transform: `rotate(${state.rotation}deg)`,
-                transformOrigin: "center",
-                filter: getFilter(state),
-                transition: "transform 0.2s, filter 0.2s",
-                display: "inline-block",
-                lineHeight: 0,
-              }}
-            >
-              <img
-                src={page.preview}
-                alt=""
-                draggable={false}
-                style={{ maxWidth: "min(70vw, 600px)", maxHeight: "70vh", display: "block" }}
-              />
+            {/* Clip frame — image must not exceed this boundary when rotated */}
+            <div style={{
+              overflow: "hidden",
+              display: "inline-block",
+              lineHeight: 0,
+              borderRadius: 4,
+              // Slight outline so the cadre is visible
+              boxShadow: tool === "rotate" ? `0 0 0 2px ${brand}66, 0 0 0 4px ${brand}22` : undefined,
+            }}>
+              {/* Image */}
+              <div
+                style={{
+                  transform: `rotate(${state.rotation}deg)`,
+                  transformOrigin: "center",
+                  filter: getFilter(state),
+                  transition: "transform 0.2s, filter 0.2s",
+                  display: "inline-block",
+                  lineHeight: 0,
+                  // Scale the rotated image so it always fits inside the cadre.
+                  // At 45° a square needs to shrink to 1/√2 ≈ 0.707.
+                  // Formula: 1 / (|cos θ| + |sin θ|) keeps any rectangle inside its original bounding box.
+                  ...(tool === "rotate" && (() => {
+                    const rad = (Math.abs(state.rotation % 180)) * Math.PI / 180;
+                    const fit = Math.cos(rad) + Math.sin(rad); // always ≥ 1
+                    return { transform: `rotate(${state.rotation}deg) scale(${1 / fit})` };
+                  })()),
+                }}
+              >
+                <img
+                  src={page.preview}
+                  alt=""
+                  draggable={false}
+                  style={{ maxWidth: "min(70vw, 600px)", maxHeight: "70vh", display: "block" }}
+                />
 
               {/* Crop overlay */}
               {tool === "crop" && (
@@ -367,9 +384,10 @@ const ImageEditorModal = ({ page, brand = "#6366F1", onConfirm, onClose }) => {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
+            </div>  {/* end rotated image + overlays */}
+            </div>  {/* end clip frame */}
+          </div>    {/* end previewRef */}
+        </div>      {/* end canvas area */}
 
         {/* Bottom action bar */}
         <div

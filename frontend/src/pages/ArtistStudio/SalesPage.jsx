@@ -183,16 +183,16 @@ const SalesPage = ({ brand = "#6366F1" }) => {
         <KpiCard
           icon={<DollarSign size={20} className="text-white" />}
           label="Total Revenue"
-          value={loading ? "—" : `${kpis?.total_revenue} MAD`}
+          value={loading ? "—" : `$${kpis?.total_revenue} USD`}
           brand={brand}
         />
         <KpiCard
           icon={<TrendingUp size={20} className="text-white" />}
           label="This Month"
-          value={loading ? "—" : `${kpis?.this_month} MAD`}
+          value={loading ? "—" : `$${kpis?.this_month} USD`}
           change={kpis?.month_change}
           positive={kpis?.month_change >= 0}
-          sub={`vs ${kpis?.last_month} MAD last month`}
+          sub={`vs $${kpis?.last_month} USD last month`}
           brand={brand}
         />
         <KpiCard
@@ -204,8 +204,8 @@ const SalesPage = ({ brand = "#6366F1" }) => {
         <KpiCard
           icon={<RefreshCw size={20} className="text-white" />}
           label="Platform Fee"
-          value={loading ? "—" : `${kpis?.total_commission} MAD`}
-          sub="15% per transaction"
+          value={loading ? "—" : `$${kpis?.total_commission} USD`}
+          sub={user?.plan === "pro" ? "15% per transaction" : "20% per transaction"}
           brand={brand}
         />
       </div>
@@ -323,7 +323,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
                   </div>
                   {/* Revenue */}
                   <span className="text-[12px] font-bold flex-shrink-0" style={{ color: brand }}>
-                    {book.revenue} MAD
+                    ${book.revenue} USD
                   </span>
                 </div>
               ))}
@@ -435,11 +435,11 @@ const SalesPage = ({ brand = "#6366F1" }) => {
                     </td>
                     {/* Total */}
                     <td className="px-5 py-3.5">
-                      <span className="text-[12px] font-semibold text-[#0F172A]">{tx.amount_total} MAD</span>
+                      <span className="text-[12px] font-semibold text-[#0F172A]">${tx.amount_total} USD</span>
                     </td>
                     {/* Artist share */}
                     <td className="px-5 py-3.5">
-                      <span className="text-[12px] font-bold" style={{ color: brand }}>{tx.amount_artist} MAD</span>
+                      <span className="text-[12px] font-bold" style={{ color: brand }}>${tx.amount_artist} USD</span>
                     </td>
                     {/* Status */}
                     <td className="px-5 py-3.5">

@@ -129,7 +129,60 @@ class PageController extends Controller
         return response()->json(['message' => 'Pages reordered.']);
     }
 
-    // ── DESTROY ───────────────────────────────────────────────────────────────
+    // ── UPDATE ────────────────────────────────────────────────────────────────
+    /**
+     * POST /api/artist/sketchbooks/{sketchbook}/pages/{page}/replace
+     *
+     * Replaces an existing page's image file in-place (used by the image editor).
+     * Keeps the same page ID and order_index — no new record is created.
+     */
+    public function update(Request $request, int $sketchbookId, int $pageId)
+    {
+        $sketchbook = Sketchbook::where('user_id', $request->user()->id)
+            ->findOrFail($sketchbookId);
+
+        $page = Page::where('sketchbook_id', $sketchbook->id)
+            ->findOrFail($pageId);
+
+        $request->validate(['image' => 'required|file|image|max:51200']);
+
+        // Delete old image variants from storage
+        foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
+            if ($page->$field) {
+                $filePath = str_replace(
+                    Storage::disk($this->disk)->url(''),
+                    '',
+                    $page->$field
+                );
+                Storage::disk($this->disk)->delete($filePath);
+            }
+        }
+
+        // Store the new image
+        $path     = $request->file('image')->store(
+            "sketchbooks/{$sketchbook->user_id}/pages/{$sketchbookId}",
+            $this->disk
+        );
+        $imageUrl = Storage::disk($this->disk)->url($path);
+
+        // Update the page record in-place
+        $page->update([
+            'image_url_original'  => $imageUrl,
+            'image_url_processed' => null,
+            'image_url_thumbnail' => null,
+            'ai_status'           => 'pending',
+            'is_preview_ready'    => false,
+        ]);
+
+        // Re-dispatch background processing job
+        ProcessSketchbookPageJob::dispatch($page);
+
+        return response()->json([
+            'message' => 'Page updated.',
+            'page'    => $this->formatPage($page),
+        ]);
+    }
+
     /**
      * DELETE /api/artist/sketchbooks/{sketchbook}/pages/{page}
      *

@@ -19,6 +19,8 @@ use App\Http\Controllers\Api\HistoryController;
 use App\Http\Controllers\Api\LiveSessionController;
 use App\Http\Controllers\Api\LibraryListController;
 use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\MarketplaceController;
+use App\Http\Controllers\Api\ProController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -28,6 +30,14 @@ Route::post('/verify-email', [AuthController::class, 'verifyEmail']);
 Route::post('/forgot-password', [AuthController::class, 'sendResetLink']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
+
+// ── Stripe webhook (no auth, raw body needed) ────────────────────────────────────────────
+Route::post('marketplace/webhook', [MarketplaceController::class, 'webhook']);
+
+// ── Marketplace Browse (public) ─────────────────────────────────────────────────
+Route::get('marketplace', [MarketplaceController::class, 'index']);
+Route::get('marketplace/{username}/{sketchbook}', [MarketplaceController::class, 'show']);
+Route::get('download/{token}', [MarketplaceController::class, 'download']);
 
 // ── Public Profile Routes (no auth required) ──────────────────────────────────
 Route::get('profile/{username}', [ProfileController::class, 'show']);
@@ -140,6 +150,17 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Pages ────────────────────────────────────────────────────────────────
     Route::post('artist/sketchbooks/{sketchbook}/pages', [PageController::class, 'store']);
     Route::patch('artist/sketchbooks/{sketchbook}/pages/reorder', [PageController::class, 'reorder']);
+    Route::post('artist/sketchbooks/{sketchbook}/pages/{page}/replace', [PageController::class, 'update']);
     Route::delete('artist/sketchbooks/{sketchbook}/pages/{page}', [PageController::class, 'destroy']);
+
+    // ── Marketplace (authenticated) ───────────────────────────────────────────────
+    Route::get('marketplace/purchases', [MarketplaceController::class, 'myPurchases']);
+    Route::post('marketplace/checkout', [MarketplaceController::class, 'checkout']);
+    Route::post('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'list']);
+    Route::delete('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'unlist']);
+
+    // ── Pro Plan ─────────────────────────────────────────────────────────────────
+    Route::post('pro/subscribe', [ProController::class, 'subscribe']);
+    Route::post('pro/portal', [ProController::class, 'portal']);
 });
 

@@ -34,6 +34,11 @@ import PublicProfile from "./pages/Profile/PublicProfile";
 import StorefrontSketchbook from "./pages/Viewer/StorefrontSketchbook";
 import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 
+import MarketplaceBrowse from "./pages/Marketplace/MarketplaceBrowse";
+import SketchbookListingDetail from "./pages/Marketplace/SketchbookListingDetail";
+import PurchaseSuccess from "./pages/Marketplace/PurchaseSuccess";
+import MyPurchases from "./pages/Marketplace/MyPurchases";
+
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -113,6 +118,10 @@ function App() {
         <Route path="/profile/:username/sketchbook/:id" element={<StorefrontSketchbook />} />
         <Route path="/profile/:username/sketchbook/:id/read" element={<SketchbookViewer />} />
 
+        {/* Public Marketplace Routes */}
+        <Route path="/marketplace" element={<MarketplaceBrowse />} />
+        <Route path="/marketplace/:username/:slug" element={<SketchbookListingDetail />} />
+
         {/* Connected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserLanding />} />
@@ -131,6 +140,9 @@ function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/techniques" element={<Techniques />} />
           <Route path="/sketchbooks/technique" element={<SketchbooksByTechnique />} />
+          
+          <Route path="/marketplace/purchase/success" element={<PurchaseSuccess />} />
+          <Route path="/marketplace/purchases" element={<MyPurchases />} />
           
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/chat/:id" element={<ChatPage />} />

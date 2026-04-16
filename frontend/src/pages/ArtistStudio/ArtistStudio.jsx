@@ -11,6 +11,8 @@ import ArchivedSketchbooks from "./ArchivedSketchbooks";
 import SalesPage from "./SalesPage";
 import SettingsPage from "./SettingsPage";
 import SupportPage from "./SupportPage";
+import AIToolsPage from "./AIToolsPage";
+import ProUpgradePage from "./ProUpgradePage";
 import PublicProfileContent from "../Profile/PublicProfileContent";
 import StorefrontSketchbook from "../Viewer/StorefrontSketchbook";
 import SketchbookViewer from "../Viewer/SketchbookViewer";
@@ -39,7 +41,7 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
     { label: "My Sketchbooks", to: "/artist/sketchbooks", icon: <BookOpen size={18} /> },
     { label: "Dashboard", to: "/artist/dashboard", icon: <LayoutDashboard size={18} /> },
     { label: "Marketplace", to: "#", icon: <ShoppingBag size={18} /> },
-    { label: "AI Tools", to: "#", icon: <Cpu size={18} /> },
+    { label: "AI Tools", to: "/artist/ai-tools", icon: <Cpu size={18} /> },
     { label: "Settings", to: "/artist/settings", icon: <Settings size={18} /> },
     { label: "Support", to: "/artist/support", icon: <LifeBuoy size={18} /> },
   ];
@@ -283,7 +285,7 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
     { label: "Dashboard", icon: <LayoutDashboard size={16} />, to: "/artist/dashboard" },
     { label: "Sketchbook", icon: <BookOpen size={16} />, to: "/artist/sketchbooks" },
     { label: "Marketplace", icon: <ShoppingBag size={16} />, to: "#" },
-    { label: "AI Tools", icon: <Cpu size={16} />, to: "#" },
+    { label: "AI Tools", icon: <Cpu size={16} />, to: "/artist/ai-tools" },
     { label: "Settings", icon: <Settings size={16} />, to: "/artist/settings" },
     { label: "Support", icon: <LifeBuoy size={16} />, to: "/artist/support" },
   ];
@@ -402,9 +404,10 @@ const ArtistStudio = () => {
             <Route path="sketchbooks/:id" element={<SketchbookOverview />} />
             <Route element={<DashboardLayout brand={brand} />}>
               <Route path="dashboard" element={<ArtistDashboard brand={brand} />} />
+              <Route path="ai-tools" element={<AIToolsPage brand={brand} />} />
               <Route path="sales" element={<SalesPage brand={brand} />} />
+              <Route path="pro" element={<ProUpgradePage />} />
               <Route path="settings" element={<SettingsPage brand={brand} onBrandChange={(c) => { }} />} />
-              <Route path="support" element={<SupportPage brand={brand} />} />
               <Route path="support" element={<SupportPage brand={brand} />} />
             </Route>
             {/* Profile routes — keep studio header */}

@@ -18,27 +18,49 @@ const fmt = (url) => {
 };
 
 // ── Page image helper ─────────────────────────────────────────────────────────
+// Renders: blurred-fill background (so odd aspect ratios never show white bars)
+//          + the actual image on top with objectFit:contain (no cropping).
 const PageImg = ({ page, style }) => {
   if (!page) return (
     <div style={{ backgroundColor: "#F5F0E8", width: "100%", height: "100%",
       backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E\")",
       backgroundSize: "250px", ...style }} />
   );
-  
+
   const src = page.preview || fmt(page.display || page.thumbnail || page.image_url_original);
-  return src
-    ? <img
+  if (!src) return <div style={{ background: "#F5F0E8", width: "100%", height: "100%", ...style }} />;
+
+  return (
+    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", backgroundColor: "#f0ebe3", ...style }}>
+      {/* Blurred background fill — scales up to cover any unused space */}
+      <img
+        src={src} alt="" draggable={false} aria-hidden="true"
+        onContextMenu={(e) => e.preventDefault()}
+        style={{
+          position: "absolute", inset: 0,
+          width: "100%", height: "100%",
+          objectFit: "cover",
+          filter: "blur(22px) brightness(0.7) saturate(1.1)",
+          transform: "scale(1.12)",
+          pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
+        }}
+      />
+      {/* Main image — contained, never cropped */}
+      <img
         src={src} alt="" draggable={false}
         onContextMenu={(e) => e.preventDefault()}
         style={{
-          width: "100%", height: "100%", objectFit: "cover",
+          position: "absolute", inset: 0,
+          width: "100%", height: "100%",
+          objectFit: "contain",
           userSelect: "none", WebkitUserSelect: "none",
-          pointerEvents: "none", // Block direct interaction with image
-          ...style
+          pointerEvents: "none",
         }}
       />
-    : <div style={{ background: "#F5F0E8", width: "100%", height: "100%", ...style }} />;
+    </div>
+  );
 };
+
 
 // Unique IDs prevent SVG pattern collisions between left/right pages rendered simultaneously
 let _wmId = 0;

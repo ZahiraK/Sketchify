@@ -149,6 +149,26 @@ const ShareModal = ({ url, title, onClose }) => {
 // Uses the same snap-flip animation as the desktop book.
 const _wmMobileIds = { current: 0 };
 
+// Blurred-bg + contained image: fills the frame for any aspect ratio.
+const MobilePageImg = ({ src, style }) => {
+  if (!src) return null;
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', ...style }}>
+      {/* Blurred fill */}
+      <img src={src} alt="" draggable={false} aria-hidden="true"
+        onContextMenu={e => e.preventDefault()}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
+          objectFit: 'cover', filter: 'blur(22px) brightness(0.7) saturate(1.1)',
+          transform: 'scale(1.12)', pointerEvents: 'none', userSelect: 'none' }} />
+      {/* Actual image — never cropped */}
+      <img src={src} alt="" draggable={false}
+        onContextMenu={e => e.preventDefault()}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%',
+          objectFit: 'contain', pointerEvents: 'none', userSelect: 'none' }} />
+    </div>
+  );
+};
+
 const MobileSinglePage = forwardRef(({ page, prevPage, nextPage, brand, canGoForward, canGoBackward, onForward, onBackward, artistUsername }, ref) => {
   const wmId = React.useRef(`wm-mob-${++_wmMobileIds.current}`).current;
 
@@ -248,16 +268,10 @@ const MobileSinglePage = forwardRef(({ page, prevPage, nextPage, brand, canGoFor
     >
       {/* Static background page */}
       <div style={{ position: 'absolute', inset: 0 }}>
-        {flipping && bgDuringSrc && (
-          <img src={bgDuringSrc} alt="" draggable={false} onContextMenu={e => e.preventDefault()}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />
-        )}
-        {!flipping && src && (
-          <img src={src} alt="" draggable={false} onContextMenu={e => e.preventDefault()}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />
-        )}
+        {flipping && bgDuringSrc && <MobilePageImg src={bgDuringSrc} />}
+        {!flipping && src && <MobilePageImg src={src} />}
         {/* Watermark */}
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', mixBlendMode: 'overlay', opacity: 0.045, zIndex: 3 }}>
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', mixBlendMode: 'overlay', opacity: 0.045, zIndex: 4 }}>
           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style={{ position: 'absolute', inset: 0 }}>
             <defs>
               <pattern id={wmId} x="0" y="0" width="200" height="100" patternUnits="userSpaceOnUse" patternTransform="rotate(-28 100 50)">
@@ -282,12 +296,12 @@ const MobileSinglePage = forwardRef(({ page, prevPage, nextPage, brand, canGoFor
         }}>
           {/* Front face */}
           <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', backgroundColor: '#fefcf8', overflow: 'hidden' }}>
-            {flipFrontSrc && <img src={flipFrontSrc} alt="" draggable={false} onContextMenu={e => e.preventDefault()} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />}
-            <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to left, rgba(255,255,255,${(shadowPeak * 0.12).toFixed(2)}) 0%, transparent 40%)`, pointerEvents: 'none' }} />
+            <MobilePageImg src={flipFrontSrc} />
+            <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to left, rgba(255,255,255,${(shadowPeak * 0.12).toFixed(2)}) 0%, transparent 40%)`, pointerEvents: 'none', zIndex: 5 }} />
           </div>
           {/* Back face */}
           <div style={{ position: 'absolute', inset: 0, transform: 'rotateY(180deg)', backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', backgroundColor: '#fefaf4', overflow: 'hidden' }}>
-            {flipBackSrc && <img src={flipBackSrc} alt="" draggable={false} onContextMenu={e => e.preventDefault()} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none', userSelect: 'none' }} />}
+            <MobilePageImg src={flipBackSrc} />
           </div>
         </div>
       )}
