@@ -88,7 +88,7 @@ export default function Header() {
         navigate("/user");
         setTimeout(() => scrollToSection("discover"), 100);
       } else {
-        window.location.href = "/#discover";
+        window.location.href = "/#featured";
       }
     } else if (item.id === "Live") {
       // Navigate to user landing and scroll to livesession section
@@ -104,7 +104,7 @@ export default function Header() {
         navigate("/user");
         setTimeout(() => scrollToSection("recommended"), 100);
       } else {
-        window.location.href = "/#recommended";
+        window.location.href = "/#forarticle";
       }
     } else if (item.to && !item.to.startsWith("#")) {
       navigate(item.to);

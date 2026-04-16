@@ -445,42 +445,6 @@ const UserLanding = () => {
           )}
         </div>
         </section>
-        {/* Marketplace Section */}
-        <section id="marketplace" className="py-12">
-          <SectionHeader
-            title="Shop Artist"
-            accent="Sketchbooks"
-            subtitle="Get high-res PDFs and raw images for study or commercial use."
-            buttonLabel="Browse Marketplace"
-            onButtonClick={() => navigate("/marketplace")}
-          />
-          <div 
-            onClick={() => navigate("/marketplace")}
-            className="group relative rounded-[32px] overflow-hidden bg-[#0F172A] aspect-[21/9] md:aspect-[21/7] cursor-pointer"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent z-10" />
-            <img 
-              src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&q=80&w=1600" 
-              alt="Marketplace" 
-              className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-0 z-20 flex flex-col justify-center px-8 md:px-16 w-full md:w-1/2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/20 text-indigo-300 font-bold text-[11px] uppercase tracking-wider rounded-full mb-4 border border-indigo-500/30 w-max">
-                New Feature
-              </div>
-              <h3 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
-                Learn directly from the pros.
-              </h3>
-              <p className="text-gray-300 text-sm md:text-base leading-relaxed mb-8 max-w-sm">
-                Support independent creators by purchasing their unedited, raw sketchbooks with personal or commercial licenses.
-              </p>
-              <button className="w-max px-6 py-3 bg-white text-[#0F172A] font-bold rounded-xl shadow-lg group-hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all">
-                Explore Listings
-              </button>
-            </div>
-          </div>
-        </section>
-
         {/* Discover More */}
         <section id="discover">
           <SectionHeader

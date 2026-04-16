@@ -149,8 +149,8 @@
     "library_history": "Library History",
     "history_sub": "Continue where you left off. Revisit the sketchbooks and techniques you've been exploring.",
     "nav": {
-    "home": "Home"
-  },
+      "home": "Home"
+    },
     "recommended_title": "Artists Recommended",
     "recommended_accent": "for You",
     "recommended_desc": "Discover talented creators whose styles match your artistic interests. Follow them to see their latest updates in your feed.",
@@ -284,7 +284,7 @@
       "title_3": "Skills",
       "subtitle": "Join thousands of artists already transforming their physical sketches into digital masterpieces. Explore, learn, and grow your artistic community.",
       "cta_sessions": "Live Sessions",
-      "cta_explore": "Explore Marketplace",
+      "cta_explore": "Explore Sketchbooks",
       "stats_sale": "Sketchbooks Sold",
       "stats_artists": "Active Artists",
       "stats_live": "Live Sessions"

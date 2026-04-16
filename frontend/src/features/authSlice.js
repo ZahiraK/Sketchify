@@ -161,14 +161,21 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
 
-      // ── Register ────────────────────────────────────────────────────────────
-      .addCase(registerUser.pending,   (state) => { state.loading = true;  state.error = null; })
-      .addCase(registerUser.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
+      .addCase(registerUser.pending,   (state) => { state.loading = true; state.error = null; })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user  = action.payload;
+        state.token = localStorage.getItem("token") || state.token;
+      })
       .addCase(registerUser.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
 
-      // ── Login ───────────────────────────────────────────────────────────────
-      .addCase(loginUser.pending,   (state) => { state.loading = true;  state.error = null; })
-      .addCase(loginUser.fulfilled, (state, action) => { state.loading = false; state.user = action.payload; })
+      .addCase(loginUser.pending,   (state) => { state.loading = true; state.error = null; })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user  = action.payload;
+        // Also persist token in Redux so ProtectedRoute sees it immediately
+        state.token = localStorage.getItem("token") || state.token;
+      })
       .addCase(loginUser.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
 
       // ── Social Login ─────────────────────────────────────────────────────────

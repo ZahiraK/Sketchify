@@ -107,6 +107,10 @@ const Login = () => {
   useEffect(() => {
     localStorage.removeItem("token");
     dispatch(clearError());
+    // Save the intended redirect URL so it survives the full auth flow
+    if (location.state?.redirect) {
+      sessionStorage.setItem("auth_redirect", location.state.redirect);
+    }
   }, [dispatch]);
 
   // SOCIAL HANDLERS
@@ -140,7 +144,6 @@ const Login = () => {
             localStorage.setItem("token", payload.token);
             toast.success("Welcome to Sketchify!");
 
-            // Find the user data (handle payload or payload.user)
             const userData = payload.user || payload;
 
             setTimeout(() => {
@@ -148,7 +151,10 @@ const Login = () => {
                 const isAdmin =
                   userData.is_admin === 1 || userData.is_admin === true;
                 const destination = isAdmin ? "/admin" : "/user";
-                navigate(destination, { replace: true });
+                const savedRedirect = sessionStorage.getItem("auth_redirect");
+                const redirectUrl = location.state?.redirect || savedRedirect || destination;
+                sessionStorage.removeItem("auth_redirect");
+                navigate(redirectUrl, { replace: true });
               } else {
                 // Safety fallback if data is missing
                 setIsRedirecting(false);
@@ -232,7 +238,11 @@ const Login = () => {
         setView("verify");
       } else {
         const isAdmin = user?.is_admin === 1 || user?.is_admin === true;
-        navigate(isAdmin ? "/admin" : "/user", { replace: true });
+        const defaultDest = isAdmin ? "/admin" : "/user";
+        const savedRedirect = sessionStorage.getItem("auth_redirect");
+        const redirectUrl = location.state?.redirect || savedRedirect || defaultDest;
+        sessionStorage.removeItem("auth_redirect");
+        navigate(redirectUrl, { replace: true });
       }
     }
   }, [user, navigate, isRedirecting]);

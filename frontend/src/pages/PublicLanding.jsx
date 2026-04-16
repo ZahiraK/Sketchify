@@ -26,6 +26,7 @@ import miniImg from "../assets/images/landing/mini.png";
 
 export function OurStory() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen w-full bg-[#f6f6f8] text-slate-900">
       <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
@@ -49,14 +50,14 @@ export function OurStory() {
               <div className="flex flex-wrap justify-center gap-4">
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-[#6567f1] text-white text-base font-bold hover:scale-105 transition-transform"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() => navigate("/auth", { state: { redirect: "/user" } })}
                 >
                   {t("landing.explore_work")}
                 </button>
 
                 <button
                   className="flex min-w-[160px] items-center justify-center rounded-lg h-12 px-6 bg-white/10 backdrop-blur-md border border-white/20 text-white text-base font-bold hover:bg-white/20 transition-all"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() => navigate("/auth")}
                 >
                   {t("landing.meet_team")}
                 </button>
@@ -4172,6 +4173,7 @@ function Stat({ value, label }) {
 
 function Hero() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   return (
     <>
       <Header />
@@ -4223,13 +4225,13 @@ function Hero() {
               <div className="hero-actions">
                 <button
                   className="btn-outline"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() => navigate("/auth", { state: { redirect: "/live-sessions" } })}
                 >
                   {t("public_landing.hero.cta_sessions")}
                 </button>
                 <button
                   className="btn-primary"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={() => navigate("/auth", { state: { redirect: "/techniques" } })}
                 >
                   {t("public_landing.hero.cta_explore")}
                 </button>
@@ -4265,40 +4267,6 @@ function Hero() {
 
       <FeaturedSketchbooksSection />
 
-      {/* Marketplace Promo Section */}
-      <section className="py-20 px-4 bg-white">
-        <div className="max-w-6xl mx-auto text-center rounded-[32px] overflow-hidden bg-[#0F172A] p-12 relative shadow-2xl">
-          <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&q=80&w=1600')] bg-cover bg-center mix-blend-luminosity"></div>
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[#0F172A]"></div>
-          
-          <div className="relative z-10 flex flex-col items-center justify-center max-w-2xl mx-auto mt-8">
-            <span className="px-4 py-1.5 bg-indigo-500/20 text-indigo-300 font-bold text-xs uppercase tracking-wider rounded-full mb-6 border border-indigo-500/30">
-              Introducing Sketchify Marketplace
-            </span>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-white leading-tight mb-6 mt-2">
-              Buy and sell original sketchbooks.
-            </h2>
-            <p className="text-lg text-slate-300 font-medium mb-10 text-center max-w-xl leading-relaxed">
-              Find reference materials and inspiration with personal and commercial licenses. Support independent creators while taking your studies to the next level.
-            </p>
-            <div className="flex gap-4">
-              <button 
-                onClick={() => (window.location.href = "/marketplace")}
-                className="btn-primary shadow-lg shadow-indigo-500/30"
-              >
-                Browse Marketplace
-              </button>
-              <button 
-                onClick={() => (window.location.href = "/auth")}
-                className="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold transition-colors"
-              >
-                Sell your Art
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <LiveSessions />
 
       <ForArtistsPlans />
@@ -4319,9 +4287,9 @@ function HowItWorks() {
   return (
     <section className="py-20 px-4 overflow-hidden bg-white font-sans text-slate-900">
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-wrap justify-between items-start gap-4 mb-16">
+        <div className="flex flex-wrap items-start gap-4 mb-16">
           <div>
-            <h2 className="text-4xl font-extrabold tracking-tight">
+            <h2 className="text-4xl font-medium tracking-tight">
               {t("public_landing.how_it_works.title_1")}{" "}
               <span className="text-[#6b6bff]">{t("public_landing.how_it_works.title_2")}</span>
             </h2>
@@ -4330,13 +4298,6 @@ function HowItWorks() {
               {t("public_landing.how_it_works.subtitle")}
             </p>
           </div>
-
-          <button
-            className="bg-[#6b6bff] text-white px-6 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity"
-            onClick={() => (window.location.href = "/auth")}
-          >
-            {t("public_landing.featured.see_more")}
-          </button>
         </div>
 
         <div className="relative min-h-[1000px] max-w-[1000px] mx-auto">
@@ -4540,14 +4501,14 @@ function FeaturedSketchbooksSection() {
         <span>
           {t("public_landing.featured.like_message.temporary")}{" "}
           <button
-            onClick={() => navigate("/auth")}
+            onClick={() => navigate("/auth", { state: { redirect: "/user" } })}
             className="underline text-blue-600 hover:text-blue-800"
           >
             {t("public_landing.featured.like_message.connect")}
           </button>{" "}
           {t("public_landing.featured.like_message.or")}{" "}
           <button
-            onClick={() => navigate("/auth", { state: { view: "register" } })}
+            onClick={() => navigate("/auth", { state: { view: "register", redirect: "/user" } })}
             className="underline text-blue-600 hover:text-blue-800"
           >
             {t("public_landing.featured.like_message.register")}
@@ -4575,7 +4536,7 @@ function FeaturedSketchbooksSection() {
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => (window.location.href = "/auth")}
+            onClick={() => navigate("/auth", { state: { redirect: "/techniques" } })}
           >
             {t("public_landing.featured.see_more")}
           </button>
@@ -4598,7 +4559,7 @@ function FeaturedSketchbooksSection() {
             <div
               key={index}
               className="group cursor-pointer min-w-0"
-              onClick={() => handleSketchbookClick(book.title)}
+              onClick={() => navigate("/auth", { state: { redirect: "/techniques" } })}
             >
               <div className="relative overflow-hidden rounded-[22px] mb-4 aspect-square shadow-sm">
                 <img
@@ -4611,7 +4572,7 @@ function FeaturedSketchbooksSection() {
                   className="absolute top-4 right-4 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/40 rounded-full flex items-center justify-center text-white shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
                   onClick={(e) => {
                     e.stopPropagation();
-                    window.location.href = "/auth";
+                    navigate("/auth", { state: { redirect: "/techniques" } });
                   }}
                 >
                   <svg
@@ -4689,6 +4650,7 @@ function FeaturedSketchbooksSection() {
 
 export function LiveSessions() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const sessions = [
     {
       image:
@@ -4759,7 +4721,7 @@ export function LiveSessions() {
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => (window.location.href = "/auth")}
+            onClick={() => navigate("/auth", { state: { redirect: "/live-sessions" } })}
           >
             {t("public_landing.live_sessions.see_more")}
           </button>
@@ -4783,12 +4745,18 @@ export function LiveSessions() {
                   src={session.image}
                   alt={session.title}
                   className="w-full h-full object-cover cursor-pointer"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/auth", { state: { redirect: "/live-sessions" } });
+                  }}
                 />
 
                 <div
                   className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded text-xs font-semibold cursor-pointer hover:bg-red-600"
-                  onClick={() => (window.location.href = "/auth")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/auth", { state: { redirect: "/live-sessions" } });
+                  }}
                 >
                   {t("public_landing.live_sessions.live_badge")}
                 </div>
@@ -4823,6 +4791,7 @@ export function LiveSessions() {
 
 export function ForArtistsPlans() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [billing, setBilling] = useState("monthly");
 
   const [selectedPlanId, setSelectedPlanId] = useState("pro");
@@ -4927,7 +4896,7 @@ export function ForArtistsPlans() {
 
             <button
               className="h-7 rounded-md bg-[#6b6bff] px-3 text-[11px] font-semibold text-white hover:opacity-90"
-              onClick={() => (window.location.href = "/auth")}
+              onClick={() => navigate("/auth", { state: { redirect: "/user" } })}
             >
               {t("public_landing.plans.view_plans")}
             </button>
