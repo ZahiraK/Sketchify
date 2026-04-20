@@ -16,10 +16,14 @@ class CommentController extends Controller
      */
     public function index(Request $request, string $username, int $id)
     {
-        $artist     = User::where('username', $username)->firstOrFail();
-        $sketchbook = Sketchbook::where('user_id', $artist->id)
-            ->where('visibility', 'public')
-            ->findOrFail($id);
+        $artist = User::where('username', $username)->firstOrFail();
+        $viewer = $request->user('sanctum');
+        $query  = Sketchbook::where('user_id', $artist->id);
+
+        if (!$viewer || $viewer->id !== $artist->id) {
+            $query->where('visibility', 'public')->where('is_archived', false);
+        }
+        $sketchbook = $query->findOrFail($id);
 
         if (!($sketchbook->allow_comments ?? true)) {
             return response()->json(['data' => [], 'allow_comments' => false]);
@@ -65,10 +69,14 @@ class CommentController extends Controller
     {
         $request->validate(['body' => 'required|string|max:500|min:2']);
 
-        $artist     = User::where('username', $username)->firstOrFail();
-        $sketchbook = Sketchbook::where('user_id', $artist->id)
-            ->where('visibility', 'public')
-            ->findOrFail($id);
+        $artist = User::where('username', $username)->firstOrFail();
+        $viewer = $request->user();
+        $query  = Sketchbook::where('user_id', $artist->id);
+
+        if (!$viewer || $viewer->id !== $artist->id) {
+            $query->where('visibility', 'public')->where('is_archived', false);
+        }
+        $sketchbook = $query->findOrFail($id);
 
         if (!($sketchbook->allow_comments ?? true)) {
             return response()->json(['message' => 'Comments are disabled.'], 403);

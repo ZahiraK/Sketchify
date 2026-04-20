@@ -407,12 +407,14 @@ class ProfileController extends Controller
      */
     public function likeToggle(Request $request, string $username, int $id)
     {
-        $artist     = User::where('username', $username)->firstOrFail();
-        $sketchbook = Sketchbook::where('user_id', $artist->id)
-            ->where('visibility', 'public')
-            ->findOrFail($id);
-
+        $artist = User::where('username', $username)->firstOrFail();
         $viewer = $request->user();
+        $query  = Sketchbook::where('user_id', $artist->id);
+
+        if (!$viewer || $viewer->id !== $artist->id) {
+            $query->where('visibility', 'public')->where('is_archived', false);
+        }
+        $sketchbook = $query->findOrFail($id);
 
         $existing = DB::table('likes')
             ->where('user_id', $viewer->id)
