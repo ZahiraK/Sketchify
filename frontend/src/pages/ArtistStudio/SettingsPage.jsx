@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { updateUser } from "../../features/authSlice";
 import {
   ArrowLeft, Camera, Check, Eye, EyeOff, Loader2,
   Instagram, Globe, PenTool,
@@ -1009,6 +1010,7 @@ const AccountTab = ({ data, brand, storage }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const SettingsPage = ({ brand: initialBrand = "#6366F1", onBrandChange }) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const user     = useSelector((state) => state.auth?.user);
   const brand    = user?.brand_color || initialBrand;
 
@@ -1083,9 +1085,10 @@ const SettingsPage = ({ brand: initialBrand = "#6366F1", onBrandChange }) => {
           <ProfileTab
             data={settings.profile}
             brand={brand}
-            onSaved={(updated) =>
-              setSettings((p) => ({ ...p, profile: { ...p.profile, ...updated } }))
-            }
+            onSaved={(updated) => {
+              setSettings((p) => ({ ...p, profile: { ...p.profile, ...updated } }));
+              dispatch(updateUser(updated));
+            }}
           />
         )}
         {activeTab === "studio" && settings?.studio && (
@@ -1093,16 +1096,20 @@ const SettingsPage = ({ brand: initialBrand = "#6366F1", onBrandChange }) => {
             data={settings.studio}
             brand={brand}
             onBrandChange={onBrandChange}
-            onSaved={(updated) =>
-              setSettings((p) => ({ ...p, studio: { ...p.studio, ...updated } }))
-            }
+            onSaved={(updated) => {
+              setSettings((p) => ({ ...p, studio: { ...p.studio, ...updated } }));
+              dispatch(updateUser(updated));
+            }}
           />
         )}
         {activeTab === "socials" && settings?.socials && (
           <SocialsTab
             data={settings.socials}
             brand={brand}
-            onSaved={(updated) => setSettings((p) => ({ ...p, socials: updated }))}
+            onSaved={(updated) => {
+              setSettings((p) => ({ ...p, socials: updated }));
+              dispatch(updateUser({ social_links: updated }));
+            }}
           />
         )}
         {activeTab === "account" && settings?.profile && (

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageReaction;
+use App\Models\BlockedUser;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,12 @@ class ConversationController extends Controller
     {
         $userId = $request->user()->id;
 
-        $conversations = Conversation::where(function($q) use ($userId) {
+        // Fetch all IDs once to avoid N+1 queries in the map below
+        $myBlockedIds = BlockedUser::where('user_id', $userId)->pluck('blocked_id')->toArray();
+        $blockedMeIds = BlockedUser::where('blocked_id', $userId)->pluck('user_id')->toArray();
+
+        $conversations = Conversation::has('messages')
+            ->where(function($q) use ($userId) {
                 $q->where('user_one_id', $userId)
                   ->orWhere('user_two_id', $userId);
             })
@@ -30,9 +36,14 @@ class ConversationController extends Controller
             })
             ->with(['userOne', 'userTwo', 'latestMessage'])
             ->get()
-            ->map(function ($conv) use ($userId) {
+            ->map(function (\App\Models\Conversation $conv) use ($userId, $myBlockedIds, $blockedMeIds) {
                 $other = $conv->getOtherUser($userId);
                 $latest = $conv->latestMessage->first();
+                
+                $otherId = $other?->id;
+                $iBlocked = in_array($otherId, $myBlockedIds);
+                $theyBlocked = in_array($otherId, $blockedMeIds);
+
                 return [
                     'id'            => $conv->id,
                     'other_user'    => [
@@ -41,10 +52,17 @@ class ConversationController extends Controller
                         'name'     => $other?->display_name ?? $other?->username,
                         'avatar'   => $other?->avatar_url,
                     ],
+                    'i_blocked_them'   => $iBlocked,
+                    'they_blocked_me'  => $theyBlocked,
                     'last_message'  => $latest ? [
-                        'content'    => $latest->content,
-                        'created_at' => $latest->created_at?->diffForHumans(),
-                        'is_mine'    => $latest->sender_id === $userId,
+                        'id'             => $latest->id,
+                        'content'        => $latest->content,
+                        'image_url'      => $latest->image_url,
+                        'audio_url'      => $latest->audio_url,
+                        'is_deleted'     => (bool)$latest->is_deleted,
+                        'hidden_for_ids' => $latest->hidden_for_ids,
+                        'created_at'     => $latest->created_at?->diffForHumans(),
+                        'is_mine'        => $latest->sender_id == $userId,
                     ] : null,
                     'unread_count'  => $conv->unreadCountFor($userId),
                     'updated_at'    => $conv->updated_at?->toIso8601String(),
@@ -94,7 +112,7 @@ class ConversationController extends Controller
 
         // Ensure user is a participant
         abort_if(
-            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            $conversation->user_one_id != $userId && $conversation->user_two_id != $userId,
             403
         );
 
@@ -122,12 +140,12 @@ class ConversationController extends Controller
                 'sender_id'  => $m->sender_id,
                 'content'    => $m->is_deleted ? null : $m->content,
                 'is_read'    => $m->is_read,
-                'is_mine'    => $m->sender_id === $userId,
+                'is_mine'    => $m->sender_id == $userId,
                 'is_edited'  => $m->is_edited,
                 'is_deleted' => $m->is_deleted,
                 'reply_to'   => $m->replyTo ? [
                     'id' => $m->replyTo->id,
-                    'is_mine' => $m->replyTo->sender_id === $userId,
+                    'is_mine' => $m->replyTo->sender_id == $userId,
                     'content' => $m->replyTo->is_deleted ? null : $m->replyTo->content,
                     'image_url' => $m->replyTo->image_url,
                     'audio_url' => $m->replyTo->audio_url,
@@ -148,6 +166,10 @@ class ConversationController extends Controller
             ]);
 
         $other = $conversation->getOtherUser($userId);
+        
+        $iBlocked = BlockedUser::where('user_id', $userId)->where('blocked_id', $other?->id)->exists();
+        $theyBlocked = BlockedUser::where('user_id', $other?->id)->where('blocked_id', $userId)->exists();
+
         return response()->json([
             'success'  => true,
             'data'     => $messages,
@@ -157,6 +179,8 @@ class ConversationController extends Controller
                 'name'     => $other?->display_name ?? $other?->username,
                 'avatar'   => $other?->avatar_url,
             ],
+            'i_blocked_them'   => $iBlocked,
+            'they_blocked_me'  => $theyBlocked,
             'is_other_typing' => Cache::get("typing_{$id}_{$other?->id}", false),
         ]);
     }
@@ -179,9 +203,23 @@ class ConversationController extends Controller
         $conversation = Conversation::findOrFail($id);
 
         abort_if(
-            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            $conversation->user_one_id != $userId && $conversation->user_two_id != $userId,
             403
         );
+
+        // Check for blocked users
+        $otherUser = $conversation->getOtherUser($userId);
+        if ($otherUser) {
+            $otherId = $otherUser->id;
+            $isBlocked = BlockedUser::where(function($q) use ($userId, $otherId) {
+                $q->where('user_id', $userId)->where('blocked_id', $otherId)
+                  ->orWhere('user_id', $otherId)->where('blocked_id', $userId);
+            })->exists();
+
+            if ($isBlocked) {
+                return response()->json(['message' => 'Cannot send message. User is blocked.'], 403);
+            }
+        }
 
         $imagePath = null;
         if ($request->hasFile('image')) {
@@ -260,7 +298,7 @@ class ConversationController extends Controller
         
         $message = Message::findOrFail($id);
 
-        if ($message->sender_id !== $userId || $message->is_deleted) {
+        if ($message->sender_id != $userId || $message->is_deleted) {
             return response()->json(['message' => 'Unauthorized or deleted'], 403);
         }
 
@@ -281,12 +319,12 @@ class ConversationController extends Controller
 
         $conversation = $message->conversation;
         abort_if(
-            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            $conversation->user_one_id != $userId && $conversation->user_two_id != $userId,
             403
         );
 
         if ($mode === 'everyone') {
-            if ($message->sender_id !== $userId) {
+            if ($message->sender_id != $userId) {
                 return response()->json(['message' => 'Unauthorized to delete for everyone'], 403);
             }
             $message->update([
@@ -312,7 +350,7 @@ class ConversationController extends Controller
         $conversation = Conversation::findOrFail($id);
 
         abort_if(
-            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            $conversation->user_one_id != $userId && $conversation->user_two_id != $userId,
             403
         );
 
@@ -358,7 +396,7 @@ class ConversationController extends Controller
             if (!$conversation || ($conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId)) continue;
 
             if ($mode === 'everyone') {
-                if ($message->sender_id === $userId) {
+                if ($message->sender_id == $userId) {
                     $message->update(['content' => null, 'is_deleted' => true]);
                 }
             } else {
@@ -380,7 +418,7 @@ class ConversationController extends Controller
         $conversation = Conversation::findOrFail($id);
 
         abort_if(
-            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            $conversation->user_one_id != $userId && $conversation->user_two_id != $userId,
             403
         );
 
@@ -399,7 +437,7 @@ class ConversationController extends Controller
         $conversation = $message->conversation;
 
         abort_if(
-            $conversation->user_one_id !== $userId && $conversation->user_two_id !== $userId,
+            $conversation->user_one_id != $userId && $conversation->user_two_id != $userId,
             403
         );
 
@@ -421,5 +459,79 @@ class ConversationController extends Controller
 
         return response()->json(['success' => true]);
     }
-}
 
+    public function toggleBlock(Request $request, $id)
+    {
+        $request->validate([
+            'report' => 'nullable|boolean'
+        ]);
+        $authId = $request->user()->id;
+        $targetId = (int)$id;
+        $report = $request->input('report', false);
+
+        if ($authId === $targetId) {
+            return response()->json(['message' => 'Cannot block yourself.'], 422);
+        }
+
+        $block = BlockedUser::where('user_id', $authId)->where('blocked_id', $targetId)->first();
+
+        if ($block) {
+            $block->delete();
+            return response()->json(['success' => true, 'is_blocked' => false]);
+        }
+
+        BlockedUser::create([
+            'user_id'    => $authId,
+            'blocked_id' => $targetId
+        ]);
+
+        // If reporting, find last 5 messages in shared conversations
+        if ($report) {
+            $conversations = Conversation::where(function($q) use ($authId, $targetId) {
+                $q->where('user_one_id', $authId)->where('user_two_id', $targetId);
+            })->orWhere(function($q) use ($authId, $targetId) {
+                $q->where('user_one_id', $targetId)->where('user_two_id', $authId);
+            })->get();
+
+            foreach ($conversations as $conv) {
+                $msgs = Message::where('conversation_id', $conv->id)
+                    ->orderBy('created_at', 'desc')
+                    ->limit(5)
+                    ->get();
+                
+                // For demonstration, we just log them. In a real app, this would be an admin review request.
+                \Log::info("User {$authId} reported User {$targetId}. Last 5 messages from Conversation {$conv->id} sent for review.", [
+                    'messages' => $msgs->pluck('content')->toArray()
+                ]);
+            }
+        }
+
+        return response()->json(['success' => true, 'is_blocked' => true]);
+    }
+
+    public function unblock(Request $request, $userId)
+    {
+        $authId = $request->user()->id;
+        $targetId = (int)$userId;
+
+        \Log::info("Unblock request from User {$authId} for Target User {$targetId}");
+
+        $block = BlockedUser::where('user_id', $authId)->where('blocked_id', $targetId)->first();
+
+        if (!$block) {
+            \Log::warning("Unblock failed: No block record found for User {$authId} -> Target {$targetId}");
+            return response()->json(['message' => 'L\'utilisateur n\'est pas bloqué.'], 404);
+        }
+
+        $block->delete();
+        \Log::info("User {$authId} successfully unblocked User {$targetId}");
+
+        return response()->json(['success' => true]);
+    }
+
+    public function getBlockedUsers(Request $request)
+    {
+        $blockedIds = BlockedUser::where('user_id', $request->user()->id)->pluck('blocked_id');
+        return response()->json(['success' => true, 'data' => $blockedIds]);
+    }
+}

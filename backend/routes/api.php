@@ -36,6 +36,7 @@ Route::post('marketplace/webhook', [MarketplaceController::class, 'webhook']);
 
 // ── Marketplace Browse (public) ─────────────────────────────────────────────────
 Route::get('marketplace', [MarketplaceController::class, 'index']);
+Route::get('marketplace/tags', [MarketplaceController::class, 'trendingTags']);
 Route::get('marketplace/{username}/{sketchbook}', [MarketplaceController::class, 'show']);
 Route::get('download/{token}', [MarketplaceController::class, 'download']);
 
@@ -113,6 +114,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Follow ──────────────────────────────────────────────────────────
     Route::post('profile/{username}/follow', [ProfileController::class, 'follow']);
     Route::post('/follow/{id}/toggle', [ProfileController::class, 'toggleFollowById']);
+
+    // ── Users / Blocking ────────────────────────────────────────────────────────
+    Route::post('users/{id}/block', [ConversationController::class, 'toggleBlock']);
+    Route::post('users/{id}/unblock', [ConversationController::class, 'unblock']);
 
     // ── Likes ──────────────────────────────────────────────────
     Route::post('profile/{username}/sketchbooks/{id}/like', [ProfileController::class, 'likeToggle']);

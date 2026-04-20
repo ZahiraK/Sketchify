@@ -46,7 +46,7 @@ class SaleMade extends Mailable
                   <p style="color:rgba(255,255,255,.5);font-size:12px;margin:4px 0 0">Sales notification</p>
                 </div>
                 <div style="padding:32px">
-                  <div style="font-size:40px;margin-bottom:12px">🎉</div>
+                  <div style="font-size:40px;margin-bottom:12px"></div>
                   <h2 style="font-size:18px;color:#0f172a;margin:0 0 4px">You made a sale!</h2>
                   <p style="font-size:13px;color:#8895a6;margin:0 0 24px">{$this->sketchbook->title} &mdash; {$licenseLabel}</p>
                   <table style="width:100%;font-size:13px;border-collapse:collapse">

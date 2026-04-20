@@ -200,50 +200,52 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
         }>
 
           {/* Add New Sketchbook card */}
-          <div
-            onClick={() => navigate("/artist/sketchbooks/create")}
-            className="flex flex-col cursor-pointer group"
-          >
+          {sketchbooks.length > 0 && (
             <div
-              className="w-full mb-2 md:mb-3"
-              style={{ aspectRatio: "3/4" }}
+              onClick={() => navigate("/artist/sketchbooks/create")}
+              className="flex flex-col cursor-pointer group"
             >
               <div
-                className="w-full h-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-3 transition-all duration-300"
-                style={{
-                  borderColor: "#D1D5DB",
-                  backgroundColor: "#FAFAFA",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = brand;
-                  e.currentTarget.style.backgroundColor = `${brand}08`;
-                  e.currentTarget.style.transform = "translateY(-6px)";
-                  e.currentTarget.style.boxShadow = `0 16px 32px ${brand}20`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "#D1D5DB";
-                  e.currentTarget.style.backgroundColor = "#FAFAFA";
-                  e.currentTarget.style.transform = "";
-                  e.currentTarget.style.boxShadow = "";
-                }}
+                className="w-full mb-2 md:mb-3"
+                style={{ aspectRatio: "3/4" }}
               >
                 <div
-                  className="w-10 h-10 md:w-12 md:h-12 rounded-2xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-110"
-                  style={{ backgroundColor: brand, boxShadow: `0 6px 18px ${brand}45` }}
+                  className="w-full h-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-3 transition-all duration-300"
+                  style={{
+                    borderColor: "#D1D5DB",
+                    backgroundColor: "#FAFAFA",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = brand;
+                    e.currentTarget.style.backgroundColor = `${brand}08`;
+                    e.currentTarget.style.transform = "translateY(-6px)";
+                    e.currentTarget.style.boxShadow = `0 16px 32px ${brand}20`;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = "#D1D5DB";
+                    e.currentTarget.style.backgroundColor = "#FAFAFA";
+                    e.currentTarget.style.transform = "";
+                    e.currentTarget.style.boxShadow = "";
+                  }}
                 >
-                  <Plus size={20} className="text-white" strokeWidth={2.5} />
-                </div>
-                <div className="text-center px-2">
-                  <p className="font-bold text-[#0F172A] text-[11px] md:text-[13px]">New Sketchbook</p>
-                  <p className="text-[#94A3B8] text-[10px] mt-0.5 hidden sm:block">Create or upload</p>
+                  <div
+                    className="w-10 h-10 md:w-12 md:h-12 rounded-2xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-110"
+                    style={{ backgroundColor: brand, boxShadow: `0 6px 18px ${brand}45` }}
+                  >
+                    <Plus size={20} className="text-white" strokeWidth={2.5} />
+                  </div>
+                  <div className="text-center px-2">
+                    <p className="font-bold text-[#0F172A] text-[11px] md:text-[13px]">New Sketchbook</p>
+                    <p className="text-[#94A3B8] text-[10px] mt-0.5 hidden sm:block">Create or upload</p>
+                  </div>
                 </div>
               </div>
+              <div>
+                <p className="font-bold text-[#0F172A] text-[13px] truncate">Add New</p>
+                <p className="text-[#94A3B8] text-[11px]">New sketchbook</p>
+              </div>
             </div>
-            <div>
-              <p className="font-bold text-[#0F172A] text-[13px] truncate">Add New</p>
-              <p className="text-[#94A3B8] text-[11px]">New sketchbook</p>
-            </div>
-          </div>
+          )}
 
           {/* Skeletons */}
           {loading && Array.from({ length: 4 }).map((_, i) => (

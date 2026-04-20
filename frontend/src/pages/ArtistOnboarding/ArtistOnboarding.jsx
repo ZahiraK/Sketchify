@@ -62,7 +62,7 @@ const ArtistOnboarding = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       toast.success("Studio setup complete!");
-      window.location.href = "/artist/collection";
+      window.location.href = "/artist/sketchbooks";
     } catch (error) {
       if (error.response) {
         if (error.response.status === 422) {

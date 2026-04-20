@@ -152,6 +152,18 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
+    // Users that this user has blocked
+    public function blockedUsers(): HasMany
+    {
+        return $this->hasMany(BlockedUser::class, 'user_id');
+    }
+
+    // Users who have blocked this user
+    public function blockedByUsers(): HasMany
+    {
+        return $this->hasMany(BlockedUser::class, 'blocked_id');
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /**
@@ -188,5 +200,21 @@ class User extends Authenticatable
         if ($this->storage_limit_mb === 0)
             return 0;
         return min(round(($this->storage_used_mb / $this->storage_limit_mb) * 100), 100);
+    }
+
+    /**
+     * Check if this user is blocking another user.
+     */
+    public function isBlocking(int $userId): bool
+    {
+        return $this->blockedUsers()->where('blocked_id', $userId)->exists();
+    }
+
+    /**
+     * Check if this user is blocked by another user.
+     */
+    public function isBlockedBy(int $userId): bool
+    {
+        return $this->blockedByUsers()->where('user_id', $userId)->exists();
     }
 }

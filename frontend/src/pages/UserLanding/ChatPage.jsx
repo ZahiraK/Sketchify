@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useChat } from '../../contexts/ChatContext';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getImageUrl } from '../../utils/imageUrl';
+import { toast } from 'react-hot-toast';
 
 /* ── Icons ─────────────────────────────────────────────────────────────── */
 const BackIcon = () => (
@@ -85,7 +86,9 @@ const SUGGESTED_REPLIES = [
 export default function ChatPage() {
     const {
         conversations, activeConvId, messages, otherUser, otherUserTyping,
-        openConversation, sendMessage, editMessage, deleteMessage, deleteBulkMessages, deleteConversation, toggleReaction, sendTypingPing, fetchConversations, loadingConvs, loadingMsgs
+        openConversation, sendMessage, editMessage, deleteMessage, deleteBulkMessages, 
+        deleteConversation, toggleReaction, sendTypingPing, fetchConversations, loadingConvs, loadingMsgs,
+        blockedUsers, toggleBlock, unblockUser, activeBlockStatus
     } = useChat();
 
     const { id } = useParams();
@@ -101,11 +104,21 @@ export default function ChatPage() {
     const [audioBlob, setAudioBlob] = useState(null);
     const [audioUrl, setAudioUrl] = useState(null);
     const [recordingTime, setRecordingTime] = useState(0);
-    const [contextMenu, setContextMenu] = useState(null); // { x, y, convId }
+    const [isMsgSearchOpen, setIsMsgSearchOpen] = useState(false);
+    const [msgSearchQuery, setMsgSearchQuery] = useState('');
+    const [contextMenu, setContextMenu] = useState(null);
     const [selectionMode, setSelectionMode] = useState(false);
     const [selectedMsgIds, setSelectedMsgIds] = useState([]);
-    const [deleteModal, setDeleteModal] = useState(null); // { msgId, isBulk }
+    const [deleteModal, setDeleteModal] = useState(null);
     const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
+    const [msgFilter, setMsgFilter] = useState('all');
+    const [showSafetyTips, setShowSafetyTips] = useState(false);
+    const [showBlockModal, setShowBlockModal] = useState(false);
+    const [showUnblockModal, setShowUnblockModal] = useState(false);
+    const [isUnblocking, setIsUnblocking] = useState(false);
+    const [shouldReport, setShouldReport] = useState(false);
+    
+    const isBlocked = activeBlockStatus.i_blocked_them || activeBlockStatus.they_blocked_me;
 
     const fileInputRef = useRef(null);
     const messagesEndRef = useRef(null);
@@ -123,20 +136,37 @@ export default function ChatPage() {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
-    /* ── Image selection ──────────────────────────────────────────────── */
     const handleImageSelect = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
         setSelectedImage(file);
         setImagePreviewUrl(URL.createObjectURL(file));
-        e.target.value = ''; // reset so same file can be picked again
+        e.target.value = '';
     };
 
     const clearImage = () => {
         if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
         setSelectedImage(null);
         setImagePreviewUrl(null);
+    };
+
+    const handleUnblock = async () => {
+        if (!otherUser?.id) return;
+        setIsUnblocking(true);
+        try {
+            const success = await unblockUser(otherUser.id);
+            if (success) {
+                toast.success('Utilisateur débloqué avec succès');
+                setShowUnblockModal(false);
+            } else {
+                toast.error('Échec du déblocage.');
+            }
+        } catch (e) {
+            toast.error('Une erreur est survenue lors du déblocage.');
+        } finally {
+            setIsUnblocking(false);
+        }
     };
 
     const clearAudio = () => {
@@ -146,7 +176,6 @@ export default function ChatPage() {
         setRecordingTime(0);
     };
 
-    /* ── Recording ─────────────────────────────────────────────────────── */
     const startRecording = async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -181,7 +210,6 @@ export default function ChatPage() {
 
     const formatTime = (s) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
 
-    /* ── Send ─────────────────────────────────────────────────────────── */
     const handleSend = (e) => {
         if (e) e.preventDefault();
         if (!input.trim() && !selectedImage && !audioBlob) return;
@@ -202,10 +230,29 @@ export default function ChatPage() {
 
     const handleBack = () => id ? navigate('/chat') : navigate('/user');
 
-    const filteredConversations = conversations.filter(c => 
-        c.other_user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.other_user?.username?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const unreadChatsCount = conversations.filter(c => c.unread_count > 0).length;
+
+    const filteredConversations = conversations.filter(c => {
+        const matchesSearch = c.other_user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                              c.other_user?.username?.toLowerCase().includes(searchTerm.toLowerCase());
+        if (!matchesSearch) return false;
+        if (msgFilter === 'unread') return c.unread_count > 0;
+        return true;
+    });
+
+    const HighlightText = ({ text, highlight }) => {
+        if (!highlight || !highlight.trim()) return <span>{text}</span>;
+        const parts = text.split(new RegExp(`(${highlight})`, 'gi'));
+        return (
+            <span>
+                {parts.map((part, i) => 
+                    part.toLowerCase() === highlight.toLowerCase() 
+                        ? <span key={i} className="bg-yellow-200 text-gray-900 font-bold px-0.5 rounded shadow-sm">{part}</span> 
+                        : part
+                )}
+            </span>
+        );
+    };
 
     const handleContextMenu = (e, convId) => {
         e.preventDefault();
@@ -241,10 +288,8 @@ export default function ChatPage() {
         setIsHeaderMenuOpen(false);
     };
 
-    /* ── Render ───────────────────────────────────────────────────────── */
     return (
         <div className="flex bg-white w-full h-[100dvh] overflow-hidden">
-
             {/* ── LEFT: Conversation List ── */}
             <div className={`w-full md:w-[360px] md:min-w-[320px] flex-col border-r border-gray-100 bg-white ${id ? 'hidden md:flex' : 'flex'}`}>
                 <div className="p-5 border-b border-gray-100 bg-white sticky top-0 z-10 flex items-center justify-between">
@@ -258,8 +303,29 @@ export default function ChatPage() {
                     </button>
                 </div>
 
+                {/* Filter Chips */}
+                <div className="px-4 py-3 flex gap-2 overflow-x-auto hide-scrollbar bg-white">
+                    <button 
+                        onClick={() => setMsgFilter('all')} 
+                        className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all whitespace-nowrap ${msgFilter === 'all' ? 'bg-indigo-50 text-[#6f63ff] border border-indigo-100' : 'bg-gray-50 text-gray-400 border border-gray-100 hover:bg-gray-100'}`}
+                    >
+                        Toutes
+                    </button>
+                    <button 
+                        onClick={() => setMsgFilter('unread')} 
+                        className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap ${msgFilter === 'unread' ? 'bg-indigo-50 text-[#6f63ff] border border-indigo-100' : 'bg-gray-50 text-gray-400 border border-gray-100 hover:bg-gray-100'}`}
+                    >
+                        Non lues
+                        {unreadChatsCount > 0 && (
+                            <span className={`h-5 w-5 min-w-[20px] rounded-full flex items-center justify-center text-[10px] ${msgFilter === 'unread' ? 'bg-[#6f63ff] text-white shadow-sm' : 'bg-gray-200 text-gray-600'}`}>
+                                {unreadChatsCount}
+                            </span>
+                        )}
+                    </button>
+                </div>
+
                 {/* Search Bar */}
-                <div className="px-4 py-2 border-b border-gray-50">
+                <div className="px-4 py-2 border-b border-gray-100 bg-white">
                     <div className="relative">
                         <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
                             <SearchIcon />
@@ -267,10 +333,10 @@ export default function ChatPage() {
                         <input
                             id="chat-search-input"
                             type="text"
-                            placeholder="Search chats..."
+                            placeholder="Rechercher des discussions..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-gray-100 border-none rounded-xl py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-[#6f63ff]/20 outline-none"
+                            className="w-full bg-gray-50 border border-gray-100 rounded-xl py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-[#6f63ff]/20 outline-none focus:bg-white transition-all"
                         />
                     </div>
                 </div>
@@ -300,8 +366,8 @@ export default function ChatPage() {
                                             }
                                         </div>
                                         {conv.unread_count > 0 && (
-                                            <span className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-red-500 border-2 border-white rounded-full text-[10px] text-white flex items-center justify-center">
-                                                {conv.unread_count > 9 ? '9+' : conv.unread_count}
+                                            <span className="absolute -top-1 -right-1 min-w-[20px] h-5 bg-[#6f63ff] border-2 border-white rounded-full text-[10px] text-white flex items-center justify-center font-bold px-1 shadow-sm">
+                                                {conv.unread_count > 99 ? '99+' : conv.unread_count}
                                             </span>
                                         )}
                                     </div>
@@ -310,12 +376,25 @@ export default function ChatPage() {
                                             <span className="font-semibold text-gray-800 text-[15px] truncate pr-2">{conv.other_user?.name}</span>
                                             <span className="text-xs text-gray-400 whitespace-nowrap">{conv.last_message?.created_at || ''}</span>
                                         </div>
-                                        <p className={`text-sm truncate ${conv.unread_count > 0 ? 'text-gray-800 font-semibold' : 'text-gray-500'}`}>
-                                            {conv.last_message
-                                                ? `${conv.last_message.is_mine ? 'You: ' : ''}${conv.last_message.content || '📷 Image'}`
-                                                : 'New conversation'
-                                            }
-                                        </p>
+                                        <div className={`text-sm truncate flex items-center gap-1.5 ${conv.unread_count > 0 ? 'text-gray-800 font-bold' : 'text-gray-500 font-medium opacity-80'}`}>
+                                            {conv.last_message ? (
+                                                conv.last_message.is_deleted ? (
+                                                    <span className="italic flex items-center gap-1 opacity-60">
+                                                        <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                                        {conv.last_message.is_mine ? 'Vous avez supprimé ce message' : 'Message supprimé'}
+                                                    </span>
+                                                ) : (
+                                                    <>
+                                                        {conv.last_message.is_mine && <span className="opacity-60 flex-shrink-0">Vous:</span>}
+                                                        {conv.last_message.image_url && <span className="flex-shrink-0">📷 Photo</span>}
+                                                        {conv.last_message.audio_url && <span className="flex-shrink-0">🎤 Vocal</span>}
+                                                        <span className="truncate">{conv.last_message.content}</span>
+                                                    </>
+                                                )
+                                            ) : (
+                                                <span className="italic opacity-60">Nouvelle discussion</span>
+                                            )}
+                                        </div>
                                     </div>
                                 </button>
                             ))}
@@ -325,9 +404,8 @@ export default function ChatPage() {
             </div>
 
             {/* ── RIGHT: Active Chat ── */}
-            <div className={`flex-1 flex-col overflow-hidden bg-[#f0f2f5] ${!id ? 'hidden md:flex' : 'flex'}`}>
-                {!id ? (
-                    /* Empty state */
+            <div className={`flex-1 flex-col overflow-hidden bg-[#f0f2f5] ${(!id && !otherUser) ? 'hidden md:flex' : 'flex'}`}>
+                {(!id && !otherUser) ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-gray-400 bg-[#f0f2f5]">
                         <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-5 shadow-sm">
                             <svg className="w-10 h-10 text-[#6f63ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -356,7 +434,41 @@ export default function ChatPage() {
                                 <p className="font-semibold text-gray-800 leading-tight">{otherUser?.name || 'Chat'}</p>
                                 {otherUser && <p className="text-xs text-gray-500">@{otherUser.username}</p>}
                             </div>
+
+                            {activeConvId && isMsgSearchOpen && (
+                                <div className="ml-4 flex-1 max-w-md animate-in slide-in-from-left-4">
+                                    <div className="relative">
+                                        <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+                                            <SearchIcon />
+                                        </span>
+                                        <input 
+                                            autoFocus
+                                            type="text"
+                                            placeholder="Chercher des messages..."
+                                            value={msgSearchQuery}
+                                            onChange={(e) => setMsgSearchQuery(e.target.value)}
+                                            className="w-full bg-gray-100 border-none rounded-xl py-2.5 pl-10 pr-10 text-sm font-medium focus:ring-2 focus:ring-[#6f63ff]/20 outline-none"
+                                        />
+                                        <button 
+                                            onClick={() => { setIsMsgSearchOpen(false); setMsgSearchQuery(''); }}
+                                            className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-red-500 transition-colors"
+                                        >
+                                            <CloseIcon className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="ml-auto flex items-center gap-2">
+                                {!isMsgSearchOpen && (
+                                    <button 
+                                        onClick={() => setIsMsgSearchOpen(true)}
+                                        className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 transition-colors"
+                                        title="Search messages"
+                                    >
+                                        <SearchIcon />
+                                    </button>
+                                )}
                                 <button 
                                     onClick={() => { setSelectionMode(!selectionMode); setSelectedMsgIds([]); }}
                                     className={`p-2 rounded-lg transition-colors ${selectionMode ? 'bg-indigo-100 text-[#6f63ff]' : 'hover:bg-gray-100 text-gray-500'}`}
@@ -388,20 +500,27 @@ export default function ChatPage() {
                                     {isHeaderMenuOpen && (
                                         <>
                                             <div className="fixed inset-0 z-40" onClick={() => setIsHeaderMenuOpen(false)}></div>
-                                            <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-100 origin-top-right">
+                                            <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 z-[1000] animate-in fade-in zoom-in-95 duration-100 origin-top-right">
                                                 <button 
-                                                    onClick={() => { otherUser && navigate(`/user/artist/${otherUser.username}`); setIsHeaderMenuOpen(false); }}
+                                                    onClick={() => { otherUser && navigate(`/profile/${otherUser.username}`); setIsHeaderMenuOpen(false); }}
                                                     className="w-full text-left px-4 py-2.5 hover:bg-gray-50 text-sm font-medium text-gray-700 flex items-center gap-3"
                                                 >
                                                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                                                     Infos du contact
                                                 </button>
                                                 <button 
-                                                    onClick={() => { document.getElementById('chat-search-input')?.focus(); setIsHeaderMenuOpen(false); }}
+                                                    onClick={() => { setIsMsgSearchOpen(true); setIsHeaderMenuOpen(false); }}
                                                     className="w-full text-left px-4 py-2.5 hover:bg-gray-50 text-sm font-medium text-gray-700 flex items-center gap-3"
                                                 >
                                                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                                                     Rechercher
+                                                </button>
+                                                <button 
+                                                    onClick={() => { setIsHeaderMenuOpen(false); if(activeBlockStatus.i_blocked_them) setShowUnblockModal(true); else setShowBlockModal(true); }}
+                                                    className={`w-full text-left px-4 py-2.5 hover:bg-gray-50 text-sm font-medium flex items-center gap-3 ${activeBlockStatus.i_blocked_them ? 'text-green-600' : 'text-red-600'}`}
+                                                >
+                                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                                    {activeBlockStatus.i_blocked_them ? 'Débloquer cet utilisateur' : 'Bloquer cet utilisateur'}
                                                 </button>
                                                 <button 
                                                     onClick={() => { setSelectionMode(!selectionMode); setIsHeaderMenuOpen(false); }}
@@ -420,7 +539,7 @@ export default function ChatPage() {
                                                 </button>
                                                 <button 
                                                     onClick={() => { deleteConversation(activeConvId); setIsHeaderMenuOpen(false); }}
-                                                    className="w-full text-left px-4 py-2.5 hover:bg-red-50 text-sm font-medium text-red-600 flex items-center gap-3"
+                                                    className="w-full text-left px-4 py-2.5 hover:bg-red-50 text-red-600 flex items-center gap-3"
                                                 >
                                                     <TrashIcon />
                                                     Supprimer la discussion
@@ -434,14 +553,28 @@ export default function ChatPage() {
 
                         {/* Messages */}
                         <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 space-y-2">
+                            {/* Safety Banner */}
+                            <div className="bg-white border border-gray-100 rounded-3xl p-6 text-center shadow-sm mb-8 mx-auto max-w-2xl animate-in fade-in slide-in-from-top-4 duration-700">
+                                <div className="flex items-center justify-center gap-2 text-gray-800 font-bold text-xs mb-2 uppercase tracking-widest">
+                                    <svg className="h-5 w-5 text-[#6f63ff]" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2.166 4.9L10 .3l7.834 4.6a1 1 0 01.5 1.175l-2.433 9.467a1 1 0 01-1.071.742L10 15.353l-4.83.93a1 1 0 01-1.07-.741l-2.434-9.467a1 1 0 01.5-1.175zM10 2.05L3.63 5.8 5.66 13.7l4.34-.84 4.34.84 2.03-7.9L10 2.05z" clipRule="evenodd" /></svg>
+                                    WE HAVE YOUR BACK
+                                </div>
+                                <p className="text-sm text-gray-500 font-medium max-w-lg mx-auto leading-relaxed">
+                                    For added safety and your protection, keep payments and communications within Sketchify. <button onClick={() => setShowSafetyTips(true)} className="text-[#6f63ff] hover:underline transition-all font-bold">Learn more</button>
+                                </p>
+                            </div>
+
                             {loadingMsgs ? (
                                 <div className="text-center text-gray-400 py-12">Loading messages...</div>
                             ) : messages.length === 0 ? (
                                 <div className="text-center text-gray-400 py-12">Say hi to start the conversation! 👋</div>
                             ) : (
-                                messages.map(msg => (
+                                <div className="space-y-6">
+                                    {messages
+                                        .filter(m => !msgSearchQuery || (m.content && m.content.toLowerCase().includes(msgSearchQuery.toLowerCase())))
+                                        .map(msg => (
                                     <div key={msg.id} className={`flex ${msg.is_mine ? 'justify-end' : 'justify-start'} group mb-2`}>
-                                        {selectionMode && !msg.is_deleted && (
+                                        {selectionMode && (
                                             <div className="flex items-center px-2">
                                                 <input 
                                                     type="checkbox" 
@@ -458,10 +591,9 @@ export default function ChatPage() {
                                         }`}>
                                             {/* Reply Context */}
                                             {!msg.is_deleted && msg.reply_to && (
-                                                <div className={`text-xs mb-2 p-2 rounded-lg border-l-2 ${msg.is_mine ? 'bg-[#5b51d8] border-white/60 text-indigo-100' : 'bg-gray-50 border-[#6f63ff] text-gray-500'}`}>
-                                                    <p className="font-semibold truncate">{msg.reply_to.is_mine ? 'You' : otherUser?.name}</p>
-                                                    {msg.reply_to.image_url && !msg.reply_to.content && <p className="truncate">📷 Image</p>}
-                                                    {msg.reply_to.content && <p className="truncate">{msg.reply_to.content}</p>}
+                                                <div className={`mb-1 py-0.5 px-2 rounded-xl border-l-4 opacity-100 shadow-sm ${msg.is_mine ? 'bg-black/10 border-white text-white' : 'bg-indigo-50 border-[#6f63ff] text-indigo-900 font-medium'}`}>
+                                                    <p className="font-bold text-[8px] truncate leading-none mb-0.5">{msg.reply_to.is_mine ? 'You' : otherUser?.name}</p>
+                                                    <p className="text-[10px] truncate opacity-90 leading-tight">{msg.reply_to.content || (msg.reply_to.image_url ? '📷 Image' : (msg.reply_to.audio_url ? '🎤 Audio' : <em>Deleted</em>))}</p>
                                                 </div>
                                             )}
 
@@ -469,7 +601,7 @@ export default function ChatPage() {
                                             {!msg.is_deleted && msg.image_url && (
                                                 <div className="mb-1.5 rounded-xl overflow-hidden relative">
                                                     <img
-                                                        src={msg.image_url}
+                                                        src={getImageUrl(msg.image_url)}
                                                         alt="sent image"
                                                         className="max-w-full max-h-72 object-cover rounded-xl"
                                                         onError={(e) => { e.target.style.display = 'none'; }}
@@ -485,14 +617,16 @@ export default function ChatPage() {
                                             {/* Audio */}
                                             {!msg.is_deleted && msg.audio_url && (
                                                 <div className="mb-1.5 min-w-[200px]">
-                                                    <audio src={msg.audio_url} controls className={`h-8 scale-90 origin-left ${msg.is_mine ? 'brightness-125' : ''}`} />
+                                                    <audio src={getImageUrl(msg.audio_url)} controls className={`h-8 scale-90 origin-left ${msg.is_mine ? 'brightness-125' : ''}`} />
                                                 </div>
                                             )}
 
                                             {/* Text content */}
                                             {(msg.is_deleted || msg.content) && (
                                                 <p className={`text-[14.5px] leading-relaxed break-words ${msg.is_deleted ? 'italic opacity-60 text-sm' : ''}`}>
-                                                    {msg.is_deleted ? '🚫 You deleted this message' : msg.content}
+                                                    {msg.is_deleted ? '🚫 You deleted this message' : (
+                                                        <HighlightText text={msg.content || ''} highlight={msgSearchQuery} />
+                                                    )}
                                                 </p>
                                             )}
 
@@ -522,52 +656,59 @@ export default function ChatPage() {
                                             )}
 
                                             {/* Action group (Options + Reaction Picker) */}
-                                            {!msg.is_deleted && !selectionMode && (
-                                                <div className={`absolute -top-4 ${msg.is_mine ? 'right-0' : 'left-0'} flex flex-col items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20`}>
-                                                    {/* Emoji Picker (mini) */}
-                                                    <div className="bg-white border border-gray-100 shadow-lg rounded-full px-2 py-1 flex items-center gap-1.5 mb-1">
-                                                        {REACTION_EMOJIS.map(emoji => (
-                                                            <button 
-                                                                key={emoji}
-                                                                onClick={() => toggleReaction(msg.id, emoji)}
-                                                                className="hover:scale-125 transition-transform text-[16px] leading-none p-0.5"
-                                                            >
-                                                                {emoji}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {!msg.is_deleted && !selectionMode && (
-                                                <div className="absolute top-1 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1">
-                                                    <button 
-                                                        onClick={() => { setReplyingToMsg(msg); setEditingMsgId(null); }}
-                                                        className={`p-1 rounded-full hover:bg-black/10 transition-colors ${msg.is_mine ? 'text-white/80' : 'text-gray-400'}`}
-                                                        title="Reply"
-                                                    >
-                                                        <ReplyIcon />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setOpenOptionsId(openOptionsId === msg.id ? null : msg.id)}
-                                                        className={`p-0.5 rounded-full hover:bg-black/10 transition-colors ${msg.is_mine ? 'text-white/80' : 'text-gray-400'}`}
-                                                    >
-                                                        <ChevronDownIcon />
-                                                    </button>
-                                                    {openOptionsId === msg.id && (
-                                                        <div className={`absolute top-full mt-1 right-0 bg-white shadow-xl rounded-xl border border-gray-100 w-32 py-1 z-50 text-[14px] font-medium text-gray-700`}>
-                                                            <button onClick={() => { setReplyingToMsg(msg); setEditingMsgId(null); setOpenOptionsId(null); }} className="w-full text-left px-4 py-2 hover:bg-gray-50">Reply</button>
-                                                            {msg.is_mine && !msg.image_url && !msg.audio_url && (
-                                                                <button onClick={() => { setEditingMsgId(msg.id); setInput(msg.content); setReplyingToMsg(null); setOpenOptionsId(null); }} className="w-full text-left px-4 py-2 hover:bg-gray-50">Edit</button>
-                                                            )}
-                                                            <button onClick={() => { setDeleteModal({ msgId: msg.id }); setOpenOptionsId(null); }} className="w-full text-left px-4 py-2 hover:bg-gray-50 text-red-500">Delete</button>
+                                            {!selectionMode && (
+                                                <>
+                                                    {!msg.is_deleted && (
+                                                        <div className={`absolute -top-4 ${msg.is_mine ? 'right-0' : 'left-0'} flex flex-col items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-20`}>
+                                                            <div className="bg-white border border-gray-100 shadow-lg rounded-full px-2 py-1 flex items-center gap-1.5 mb-1">
+                                                                {REACTION_EMOJIS.map(emoji => (
+                                                                    <button 
+                                                                        key={emoji}
+                                                                        onClick={() => toggleReaction(msg.id, emoji)}
+                                                                        className="hover:scale-125 transition-transform text-[16px] leading-none p-0.5"
+                                                                    >
+                                                                        {emoji}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
                                                         </div>
                                                     )}
-                                                </div>
+
+                                                    <div className="absolute top-1 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10 flex items-center gap-1 text-[#6f63ff]">
+                                                        {!msg.is_deleted && (
+                                                            <button 
+                                                                onClick={() => { setReplyingToMsg(msg); setEditingMsgId(null); }}
+                                                                className={`p-1 rounded-full hover:bg-black/10 transition-colors ${msg.is_mine ? 'text-white/80' : 'text-indigo-600'}`}
+                                                                title="Reply"
+                                                            >
+                                                                <ReplyIcon />
+                                                            </button>
+                                                        )}
+                                                        
+                                                        <div className="relative">
+                                                            <button
+                                                                onClick={() => setOpenOptionsId(openOptionsId === msg.id ? null : msg.id)}
+                                                                className={`p-0.5 rounded-full hover:bg-black/10 transition-colors ${msg.is_mine ? 'text-white/80' : 'text-indigo-600'}`}
+                                                            >
+                                                                <ChevronDownIcon />
+                                                            </button>
+                                                            {openOptionsId === msg.id && (
+                                                                <div className="absolute top-full mt-1 right-0 bg-white shadow-xl rounded-xl border border-gray-100 w-32 py-1 z-[1000] text-[14px] font-medium text-gray-700">
+                                                                    {!msg.is_deleted && <button onClick={() => { setReplyingToMsg(msg); setEditingMsgId(null); setOpenOptionsId(null); }} className="w-full text-left px-4 py-2 hover:bg-gray-50">Reply</button>}
+                                                                    {msg.is_mine && !msg.is_deleted && !msg.image_url && !msg.audio_url && (
+                                                                        <button onClick={() => { setEditingMsgId(msg.id); setInput(msg.content || ''); setReplyingToMsg(null); setOpenOptionsId(null); }} className="w-full text-left px-4 py-2 hover:bg-gray-50">Edit</button>
+                                                                    )}
+                                                                    <button onClick={() => { setDeleteModal({ msgId: msg.id }); setOpenOptionsId(null); }} className="w-full text-left px-4 py-2 hover:bg-gray-50 text-red-500">Delete</button>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </>
                                             )}
                                         </div>
                                     </div>
-                                ))
+                                    ))}
+                                </div>
                             )}
 
                             {/* Typing indicator */}
@@ -649,7 +790,7 @@ export default function ChatPage() {
                                             </button>
                                             <button 
                                                 onClick={() => confirmDelete('everyone')}
-                                                className="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-colors"
+                                                className="w-full py-3 bg-[#6f63ff] hover:bg-[#5b51d8] text-white font-bold rounded-xl shadow-lg shadow-indigo-200 transition-colors"
                                             >
                                                 Delete for everyone
                                             </button>
@@ -706,14 +847,14 @@ export default function ChatPage() {
                                 </div>
                             )}
 
-                            {/* Suggested Replies */}
-                            {messages.length < 10 && !isRecording && !input && !replyingToMsg && !editingMsgId && (
-                                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                            {/* Suggested Replies - Only for new conversations */}
+                            {messages.length == 0 && !isRecording && !input && !replyingToMsg && !editingMsgId && (
+                                <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-hide">
                                     {SUGGESTED_REPLIES.map((reply, i) => (
                                         <button 
                                             key={i} 
                                             onClick={() => sendMessage(reply)} 
-                                            className="whitespace-nowrap px-4 py-2 bg-gray-50 hover:bg-indigo-50 hover:text-[#6f63ff] text-gray-600 text-sm rounded-full border border-gray-100 transition-all font-medium flex-shrink-0"
+                                            className="whitespace-nowrap px-4 py-2 bg-white hover:bg-indigo-50 hover:text-[#6f63ff] text-gray-700 text-[13px] rounded-full border border-gray-200 transition-all font-semibold flex-shrink-0 shadow-sm active:scale-95"
                                         >
                                             {reply}
                                         </button>
@@ -721,79 +862,257 @@ export default function ChatPage() {
                                 </div>
                             )}
 
-                            {/* Input form */}
-                            <form onSubmit={handleSend} className="flex items-end gap-3">
-                                {!isRecording ? (
-                                    <>
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={handleImageSelect}
-                                            className="hidden"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => fileInputRef.current?.click()}
-                                            className="p-3 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-[#6f63ff] transition-colors flex-shrink-0"
-                                            title="Attach image"
-                                        >
-                                            <PaperclipIcon />
-                                        </button>
-                                    </>
-                                ) : (
-                                    <div className="p-3 text-red-500 animate-pulse font-mono font-bold text-sm flex items-center gap-2">
-                                        <span className="w-3 h-3 bg-red-500 rounded-full"></span>
-                                        {formatTime(recordingTime)}
+                            {/* Input area or Blocked Footer */}
+                            {!activeBlockStatus.i_blocked_them ? (
+                                <div className="flex flex-col gap-2">
+                                    {activeBlockStatus.they_blocked_me && (
+                                        <div className="mx-4 text-[10px] text-red-500 font-medium flex items-center gap-1 opacity-80">
+                                            <svg className="h-2.5 w-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                                            Cette personne n'est pas disponible pour le moment.
+                                        </div>
+                                    )}
+                                    <form onSubmit={handleSend} className="flex items-end gap-3 animate-in fade-in duration-500">
+                                        {!isRecording ? (
+                                            <>
+                                                <input
+                                                    ref={fileInputRef}
+                                                    type="file"
+                                                    accept="image/*"
+                                                    onChange={handleImageSelect}
+                                                    className="hidden"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => fileInputRef.current?.click()}
+                                                    className="p-3 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-[#6f63ff] transition-colors flex-shrink-0"
+                                                    title="Attach image"
+                                                >
+                                                    <PaperclipIcon />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <div className="p-3 text-red-500 animate-pulse font-mono font-bold text-sm flex items-center gap-2">
+                                                <span className="w-3 h-3 bg-red-500 rounded-full"></span>
+                                                {formatTime(recordingTime)}
+                                            </div>
+                                        )}
+
+                                        <div className="flex-1 bg-gray-50 rounded-2xl border border-gray-100 focus-within:border-[#6f63ff] focus-within:ring-2 focus-within:ring-[#6f63ff]/10 transition-all overflow-hidden relative">
+                                            <textarea
+                                                value={input}
+                                                onChange={(e) => { 
+                                                    setInput(e.target.value); 
+                                                    if (e.target.value) sendTypingPing(); 
+                                                }}
+                                                onKeyDown={(e) => {
+                                                    if (e.key == 'Enter' && !e.shiftKey) {
+                                                        e.preventDefault();
+                                                        handleSend();
+                                                    }
+                                                }}
+                                                disabled={isRecording}
+                                                placeholder={isRecording ? "Recording..." : "Type a message..."}
+                                                className="w-full bg-transparent px-4 py-4 text-[15px] max-h-32 min-h-[56px] outline-none resize-none hide-scrollbar"
+                                                rows={1}
+                                            />
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
+                                            {!input.trim() && !selectedImage && !audioBlob && (
+                                                <button
+                                                    type="button"
+                                                    onClick={isRecording ? stopRecording : startRecording}
+                                                    className={`p-4 rounded-2xl transition-all ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+                                                    title={isRecording ? "Stop Recording" : "Record Audio"}
+                                                >
+                                                    {isRecording ? <StopIcon /> : <MicIcon />}
+                                                </button>
+                                            )}
+
+                                            {(input.trim() || selectedImage || audioBlob) && !isRecording && (
+                                                <button 
+                                                    type="submit"
+                                                    className="p-4 bg-[#6f63ff] text-white rounded-2xl hover:bg-[#5b51d8] shadow-lg shadow-[#6f63ff]/20 transition-all active:scale-95"
+                                                >
+                                                    <SendIcon />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </form>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col items-center gap-3 py-4 bg-white rounded-[32px] border border-gray-100 shadow-xl shadow-indigo-500/5 p-4 animate-in slide-in-from-bottom-6 duration-500">
+                                    <div className="bg-indigo-50/50 backdrop-blur-sm px-4 py-1.5 rounded-xl text-[12px] text-indigo-900 border border-indigo-100/50 shadow-sm text-center max-w-sm flex items-center justify-center gap-2 font-medium">
+                                        {activeBlockStatus.i_blocked_them 
+                                            ? (activeBlockStatus.they_blocked_me 
+                                                ? "Vous vous êtes bloqués mutuellement."
+                                                : `Vous avez bloqué ${otherUser?.name || 'cette personne'}.`)
+                                            : "Cette personne n'est pas disponible pour le moment."
+                                        }
                                     </div>
-                                )}
-
-                                <div className="flex-1 bg-gray-50 rounded-2xl border border-gray-100 focus-within:border-[#6f63ff] focus-within:ring-2 focus-within:ring-[#6f63ff]/10 transition-all overflow-hidden relative">
-                                    <textarea
-                                        value={input}
-                                        onChange={(e) => { 
-                                            setInput(e.target.value); 
-                                            if (e.target.value) sendTypingPing(); 
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' && !e.shiftKey) {
-                                                e.preventDefault();
-                                                handleSend();
-                                            }
-                                        }}
-                                        disabled={isRecording}
-                                        placeholder={isRecording ? "Recording..." : "Type a message..."}
-                                        className="w-full bg-transparent px-4 py-4 text-[15px] max-h-32 min-h-[56px] outline-none resize-none hide-scrollbar"
-                                        rows={1}
-                                    />
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    {!input.trim() && !selectedImage && !audioBlob && (
-                                        <button
-                                            type="button"
-                                            onClick={isRecording ? stopRecording : startRecording}
-                                            className={`p-4 rounded-2xl transition-all ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
-                                            title={isRecording ? "Stop Recording" : "Record Audio"}
-                                        >
-                                            {isRecording ? <StopIcon /> : <MicIcon />}
-                                        </button>
-                                    )}
-
-                                    {(input.trim() || selectedImage || audioBlob) && !isRecording && (
+                                    <div className={`grid ${activeBlockStatus.i_blocked_them ? 'grid-cols-2' : 'grid-cols-1'} w-full gap-3 max-w-sm`}>
                                         <button 
-                                            type="submit"
-                                            className="p-4 bg-[#6f63ff] text-white rounded-2xl hover:bg-[#5b51d8] shadow-lg shadow-[#6f63ff]/20 transition-all active:scale-95"
+                                            onClick={() => deleteConversation(activeConvId)}
+                                            className="group relative flex flex-col items-center justify-center py-3 bg-white hover:bg-red-50 text-red-500 rounded-[20px] border border-gray-100 transition-all active:scale-[0.98] overflow-hidden shadow-sm"
                                         >
-                                            <SendIcon />
+                                            <div className="mb-1 p-1.5 bg-red-50 group-hover:bg-red-100 rounded-lg text-red-500 transition-colors">
+                                                <TrashIcon className="w-4 h-4" />
+                                            </div>
+                                            <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">Supprimer</span>
                                         </button>
-                                    )}
+                                        
+                                        {activeBlockStatus.i_blocked_them && (
+                                            <button 
+                                                onClick={() => setShowUnblockModal(true)}
+                                                disabled={isUnblocking}
+                                                className="group relative flex flex-col items-center justify-center py-3 bg-white hover:bg-indigo-50 text-[#6f63ff] rounded-[20px] border border-gray-100 transition-all active:scale-[0.98] overflow-hidden shadow-sm disabled:opacity-50"
+                                            >
+                                                <div className="mb-1 p-1.5 bg-indigo-50 group-hover:bg-indigo-100 rounded-lg text-[#6f63ff] transition-colors font-bold text-[10px]">
+                                                    {isUnblocking ? "..." : "UN"}
+                                                </div>
+                                                <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">
+                                                    {isUnblocking ? "En cours..." : "Débloquer"}
+                                                </span>
+                                            </button>
+                                        )}
+                                    </div>
+                                    <p className="text-[11px] text-gray-400 font-medium text-center">
+                                        {activeBlockStatus.i_blocked_them 
+                                            ? "Appuyez sur débloquer pour reprendre la discussion"
+                                            : "Vous ne pouvez pas envoyer de messages à ce compte pour le moment."
+                                        }
+                                    </p>
                                 </div>
-                            </form>
+                            )}
                         </div>
                     </>
                 )}
             </div>
+
+            {/* Block Confirmation Modal (WhatsApp Style) */}
+            {showBlockModal && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2000] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-300">
+                        <div className="p-8 text-center">
+                            <div className="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400 border border-gray-100">
+                                <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                            </div>
+                            
+                            <h3 className="text-2xl font-bold text-gray-900 mb-3 tracking-tight">Bloquer {otherUser?.name} ?</h3>
+                            <p className="text-gray-500 text-[15px] leading-relaxed mb-8">
+                                Cette personne ne pourra pas vous envoyer de messages ou vous appeler. Elle ne saura pas que vous l'avez bloquée ou signalée.
+                            </p>
+
+                            <div className="flex items-start gap-4 text-left p-4 bg-gray-50 rounded-2xl mb-8 cursor-pointer group hover:bg-indigo-50 transition-colors" onClick={() => setShouldReport(!shouldReport)}>
+                                <div className="pt-1">
+                                    <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${shouldReport ? 'bg-[#6f63ff] border-[#6f63ff]' : 'border-gray-300 group-hover:border-gray-400'}`}>
+                                        {shouldReport && <svg className="h-3 w-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>}
+                                    </div>
+                                </div>
+                                <div>
+                                    <p className="font-bold text-gray-800 text-[15px]">Signaler à Sketchify</p>
+                                    <p className="text-xs text-gray-500 leading-snug">Les 5 derniers messages de cette discussion seront envoyés à Sketchify. <span className="text-[#6f63ff] font-medium">En savoir plus</span></p>
+                                </div>
+                            </div>
+
+                            <div className="flex justify-end items-center gap-8 font-bold text-[15px]">
+                                <button onClick={() => setShowBlockModal(false)} className="text-[#6f63ff] hover:text-[#5b51d8] transition-colors uppercase tracking-wide">Annuler</button>
+                                <button 
+                                    onClick={() => { toggleBlock(otherUser.id, shouldReport); setShowBlockModal(false); }} 
+                                    className="text-[#6f63ff] hover:text-[#5b51d8] transition-colors uppercase tracking-wide"
+                                >
+                                    Bloquer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Unblock Confirmation Modal */}
+            {showUnblockModal && (
+                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[2000] flex items-center justify-center p-4 animate-in fade-in duration-300">
+                    <div className="bg-white rounded-[28px] shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-300">
+                        <div className="p-8 text-center">
+                            <div className="w-14 h-14 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6 text-[#6f63ff] border border-indigo-100 shadow-sm">
+                                <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                            </div>
+                            
+                            <h3 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight">Débloquer {otherUser?.name} ?</h3>
+                            <p className="text-gray-500 text-[15px] leading-relaxed mb-8">
+                                Voulez-vous vraiment débloquer cet utilisateur ? Vous pourrez à nouveau lui envoyer des messages et voir son activité.
+                            </p>
+
+                            <div className="flex justify-end items-center gap-8 font-bold text-[15px]">
+                                <button 
+                                    onClick={() => setShowUnblockModal(false)} 
+                                    disabled={isUnblocking}
+                                    className="text-gray-500 hover:text-gray-700 transition-colors uppercase tracking-wide disabled:opacity-50"
+                                >
+                                    Annuler
+                                </button>
+                                <button 
+                                    onClick={handleUnblock} 
+                                    disabled={isUnblocking}
+                                    className="text-[#6f63ff] hover:text-[#5b51d8] transition-colors uppercase tracking-wide disabled:opacity-50 flex items-center gap-2"
+                                >
+                                    {isUnblocking && <div className="w-4 h-4 border-2 border-[#6f63ff] border-t-transparent rounded-full animate-spin"></div>}
+                                    Débloquer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Safety Tips Overlay */}
+            {showSafetyTips && (
+                <div className="absolute inset-0 bg-white/95 backdrop-blur-md z-[100] flex items-center justify-center p-6 animate-in fade-in scale-in-95 duration-300">
+                    <div className="bg-white rounded-[32px] shadow-2xl border border-gray-100 p-10 max-w-lg w-full text-center relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-2 bg-[#6f63ff]"></div>
+                        <button 
+                            onClick={() => setShowSafetyTips(false)} 
+                            className="absolute top-6 right-6 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all"
+                        >
+                            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+
+                        <div className="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center mx-auto mb-8 text-[#6f63ff] border border-indigo-100 rotate-6 hover:rotate-0 transition-transform duration-300">
+                            <svg className="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                        </div>
+
+                        <h3 className="text-3xl font-black text-gray-900 mb-4 tracking-tight">Safety First! </h3>
+                        <p className="text-gray-500 mb-10 text-lg leading-relaxed">
+                            We're dedicated to keeping you and your art safe. Follow these simple guidelines tailored for the Sketchify community.
+                        </p>
+
+                        <div className="space-y-6 text-left mb-10">
+                            {[
+                                { title: "Secure Payments", desc: "Never pay outside Sketchify via bank transfers or direct apps. Our secure system keeps your money safe until the art is delivered." },
+                                { title: "Privacy Matters", desc: "Don't share phone numbers or personal handles. Keep the conversation here—for your protection and a clear project history." },
+                                { title: "Trust Your Gut", desc: "If a request feels off, or someone pushes for external contact, tell us. Report suspect activity via the conversation menu." }
+                            ].map((tip, i) => (
+                                <div key={i} className="flex gap-5 group">
+                                    <div className="h-10 w-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center font-black text-[#6f63ff] flex-shrink-0 group-hover:bg-[#6f63ff] group-hover:text-white transition-colors duration-200">
+                                        {i + 1}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-gray-800 text-lg leading-tight mb-1">{tip.title}</h4>
+                                        <p className="text-gray-500 text-sm leading-snug">{tip.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <button 
+                            onClick={() => setShowSafetyTips(false)} 
+                            className="w-full bg-[#6f63ff] text-white font-bold py-5 rounded-2xl hover:bg-[#5b51d8] transition-all shadow-xl shadow-[#6f63ff]/30 text-lg"
+                        >
+                            Got it! Back to Chat
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Sketchbook;
 use App\Models\Follow;
 use App\Models\Review;
+use App\Models\BlockedUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 

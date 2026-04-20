@@ -68,10 +68,39 @@ class MarketplaceController extends Controller
             'data' => $items->map(fn($s) => $this->formatListing($s)),
             'meta' => [
                 'current_page' => $items->currentPage(),
-                'last_page'    => $items->lastPage(),
+                 'last_page'    => $items->lastPage(),
                 'total'        => $items->total(),
             ],
         ]);
+    }
+
+    // ── TRENDING TAGS ─────────────────────────────────────────────────────────
+    /**
+     * GET /api/marketplace/tags
+     * Returns the most-used technique_tags across all for-sale sketchbooks.
+     */
+    public function trendingTags()
+    {
+        $sketchbooks = Sketchbook::where('is_for_sale', true)
+            ->where('visibility', 'public')
+            ->whereNotNull('technique_tags')
+            ->pluck('technique_tags');
+
+        $tagCounts = [];
+        foreach ($sketchbooks as $tags) {
+            $tags = is_array($tags) ? $tags : json_decode($tags, true) ?? [];
+            foreach ($tags as $tag) {
+                $tag = trim($tag);
+                if ($tag !== '') {
+                    $tagCounts[$tag] = ($tagCounts[$tag] ?? 0) + 1;
+                }
+            }
+        }
+
+        arsort($tagCounts);
+        $topTags = array_keys(array_slice($tagCounts, 0, 12));
+
+        return response()->json(['tags' => $topTags]);
     }
 
     // ── SHOW ─────────────────────────────────────────────────────────────────

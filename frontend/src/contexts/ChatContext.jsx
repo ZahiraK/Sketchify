@@ -31,6 +31,7 @@ export const ChatProvider = ({ children }) => {
     const [loadingConvs, setLoadingConvs]         = useState(false);
     const [loadingMsgs, setLoadingMsgs]           = useState(false);
     const [otherUserTyping, setOtherUserTyping]   = useState(false);
+    const [activeBlockStatus, setActiveBlockStatus] = useState({ i_blocked_them: false, they_blocked_me: false });
     
     // Polling refs
     const activeConvPollRef = useRef(null);
@@ -74,6 +75,7 @@ export const ChatProvider = ({ children }) => {
                 setMessages(res.data.data.map(normalizeMsg));
                 setOtherUser(res.data.other_user);
                 setOtherUserTyping(res.data.is_other_typing || false);
+                setActiveBlockStatus(res.data.block_status || { i_blocked_them: false, they_blocked_me: false });
                 
                 // Update local conversation list if unread
                 setConversations(prev => {
@@ -257,6 +259,28 @@ export const ChatProvider = ({ children }) => {
             await axiosInstance.post(`/conversations/${activeConvId}/typing`);
         } catch(e) {}
     }, [activeConvId]);
+
+    // ── Block / Unblock ────────────────────────────────────────────────────
+    const toggleBlock = useCallback(async (userId, shouldReport = false) => {
+        setActiveBlockStatus(prev => ({ ...prev, i_blocked_them: true }));
+        try {
+            await axiosInstance.post(`/users/${userId}/block`, { report: shouldReport });
+        } catch(e) {
+            console.error('toggleBlock error', e);
+        }
+    }, []);
+
+    const unblockUser = useCallback(async (userId) => {
+        setActiveBlockStatus(prev => ({ ...prev, i_blocked_them: false }));
+        try {
+            await axiosInstance.post(`/users/${userId}/unblock`);
+            return true;
+        } catch(e) {
+            console.error('unblockUser error', e);
+            setActiveBlockStatus(prev => ({ ...prev, i_blocked_them: true }));
+            return false;
+        }
+    }, []);
     
     // ── Toggle Reaction ────────────────────────────────────────────────────
     const toggleReaction = useCallback(async (msgId, emoji) => {
@@ -344,7 +368,7 @@ export const ChatProvider = ({ children }) => {
             unreadTotal, loadingConvs, loadingMsgs,
             openChat, closeChat, openConversation, startConversation, 
             sendMessage, editMessage, deleteMessage, deleteBulkMessages, deleteConversation, toggleReaction, sendTypingPing,
-            fetchConversations,
+            fetchConversations, activeBlockStatus, toggleBlock, unblockUser
         }}>
             {children}
         </ChatContext.Provider>

@@ -34,7 +34,9 @@ export default function ChatIcon() {
         >
             <ChatBubbleIcon />
             {unreadTotal > 0 && (
-                <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-red-500 border-2 border-white"></span>
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center px-1 rounded-full bg-red-500 text-white text-[10px] font-bold border-2 border-white shadow-sm">
+                    {unreadTotal > 99 ? '99+' : unreadTotal}
+                </span>
             )}
         </button>
     );

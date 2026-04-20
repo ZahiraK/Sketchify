@@ -18,6 +18,7 @@ import StorefrontSketchbook from "../Viewer/StorefrontSketchbook";
 import SketchbookViewer from "../Viewer/SketchbookViewer";
 import NotificationPanel, { NotificationBell } from "../../components/ArtistStudio/NotificationPanel";
 import SearchBar from "../../components/ArtistStudio/SearchBar";
+import { getImageUrl } from "../../utils/imageUrl";
 
 // ── Utility ───────────────────────────────────────────────────────────────────
 const hexToRgba = (hex, alpha = 1) => {
@@ -89,7 +90,7 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
           <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
             {user?.avatar_url
-              ? <img src={user.avatar_url} alt="avatar" className="w-full h-full object-cover" />
+              ? <img src={getImageUrl(user.avatar_url)} alt="avatar" className="w-full h-full object-cover" />
               : <div className="w-full h-full flex items-center justify-center text-white text-[13px] font-bold" style={{ backgroundColor: brand }}>
                 {user?.display_name?.[0]?.toUpperCase() || "A"}
               </div>
@@ -229,7 +230,7 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNo
             className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm flex-shrink-0 hover:opacity-80 transition-opacity"
           >
             {user?.avatar_url
-              ? <img src={user.avatar_url} alt="avatar" className="w-full h-full object-cover" />
+              ? <img src={getImageUrl(user.avatar_url)} alt="avatar" className="w-full h-full object-cover" />
               : <div className="w-full h-full flex items-center justify-center text-white text-[13px] font-bold" style={{ backgroundColor: brand }}>
                 {user?.display_name?.[0]?.toUpperCase() || "A"}
               </div>

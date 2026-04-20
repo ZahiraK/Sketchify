@@ -46,6 +46,7 @@ const studioSpamCheck = (value) => {
 
 const Step2Studio = ({ formData, setFormData, onNext, onBack }) => {
   const [error, setError] = useState("");
+  const [customMedium, setCustomMedium] = useState("");
 
   const colorSuggestions = [
     "#6366F1",
@@ -86,7 +87,26 @@ const Step2Studio = ({ formData, setFormData, onNext, onBack }) => {
     setFormData({ ...formData, mediums: updated });
   };
 
-  const mediumsList = ["Watercolor", "Ink", "Digital", "Oil Paint", "Pencil", "Procreate"];
+  const handleCustomMediumKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const val = customMedium.trim();
+      if (val) {
+        const current = formData.mediums || [];
+        if (!current.includes(val)) {
+          setFormData({ ...formData, mediums: [...current, val] });
+        }
+        setCustomMedium("");
+      }
+    }
+  };
+
+  const predefinedMediums = [
+    "Watercolor", "Ink", "Digital", "Oil Paint", "Pencil", 
+    "Procreate", "Acrylic", "Charcoal", "Pastel", "Photography",
+    "Gouache", "Marker", "Vector"
+  ];
+  const allMediums = Array.from(new Set([...predefinedMediums, ...(formData.mediums || [])]));
 
   return (
     <div className="flex flex-col animate-fadeIn">
@@ -148,8 +168,8 @@ const Step2Studio = ({ formData, setFormData, onNext, onBack }) => {
         <label className="text-[12px] font-semibold text-[#000000] ml-1 mb-2 block uppercase tracking-wide">
           Preferred Tools & Mediums
         </label>
-        <div className="flex flex-wrap gap-2">
-          {mediumsList.map((medium) => (
+        <div className="flex flex-wrap gap-2 mb-3">
+          {allMediums.map((medium) => (
             <button
               key={medium}
               onClick={() => toggleMedium(medium)}
@@ -163,6 +183,17 @@ const Step2Studio = ({ formData, setFormData, onNext, onBack }) => {
             </button>
           ))}
         </div>
+        <input
+          type="text"
+          placeholder="Type a custom tool & press Enter..."
+          value={customMedium}
+          onChange={(e) => setCustomMedium(e.target.value)}
+          onKeyDown={handleCustomMediumKeyDown}
+          className="border-2 rounded-xl px-4 py-2.5 text-[13px] outline-none transition-all border-[#E2E8F0] focus:border-[#6366F1] hover:border-[#A1A3FE]"
+        />
+        <p className="text-[10px] text-[#8895A6] ml-1 mt-1">
+          Select from the list or type your own above.
+        </p>
       </div>
 
       <button

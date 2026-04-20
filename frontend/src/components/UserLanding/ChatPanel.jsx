@@ -89,7 +89,8 @@ const SUGGESTED_REPLIES = [
 export default function ChatPanel() {
     const { 
         isOpen, closeChat, conversations, activeConvId, messages, 
-        otherUser, otherUserTyping, openConversation, sendMessage, editMessage, deleteMessage, deleteBulkMessages, deleteConversation, toggleReaction, sendTypingPing, loadingConvs, loadingMsgs 
+        otherUser, otherUserTyping, openConversation, sendMessage, editMessage, deleteMessage, deleteBulkMessages, deleteConversation, toggleReaction, sendTypingPing, loadingConvs, loadingMsgs,
+        activeBlockStatus, toggleBlock, unblockUser
     } = useChat();
 
     const navigate = useNavigate();
@@ -109,6 +110,10 @@ export default function ChatPanel() {
     const [selectedMsgIds, setSelectedMsgIds] = useState([]);
     const [deleteModal, setDeleteModal] = useState(null);
     const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
+    const [showBlockModal, setShowBlockModal] = useState(false);
+    const [showUnblockModal, setShowUnblockModal] = useState(false);
+    const [isUnblocking, setIsUnblocking] = useState(false);
+    const [shouldReport, setShouldReport] = useState(false);
 
     const fileInputRef = useRef(null);
     const messagesEndRef = useRef(null);
@@ -213,6 +218,18 @@ export default function ChatPanel() {
         setIsHeaderMenuOpen(false);
     };
 
+    const handleUnblock = async () => {
+        if (!otherUser?.id) return;
+        setIsUnblocking(true);
+        try {
+            await unblockUser(otherUser.id);
+            setShowUnblockModal(false);
+        } catch (e) {
+        } finally {
+            setIsUnblocking(false);
+        }
+    };
+
     const filteredConversations = conversations.filter(c => 
         c.other_user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         c.other_user?.username?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -289,6 +306,13 @@ export default function ChatPanel() {
                                         >
                                             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                                             Sélectionner
+                                        </button>
+                                        <button 
+                                            onClick={() => { setIsHeaderMenuOpen(false); if(activeBlockStatus.i_blocked_them) setShowUnblockModal(true); else setShowBlockModal(true); }}
+                                            className={`w-full text-left px-4 py-2 hover:bg-gray-50 text-[13px] font-bold flex items-center gap-2.5 ${activeBlockStatus.i_blocked_them ? 'text-green-600' : 'text-red-600'}`}
+                                        >
+                                            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                            {activeBlockStatus.i_blocked_them ? 'Débloquer' : 'Bloquer'}
                                         </button>
                                         <div className="h-px bg-gray-50 my-1 mx-2"></div>
                                         <button 
@@ -554,87 +578,130 @@ export default function ChatPanel() {
                             )}
                         </div>
                         
-                        {/* Input Area */}
-                        <div className="p-3 bg-white border-t border-gray-100 flex-shrink-0 flex flex-col gap-2">
-                            {/* Reply/Edit Toolbar */}
-                            {(replyingToMsg || editingMsgId) && !isRecording && (
-                                <div className="flex items-center justify-between p-2 px-3 bg-indigo-50 border-l-4 border-[#6f63ff] rounded-r-lg">
-                                    <div className="overflow-hidden min-w-0">
-                                        <p className="text-[#6f63ff] text-[10px] font-bold uppercase tracking-wider">{editingMsgId ? 'Edit Mode' : `Reply to ${replyingToMsg.is_mine ? 'yourself' : otherUser?.name}`}</p>
-                                        <p className="text-gray-600 text-[12px] truncate opacity-80 font-medium">{editingMsgId ? input : (replyingToMsg?.content || '📷 Image')}</p>
+                        {/* Input Area or Blocked Footer */}
+                        {!activeBlockStatus.i_blocked_them ? (
+                            <div className="p-3 bg-white border-t border-gray-100 flex-shrink-0 flex flex-col gap-2">
+                                {/* Reply/Edit Toolbar */}
+                                {(replyingToMsg || editingMsgId) && !isRecording && (
+                                    <div className="flex items-center justify-between p-2 px-3 bg-indigo-50 border-l-4 border-[#6f63ff] rounded-r-lg">
+                                        <div className="overflow-hidden min-w-0">
+                                            <p className="text-[#6f63ff] text-[10px] font-bold uppercase tracking-wider">{editingMsgId ? 'Edit Mode' : `Reply to ${replyingToMsg.is_mine ? 'yourself' : otherUser?.name}`}</p>
+                                            <p className="text-gray-600 text-[12px] truncate opacity-80 font-medium">{editingMsgId ? input : (replyingToMsg?.content || '📷 Image')}</p>
+                                        </div>
+                                        <button onClick={() => { setReplyingToMsg(null); setEditingMsgId(null); setInput(''); }} className="p-1 hover:bg-indigo-100 rounded-full text-gray-500 flex-shrink-0 ml-2"><CloseIcon /></button>
                                     </div>
-                                    <button onClick={() => { setReplyingToMsg(null); setEditingMsgId(null); setInput(''); }} className="p-1 hover:bg-indigo-100 rounded-full text-gray-500 flex-shrink-0 ml-2"><CloseIcon /></button>
-                                </div>
-                            )}
-
-                            {/* Suggested Replies */}
-                            {messages.length < 10 && !isRecording && !input && !replyingToMsg && !editingMsgId && (
-                                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                                    {SUGGESTED_REPLIES.map((reply, i) => (
-                                        <button 
-                                            key={i} 
-                                            onClick={() => sendMessage(reply)} 
-                                            className="whitespace-nowrap px-3 py-1.5 bg-gray-50 hover:bg-indigo-50 hover:text-[#6f63ff] text-gray-600 text-[11px] rounded-full border border-gray-100 transition-all font-bold flex-shrink-0"
-                                        >
-                                            {reply}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-
-                            <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
-
-                            {/* Image preview */}
-                            {imagePreviewUrl && !isRecording && (
-                                <div className="relative inline-block w-14 h-14">
-                                    <img src={imagePreviewUrl} alt="preview" className="w-14 h-14 object-cover rounded-xl border border-gray-100 shadow-sm" />
-                                    <button onClick={clearImage} className="absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center bg-red-500 text-white rounded-full text-[10px] hover:bg-red-600 shadow-lg transition-transform hover:scale-110">✕</button>
-                                </div>
-                            )}
-
-                            {/* Audio preview */}
-                            {audioUrl && !isRecording && (
-                                <div className="flex items-center gap-2 bg-indigo-50 p-2 rounded-xl border border-indigo-100 animate-in slide-in-from-left-2">
-                                    <div className="w-8 h-8 bg-[#6f63ff] rounded-full flex items-center justify-center text-white shadow-sm flex-shrink-0 animate-pulse">
-                                        <MicIcon />
-                                    </div>
-                                    <audio src={audioUrl} controls className="h-7 max-w-[140px] scale-90 origin-left" />
-                                    <button onClick={clearAudio} className="text-red-500 p-1.5 hover:bg-red-100 rounded-lg ml-auto transition-colors"><TrashIcon /></button>
-                                </div>
-                            )}
-
-                            <form onSubmit={handleSend} className="flex items-end gap-2.5">
-                                {!isRecording ? (
-                                    <button type="button" onClick={() => fileInputRef.current?.click()} className="p-2.5 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-[#6f63ff] transition-all flex-shrink-0" title="Attach image"><PaperclipIcon /></button>
-                                ) : (
-                                    <div className="p-2.5 text-red-500 animate-pulse font-mono font-bold text-[11px] flex items-center gap-1.5"><span className="w-2 h-2 bg-red-500 rounded-full"></span>{formatTime(recordingTime)}</div>
                                 )}
 
-                                <div className="flex-1 bg-gray-50 rounded-2xl border border-gray-100 focus-within:border-[#6f63ff] focus-within:ring-2 focus-within:ring-[#6f63ff]/10 transition-all overflow-hidden relative">
-                                    <textarea
-                                        value={input}
-                                        onChange={(e) => { setInput(e.target.value); if (e.target.value) sendTypingPing(); }}
-                                        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-                                        disabled={isRecording}
-                                        placeholder={isRecording ? "Recording audio..." : "Type your message..."}
-                                        className="w-full bg-transparent px-4 py-3.5 text-[14px] max-h-28 min-h-[44px] outline-none resize-none hide-scrollbar leading-tight"
-                                        rows={1}
-                                    />
-                                </div>
+                                {/* Suggested Replies */}
+                                {messages.length < 10 && !isRecording && !input && !replyingToMsg && !editingMsgId && (
+                                    <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                                        {SUGGESTED_REPLIES.map((reply, i) => (
+                                            <button 
+                                                key={i} 
+                                                onClick={() => sendMessage(reply)} 
+                                                className="whitespace-nowrap px-3 py-1.5 bg-gray-50 hover:bg-indigo-50 hover:text-[#6f63ff] text-gray-600 text-[11px] rounded-full border border-gray-100 transition-all font-bold flex-shrink-0"
+                                            >
+                                                {reply}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
 
-                                <div className="flex items-center gap-1.5">
-                                    {!input.trim() && !selectedImage && !audioBlob && (
-                                        <button type="button" onClick={isRecording ? stopRecording : startRecording} className={`p-3.5 rounded-2xl transition-all shadow-sm ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'bg-white border border-gray-100 text-gray-400 hover:bg-gray-50'}`}>{isRecording ? <StopIcon /> : <MicIcon />}</button>
+                                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
+
+                                {/* Image preview */}
+                                {imagePreviewUrl && !isRecording && (
+                                    <div className="relative inline-block w-14 h-14">
+                                        <img src={imagePreviewUrl} alt="preview" className="w-14 h-14 object-cover rounded-xl border border-gray-100 shadow-sm" />
+                                        <button onClick={clearImage} className="absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center bg-red-500 text-white rounded-full text-[10px] hover:bg-red-600 shadow-lg transition-transform hover:scale-110">✕</button>
+                                    </div>
+                                )}
+
+                                {/* Audio preview */}
+                                {audioUrl && !isRecording && (
+                                    <div className="flex items-center gap-2 bg-indigo-50 p-2 rounded-xl border border-indigo-100 animate-in slide-in-from-left-2">
+                                        <div className="w-8 h-8 bg-[#6f63ff] rounded-full flex items-center justify-center text-white shadow-sm flex-shrink-0 animate-pulse">
+                                            <MicIcon />
+                                        </div>
+                                        <audio src={audioUrl} controls className="h-7 max-w-[140px] scale-90 origin-left" />
+                                        <button onClick={clearAudio} className="text-red-500 p-1.5 hover:bg-red-100 rounded-lg ml-auto transition-colors"><TrashIcon /></button>
+                                    </div>
+                                )}
+
+                                <form onSubmit={handleSend} className="flex items-end gap-2.5">
+                                    {!isRecording ? (
+                                        <button type="button" onClick={() => fileInputRef.current?.click()} className="p-2.5 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-[#6f63ff] transition-all flex-shrink-0" title="Attach image"><PaperclipIcon /></button>
+                                    ) : (
+                                        <div className="p-2.5 text-red-500 animate-pulse font-mono font-bold text-[11px] flex items-center gap-1.5"><span className="w-2 h-2 bg-red-500 rounded-full"></span>{formatTime(recordingTime)}</div>
                                     )}
-                                    {(input.trim() || selectedImage || audioBlob) && !isRecording && (
-                                        <button type="submit" className="p-3.5 bg-[#6f63ff] text-white rounded-2xl hover:bg-[#5b51d8] transition-all shadow-lg shadow-[#6f63ff]/20 active:scale-95"><SendIcon /></button>
-                                    )}
+
+                                    <div className="flex-1 bg-gray-50 rounded-2xl border border-gray-100 focus-within:border-[#6f63ff] focus-within:ring-2 focus-within:ring-[#6f63ff]/10 transition-all overflow-hidden relative">
+                                        <textarea
+                                            value={input}
+                                            onChange={(e) => { setInput(e.target.value); if (e.target.value) sendTypingPing(); }}
+                                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
+                                            disabled={isRecording}
+                                            placeholder={isRecording ? "Recording audio..." : "Type your message..."}
+                                            className="w-full bg-transparent px-4 py-3.5 text-[14px] max-h-28 min-h-[44px] outline-none resize-none hide-scrollbar leading-tight"
+                                            rows={1}
+                                        />
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5">
+                                        {!input.trim() && !selectedImage && !audioBlob && (
+                                            <button type="button" onClick={isRecording ? stopRecording : startRecording} className={`p-3.5 rounded-2xl transition-all shadow-sm ${isRecording ? 'bg-red-500 text-white animate-pulse' : 'bg-white border border-gray-100 text-gray-400 hover:bg-gray-50'}`}>{isRecording ? <StopIcon /> : <MicIcon />}</button>
+                                        )}
+                                        {(input.trim() || selectedImage || audioBlob) && !isRecording && (
+                                            <button type="submit" className="p-3.5 bg-[#6f63ff] text-white rounded-2xl hover:bg-[#5b51d8] transition-all shadow-lg shadow-[#6f63ff]/20 active:scale-95"><SendIcon /></button>
+                                        )}
+                                    </div>
+                                </form>
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center gap-2 py-4 bg-white border-t border-gray-100 px-4">
+                                <div className="text-[11px] text-gray-500 font-medium text-center">
+                                    {activeBlockStatus.they_blocked_me 
+                                        ? "Vous vous êtes bloqués mutuellement."
+                                        : "Vous avez bloqué cette personne."}
                                 </div>
-                            </form>
-                        </div>
+                                <button 
+                                    onClick={() => setShowUnblockModal(true)}
+                                    className="px-4 py-1.5 bg-indigo-50 text-[#6f63ff] text-xs font-bold rounded-full hover:bg-indigo-100 transition-colors"
+                                >
+                                    Débloquer
+                                </button>
+                            </div>
+                        )}
                     </>
                 )}
             </div>
+
+            {showBlockModal && (
+                <div className="fixed inset-0 bg-black/50 z-[1000] flex justify-center items-center p-4">
+                    <div className="bg-white rounded-xl p-6 w-full max-w-[300px] text-center shadow-xl">
+                        <h4 className="font-bold text-gray-800 mb-2">Bloquer {otherUser?.name}?</h4>
+                        <p className="text-xs text-gray-500 mb-4">Ils ne pourront plus vous contacter.</p>
+                        <div className="flex flex-col gap-2">
+                            <button onClick={() => { toggleBlock(otherUser.id, false); setShowBlockModal(false); }} className="px-4 py-2 bg-[#6f63ff] text-white rounded-lg text-sm font-bold">Bloquer</button>
+                            <button onClick={() => { toggleBlock(otherUser.id, true); setShowBlockModal(false); }} className="px-4 py-2 bg-red-50 text-red-500 rounded-lg text-sm font-bold">Bloquer & Signaler</button>
+                            <button onClick={() => setShowBlockModal(false)} className="px-4 py-2 text-gray-500 text-sm font-bold hover:bg-gray-50 rounded-lg">Annuler</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showUnblockModal && (
+                <div className="fixed inset-0 bg-black/50 z-[1000] flex justify-center items-center p-4">
+                    <div className="bg-white rounded-xl p-6 w-full max-w-[300px] text-center shadow-xl">
+                        <h4 className="font-bold text-gray-800 mb-2">Débloquer {otherUser?.name}?</h4>
+                        <p className="text-xs text-gray-500 mb-4">Ils pourront à nouveau vous contacter.</p>
+                        <div className="flex flex-col gap-2">
+                            <button onClick={handleUnblock} disabled={isUnblocking} className="px-4 py-2 bg-[#6f63ff] text-white rounded-lg text-sm font-bold disabled:opacity-50">{isUnblocking ? '...' : 'Débloquer'}</button>
+                            <button onClick={() => setShowUnblockModal(false)} disabled={isUnblocking} className="px-4 py-2 text-gray-500 text-sm font-bold hover:bg-gray-50 rounded-lg disabled:opacity-50">Annuler</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

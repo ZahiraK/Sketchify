@@ -42,7 +42,7 @@ export default function Footer() {
           <div>
             <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">{t("footer.contact_info")}</h5>
             <ul className="space-y-4 text-sm text-gray-500">
-              <li>{t("footer.email")}: sketchify.plateforme@gmail.com</li>
+              <li>{t("footer.email")}: sketchify.plateform@gmail.com</li>
               <li>{t("footer.phone")}: +212 6 xx xx xx xx</li>
               <li>{t("footer.hours")}</li>
               <li>{t("footer.live_chat")}</li>

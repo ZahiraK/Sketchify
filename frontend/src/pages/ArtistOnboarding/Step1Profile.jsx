@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Camera, Plus, Loader2 } from "lucide-react";
+import { Camera, Plus, Loader2, ChevronDown } from "lucide-react";
 
 // ─── Spam Detection ───────────────────────────────────────────────────────────
 
@@ -239,16 +239,19 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
         <label className="text-[12px] font-semibold text-[#0F172A] ml-1 uppercase tracking-wide">
           Primary Art Style
         </label>
-        <select
-          name="style"
-          value={formData.style}
-          onChange={handleChange}
-          className={`border-2 rounded-xl px-4 py-2 text-[13px] outline-none transition-all bg-white appearance-none
-            ${errors.style ? "border-red-400" : "border-[#E2E8F0] focus:border-[#6366F1] hover:border-[#A1A3FE]"}`}
-        >
-          <option value="">Select a style...</option>
-          {artStyles.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+        <div className="relative">
+          <select
+            name="style"
+            value={formData.style}
+            onChange={handleChange}
+            className={`border-2 rounded-xl px-4 py-2 text-[13px] outline-none transition-all bg-white appearance-none w-full
+              ${errors.style ? "border-red-400" : "border-[#E2E8F0] focus:border-[#6366F1] hover:border-[#A1A3FE]"}`}
+          >
+            <option value="" disabled>Select a style...</option>
+            {artStyles.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8895A6] pointer-events-none" />
+        </div>
         {errors.style && (
           <span className="text-[10px] text-red-500 font-bold ml-1">{errors.style}</span>
         )}

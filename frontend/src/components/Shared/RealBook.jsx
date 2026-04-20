@@ -17,35 +17,23 @@ const fmt = (url) => {
   return `http://127.0.0.1:8000/storage/${url}`;
 };
 
+const emptyBg = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
 // ── Page image helper ─────────────────────────────────────────────────────────
-// Renders: blurred-fill background (so odd aspect ratios never show white bars)
-//          + the actual image on top with objectFit:contain (no cropping).
+// Renders: The image filling the page area or matching the sketch paper exactly.
 const PageImg = ({ page, style }) => {
   if (!page) return (
-    <div style={{ backgroundColor: "#F5F0E8", width: "100%", height: "100%",
-      backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E\")",
+    <div style={{ backgroundColor: "#fdf9f3", width: "100%", height: "100%",
+      backgroundImage: emptyBg,
       backgroundSize: "250px", ...style }} />
   );
 
   const src = page.preview || fmt(page.display || page.thumbnail || page.image_url_original);
-  if (!src) return <div style={{ background: "#F5F0E8", width: "100%", height: "100%", ...style }} />;
+  if (!src) return <div style={{ backgroundColor: "#fdf9f3", width: "100%", height: "100%", backgroundImage: emptyBg, backgroundSize: "250px", ...style }} />;
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", backgroundColor: "#f0ebe3", ...style }}>
-      {/* Blurred background fill — scales up to cover any unused space */}
-      <img
-        src={src} alt="" draggable={false} aria-hidden="true"
-        onContextMenu={(e) => e.preventDefault()}
-        style={{
-          position: "absolute", inset: 0,
-          width: "100%", height: "100%",
-          objectFit: "cover",
-          filter: "blur(22px) brightness(0.7) saturate(1.1)",
-          transform: "scale(1.12)",
-          pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
-        }}
-      />
-      {/* Main image — contained, never cropped */}
+    <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", backgroundColor: "#fdf9f3", backgroundImage: emptyBg, backgroundSize: "250px", ...style }}>
+      {/* Main image — fills the page area naturally */}
       <img
         src={src} alt="" draggable={false}
         onContextMenu={(e) => e.preventDefault()}
@@ -308,12 +296,7 @@ const RealBook = forwardRef(({
         <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "4px 0 0 4px",
           backgroundColor: "#fdf9f3",
           boxShadow: "inset -18px 0 40px rgba(0,0,0,0.45), -1px 1px 0 #ddd6cc, -2px 2px 0 #d0c8be, -3px 3px 0 #c4bcb2, -4px 4px 0 #b8b0a6" }}>
-          {isDraggingLeft && (
-            <div style={{ position: "absolute", inset: 0 }}>
-              <PageImg page={prevLeft} />
-            </div>
-          )}
-          <PageImg page={isDragging && !isDraggingLeft ? leftPage : leftPage} />
+          <PageImg page={isDraggingLeft ? prevLeft : leftPage} />
           {/* Screenshot-deterrent watermark — invisible on screen */}
           <WatermarkOverlay username={artistUsername} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 80%, rgba(0,0,0,0.28) 100%)", pointerEvents: "none" }} />
@@ -338,12 +321,7 @@ const RealBook = forwardRef(({
         <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "0 4px 4px 0",
           backgroundColor: "#fdf9f3",
           boxShadow: "inset 18px 0 40px rgba(0,0,0,0.45), 1px 1px 0 #ddd6cc, 2px 2px 0 #d0c8be, 3px 3px 0 #c4bcb2, 4px 4px 0 #b8b0a6" }}>
-          {isDraggingRight && (
-            <div style={{ position: "absolute", inset: 0 }}>
-              <PageImg page={nextRight} />
-            </div>
-          )}
-          <PageImg page={rightPage} />
+          <PageImg page={isDraggingRight ? nextRight : rightPage} />
           {/* Screenshot-deterrent watermark — invisible on screen */}
           <WatermarkOverlay username={artistUsername} />
           <div style={{ position: "absolute", inset: 0, opacity: 0.06, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "200px", pointerEvents: "none" }} />
