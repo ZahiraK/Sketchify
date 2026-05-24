@@ -28,6 +28,18 @@ import SizeGuide from "./pages/footerpages/SizeGuide";
 import Login from "./pages/Login";
 import UserLanding from "./pages/UserLanding/UserLanding";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminSketchbooks from "./pages/admin/AdminSketchbooks";
+import AdminSketchbookDetail from "./pages/admin/AdminSketchbookDetail";
+import AdminReports from "./pages/admin/AdminReports";
+import AdminMarketplace from "./pages/admin/AdminMarketplace";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminProfile from "./pages/admin/AdminProfile";
+import AdminPayouts from "./pages/admin/AdminPayouts";
+import AdminAIQueue from "./pages/admin/AdminAIQueue";
+import AdminVerifyArtists from "./pages/admin/AdminVerifyArtists";
+import AdminComments from "./pages/admin/AdminComments";
+import AdminMarketplaceFees from "./pages/admin/AdminMarketplaceFees";
 import ArtistOnboarding from "./pages/ArtistOnboarding/ArtistOnboarding";
 import ArtistStudio from "./pages/ArtistStudio/ArtistStudio";
 import PublicProfile from "./pages/Profile/PublicProfile";
@@ -150,6 +162,18 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserLanding />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/sketchbooks" element={<AdminSketchbooks />} />
+          <Route path="/admin/sketchbooks/:id" element={<AdminSketchbookDetail />} />
+          <Route path="/admin/reports" element={<AdminReports />} />
+          <Route path="/admin/marketplace" element={<AdminMarketplace />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/admin/profile" element={<AdminProfile />} />
+          <Route path="/admin/payouts" element={<AdminPayouts />} />
+          <Route path="/admin/ai-queue" element={<AdminAIQueue />} />
+          <Route path="/admin/verify-artists" element={<AdminVerifyArtists />} />
+          <Route path="/admin/comments" element={<AdminComments />} />
+          <Route path="/admin/marketplace-fees" element={<AdminMarketplaceFees />} />
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 

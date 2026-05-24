@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\MarketplaceController;
 use App\Http\Controllers\Api\ProController;
 use App\Http\Controllers\Api\TranslationController;
+use App\Http\Controllers\Api\AdminDashboardController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -95,6 +96,31 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ── Dashboard ────────────────────────────────────────────────────────────
     Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
+    Route::get('admin/dashboard/stats', [AdminDashboardController::class, 'stats']);
+    Route::get('admin/search', [AdminDashboardController::class, 'search']);
+    Route::get('admin/server-stats', [AdminDashboardController::class, 'serverStats']);
+    Route::get('admin/notifications', [AdminDashboardController::class, 'notifications']);
+    Route::get('admin/technique-tags', [AdminDashboardController::class, 'techniqueTags']);
+    Route::get('admin/users', [AdminDashboardController::class, 'users']);
+    Route::get('admin/sketchbooks', [AdminDashboardController::class, 'sketchbooks']);
+    Route::get('admin/sketchbooks/{id}', [AdminDashboardController::class, 'sketchbookDetail']);
+    Route::patch('admin/sketchbooks/{id}/review', [AdminDashboardController::class, 'reviewSketchbook']);
+    Route::get('admin/reports', [AdminDashboardController::class, 'reports']);
+    Route::get('admin/reports/export', [AdminDashboardController::class, 'exportReports']);
+    Route::get('admin/marketplace', [AdminDashboardController::class, 'marketplace']);
+    Route::get('admin/profile-stats', [AdminDashboardController::class, 'adminStats']);
+    Route::get('admin/art-styles', [AdminDashboardController::class, 'artStyles']);
+    Route::get('admin/recent-sketchbooks', [AdminDashboardController::class, 'recentSketchbooks']);
+    Route::get('admin/payouts', [AdminDashboardController::class, 'payouts']);
+    Route::patch('admin/payouts/{id}', [AdminDashboardController::class, 'processPayout']);
+    Route::get('admin/ai-queue', [AdminDashboardController::class, 'aiQueue']);
+    Route::patch('admin/ai-queue/{id}', [AdminDashboardController::class, 'processAiPage']);
+    Route::get('admin/verify-artists', [AdminDashboardController::class, 'verifyArtists']);
+    Route::patch('admin/verify-artists/{id}', [AdminDashboardController::class, 'processVerification']);
+    Route::get('admin/comments', [AdminDashboardController::class, 'comments']);
+    Route::delete('admin/comments/{id}', [AdminDashboardController::class, 'deleteComment']);
+    Route::patch('admin/users/{id}/ban', [AdminDashboardController::class, 'banUser']);
+    Route::get('admin/marketplace-fees', [AdminDashboardController::class, 'marketplaceFees']);
 
     // ── Sales ────────────────────────────────────────────────────────────────
     Route::get('artist/sales', [SalesController::class, 'index']);

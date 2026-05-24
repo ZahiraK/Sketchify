@@ -37,6 +37,7 @@ class Sketchbook extends Model
         'is_marketplace_boosted',
         'license_type',
         'visibility',
+        'review_status',
         'views_count',
         'likes_count',
         'allow_comments',    // whether viewers can post comments
