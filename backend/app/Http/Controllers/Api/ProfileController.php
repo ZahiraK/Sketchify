@@ -7,7 +7,10 @@ use App\Models\User;
 use App\Models\Sketchbook;
 use App\Models\Follow;
 use App\Models\Review;
+use App\Models\Purchase;
 use App\Models\BlockedUser;
+use App\Models\SketchbookView;
+use App\Support\LandingCache;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -175,20 +178,29 @@ class ProfileController extends Controller
             ->orderBy('order_index')
             ->get();
 
-        // ── Monetization / Paywall Guard ──────────────────────────────────────
-        $isUnlocked = false; 
-        if ($viewer && $viewer->id === $artist->id) {
-            $isUnlocked = true; // The owner always has full access
-        } else {
-            // Mock transaction unlock logic: if user bought it, $isUnlocked = true
-            // Here we just limit it to 3 pages if it's for sale and not unlocked
-            $isUnlocked = false;
+        // ── All visible pages for public/owner access (no reader paywall) ─────
+        $displayedPages = $allPages;
+
+        $ownedLicenses = [];
+        if ($viewer && $viewer->id !== $artist->id) {
+            $ownedLicenses = Purchase::ownedLicensesFor($viewer->id, $sketchbook->id);
         }
 
-        $pagesLimited = $sketchbook->is_for_sale && !$isUnlocked;
+        if ($viewer) {
+            $firstPageId = $displayedPages->first()?->id;
+            $view = SketchbookView::firstOrNew([
+                'user_id' => $viewer->id,
+                'sketchbook_id' => $sketchbook->id,
+            ]);
 
-        // If paywalled, restrict to 3 pages
-        $displayedPages = $pagesLimited ? $allPages->take(3) : $allPages;
+            if (!$view->exists) {
+                $view->last_page_id = $firstPageId;
+                $view->save();
+                LandingCache::forget($viewer->id);
+            } else {
+                $view->touch();
+            }
+        }
 
         // ── Is liked by current viewer ────────────────────────────────────────
         $isLiked = false;
@@ -221,6 +233,8 @@ class ProfileController extends Controller
                 'views_count'    => $sketchbook->views_count,
                 'likes_count'    => $sketchbook->likes_count,
                 'price'          => $sketchbook->price,
+                'price_personal' => $sketchbook->price_personal,
+                'price_commercial' => $sketchbook->price_commercial,
                 'is_for_sale'    => $sketchbook->is_for_sale,
                 'category'       => $sketchbook->category,
                 'technique_tags' => $sketchbook->technique_tags ?? [],
@@ -228,9 +242,10 @@ class ProfileController extends Controller
                 'allow_comments' => $sketchbook->allow_comments ?? true,
                 'updated_at'     => $sketchbook->updated_at->diffForHumans(),
             ],
-            'pages'        => $formattedPages,
-            'is_paywalled' => $pagesLimited,
-            'is_liked'     => $isLiked,
+            'pages'          => $formattedPages,
+            'is_paywalled'   => false,
+            'owned_licenses' => $ownedLicenses,
+            'is_liked'       => $isLiked,
             'artist'       => [
                 'id'           => $artist->id,
                 'username'     => $artist->username,
@@ -322,9 +337,12 @@ class ProfileController extends Controller
                 'user_id' => $artist->id,
                 'type'    => 'new_follower',
                 'data'    => [
-                    'follower_id'     => $viewer->id,
-                    'follower_name'   => $viewer->display_name ?? $viewer->username,
-                    'follower_avatar' => $viewer->avatar_url,
+                    'follower_id'       => $viewer->id,
+                    'follower_name'     => $viewer->display_name ?? $viewer->username,
+                    'follower_username' => $viewer->username,
+                    'follower_avatar'   => $viewer->avatar_url,
+                    'from_user'         => $viewer->display_name ?? $viewer->username,
+                    'from_user_id'      => $viewer->id,
                 ],
             ]);
 
@@ -334,6 +352,8 @@ class ProfileController extends Controller
         $followersCount = DB::table('follows')
             ->where('followed_id', $artist->id)
             ->count();
+
+        LandingCache::forget($viewer->id);
 
         return response()->json([
             'is_following'    => $isFollowing,
@@ -380,9 +400,12 @@ class ProfileController extends Controller
                 'user_id' => $artist->id,
                 'type'    => 'new_follower',
                 'data'    => [
-                    'follower_id'     => $viewer->id,
-                    'follower_name'   => $viewer->display_name ?? $viewer->username,
-                    'follower_avatar' => $viewer->avatar_url,
+                    'follower_id'       => $viewer->id,
+                    'follower_name'     => $viewer->display_name ?? $viewer->username,
+                    'follower_username' => $viewer->username,
+                    'follower_avatar'   => $viewer->avatar_url,
+                    'from_user'         => $viewer->display_name ?? $viewer->username,
+                    'from_user_id'      => $viewer->id,
                 ],
             ]);
 
@@ -392,6 +415,8 @@ class ProfileController extends Controller
         $followersCount = DB::table('follows')
             ->where('followed_id', $artist->id)
             ->count();
+
+        LandingCache::forget($viewer->id);
 
         return response()->json([
             'is_following'    => $isFollowing,
@@ -436,6 +461,23 @@ class ProfileController extends Controller
             ]);
             $sketchbook->increment('likes_count');
             $isLiked = true;
+
+            if ($viewer->id !== $artist->id) {
+                \App\Models\Notification::create([
+                    'user_id' => $artist->id,
+                    'type'    => 'sketchbook_like',
+                    'data'    => [
+                        'liker_id'         => $viewer->id,
+                        'liker_name'       => $viewer->display_name ?? $viewer->username,
+                        'liker_username'   => $viewer->username,
+                        'from_user'        => $viewer->display_name ?? $viewer->username,
+                        'from_user_id'     => $viewer->id,
+                        'sketchbook_id'    => $sketchbook->id,
+                        'sketchbook_title' => $sketchbook->title,
+                        'artist_username'  => $artist->username,
+                    ],
+                ]);
+            }
         }
 
         return response()->json([

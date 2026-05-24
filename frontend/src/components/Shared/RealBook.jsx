@@ -121,7 +121,8 @@ const RealBook = forwardRef(({
   const bookRef = useRef(null);
   const flipRef = useRef(null);
   const rafRef  = useRef(null);
-  const touchRef = useRef(null); 
+  const touchRef = useRef(null);
+  const flippingRef = useRef(false);
 
   const [drag, setDrag]           = useState(null);
   const [hoverSide, setHoverSide] = useState(null);
@@ -158,27 +159,27 @@ const RealBook = forwardRef(({
     rafRef.current = requestAnimationFrame(step);
   }, []);
 
+  const runFlip = useCallback((side) => {
+    if (flippingRef.current) return;
+    if (side === "right" && !canGoForward) return;
+    if (side === "left" && !canGoBackward) return;
+
+    flippingRef.current = true;
+    const start = side === "right" ? -12 : 12;
+    const target = side === "right" ? -180 : 180;
+    setDrag({ side, angle: start, snapping: true, startX: null });
+    snapTo(start, target, () => {
+      if (side === "right") onForward();
+      else onBackward();
+      setDrag(null);
+      flippingRef.current = false;
+    });
+  }, [canGoForward, canGoBackward, snapTo, onForward, onBackward]);
+
   useImperativeHandle(ref, () => ({
-    flipForward: () => {
-      if (!canGoForward || drag) return;
-      // Start from a slight peel so the animation feels natural (not a jump)
-      const start = -12;
-      setDrag({ side: "right", angle: start, snapping: true });
-      snapTo(start, -180, () => {
-        onForward();
-        setDrag(null);
-      });
-    },
-    flipBackward: () => {
-      if (!canGoBackward || drag) return;
-      const start = 12;
-      setDrag({ side: "left", angle: start, snapping: true });
-      snapTo(start, 180, () => {
-        onBackward();
-        setDrag(null);
-      });
-    }
-  }), [canGoForward, canGoBackward, drag, snapTo, onForward, onBackward]);
+    flipForward: () => runFlip("right"),
+    flipBackward: () => runFlip("left"),
+  }), [runFlip]);
 
   useEffect(() => {
     if (!drag || drag.snapping) return;
@@ -188,6 +189,16 @@ const RealBook = forwardRef(({
     };
     const onUp = (e) => {
       const angle   = getAngle(e.clientX);
+      const moved   = drag.startX != null ? Math.abs(e.clientX - drag.startX) : 0;
+
+      if (moved < 10) {
+        cancelAnimationFrame(rafRef.current);
+        const side = drag.side;
+        setDrag(null);
+        runFlip(side);
+        return;
+      }
+
       const thresh  = drag.side === "right" ? -90 : 90;
       const complete = drag.side === "right" ? angle <= thresh : angle >= thresh;
       const target   = complete ? (drag.side === "right" ? -180 : 180) : 0;
@@ -201,15 +212,17 @@ const RealBook = forwardRef(({
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
     return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
-  }, [drag, getAngle, snapTo, onForward, onBackward]);
+  }, [drag, getAngle, snapTo, onForward, onBackward, runFlip]);
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
   const startDrag = (e, side) => {
+    if (flippingRef.current) return;
     if (side === "right" && !canGoForward)  return;
     if (side === "left"  && !canGoBackward) return;
+    if (e.button !== 0) return;
     e.preventDefault();
-    setDrag({ side, angle: 0, snapping: false });
+    setDrag({ side, angle: 0, snapping: false, startX: e.clientX });
   };
 
   const onTouchStart = (e) => {
@@ -222,16 +235,11 @@ const RealBook = forwardRef(({
     const dt   = Date.now() - touchRef.current.time;
     const fast = dt < 400;
     touchRef.current = null;
-    if (dx < -50 && fast && canGoForward && !drag) {
-      // Animated flip forward on swipe left
-      const start = -8;
-      setDrag({ side: "right", angle: start, snapping: true });
-      snapTo(start, -180, () => { onForward(); setDrag(null); });
+    if (dx < -50 && fast && canGoForward && !drag && !flippingRef.current) {
+      runFlip("right");
     }
-    if (dx > 50 && fast && canGoBackward && !drag) {
-      const start = 8;
-      setDrag({ side: "left", angle: start, snapping: true });
-      snapTo(start, 180, () => { onBackward(); setDrag(null); });
+    if (dx > 50 && fast && canGoBackward && !drag && !flippingRef.current) {
+      runFlip("left");
     }
   };
 
@@ -349,7 +357,33 @@ const RealBook = forwardRef(({
               background: `conic-gradient(from 315deg, transparent 75deg, rgba(200,190,170,${curl * 0.6}) 75deg)`,
               pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
           )}
+
+          {!isDragging && canGoForward && !isPaywalled && (
+            <button
+              type="button"
+              aria-label="Next page"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => { e.stopPropagation(); runFlip("right"); }}
+              style={{
+                position: "absolute", top: 0, right: 0, bottom: 0, width: "30%",
+                zIndex: 12, background: "transparent", border: "none", cursor: "grab",
+              }}
+            />
+          )}
         </div>
+
+        {!isDragging && canGoBackward && (
+          <button
+            type="button"
+            aria-label="Previous page"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); runFlip("left"); }}
+            style={{
+              position: "absolute", top: "7px", left: "10px", bottom: "7px", width: "calc(25% - 10px)",
+              zIndex: 12, background: "transparent", border: "none", cursor: "grab",
+            }}
+          />
+        )}
 
         {isDragging && (
           <div ref={flipRef}

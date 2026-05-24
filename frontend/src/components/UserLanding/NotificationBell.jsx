@@ -1,8 +1,29 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNotifications } from "../../contexts/NotificationContext";
 import { useNavigate } from 'react-router-dom';
+import {
+    getNotificationMessage,
+    navigateFromNotification,
+} from "../../utils/notificationHelpers";
 
-const NotificationBell = () => {
+function useMediaQuery(query) {
+    const [matches, setMatches] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return window.matchMedia(query).matches;
+    });
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia(query);
+        const handleChange = () => setMatches(mediaQuery.matches);
+        handleChange();
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+    }, [query]);
+
+    return matches;
+}
+
+const NotificationBell = ({ variant = 'desktop' }) => {
     const { 
         notifications, 
         unreadCount, 
@@ -11,9 +32,39 @@ const NotificationBell = () => {
         closeDropdown,
         markAllAsRead, 
         markAsRead,
-        deleteNotification 
+        deleteNotification,
+        clearAllNotifications,
     } = useNotifications();
     const navigate = useNavigate();
+    const containerRef = useRef(null);
+    const isDesktopViewport = useMediaQuery('(min-width: 1024px)');
+    const isActiveInstance = variant === 'desktop' ? isDesktopViewport : !isDesktopViewport;
+
+    useEffect(() => {
+        if (!isOpen || !isActiveInstance) return undefined;
+
+        const handlePointerDown = (event) => {
+            if (containerRef.current && !containerRef.current.contains(event.target)) {
+                closeDropdown();
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                closeDropdown();
+            }
+        };
+
+        document.addEventListener('mousedown', handlePointerDown);
+        document.addEventListener('touchstart', handlePointerDown);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('mousedown', handlePointerDown);
+            document.removeEventListener('touchstart', handlePointerDown);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isOpen, isActiveInstance, closeDropdown]);
 
     // Get notification icon based on type
     const getNotificationIcon = (notification) => {
@@ -74,6 +125,11 @@ const NotificationBell = () => {
                     <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z" />
                 </svg>
             ),
+            sale_success: (
+                <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+            ),
             system_alert: (
                 data?.icon === 'bell' ? (
                     <svg className="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -89,55 +145,169 @@ const NotificationBell = () => {
         return icons[type] || icons.system_alert;
     };
 
-    // Get notification message
-    const getNotificationMessage = (notification) => {
-        const { type, data } = notification;
-        const fromUser = data?.from_user || 'Someone';
-        
-        const messages = {
-            new_follower: `${fromUser} started following you`,
-            follow: `${fromUser} started following you`,
-            sketchbook_like: `${fromUser} liked your sketchbook`,
-            like: `${fromUser} liked your sketchbook`,
-            new_message: data?.is_reply ? `${fromUser} replied to your comment` : `${fromUser} commented: "${data?.message || 'Nice work!'}"`,
-            comment: `${fromUser} commented: "${data?.comment || 'Nice work!'}"`,
-            reply: `${fromUser} replied to your comment`,
-            new_post: `New sketchbook from ${fromUser}`,
-            live: `${fromUser} is live now 🔴`,
-            live_start: `${fromUser} is live now 🔴`,
-            save: `${fromUser} saved your sketchbook`,
-            system_alert: data?.message || (data?.alert_type === 'new_post' ? `New sketchbook from ${fromUser}` : `${fromUser} saved your sketchbook`),
-        };
-        return messages[type] || 'New notification';
+    const hasUnread = notifications.some((notification) => !notification.is_read);
+
+    const handleMarkAsReadOnly = async (e, id) => {
+        e.stopPropagation();
+        await markAsRead(id);
+    };
+
+    const renderNotificationActions = (notification, size = 'sm') => {
+        const iconClass = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
+        const buttonClass = size === 'sm'
+            ? 'p-1.5 rounded-md text-gray-400 hover:text-[#6f63ff] hover:bg-[#6f63ff]/10 transition-colors'
+            : 'p-2 rounded-md text-gray-400 hover:text-[#6f63ff] hover:bg-[#6f63ff]/10 transition-colors';
+
+        return (
+            <div className="flex flex-shrink-0 items-start gap-0.5 mt-0.5">
+                {!notification.is_read && (
+                    <button
+                        type="button"
+                        title="Mark as read"
+                        aria-label="Mark as read"
+                        onClick={(e) => handleMarkAsReadOnly(e, notification.id)}
+                        className={buttonClass}
+                    >
+                        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                    </button>
+                )}
+                <button
+                    type="button"
+                    title="Remove"
+                    aria-label="Remove notification"
+                    onClick={(e) => handleDelete(e, notification.id)}
+                    className={`${buttonClass} hover:text-red-500 hover:bg-red-50`}
+                >
+                    <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        );
+    };
+
+    const renderNotificationRow = (notification, size = 'sm') => {
+        const isLarge = size === 'lg';
+
+        return (
+            <div
+                key={notification.id}
+                onClick={() => handleNotificationClick(notification)}
+                className={`group flex items-start gap-3 cursor-pointer transition-colors border-b border-gray-50 last:border-b-0 hover:bg-gray-50 ${
+                    isLarge ? 'gap-4 px-6 py-5' : 'px-5 py-4'
+                } ${!notification.is_read ? 'bg-blue-50/50' : ''}`}
+            >
+                <div className={`flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center ${
+                    isLarge ? 'w-12 h-12' : 'w-10 h-10'
+                }`}>
+                    {getNotificationIcon(notification)}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                    <p className={`text-gray-900 leading-relaxed ${isLarge ? 'text-base mb-2' : 'text-sm'} ${
+                        !notification.is_read ? 'font-medium' : ''
+                    }`}>
+                        {getNotificationMessage(notification)}
+                    </p>
+                    <p className={`text-gray-500 ${isLarge ? 'text-sm' : 'text-xs mt-1'}`}>
+                        {notification.created_at_human}
+                    </p>
+                </div>
+
+                {!notification.is_read && (
+                    <div className={`flex-shrink-0 bg-[#6f63ff] rounded-full ${
+                        isLarge ? 'w-3 h-3 mt-1' : 'w-2 h-2 mt-2'
+                    }`} />
+                )}
+
+                {renderNotificationActions(notification, size)}
+            </div>
+        );
     };
 
     // Handle notification click
-    const handleNotificationClick = (notification) => {
-        markAsRead(notification.id);
-        
-        // Navigate based on type
-        const { type, data } = notification;
-        if (type === 'new_follower' || type === 'follow') {
-            navigate(`/artist/${data?.from_user_id}`);
-        } else if (['sketchbook_like', 'like', 'new_message', 'comment', 'reply', 'save', 'new_post'].includes(type)) {
-            navigate(`/sketchbook/${data?.sketchbook_id}`);
-        } else if (type === 'system_alert') {
-            if (data?.alert_type === 'new_post') {
-                navigate(`/sketchbook/${data?.sketchbook_id}`);
-            } else {
-                navigate(`/sketchbook/${data?.sketchbook_id}`);
-            }
-        } else if (type === 'live' || type === 'live_start') {
-            navigate(`/live/${data?.live_session_id}`);
+    const handleNotificationClick = async (notification) => {
+        if (!notification.is_read) {
+            await markAsRead(notification.id);
         }
-        
+        navigateFromNotification(navigate, notification);
         closeDropdown();
     };
 
+    const handleDelete = async (e, id) => {
+        e.stopPropagation();
+        await deleteNotification(id);
+    };
+
+    const handleMarkAllAsRead = async (e) => {
+        e.stopPropagation();
+        await markAllAsRead();
+    };
+
+    const handleClearAll = async (e) => {
+        e.stopPropagation();
+        await clearAllNotifications();
+    };
+
+    const renderHeaderAction = () => {
+        if (hasUnread) {
+            return (
+                <button
+                    type="button"
+                    onClick={handleMarkAllAsRead}
+                    className="text-sm text-[#6f63ff] hover:text-[#5a50e6] font-medium transition-colors"
+                >
+                    Mark all as read
+                </button>
+            );
+        }
+
+        if (notifications.length > 0) {
+            return (
+                <button
+                    type="button"
+                    onClick={handleClearAll}
+                    className="text-sm text-gray-500 hover:text-red-500 font-medium transition-colors"
+                >
+                    Clear all
+                </button>
+            );
+        }
+
+        return null;
+    };
+
+    const renderEmptyState = () => (
+        <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+            <svg
+                className="w-10 h-10 text-gray-300 mb-2"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                />
+            </svg>
+            <p className="text-sm font-medium text-gray-500">No notifications yet</p>
+            <p className="mt-1 text-xs text-gray-400 max-w-[220px] leading-relaxed">
+                The more you do out there, more you'll see in here.
+            </p>
+        </div>
+    );
+
     return (
-        <div className="relative">
+        <div className="relative z-50" ref={containerRef}>
             {/* Bell Button */}
             <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-haspopup="true"
                 onClick={toggleDropdown}
                 className="relative p-2 rounded-full hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/20"
             >
@@ -163,121 +333,50 @@ const NotificationBell = () => {
                 )}
             </button>
 
-            {/* Dropdown */}
-            {isOpen && (
+            {/* Dropdown — only the visible header instance owns the panel */}
+            {isOpen && isActiveInstance && (
                 <>
-                    {/* Mobile Backdrop */}
-                    {isOpen && (
-                        <div 
-                            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-                            onClick={closeDropdown}
-                        />
-                    )}
-                    
+                    {/* Backdrop — closes when clicking outside the panel */}
+                    <div
+                        className="fixed inset-0 z-40 bg-black/20 lg:bg-transparent"
+                        onClick={closeDropdown}
+                        aria-hidden="true"
+                    />
+
                     {/* Dropdown Panel */}
-                    <div className={`absolute right-0 mt-2 w-96 lg:w-[420px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden lg:block hidden ${
-                        isOpen ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0 pointer-events-none'
-                    } transition-all duration-300 ease-out`}>
+                    <div
+                        className="absolute right-0 mt-2 w-96 lg:w-[420px] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden hidden lg:block"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         {/* Header */}
                         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                             <h3 className="text-lg font-bold text-gray-900">Notifications</h3>
-                            {unreadCount > 0 && (
-                                <button
-                                    onClick={markAllAsRead}
-                                    className="text-sm text-[#6f63ff] hover:text-[#5a50e6] font-medium transition-colors"
-                                >
-                                    Mark all as read
-                                </button>
-                            )}
+                            {renderHeaderAction()}
                         </div>
 
                         {/* Notifications List */}
                         <div className="max-h-[400px] overflow-y-auto">
                             {notifications.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-                                    <svg 
-                                        className="w-20 h-20 text-gray-300 mb-4" 
-                                        viewBox="0 0 24 24" 
-                                        fill="none" 
-                                        stroke="currentColor"
-                                    >
-                                        <path 
-                                            strokeLinecap="round" 
-                                            strokeLinejoin="round" 
-                                            strokeWidth={1.5}
-                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" 
-                                        />
-                                    </svg>
-                                    <p className="text-gray-500 text-lg font-medium mb-1">No notifications yet</p>
-                                    <p className="text-gray-400 text-sm">The more you do out there, more you'll see in here.</p>
-                                </div>
+                                renderEmptyState()
                             ) : (
-                                notifications.map((notification) => (
-                                    <div
-                                        key={notification.id}
-                                        onClick={() => handleNotificationClick(notification)}
-                                        className={`group flex items-start gap-3 px-5 py-4 hover:bg-gray-50 cursor-pointer transition-colors border-b border-gray-50 last:border-b-0 ${
-                                            !notification.is_read ? 'bg-blue-50/50' : ''
-                                        }`}
-                                    >
-                                        {/* Icon */}
-                                        <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                                            {getNotificationIcon(notification)}
-                                        </div>
-
-                                        {/* Content */}
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-sm text-gray-900 leading-relaxed">
-                                                {getNotificationMessage(notification)}
-                                            </p>
-                                            <p className="text-xs text-gray-500 mt-1">
-                                                {notification.created_at_human}
-                                            </p>
-                                        </div>
-
-                                        {/* Unread Indicator */}
-                                        {!notification.is_read && (
-                                            <div className="flex-shrink-0 w-2 h-2 bg-[#6f63ff] rounded-full mt-2" />
-                                        )}
-
-                                        {/* Delete Button */}
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                deleteNotification(notification.id);
-                                            }}
-                                            className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-red-500 transition-all"
-                                        >
-                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                ))
+                                notifications.map((notification) => renderNotificationRow(notification))
                             )}
                         </div>
-
-                        {/* Footer */}
                     </div>
 
                     {/* Mobile Full-Screen Panel */}
-                    <div className={`fixed inset-0 bg-white z-50 lg:hidden ${
-                        isOpen ? 'translate-x-0' : 'translate-x-full'
-                    } transition-transform duration-300 ease-out`}>
+                    <div
+                        className="fixed inset-0 bg-white z-50 lg:hidden"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         {/* Mobile Header */}
                         <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-4">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-lg font-bold text-gray-900">Notifications</h3>
                                 <div className="flex items-center gap-3">
-                                    {unreadCount > 0 && (
-                                        <button
-                                            onClick={markAllAsRead}
-                                            className="text-sm text-[#6f63ff] hover:text-[#5a50e6] font-medium transition-colors"
-                                        >
-                                            Mark all as read
-                                        </button>
-                                    )}
+                                    {renderHeaderAction()}
                                     <button
+                                        type="button"
                                         onClick={closeDropdown}
                                         className="p-2 rounded-full hover:bg-gray-100 transition-colors"
                                     >
@@ -292,66 +391,9 @@ const NotificationBell = () => {
                         {/* Mobile Notifications List */}
                         <div className="h-[calc(100dvh-72px)] overflow-y-auto">
                             {notifications.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
-                                    <svg 
-                                        className="w-24 h-24 text-gray-300 mb-6" 
-                                        viewBox="0 0 24 24" 
-                                        fill="none" 
-                                        stroke="currentColor"
-                                    >
-                                        <path 
-                                            strokeLinecap="round" 
-                                            strokeLinejoin="round" 
-                                            strokeWidth={1.5}
-                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" 
-                                        />
-                                    </svg>
-                                    <p className="text-gray-500 text-xl font-medium mb-2">No notifications yet</p>
-                                    <p className="text-gray-400 text-base">The more you do out there, more you'll see in here.</p>
-                                </div>
+                                renderEmptyState()
                             ) : (
-                                notifications.map((notification) => (
-                                    <div
-                                        key={notification.id}
-                                        onClick={() => handleNotificationClick(notification)}
-                                        className={`group flex items-start gap-4 px-6 py-5 hover:bg-gray-50 cursor-pointer transition-colors border-b border-gray-50 last:border-b-0 ${
-                                            !notification.is_read ? 'bg-blue-50/50' : ''
-                                        }`}
-                                    >
-                                        {/* Icon */}
-                                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                                            {getNotificationIcon(notification)}
-                                        </div>
-
-                                        {/* Content */}
-                                        <div className="flex-1 min-w-0">
-                                            <p className="text-base text-gray-900 leading-relaxed mb-2">
-                                                {getNotificationMessage(notification)}
-                                            </p>
-                                            <p className="text-sm text-gray-500">
-                                                {notification.created_at_human}
-                                            </p>
-                                        </div>
-
-                                        {/* Unread Indicator */}
-                                        {!notification.is_read && (
-                                            <div className="flex-shrink-0 w-3 h-3 bg-[#6f63ff] rounded-full mt-1" />
-                                        )}
-
-                                        {/* Delete Button */}
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                deleteNotification(notification.id);
-                                            }}
-                                            className="opacity-0 group-hover:opacity-100 p-2 text-gray-400 hover:text-red-500 transition-all"
-                                        >
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                            </svg>
-                                        </button>
-                                    </div>
-                                ))
+                                notifications.map((notification) => renderNotificationRow(notification, 'lg'))
                             )}
                         </div>
                     </div>

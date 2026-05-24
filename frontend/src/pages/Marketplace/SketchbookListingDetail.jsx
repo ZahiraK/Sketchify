@@ -32,7 +32,7 @@ const SketchbookListingDetail = () => {
   const handleCheckout = async (licenseType) => {
     if (!user) {
       toast("Please log in to purchase sketchbooks.", { icon: "🔒" });
-      navigate("/login", { state: { returnTo: window.location.pathname } });
+      navigate("/auth", { state: { returnTo: window.location.pathname } });
       return;
     }
 
@@ -173,6 +173,16 @@ const SketchbookListingDetail = () => {
               </div>
             </div>
 
+            {/* Action Buttons: Preview */}
+            <div className="pt-2">
+              <button 
+                onClick={() => navigate(`/profile/${sketchbook.artist.username}/sketchbook/${sketchbook.id}/read`)}
+                className="w-full py-3.5 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] shadow-md"
+              >
+                <ImageIcon size={18} /> Read Online (Free)
+              </button>
+            </div>
+
             {/* License Cards */}
             <div className="space-y-4 pt-4">
               
@@ -189,8 +199,8 @@ const SketchbookListingDetail = () => {
                         <p className="text-[13px] text-[#8895A6] mt-1">For study & inspiration</p>
                       </div>
                       <div className="text-right">
-                        <span className="text-[24px] font-extrabold text-[#0F172A]">${sketchbook.price_personal}</span>
-                        <span className="text-[12px] text-[#8895A6] font-medium block">USD</span>
+                        <span className="text-[24px] font-extrabold text-[#0F172A]">MAD {sketchbook.price_personal}</span>
+                        <span className="text-[12px] text-[#8895A6] font-medium block">Personal license</span>
                       </div>
                     </div>
                     
@@ -227,8 +237,8 @@ const SketchbookListingDetail = () => {
                         <p className="text-[13px] text-[#8895A6] mt-1">For client & paid projects</p>
                       </div>
                       <div className="text-right">
-                        <span className="text-[20px] font-extrabold text-[#0F172A]">${sketchbook.price_commercial}</span>
-                        <span className="text-[12px] text-[#8895A6] font-medium block">USD</span>
+                        <span className="text-[20px] font-extrabold text-[#0F172A]">MAD {sketchbook.price_commercial}</span>
+                        <span className="text-[12px] text-[#8895A6] font-medium block">Commercial license</span>
                       </div>
                     </div>
                     
@@ -261,6 +271,31 @@ const SketchbookListingDetail = () => {
           </div>
         </div>
       </div>
+
+      {related?.length > 0 && (
+        <div className="max-w-6xl mx-auto px-4 md:px-8 pb-16">
+          <h2 className="text-[22px] font-bold text-[#0F172A] mb-6">Related Listings</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {related.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(`/marketplace/${item.artist?.username}/${item.id}`)}
+                className="text-left bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all"
+              >
+                <div className="aspect-[4/3] bg-gray-100">
+                  {item.cover && <img src={item.cover} alt={item.title} className="w-full h-full object-cover" />}
+                </div>
+                <div className="p-4">
+                  <p className="font-bold text-[14px] text-[#0F172A] truncate">{item.title}</p>
+                  <p className="text-[12px] text-[#8895A6] mt-1">by {item.artist?.display_name}</p>
+                  <p className="text-[13px] font-bold text-indigo-600 mt-2">MAD {item.price_personal}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

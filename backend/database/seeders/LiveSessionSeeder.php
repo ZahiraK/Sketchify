@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
-use App\Models\Livesession;
+use App\Models\LiveSession;
 
 class LiveSessionSeeder extends Seeder
 {
@@ -81,7 +81,7 @@ class LiveSessionSeeder extends Seeder
 
         $count = 0;
         foreach ($sessionData as $index => $data) {
-            Livesession::create([
+            LiveSession::create([
                 'user_id' => $artists[$index % $artists->count()]->id,
                 'title' => $data['title'],
                 'status' => $data['status'],

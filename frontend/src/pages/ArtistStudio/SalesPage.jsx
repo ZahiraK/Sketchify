@@ -205,7 +205,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
           icon={<RefreshCw size={20} className="text-white" />}
           label="Platform Fee"
           value={loading ? "—" : `$${kpis?.total_commission} USD`}
-          sub={user?.plan === "pro" ? "15% per transaction" : "20% per transaction"}
+          sub={user?.account_plan === "premium" ? "15% per transaction" : "20% per transaction"}
           brand={brand}
         />
       </div>

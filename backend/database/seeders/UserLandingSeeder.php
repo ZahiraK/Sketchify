@@ -9,7 +9,7 @@ use App\Models\Sketchbook;
 use App\Models\SketchbookView;
 use App\Models\Like;
 use App\Models\Follow;
-use App\Models\Livesession;
+use App\Models\LiveSession;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -20,7 +20,7 @@ class UserLandingSeeder extends Seeder
     {
         // 1. Create or Find our Main Test User
         $mainUser = User::firstOrCreate(
-            ['email' => 'zahira@sketchify.test'], // Assuming this might be the user testing, or just a dummy
+            ['email' => 'zahira@sketchify.test'], 
             [
                 'username' => 'zahira',
                 'password' => Hash::make('password'),
@@ -149,10 +149,10 @@ class UserLandingSeeder extends Seeder
         }
 
         // 8. Create Live Sessions
-        Livesession::query()->delete(); // Reset sessions so they are fresh
+        LiveSession::query()->delete(); // Reset sessions so they are fresh
         
         // Active Live session for followed artist
-        Livesession::forceCreate([
+        LiveSession::forceCreate([
             'user_id' => $createdArtists[0]->id,
             'title' => 'Live Inking Session - Character Art',
             'status' => 'live',
@@ -161,7 +161,7 @@ class UserLandingSeeder extends Seeder
         ]);
 
         // Scheduled Live session for another followed artist
-        Livesession::forceCreate([
+        LiveSession::forceCreate([
             'user_id' => $createdArtists[1]->id,
             'title' => 'Watercolor Techniques Q&A',
             'status' => 'scheduled',
@@ -170,7 +170,7 @@ class UserLandingSeeder extends Seeder
         ]);
 
         // Active Live session for an unfollowed artist
-        Livesession::forceCreate([
+        LiveSession::forceCreate([
             'user_id' => $createdArtists[3]->id,
             'title' => 'Urban Sketching from Paris',
             'status' => 'live',

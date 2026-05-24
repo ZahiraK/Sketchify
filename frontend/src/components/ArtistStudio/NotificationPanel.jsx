@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import {
   X, Bell, CheckCheck, Trash2,
   ShoppingCart, UserPlus, Heart,
   Radio, BookOpen, AlertCircle, Loader2,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
+import { useNotifications } from "../../contexts/NotificationContext";
 
-// ── Type config ───────────────────────────────────────────────────────────────
 const TYPE_CONFIG = {
   sale_success: { icon: ShoppingCart, bg: "bg-green-50", color: "#16A34A" },
   new_follower: { icon: UserPlus, bg: "bg-orange-50", color: "#EA580C" },
@@ -19,14 +18,17 @@ const TYPE_CONFIG = {
   system_alert: { icon: AlertCircle, bg: "bg-gray-50", color: "#6B7280" },
 };
 
-// ── Single item ───────────────────────────────────────────────────────────────
 const NotificationItem = ({ notification, brand, onRead, onDelete, onNavigate }) => {
   const cfg = TYPE_CONFIG[notification.type] ?? TYPE_CONFIG.system_alert;
   const Icon = cfg.icon;
 
-  const handleClick = () => {
-    if (!notification.is_read) onRead(notification.id);
-    if (notification.url) onNavigate(notification.url);
+  const handleClick = async () => {
+    if (!notification.is_read) {
+      await onRead(notification.id);
+    }
+    if (notification.url) {
+      onNavigate(notification.url);
+    }
   };
 
   return (
@@ -35,12 +37,10 @@ const NotificationItem = ({ notification, brand, onRead, onDelete, onNavigate })
       className={`flex items-start gap-3 px-4 py-3.5 cursor-pointer group border-b border-gray-50 last:border-0 transition-colors ${!notification.is_read ? "bg-[var(--brand-light,#6366F108)]" : "hover:bg-gray-50"
         }`}
     >
-      {/* Icon */}
       <div className={`w-9 h-9 rounded-full ${cfg.bg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
         <Icon size={15} style={{ color: cfg.color }} />
       </div>
 
-      {/* Text */}
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <p className={`text-[13px] leading-snug ${!notification.is_read ? "font-bold" : "font-medium"} text-[#0F172A]`}>
@@ -54,13 +54,17 @@ const NotificationItem = ({ notification, brand, onRead, onDelete, onNavigate })
           {notification.subtitle}
         </p>
         <p className="text-[10px] text-[#B0BAC9] mt-1 font-medium">
-          {notification.created_at}
+          {notification.created_at_human || notification.created_at}
         </p>
       </div>
 
-      {/* Delete on hover */}
       <button
-        onClick={(e) => { e.stopPropagation(); onDelete(notification.id); }}
+        type="button"
+        onClick={async (e) => {
+          e.stopPropagation();
+          const ok = await onDelete(notification.id);
+          if (!ok) toast.error("Failed to delete notification");
+        }}
         className="opacity-0 group-hover:opacity-100 transition-opacity w-6 h-6 flex items-center justify-center rounded-lg hover:bg-red-50 flex-shrink-0 mt-0.5"
       >
         <Trash2 size={11} className="text-red-400" />
@@ -69,9 +73,9 @@ const NotificationItem = ({ notification, brand, onRead, onDelete, onNavigate })
   );
 };
 
-// ── Bell with badge — exported separately so ArtistStudio can use it ──────────
 export const NotificationBell = ({ brand = "#6366F1", unreadCount = 0, onClick }) => (
   <button
+    type="button"
     onClick={onClick}
     className="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors relative"
   >
@@ -87,93 +91,58 @@ export const NotificationBell = ({ brand = "#6366F1", unreadCount = 0, onClick }
   </button>
 );
 
-// ── Panel ─────────────────────────────────────────────────────────────────────
-const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChange }) => {
+const NotificationPanel = ({ open, onClose, brand = "#6366F1" }) => {
   const navigate = useNavigate();
+  const {
+    notifications,
+    unreadCount,
+    loading,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    refresh,
+  } = useNotifications();
 
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(false);
-
-  // Fetch when panel opens
   useEffect(() => {
-    if (!open) return;
-    const fetch = async () => {
-      setLoading(true);
-      try {
-        const res = await axiosInstance.get("/artist/notifications");
-        setNotifications(res.data.data);
-        setUnreadCount(res.data.unread_count);
-        onUnreadCountChange?.(res.data.unread_count);
-      } catch {
-        toast.error("Failed to load notifications");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetch();
-  }, [open]);
+    if (open) {
+      refresh();
+    }
+  }, [open, refresh]);
 
-  // Lock scroll on mobile
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
-  // ── Actions ────────────────────────────────────────────────────────────────
-  const handleRead = async (id) => {
-    try {
-      await axiosInstance.patch(`/artist/notifications/${id}/read`);
-      setNotifications((prev) => prev.map((n) => n.id === id ? { ...n, is_read: true } : n));
-      const next = Math.max(0, unreadCount - 1);
-      setUnreadCount(next);
-      onUnreadCountChange?.(next);
-    } catch { /* silent */ }
-  };
-
   const handleMarkAllRead = async () => {
-    try {
-      await axiosInstance.patch("/artist/notifications/read-all");
-      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-      setUnreadCount(0);
-      onUnreadCountChange?.(0);
+    const ok = await markAllAsRead();
+    if (ok) {
       toast.success("All marked as read");
-    } catch { toast.error("Failed"); }
+    } else {
+      toast.error("Failed to mark all as read");
+    }
   };
 
-  const handleDelete = async (id) => {
-    try {
-      await axiosInstance.delete(`/artist/notifications/${id}`);
-      const n = notifications.find((n) => n.id === id);
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
-      if (n && !n.is_read) {
-        const next = Math.max(0, unreadCount - 1);
-        setUnreadCount(next);
-        onUnreadCountChange?.(next);
-      }
-    } catch { toast.error("Failed to delete"); }
+  const handleNavigate = (url) => {
+    navigate(url);
+    onClose();
   };
-
-  const handleNavigate = (url) => { navigate(url); onClose(); };
 
   const unread = notifications.filter((n) => !n.is_read);
   const read = notifications.filter((n) => n.is_read);
 
   return (
     <>
-      {/* Backdrop */}
       <div
         onClick={onClose}
         className={`fixed inset-0 bg-black/30 z-40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
       />
 
-      {/* Slide-in panel from right */}
       <div
         className={`fixed top-0 right-0 h-full w-full sm:w-[380px] bg-white z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"
           }`}
       >
-        {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div className="flex items-center gap-2.5">
             <h2 className="text-[17px] font-bold text-[#0F172A]">Notifications</h2>
@@ -189,6 +158,7 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
           <div className="flex items-center gap-1">
             {unreadCount > 0 && (
               <button
+                type="button"
                 onClick={handleMarkAllRead}
                 className="flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg hover:bg-gray-50 transition-colors"
                 style={{ color: brand }}
@@ -198,6 +168,7 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
               </button>
             )}
             <button
+              type="button"
               onClick={onClose}
               className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors ml-1"
             >
@@ -206,7 +177,6 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
           </div>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-16">
@@ -222,12 +192,11 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
               </div>
               <p className="text-[15px] font-bold text-[#0F172A] mb-2">All caught up!</p>
               <p className="text-[13px] text-[#8895A6] leading-relaxed">
-                When someone follows you, likes your work or buys your sketchbook — it'll appear here.
+                When someone follows you, likes your work or buys your sketchbook — it will appear here.
               </p>
             </div>
           ) : (
             <>
-              {/* Unread */}
               {unread.length > 0 && (
                 <div>
                   <div className="px-4 py-2 bg-gray-50 border-b border-gray-100">
@@ -237,14 +206,17 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
                   </div>
                   {unread.map((n) => (
                     <NotificationItem
-                      key={n.id} notification={n} brand={brand}
-                      onRead={handleRead} onDelete={handleDelete} onNavigate={handleNavigate}
+                      key={n.id}
+                      notification={n}
+                      brand={brand}
+                      onRead={markAsRead}
+                      onDelete={deleteNotification}
+                      onNavigate={handleNavigate}
                     />
                   ))}
                 </div>
               )}
 
-              {/* Read */}
               {read.length > 0 && (
                 <div>
                   <div className="px-4 py-2 bg-gray-50 border-b border-gray-100">
@@ -252,8 +224,12 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
                   </div>
                   {read.map((n) => (
                     <NotificationItem
-                      key={n.id} notification={n} brand={brand}
-                      onRead={handleRead} onDelete={handleDelete} onNavigate={handleNavigate}
+                      key={n.id}
+                      notification={n}
+                      brand={brand}
+                      onRead={markAsRead}
+                      onDelete={deleteNotification}
+                      onNavigate={handleNavigate}
                     />
                   ))}
                 </div>
@@ -262,7 +238,6 @@ const NotificationPanel = ({ open, onClose, brand = "#6366F1", onUnreadCountChan
           )}
         </div>
 
-        {/* Footer */}
         <div className="border-t border-gray-100 px-5 py-3">
           <p className="text-[11px] text-[#B0BAC9] text-center">
             {notifications.length} notification{notifications.length !== 1 ? "s" : ""}

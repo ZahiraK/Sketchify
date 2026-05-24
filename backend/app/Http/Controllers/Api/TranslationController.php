@@ -10,61 +10,139 @@ use Illuminate\Support\Facades\Log;
 
 class TranslationController extends Controller
 {
+    private const SUPPORTED_LANGS = ['en', 'fr', 'es', 'de', 'ar'];
+
     /**
      * Translate dynamic text using DeepL API.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
      */
     public function translate(Request $request)
     {
         $request->validate([
             'text' => 'required|string',
-            'target_lang' => 'required|string|in:en,fr,es,de,ar',
+            'target_lang' => 'required|string|in:' . implode(',', self::SUPPORTED_LANGS),
         ]);
 
         $text = $request->input('text');
-        $targetLang = strtoupper($request->input('target_lang'));
+        $targetLang = $this->normalizeTargetLang($request->input('target_lang'));
 
-        // DeepL uses 'EN-US' or 'EN-GB', but we'll map 'EN' to 'EN-US'
-        if ($targetLang === 'EN') {
-            $targetLang = 'EN-US';
+        if ($targetLang === 'EN-US') {
+            return response()->json(['translation' => $text]);
         }
 
-        // DeepL doesn't support 'AR' in the free tier API sometimes, 
-        // but let's assume it does or handle the fallback.
-        // If DeepL doesn't support the language, it will return an error.
+        $translation = $this->translateTexts([$text], $targetLang)[0] ?? $text;
 
-        $cacheKey = 'trans_' . md5($text . '_' . $targetLang);
+        return response()->json(['translation' => $translation]);
+    }
 
-        // Cache for 7 days
-        return Cache::remember($cacheKey, now()->addDays(7), function () use ($text, $targetLang) {
+    /**
+     * Batch translate multiple strings in one request (single DeepL call for uncached items).
+     */
+    public function translateBatch(Request $request)
+    {
+        $request->validate([
+            'texts' => 'required|array|max:50',
+            'texts.*' => 'string',
+            'target_lang' => 'required|string|in:' . implode(',', self::SUPPORTED_LANGS),
+        ]);
+
+        $texts = array_values(array_filter(
+            $request->input('texts'),
+            fn ($text) => is_string($text) && trim($text) !== ''
+        ));
+
+        $targetLang = $this->normalizeTargetLang($request->input('target_lang'));
+
+        if ($targetLang === 'EN-US' || empty($texts)) {
+            return response()->json(['translations' => $texts]);
+        }
+
+        $translations = $this->translateTexts($texts, $targetLang);
+
+        return response()->json(['translations' => $translations]);
+    }
+
+    private function normalizeTargetLang(string $lang): string
+    {
+        $targetLang = strtoupper($lang);
+
+        return $targetLang === 'EN' ? 'EN-US' : $targetLang;
+    }
+
+    /**
+     * @param  string[]  $texts
+     * @return string[]
+     */
+    private function translateTexts(array $texts, string $targetLang): array
+    {
+        $results = [];
+        $uncachedTexts = [];
+        $uncachedIndexes = [];
+
+        foreach ($texts as $index => $text) {
+            $cacheKey = $this->cacheKey($text, $targetLang);
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached) && array_key_exists('translation', $cached)) {
+                $results[$index] = $cached['translation'];
+                continue;
+            }
+
+            $uncachedTexts[] = $text;
+            $uncachedIndexes[] = $index;
+        }
+
+        if (!empty($uncachedTexts)) {
             $apiKey = config('services.deepl.key') ?? env('DEEPL_API_KEY');
 
             if (!$apiKey) {
                 Log::error('DeepL API key is missing.');
-                return ['translation' => $text];
-            }
-
-            try {
-                $response = Http::withHeaders([
-                    'Authorization' => 'DeepL-Auth-Key ' . $apiKey,
-                ])->asForm()->post('https://api-free.deepl.com/v2/translate', [
-                    'text' => [$text],
-                    'target_lang' => $targetLang,
-                ]);
-
-                if ($response->successful()) {
-                    $translations = $response->json('translations');
-                    return ['translation' => $translations[0]['text'] ?? $text];
+                foreach ($uncachedIndexes as $i => $originalIndex) {
+                    $results[$originalIndex] = $uncachedTexts[$i];
                 }
+            } else {
+                try {
+                    $response = Http::withHeaders([
+                        'Authorization' => 'DeepL-Auth-Key ' . $apiKey,
+                    ])->asForm()->post('https://api-free.deepl.com/v2/translate', [
+                        'text' => $uncachedTexts,
+                        'target_lang' => $targetLang,
+                    ]);
 
-                Log::error('DeepL API Error: ' . $response->body());
-                return ['translation' => $text];
-            } catch (\Exception $e) {
-                Log::error('DeepL Exception: ' . $e->getMessage());
-                return ['translation' => $text];
+                    if ($response->successful()) {
+                        $translations = $response->json('translations', []);
+
+                        foreach ($uncachedIndexes as $i => $originalIndex) {
+                            $translated = $translations[$i]['text'] ?? $uncachedTexts[$i];
+                            $results[$originalIndex] = $translated;
+
+                            Cache::put(
+                                $this->cacheKey($uncachedTexts[$i], $targetLang),
+                                ['translation' => $translated],
+                                now()->addDays(7)
+                            );
+                        }
+                    } else {
+                        Log::error('DeepL API Error: ' . $response->body());
+                        foreach ($uncachedIndexes as $i => $originalIndex) {
+                            $results[$originalIndex] = $uncachedTexts[$i];
+                        }
+                    }
+                } catch (\Exception $e) {
+                    Log::error('DeepL Exception: ' . $e->getMessage());
+                    foreach ($uncachedIndexes as $i => $originalIndex) {
+                        $results[$originalIndex] = $uncachedTexts[$i];
+                    }
+                }
             }
-        });
+        }
+
+        ksort($results);
+
+        return array_values($results);
+    }
+
+    private function cacheKey(string $text, string $targetLang): string
+    {
+        return 'trans_' . md5($text . '_' . $targetLang);
     }
 }

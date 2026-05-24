@@ -16,11 +16,13 @@ use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\LandingController;
 use App\Http\Controllers\Api\HistoryController;
+use App\Http\Controllers\Api\SketchbookViewController;
 use App\Http\Controllers\Api\LiveSessionController;
 use App\Http\Controllers\Api\LibraryListController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\MarketplaceController;
 use App\Http\Controllers\Api\ProController;
+use App\Http\Controllers\Api\TranslationController;
 
 // Public Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -37,6 +39,9 @@ Route::post('marketplace/webhook', [MarketplaceController::class, 'webhook']);
 // ── Marketplace Browse (public) ─────────────────────────────────────────────────
 Route::get('marketplace', [MarketplaceController::class, 'index']);
 Route::get('marketplace/tags', [MarketplaceController::class, 'trendingTags']);
+Route::get('sketchbooks/by-technique', [SketchbookController::class, 'byTechnique']);
+Route::get('sketchbooks/{id}/resolve', [SketchbookController::class, 'resolve'])->whereNumber('id');
+Route::get('live-sessions/{id}', [LiveSessionController::class, 'show'])->whereNumber('id');
 Route::get('marketplace/{username}/{sketchbook}', [MarketplaceController::class, 'show']);
 Route::get('download/{token}', [MarketplaceController::class, 'download']);
 
@@ -61,10 +66,16 @@ Route::middleware('auth:sanctum')->group(function () {
         return $request->user();
     });
 
+    // ── Translation ───────────────────────────────────────────────────────────
+    Route::post('/translate', [TranslationController::class, 'translate']);
+    Route::post('/translate/batch', [TranslationController::class, 'translateBatch']);
+
     // ── Landing Page ──────────────────────────────────────────────────────────
     Route::get('/user/landing', [LandingController::class, 'index']);
+    Route::get('/artists/categories', [LandingController::class, 'categories']);
     Route::get('/artists', [LandingController::class, 'artists']);
     Route::get('/history', [HistoryController::class, 'index']);
+    Route::post('/sketchbooks/{id}/reading-progress', [SketchbookViewController::class, 'recordProgress'])->whereNumber('id');
     Route::get('/live-sessions', [LiveSessionController::class, 'index']);
     Route::post('/live-sessions/{id}/notify', [LiveSessionController::class, 'notify']);
     Route::post('/live-sessions/{id}/mock-start', [LiveSessionController::class, 'mockStart']);
@@ -141,7 +152,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // ── Library & Discover ───────────────────────────────────────────────────
     Route::get('library/recommendations', [SketchbookController::class, 'libraryRecommendations']);
     Route::get('library', [SketchbookController::class, 'library']);
-    Route::get('sketchbooks/by-technique', [SketchbookController::class, 'byTechnique']);
     Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
 
     // ── Custom Lists ─────────────────────────────────────────────────────────
@@ -160,7 +170,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ── Marketplace (authenticated) ───────────────────────────────────────────────
     Route::get('marketplace/purchases', [MarketplaceController::class, 'myPurchases']);
+    Route::post('marketplace/purchases/{purchase}/refresh-token', [MarketplaceController::class, 'refreshDownloadToken']);
     Route::post('marketplace/checkout', [MarketplaceController::class, 'checkout']);
+    Route::post('marketplace/{id}/like', [SketchbookController::class, 'toggleLike'])->whereNumber('id');
     Route::post('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'list']);
     Route::delete('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'unlist']);
 

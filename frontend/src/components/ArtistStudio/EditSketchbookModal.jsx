@@ -400,41 +400,18 @@ const EditSketchbookModal = ({ sketchbook, brand = '#6366F1', onClose, onSuccess
           {data.visibility !== 'private' && (
             <div className="space-y-3">
               {/* Sell */}
-              <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-                <div className="flex items-center justify-between p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center">
-                      <DollarSign size={16} className="text-green-600" />
-                    </div>
-                    <div>
-                      <p className="text-[14px] font-bold text-[#0F172A]">Sell this Sketchbook</p>
-                      <p className="text-[11px] text-[#8895A6]">Allow collectors to purchase PDF access</p>
-                    </div>
+              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center">
+                    <DollarSign size={16} className="text-green-600" />
                   </div>
-                  <Toggle
-                    checked={data.is_for_sale}
-                    onChange={(v) => setData((p) => ({ ...p, is_for_sale: v, price: v ? p.price : '' }))}
-                    activeColor="#22C55E"
-                  />
+                  <div>
+                    <p className="text-[14px] font-bold text-[#0F172A]">Marketplace listing</p>
+                    <p className="text-[11px] text-[#8895A6] leading-relaxed">
+                      To sell this sketchbook, open it in Artist Studio and use the marketplace listing panel.
+                    </p>
+                  </div>
                 </div>
-                {data.is_for_sale && (
-                  <div className="px-5 pb-5 pt-2 border-t border-gray-100 bg-gray-50/50">
-                    <label className="block text-[11px] font-bold text-[#8895A6] mb-2 uppercase tracking-wide">Set Your Price</label>
-                    <div className="relative w-1/2">
-                      <div className="absolute left-4 top-1/2 -translate-y-1/2 text-[12px] font-bold text-[#8895A6]">MAD</div>
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        name="price"
-                        value={data.price}
-                        onChange={handleChange}
-                        placeholder="e.g. 49"
-                        className="w-full pl-16 pr-4 py-3 rounded-lg border border-gray-200 text-[#0F172A] font-bold text-[14px] outline-none focus:border-green-400 transition-colors bg-white"
-                      />
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Comments */}

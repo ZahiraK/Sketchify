@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sketchbook;
-use App\Models\Transaction;
+use App\Models\Purchase;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,11 +47,11 @@ class DashboardController extends Controller
             ->count();
 
         // Monthly sales — sum of artist earnings this calendar month
-        $monthlySales = Transaction::where('seller_id', $user->id)
+        $monthlySales = Purchase::where('artist_id', $user->id)
             ->where('status', 'completed')
             ->whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
-            ->sum('amount_artist');
+            ->sum('artist_share');
 
         // Wallet balance from user record
         $walletBalance = $user->balance ?? 0.00;
@@ -128,10 +128,10 @@ class DashboardController extends Controller
     private function getMonthlySalesChart($user): array
     {
         // Get completed sales grouped by month for the current year
-        $salesByMonth = Transaction::where('seller_id', $user->id)
+        $salesByMonth = Purchase::where('artist_id', $user->id)
             ->where('status', 'completed')
             ->whereYear('created_at', now()->year)
-            ->selectRaw('MONTH(created_at) as month, SUM(amount_artist) as total')
+            ->selectRaw('MONTH(created_at) as month, SUM(artist_share) as total')
             ->groupBy('month')
             ->orderBy('month')
             ->pluck('total', 'month') // [1 => 200.00, 3 => 450.00, ...]

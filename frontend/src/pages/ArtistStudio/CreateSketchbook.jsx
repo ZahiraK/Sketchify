@@ -120,8 +120,8 @@ const CreateSketchbook = () => {
         visibility:     sketchbookData.visibility,
         category:       sketchbookData.category,
         technique_tags: sketchbookData.technique_tags,
-        is_for_sale:    sketchbookData.is_for_sale,
-        price:          sketchbookData.is_for_sale ? sketchbookData.price : null,
+        is_for_sale:    false,
+        price:          null,
         allow_comments: sketchbookData.allow_comments,
       };
 

@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
+import { Globe, ChevronDown, Check } from 'lucide-react';
 
 const languages = [
   { code: 'en', label: 'EN' },
@@ -12,37 +12,77 @@ const languages = [
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
   const currentLang = i18n.language?.slice(0, 2) || 'en';
+  const current = languages.find((lang) => lang.code === currentLang) || languages[0];
 
-  const handleLanguageChange = (e) => {
-    const newLang = e.target.value;
+  useEffect(() => {
+    if (!open) return undefined;
 
-    // 1. i18next: translates all UI text marked with t()
-    i18n.changeLanguage(newLang);
-    localStorage.setItem('i18nextLng', newLang);
+    const handlePointerDown = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
 
-    // 2. RTL support for Arabic
-    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [open]);
+
+  const handleLanguageChange = (code) => {
+    i18n.changeLanguage(code);
+    localStorage.setItem('i18nextLng', code);
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    setOpen(false);
   };
 
   return (
-    <div className="flex items-center text-sm ml-4 border rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 overflow-hidden shadow-sm hover:border-[#6f63ff] transition-all">
-      <div className="pl-2 border-r border-gray-300 dark:border-gray-600 flex items-center h-full pr-2 py-1">
-        <Globe size={16} className="text-gray-400" />
-      </div>
-      <select
-        value={currentLang}
-        onChange={handleLanguageChange}
-        className="bg-transparent pl-2 pr-6 py-1 border-none focus:outline-none focus:ring-0 appearance-none cursor-pointer text-sm font-medium"
+    <div className="relative" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
         aria-label="Select language"
-        id="language-switcher"
+        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 transition-all ${
+          open
+            ? 'border-[#6f63ff]/40 bg-[#6f63ff]/5 text-[#6f63ff]'
+            : 'border-gray-200 bg-white text-gray-600 hover:border-[#6f63ff]/30 hover:bg-[#6f63ff]/5 hover:text-[#6f63ff]'
+        }`}
       >
-        {languages.map((lang) => (
-          <option key={lang.code} value={lang.code}>
-            {lang.label}
-          </option>
-        ))}
-      </select>
+        <Globe size={15} strokeWidth={2} className="flex-shrink-0" />
+        <span className="text-xs font-semibold tracking-wide">{current.label}</span>
+        <ChevronDown
+          size={14}
+          className={`flex-shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180 text-[#6f63ff]' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-lg"
+        >
+          {languages.map((lang) => (
+            <button
+              key={lang.code}
+              type="button"
+              role="option"
+              aria-selected={lang.code === currentLang}
+              onClick={() => handleLanguageChange(lang.code)}
+              className={`flex w-full items-center justify-between px-3 py-2 text-sm transition-colors ${
+                lang.code === currentLang
+                  ? 'bg-indigo-50/70 font-medium text-[#6f63ff]'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <span>{lang.label}</span>
+              {lang.code === currentLang && <Check size={14} strokeWidth={2.5} />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

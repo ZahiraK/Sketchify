@@ -33,6 +33,8 @@ class SaleMade extends Mailable
         $netAmount    = number_format($this->purchase->artist_share, 2);
         $licenseLabel = ucfirst($this->purchase->license_type) . ' License';
         $feePct       = $this->purchase->platform_fee_pct;
+        $platformFee  = number_format((float) $this->purchase->amount_paid - (float) $this->purchase->artist_share, 2);
+        $amountPaid   = number_format((float) $this->purchase->amount_paid, 2);
 
         return new Content(
             htmlString: <<<HTML
@@ -51,9 +53,9 @@ class SaleMade extends Mailable
                   <p style="font-size:13px;color:#8895a6;margin:0 0 24px">{$this->sketchbook->title} &mdash; {$licenseLabel}</p>
                   <table style="width:100%;font-size:13px;border-collapse:collapse">
                     <tr><td style="padding:6px 0;color:#8895a6">Buyer</td><td style="padding:6px 0;color:#0f172a;text-align:right">{$this->buyer->display_name}</td></tr>
-                    <tr><td style="padding:6px 0;color:#8895a6">Sale amount</td><td style="padding:6px 0;color:#0f172a;text-align:right">\${$this->purchase->amount_paid} USD</td></tr>
-                    <tr><td style="padding:6px 0;color:#8895a6">Platform fee ({$feePct}%)</td><td style="padding:6px 0;color:#ef4444;text-align:right">-\${$this->purchase->amount_paid - $this->purchase->artist_share} USD</td></tr>
-                    <tr style="border-top:1px solid #f1f5f9"><td style="padding:10px 0;font-weight:700;color:#0f172a">Your earnings</td><td style="padding:10px 0;font-weight:700;color:#22c55e;text-align:right">\${$netAmount} USD</td></tr>
+                    <tr><td style="padding:6px 0;color:#8895a6">Sale amount</td><td style="padding:6px 0;color:#0f172a;text-align:right">MAD {$amountPaid}</td></tr>
+                    <tr><td style="padding:6px 0;color:#8895a6">Platform fee ({$feePct}%)</td><td style="padding:6px 0;color:#ef4444;text-align:right">-MAD {$platformFee}</td></tr>
+                    <tr style="border-top:1px solid #f1f5f9"><td style="padding:10px 0;font-weight:700;color:#0f172a">Your earnings</td><td style="padding:10px 0;font-weight:700;color:#22c55e;text-align:right">MAD {$netAmount}</td></tr>
                   </table>
                   <hr style="border:none;border-top:1px solid #f1f5f9;margin:24px 0">
                   <p style="font-size:11px;color:#8895a6;margin:0">

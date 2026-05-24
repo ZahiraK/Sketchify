@@ -631,30 +631,81 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
       .finally(() => setLoading(false));
   }, [username, id]);
 
+  useEffect(() => {
+    setSpread(0);
+    setPageIdx(0);
+  }, [username, id]);
+
   const pages = data?.pages ?? [];
-  const spreads = [];
-  for (let i = 0; i < pages.length; i += 2) spreads.push([pages[i] ?? null, pages[i + 1] ?? null]);
-  const totalSpreads   = spreads.length;
+  const spreads = React.useMemo(() => {
+    if (!pages.length) return [];
+    const result = [[null, pages[0]]];
+    for (let i = 1; i < pages.length; i += 2) {
+      result.push([pages[i] ?? null, pages[i + 1] ?? null]);
+    }
+    return result;
+  }, [data?.pages]);
+  const totalSpreads = spreads.length;
   // On mobile: use page index instead of spread index
   const [pageIdx, setPageIdx] = useState(0);
-  const canGoForward  = isMobile
-    ? pageIdx < pages.length - 1 && !data?.is_paywalled
-    : spread < totalSpreads - 1 && !data?.is_paywalled;
+  const canGoForward = isMobile
+    ? pageIdx < pages.length - 1
+    : spread < totalSpreads - 1;
   const canGoBackward = isMobile ? pageIdx > 0 : spread > 0;
+
+  const goForward = useCallback(() => {
+    if (isMobile) {
+      setPageIdx((i) => i + 1);
+      return;
+    }
+    if (bookRef.current?.flipForward) {
+      bookRef.current.flipForward();
+    } else {
+      setSpread((s) => s + 1);
+    }
+  }, [isMobile]);
+
+  const goBackward = useCallback(() => {
+    if (isMobile) {
+      setPageIdx((i) => i - 1);
+      return;
+    }
+    if (bookRef.current?.flipBackward) {
+      bookRef.current.flipBackward();
+    } else {
+      setSpread((s) => s - 1);
+    }
+  }, [isMobile]);
 
   useEffect(() => {
     const h = (e) => {
-      if (e.key === "ArrowRight" && canGoForward) {
-        isMobile ? setPageIdx(i => i + 1) : bookRef.current?.flipForward();
-      }
-      if (e.key === "ArrowLeft" && canGoBackward) {
-        isMobile ? setPageIdx(i => i - 1) : bookRef.current?.flipBackward();
-      }
+      if (e.key === "ArrowRight" && canGoForward) goForward();
+      if (e.key === "ArrowLeft" && canGoBackward) goBackward();
       if (e.key === "Escape") navigate(-1);
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [canGoForward, canGoBackward, navigate, isMobile]);
+  }, [canGoForward, canGoBackward, navigate, goForward, goBackward]);
+
+  const currentPageId = React.useMemo(() => {
+    if (!pages.length) return null;
+    if (isMobile) return pages[pageIdx]?.id ?? null;
+    const pair = spreads[spread];
+    if (!pair) return null;
+    return (pair[1] ?? pair[0])?.id ?? null;
+  }, [pages, pageIdx, spread, spreads, isMobile]);
+
+  useEffect(() => {
+    if (!authUser?.id || !currentPageId || !id) return undefined;
+
+    const timer = window.setTimeout(() => {
+      axiosInstance
+        .post(`/sketchbooks/${id}/reading-progress`, { page_id: currentPageId })
+        .catch(() => {});
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [authUser?.id, id, currentPageId]);
 
   const handleLike = async () => {
     if (!authUser) { navigate("/auth"); return; }
@@ -724,12 +775,11 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   }
   if (!data) return null;
 
-  const { sketchbook, artist, is_paywalled } = data;
+  const { sketchbook, artist, owned_licenses = [] } = data;
   const brand = artist.brand_color || "#6f63ff";
   const [leftPage, rightPage] = spreads[spread] ?? [null, null];
   const [prevLeft, prevRight] = spread > 0               ? (spreads[spread - 1] ?? [null, null]) : [null, null];
   const [nextLeft, nextRight] = spread < totalSpreads - 1 ? (spreads[spread + 1] ?? [null, null]) : [null, null];
-  const spreadIsPaywalled = is_paywalled && spread === totalSpreads - 1;
   const shareUrl = `${window.location.origin}/profile/${username}/sketchbook/${id}/read`;
   const formatAspect = currentFormatAspect;
 
@@ -789,6 +839,16 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
             >
               <Share2 size={16} strokeWidth={2.5} />
             </button>
+            {sketchbook.is_for_sale && (
+              <button
+                onClick={() => navigate(`/marketplace/${artist.username}/${sketchbook.id}`)}
+                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[12px] font-bold transition-all shadow-sm hover:-translate-y-0.5 text-white"
+                style={{ backgroundColor: brand, boxShadow: `0 8px 20px ${brand}40` }}
+              >
+                <DollarSign size={14} />
+                <span className="hidden sm:inline">{owned_licenses.length > 0 ? "My License" : "Buy Download"}</span>
+              </button>
+            )}
             <button
               onClick={() => navigate(-1)}
               className="w-10 h-10 rounded-xl flex items-center justify-center transition-all bg-white border border-slate-200 shadow-sm text-slate-500 hover:text-red-500 hover:border-red-200 hover:bg-red-50 hover:-translate-y-0.5 pointer-events-auto"
@@ -800,7 +860,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
 
         {/* ── Book canvas ── */}
         <div
-          className="flex-1 flex items-center justify-center relative"
+          className="viewer-book-area flex-1 flex items-center justify-center relative"
           style={{
             padding: isMobile ? "80px 0px 100px" : "100px 40px 80px",
             maxWidth: "100%",
@@ -816,11 +876,10 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           {/* Left nav arrow — only on desktop */}
           {!isMobile && (
           <button
-            className="viewer-nav-arrow absolute left-6 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 backdrop-blur border border-white shadow-xl text-slate-700"
-            style={{ opacity: canGoBackward ? 1 : 0, pointerEvents: canGoBackward ? "auto" : "none", cursor: "pointer" }}
-            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.color = brand; }}
+            className={`viewer-nav-arrow absolute left-4 md:left-6 z-40 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 backdrop-blur border border-white shadow-xl text-slate-700 ${canGoBackward ? "is-active" : ""}`}
+            onMouseEnter={e => { if (canGoBackward) { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.color = brand; } }}
             onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.color = "#334155"; }}
-            onClick={() => canGoBackward && bookRef.current?.flipBackward()}
+            onClick={() => canGoBackward && goBackward()}
             aria-label="Previous pages"
           >
             <ChevronLeft size={22} strokeWidth={2.5} />
@@ -853,9 +912,6 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
                 canGoForward={canGoForward} canGoBackward={canGoBackward}
                 onForward={() => setSpread((s) => s + 1)}
                 onBackward={() => setSpread((s) => s - 1)}
-                isPaywalled={spreadIsPaywalled}
-                price={sketchbook.price}
-                onUnlock={() => toast.success("Mock Purchase Successful!")}
                 artistUsername={artist.username}
               />
             )}
@@ -864,11 +920,10 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           {/* Right nav arrow — only on desktop */}
           {!isMobile && (
           <button
-            className="viewer-nav-arrow absolute right-6 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 backdrop-blur border border-white shadow-xl text-slate-700"
-            style={{ opacity: canGoForward ? 1 : 0, pointerEvents: canGoForward ? "auto" : "none", cursor: "pointer" }}
-            onMouseEnter={e => { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.color = brand; }}
+            className={`viewer-nav-arrow absolute right-4 md:right-6 z-40 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 bg-white/90 backdrop-blur border border-white shadow-xl text-slate-700 ${canGoForward ? "is-active" : ""}`}
+            onMouseEnter={e => { if (canGoForward) { e.currentTarget.style.transform = "scale(1.1)"; e.currentTarget.style.color = brand; } }}
             onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.color = "#334155"; }}
-            onClick={() => canGoForward && bookRef.current?.flipForward()}
+            onClick={() => canGoForward && goForward()}
             aria-label="Next pages"
           >
             <ChevronRight size={22} strokeWidth={2.5} />
@@ -897,14 +952,27 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
           }}>
             {isMobile
               ? `Page ${pageIdx + 1} of ${pages.length}`
-              : `Pages ${spread * 2 + 1}–${Math.min(spread * 2 + 2, pages.length)} of ${pages.length}`
+              : spread === 0
+                ? `Page 1 of ${pages.length}`
+                : (() => {
+                    const start = spread * 2;
+                    const end = Math.min(spread * 2 + 1, pages.length - 1) + 1;
+                    return start === end
+                      ? `Page ${end} of ${pages.length}`
+                      : `Pages ${start}–${end} of ${pages.length}`;
+                  })()
             }
           </div>
+          {!isMobile && pages.length > 1 && (
+            <p className="text-[10px] text-slate-400 tracking-wide">
+              Drag a page · click left/right · use arrow keys
+            </p>
+          )}
           {/* Mobile prev/next nav buttons — shown below indicator */}
           {isMobile && (
             <div className="flex items-center gap-4 mt-1">
               <button
-                onClick={() => canGoBackward && bookRef.current?.flipBackward()}
+                onClick={() => canGoBackward && goBackward()}
                 disabled={!canGoBackward}
                 className="w-11 h-11 rounded-full flex items-center justify-center transition-all bg-white/90 backdrop-blur border border-white shadow-lg text-slate-700 disabled:opacity-30"
                 style={{ color: canGoBackward ? brand : undefined }}
@@ -913,7 +981,7 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
                 <ChevronLeft size={20} strokeWidth={2.5} />
               </button>
               <button
-                onClick={() => canGoForward && bookRef.current?.flipForward()}
+                onClick={() => canGoForward && goForward()}
                 disabled={!canGoForward}
                 className="w-11 h-11 rounded-full flex items-center justify-center transition-all bg-white/90 backdrop-blur border border-white shadow-lg text-slate-700 disabled:opacity-30"
                 style={{ color: canGoForward ? brand : undefined }}

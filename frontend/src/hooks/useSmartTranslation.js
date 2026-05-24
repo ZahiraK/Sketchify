@@ -1,29 +1,19 @@
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../api/axios';
 
 /**
- * A custom hook to handle both static (i18next) and dynamic (DeepL via Laravel) translations.
- * 
- * @returns {Object} { t, i18n, currentLang, translateDynamicText }
+ * Handles static (i18next) and dynamic (DeepL via Laravel) translations.
  */
 const useSmartTranslation = () => {
   const { t, i18n } = useTranslation();
   const currentLang = i18n.language?.slice(0, 2) || 'en';
 
-  /**
-   * Translates dynamic text (from database/API) using the backend DeepL service.
-   * 
-   * @param {string} text - The text to translate.
-   * @param {string} overrideLang - Optional language override.
-   * @returns {Promise<string>} - The translated text or original if it fails.
-   */
-  const translateDynamicText = async (text, overrideLang = null) => {
+  const translateDynamicText = useCallback(async (text, overrideLang = null) => {
     if (!text || typeof text !== 'string') return text;
-    
+
     const targetLang = overrideLang || currentLang;
-    
-    // Don't translate if already in English (the source language usually)
-    // or if the text is empty/numeric.
+
     if (targetLang === 'en' || !isNaN(text)) {
       return text;
     }
@@ -37,15 +27,56 @@ const useSmartTranslation = () => {
       return response.data.translation || text;
     } catch (error) {
       console.error('Dynamic translation failed:', error);
-      return text; // Fallback to original text
+      return text;
     }
-  };
+  }, [currentLang]);
+
+  const translateMany = useCallback(async (texts, overrideLang = null) => {
+    if (!Array.isArray(texts) || texts.length === 0) return [];
+
+    const targetLang = overrideLang || currentLang;
+
+    if (targetLang === 'en') {
+      return texts;
+    }
+
+    const uniqueTexts = [];
+    const seen = new Set();
+
+    texts.forEach((text) => {
+      if (typeof text !== 'string' || !text.trim() || seen.has(text)) return;
+      seen.add(text);
+      uniqueTexts.push(text);
+    });
+
+    if (uniqueTexts.length === 0) {
+      return texts;
+    }
+
+    try {
+      const response = await axiosInstance.post('/translate/batch', {
+        texts: uniqueTexts,
+        target_lang: targetLang,
+      });
+
+      const translations = response.data.translations || uniqueTexts;
+      const translationMap = Object.fromEntries(
+        uniqueTexts.map((text, index) => [text, translations[index] ?? text]),
+      );
+
+      return texts.map((text) => translationMap[text] ?? text);
+    } catch (error) {
+      console.error('Batch dynamic translation failed:', error);
+      return texts;
+    }
+  }, [currentLang]);
 
   return {
     t,
     i18n,
     currentLang,
     translateDynamicText,
+    translateMany,
   };
 };
 

@@ -3,17 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Transaction;
+use App\Models\Purchase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class SalesController extends Controller
 {
-    /**
-     * GET /api/artist/sales?year=2026
-     * Returns KPIs + chart data + top sketchbooks.
-     * Does NOT include transactions (those come from /sales/transactions).
-     */
     public function index(Request $request)
     {
         $user = $request->user();
@@ -26,22 +21,18 @@ class SalesController extends Controller
         ]);
     }
 
-    /**
-     * GET /api/artist/sales/transactions?year=2026&month=3&status=completed&per_page=10
-     * Paginated transaction table with filters.
-     */
     public function transactions(Request $request)
     {
         $user = $request->user();
 
-        $query = Transaction::where('seller_id', $user->id)
+        $query = Purchase::where('artist_id', $user->id)
+            ->where('status', 'completed')
             ->with([
                 'sketchbook:id,title,cover_image_url,cover_color',
                 'buyer:id,username,display_name,avatar_url',
             ])
             ->orderBy('created_at', 'desc');
 
-        // Filters
         if ($request->filled('year')) {
             $query->whereYear('created_at', (int) $request->year);
         }
@@ -55,10 +46,13 @@ class SalesController extends Controller
         $transactions = $query->paginate($request->get('per_page', 10));
 
         $transactions->getCollection()->transform(function ($t) {
+            $platformFee = round((float) $t->amount_paid - (float) $t->artist_share, 2);
+
             return [
                 'id'              => $t->id,
                 'created_at'      => $t->created_at->format('M d, Y'),
                 'created_at_diff' => $t->created_at->diffForHumans(),
+                'license_type'    => $t->license_type,
                 'sketchbook'      => [
                     'id'    => $t->sketchbook?->id,
                     'title' => $t->sketchbook?->title ?? 'Deleted Sketchbook',
@@ -71,9 +65,9 @@ class SalesController extends Controller
                     'name'   => $t->buyer?->display_name ?? $t->buyer?->username ?? 'Unknown',
                     'avatar' => $t->buyer?->avatar_url,
                 ],
-                'amount_total'    => number_format($t->amount_total, 2),
-                'amount_artist'   => number_format($t->amount_artist, 2),
-                'amount_platform' => number_format($t->amount_platform, 2),
+                'amount_total'    => number_format($t->amount_paid, 2),
+                'amount_artist'   => number_format($t->artist_share, 2),
+                'amount_platform' => number_format($platformFee, 2),
                 'status'          => $t->status,
             ];
         });
@@ -81,24 +75,23 @@ class SalesController extends Controller
         return response()->json($transactions);
     }
 
-    // ── KPIs ──────────────────────────────────────────────────────────────────
     private function getKpis($user): array
     {
-        $base = fn() => Transaction::where('seller_id', $user->id)->where('status', 'completed');
+        $base = fn () => Purchase::where('artist_id', $user->id)->where('status', 'completed');
 
-        $totalRevenue      = $base()->sum('amount_artist');
+        $totalRevenue = $base()->sum('artist_share');
         $totalTransactions = $base()->count();
-        $totalCommission   = $base()->sum('amount_platform');
+        $totalCommission = $base()->selectRaw('SUM(amount_paid - artist_share) as total')->value('total') ?? 0;
 
         $thisMonth = $base()
             ->whereMonth('created_at', now()->month)
-            ->whereYear('created_at',  now()->year)
-            ->sum('amount_artist');
+            ->whereYear('created_at', now()->year)
+            ->sum('artist_share');
 
         $lastMonth = $base()
             ->whereMonth('created_at', now()->subMonth()->month)
-            ->whereYear('created_at',  now()->subMonth()->year)
-            ->sum('amount_artist');
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->sum('artist_share');
 
         $change = $lastMonth > 0
             ? round((($thisMonth - $lastMonth) / $lastMonth) * 100, 1)
@@ -114,7 +107,6 @@ class SalesController extends Controller
         ];
     }
 
-    // ── Chart ─────────────────────────────────────────────────────────────────
     private function getChartData($user, int $year): array
     {
         $months = [
@@ -123,21 +115,21 @@ class SalesController extends Controller
             9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec',
         ];
 
-        $fetch = fn(int $y) => Transaction::where('seller_id', $user->id)
+        $fetch = fn (int $y) => Purchase::where('artist_id', $user->id)
             ->where('status', 'completed')
             ->whereYear('created_at', $y)
-            ->selectRaw('MONTH(created_at) as month, ROUND(SUM(amount_artist), 2) as total')
+            ->selectRaw('MONTH(created_at) as month, ROUND(SUM(artist_share), 2) as total')
             ->groupBy('month')
             ->pluck('total', 'month')
             ->toArray();
 
-        $current  = $fetch($year);
+        $current = $fetch($year);
         $previous = $fetch($year - 1);
 
         return [
-            'data' => collect($months)->map(fn($label, $num) => [
+            'data' => collect($months)->map(fn ($label, $num) => [
                 'month'         => $label,
-                'current_year'  => (float) ($current[$num]  ?? 0),
+                'current_year'  => (float) ($current[$num] ?? 0),
                 'previous_year' => (float) ($previous[$num] ?? 0),
             ])->values()->toArray(),
             'year'          => $year,
@@ -145,22 +137,21 @@ class SalesController extends Controller
         ];
     }
 
-    // ── Top Sketchbooks ───────────────────────────────────────────────────────
     private function getTopSketchbooks($user): array
     {
-        return Transaction::where('seller_id', $user->id)
+        return Purchase::where('artist_id', $user->id)
             ->where('status', 'completed')
             ->select(
                 'sketchbook_id',
                 DB::raw('COUNT(*) as sales_count'),
-                DB::raw('ROUND(SUM(amount_artist), 2) as revenue')
+                DB::raw('ROUND(SUM(artist_share), 2) as revenue')
             )
             ->groupBy('sketchbook_id')
             ->orderByDesc('revenue')
             ->limit(5)
             ->with('sketchbook:id,title,cover_image_url,cover_color')
             ->get()
-            ->map(fn($t, $i) => [
+            ->map(fn ($t, $i) => [
                 'rank'          => $i + 1,
                 'sketchbook_id' => $t->sketchbook_id,
                 'title'         => $t->sketchbook?->title ?? 'Deleted',

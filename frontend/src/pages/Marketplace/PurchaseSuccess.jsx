@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Check, DownloadCloud, AlertCircle, Loader2, ArrowRight } from "lucide-react";
-import axiosInstance from "../../api/axios";
+import axiosInstance, { API_ROOT } from "../../api/axios";
 
 const PurchaseSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -10,12 +10,11 @@ const PurchaseSuccess = () => {
   const fallbackToken = searchParams.get("token");
 
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState("verifying"); // verifying, success, error
+  const [status, setStatus] = useState("verifying");
   const [purchase, setPurchase] = useState(null);
 
   useEffect(() => {
     if (fallbackToken && sessionId === "owned") {
-      // Direct pass-through if they already own it
       setStatus("success");
       setPurchase({ download_token: fallbackToken });
       setLoading(false);
@@ -29,28 +28,30 @@ const PurchaseSuccess = () => {
 
     const verify = async () => {
       try {
-        // Poll backend a few times as webhook might take a moment to process
         let attempts = 0;
-        let p = null;
-        
-        while (attempts < 5 && !p) {
+        let found = null;
+
+        while (attempts < 5 && !found) {
           try {
             const res = await axiosInstance.get(`/marketplace/purchases?session_id=${sessionId}`);
-            const found = res.data.find(x => x.stripe_session_id === sessionId);
-            if (found) p = found;
-          } catch (e) { }
+            if (res.data?.download_token) {
+              found = res.data;
+            }
+          } catch (e) {
+            if (e.response?.status !== 404) break;
+          }
 
-          if (!p) {
+          if (!found) {
             attempts++;
-            await new Promise(r => setTimeout(r, 2000));
+            await new Promise((r) => setTimeout(r, 2000));
           }
         }
 
-        if (p) {
-          setPurchase(p);
+        if (found) {
+          setPurchase(found);
           setStatus("success");
         } else {
-          setStatus("delayed"); // Payment succeeded but webhook hasn't fulfilled yet
+          setStatus("delayed");
         }
       } catch {
         setStatus("error");
@@ -61,14 +62,9 @@ const PurchaseSuccess = () => {
     verify();
   }, [sessionId, fallbackToken, navigate]);
 
-  const handleDownload = async (format) => {
+  const handleDownload = (format) => {
     if (!purchase?.download_token) return;
-    try {
-      // Create an invisible iframe/link to trigger browser download
-      window.open(`http://127.0.0.1:8000/api/download/${purchase.download_token}?format=${format}`, "_blank");
-    } catch {
-      alert("Failed to initiate download.");
-    }
+    window.open(`${API_ROOT}/api/download/${purchase.download_token}?format=${format}`, "_blank");
   };
 
   if (loading) {
@@ -84,7 +80,6 @@ const PurchaseSuccess = () => {
   return (
     <div className="min-h-screen bg-[#f8fafc] py-20 px-4 flex items-center justify-center">
       <div className="bg-white rounded-[32px] p-8 md:p-12 max-w-xl w-full border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] text-center animate-fadeIn">
-        
         {status === "success" && (
           <>
             <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -94,7 +89,7 @@ const PurchaseSuccess = () => {
               Purchase Successful!
             </h1>
             <p className="text-[#64748B] text-[15px] mb-10 leading-relaxed">
-              Thank you for supporting independent artists. Your high-resolution files have been securely generated and are ready for download. An email receipt has also been sent to you.
+              Thank you for supporting independent artists. Your high-resolution download files are ready. An email receipt has also been sent to you.
             </p>
 
             <div className="space-y-4">
@@ -124,16 +119,16 @@ const PurchaseSuccess = () => {
                 </div>
               </button>
             </div>
-            
+
             <div className="mt-8 pt-8 border-t border-gray-100">
               <p className="text-[12px] text-[#8895A6] mb-4">
-                These download links will expire in 72 hours for security. You can always re-download from your Library.
+                Download links expire in 72 hours. You can refresh them from your Library.
               </p>
-              <button 
-                onClick={() => navigate("/library")}
+              <button
+                onClick={() => navigate("/library?tab=purchases")}
                 className="text-indigo-600 font-bold text-[14px] hover:text-indigo-800 flex items-center justify-center gap-2 mx-auto"
               >
-                Go to My Library <ArrowRight size={16} />
+                Go to Library <ArrowRight size={16} />
               </button>
             </div>
           </>
@@ -148,16 +143,13 @@ const PurchaseSuccess = () => {
               Payment Received
             </h1>
             <p className="text-[#64748B] text-[15px] mb-8 leading-relaxed">
-              We've successfully received your payment via Stripe, but it's taking a little longer than usual to generate your secure download files.
+              We've received your payment, but file generation is taking a little longer than usual.
             </p>
-            <p className="text-[#0F172A] font-bold text-[14px] bg-gray-50 p-4 rounded-xl border border-gray-100 mb-8">
-              Don't worry! We'll email you the download links as soon as they are ready (usually within 2-3 minutes).
-            </p>
-            <button 
-              onClick={() => navigate("/library")}
+            <button
+              onClick={() => navigate("/library?tab=purchases")}
               className="px-8 py-3.5 bg-[#0F172A] text-white font-bold rounded-xl hover:bg-black transition-all shadow-md active:scale-95"
             >
-              Go to My Library
+              Go to Library
             </button>
           </>
         )}
@@ -169,9 +161,9 @@ const PurchaseSuccess = () => {
             </div>
             <h1 className="text-[28px] font-extrabold text-[#0F172A] mb-3">Verification Error</h1>
             <p className="text-[#64748B] text-[15px] mb-8">
-              We couldn't verify your purchase session. If you were charged, please contact support and we'll sort it out immediately.
+              We couldn't verify your purchase session. If you were charged, please contact support.
             </p>
-            <button 
+            <button
               onClick={() => navigate("/marketplace")}
               className="px-8 py-3.5 bg-gray-100 text-[#0F172A] font-bold rounded-xl hover:bg-gray-200 transition-colors"
             >
@@ -179,7 +171,6 @@ const PurchaseSuccess = () => {
             </button>
           </>
         )}
-
       </div>
     </div>
   );

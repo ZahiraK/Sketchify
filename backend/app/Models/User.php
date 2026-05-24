@@ -92,16 +92,16 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
-    // Transactions where this user is the buyer
+    // Marketplace purchases where this user is the buyer
     public function purchases(): HasMany
     {
-        return $this->hasMany(Transaction::class, 'buyer_id');
+        return $this->hasMany(Purchase::class, 'buyer_id');
     }
 
-    // Transactions where this user is the seller
-    public function sales(): HasMany
+    // Marketplace sales where this user is the artist
+    public function marketplaceSales(): HasMany
     {
-        return $this->hasMany(Transaction::class, 'seller_id');
+        return $this->hasMany(Purchase::class, 'artist_id');
     }
 
     // Users this user is following
@@ -216,5 +216,21 @@ class User extends Authenticatable
     public function isBlockedBy(int $userId): bool
     {
         return $this->blockedByUsers()->where('user_id', $userId)->exists();
+    }
+
+    /**
+     * Whether this user has an active Pro (premium) subscription.
+     */
+    public function isPro(): bool
+    {
+        return $this->account_plan === 'premium';
+    }
+
+    /**
+     * Legacy plan slug used in marketplace fee tiers and UI.
+     */
+    public function getPlanAttribute(): string
+    {
+        return $this->isPro() ? 'pro' : 'free';
     }
 }

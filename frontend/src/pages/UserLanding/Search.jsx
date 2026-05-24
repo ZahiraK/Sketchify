@@ -7,6 +7,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FollowButton from "../../components/UserLanding/FollowButton";
 import { getImageUrl } from "../../utils/imageUrl";
+import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
 import axiosInstance from "../../api/axios";
 
 // Artist Card Component - Style like "Recommended for You"
@@ -85,7 +86,7 @@ const SketchbookCard = ({ sketchbook }) => {
 
   return (
     <div 
-      onClick={() => navigate(`/sketchbook/${sketchbook.id}`)}
+      onClick={() => navigateToSketchbook(navigate, sketchbook)}
       className="group cursor-pointer"
     >
       {/* Image Container */}
@@ -108,7 +109,7 @@ const SketchbookCard = ({ sketchbook }) => {
           className="absolute top-3 right-3 w-10 h-10 bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center text-white shadow-md hover:bg-white/50 transition-all duration-300"
           onClick={(e) => {
             e.stopPropagation();
-            navigate(`/sketchbook/${sketchbook.id}`);
+            navigateToSketchbook(navigate, sketchbook);
           }}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

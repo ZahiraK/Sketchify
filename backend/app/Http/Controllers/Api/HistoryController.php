@@ -19,8 +19,8 @@ class HistoryController extends Controller
         try {
             $userId = Auth::id();
             
-            // Query for sketchbook views (representing history)
             $query = SketchbookView::with(['sketchbook.user'])
+                ->accessibleSketchbooks($userId)
                 ->where('user_id', $userId)
                 ->whereHas('sketchbook');
 
@@ -55,7 +55,18 @@ class HistoryController extends Controller
 
             $history = $query->orderBy('updated_at', 'desc')->paginate(12);
 
-            $data = collect($history->items())->map(function($view) use ($userId) {
+            $sketchbookIds = collect($history->items())->pluck('sketchbook_id')->all();
+            $likedSet = [];
+            if (!empty($sketchbookIds)) {
+                $likedSet = array_flip(
+                    Like::where('user_id', $userId)
+                        ->whereIn('sketchbook_id', $sketchbookIds)
+                        ->pluck('sketchbook_id')
+                        ->toArray()
+                );
+            }
+
+            $data = collect($history->items())->map(function($view) use ($likedSet) {
                 $fallbacks = [
                     'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800',
                     'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=800',
@@ -65,9 +76,7 @@ class HistoryController extends Controller
                 ];
                 $randomFallback = $fallbacks[$view->sketchbook_id % count($fallbacks)];
                 
-                $isLiked = Like::where('user_id', $userId)
-                    ->where('sketchbook_id', $view->sketchbook_id)
-                    ->exists();
+                $isLiked = isset($likedSet[$view->sketchbook_id]);
 
                 return [
                     'id' => $view->user_id . '-' . $view->sketchbook_id,
@@ -78,6 +87,7 @@ class HistoryController extends Controller
                     'created_at' => $view->updated_at?->toIso8601String(),
                     'technique_tags' => $view->sketchbook->technique_tags ?? [],
                     'artist' => $view->sketchbook->user ? ($view->sketchbook->user->display_name ?: $view->sketchbook->user->username) : 'Unknown Artist',
+                    'artist_username' => $view->sketchbook->user?->username,
                     'is_liked' => $isLiked,
                 ];
             });

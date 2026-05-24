@@ -14,7 +14,11 @@ return new class extends Migration
         Schema::table('live_sessions', function (Blueprint $table) {
             $table->text('message')->nullable()->after('title');
         });
-        
+
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Modifying an ENUM in Laravel without doctrine/dbal using a raw statement
         \Illuminate\Support\Facades\DB::statement("ALTER TABLE live_sessions MODIFY COLUMN status ENUM('live', 'ended', 'scheduled') DEFAULT 'live'");
     }
@@ -24,9 +28,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Revert status to original
-        \Illuminate\Support\Facades\DB::statement("ALTER TABLE live_sessions MODIFY COLUMN status ENUM('live', 'ended') DEFAULT 'live'");
-        
+        if (\Illuminate\Support\Facades\DB::getDriverName() !== 'sqlite') {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE live_sessions MODIFY COLUMN status ENUM('live', 'ended') DEFAULT 'live'");
+        }
+
         Schema::table('live_sessions', function (Blueprint $table) {
             $table->dropColumn('message');
         });

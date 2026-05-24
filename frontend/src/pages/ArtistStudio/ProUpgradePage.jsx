@@ -9,7 +9,7 @@ const ProUpgradePage = () => {
   const [billing, setBilling] = useState("yearly");
   const [loading, setLoading] = useState(false);
 
-  const isPro = user?.plan === "pro";
+  const isPro = user?.account_plan === "premium";
 
   const handleUpgrade = async () => {
     setLoading(true);
