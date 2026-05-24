@@ -1,0 +1,319 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import AdminSidebar from '../../components/admin/AdminSidebar';
+import AdminAvatar from '../../components/admin/AdminAvatar';
+import AdminSelect from '../../components/admin/AdminSelect';
+import axiosInstance from '../../api/axios';
+import {
+  Search, Shield, CheckCircle, XCircle, Users,
+  ChevronLeft, ChevronRight, Twitter, Instagram, Globe,
+  X, Trash2, BookOpen, Calendar, MapPin, Mail,
+} from 'lucide-react';
+import { toast } from 'react-hot-toast';
+
+const P = '#6366F1';
+
+const FILTER_OPTIONS = [
+  { label: 'Unverified', value: 'unverified' },
+  { label: 'Verified',   value: 'verified' },
+  { label: 'All',        value: 'all' },
+];
+
+const AdminVerifyArtists = () => {
+  const [data, setData]         = useState([]);
+  const [summary, setSummary]   = useState({});
+  const [loading, setLoading]   = useState(true);
+  const [filter, setFilter]     = useState('unverified');
+  const [search, setSearch]     = useState('');
+  const [page, setPage]         = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [total, setTotal]       = useState(0);
+  const [acting, setActing]     = useState(null);
+  const [infoArtist, setInfoArtist] = useState(null);   // More Info modal
+  const [deleteTarget, setDeleteTarget] = useState(null); // Delete confirm modal
+
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await axiosInstance.get('/admin/verify-artists', {
+        params: { filter, search: search || undefined, page },
+      });
+      setData(res.data.data);
+      setSummary(res.data.summary);
+      setLastPage(res.data.last_page);
+      setTotal(res.data.total);
+    } catch { /* silent */ }
+    finally { setLoading(false); }
+  }, [filter, search, page]);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
+
+  const handleAction = async (id, action, username) => {
+    setActing(id + action);
+    try {
+      await axiosInstance.patch(`/admin/verify-artists/${id}`, { action });
+      const labels = { verify: '✓ Verified', reject: 'Rejected', delete: 'Deleted' };
+      toast.success(`${labels[action] ?? action} — @${username}`);
+      if (action === 'delete') setDeleteTarget(null);
+      fetchData();
+    } catch { toast.error('Action failed'); }
+    finally { setActing(null); }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8F9FD] flex">
+      <AdminSidebar />
+
+      {/* ── More Info Modal ─────────────────────────────────────────────── */}
+      {infoArtist && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setInfoArtist(null)}>
+          <div className="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-6">
+              <h3 className="text-xl font-extrabold text-gray-900">Artist Details</h3>
+              <button onClick={() => setInfoArtist(null)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors"><X size={18} className="text-gray-500" /></button>
+            </div>
+
+            {/* Avatar + name */}
+            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
+              <AdminAvatar src={infoArtist.avatar_url} name={infoArtist.display_name || infoArtist.username} size={64} radius="rounded-2xl" />
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <h4 className="text-lg font-extrabold text-gray-900">{infoArtist.display_name || infoArtist.username}</h4>
+                  {infoArtist.is_verified && <CheckCircle size={16} className="text-emerald-500" />}
+                </div>
+                <p className="text-sm text-gray-400 mb-1">@{infoArtist.username}</p>
+                {infoArtist.art_style && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-600">{infoArtist.art_style}</span>
+                )}
+              </div>
+            </div>
+
+            {/* Info grid */}
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              <InfoRow icon={<Mail size={14} />}     label="Email"       value={infoArtist.email || '—'} />
+              <InfoRow icon={<Calendar size={14} />} label="Joined"      value={infoArtist.joined} />
+              <InfoRow icon={<MapPin size={14} />}   label="Location"    value={infoArtist.location || '—'} />
+              <InfoRow icon={<BookOpen size={14} />} label="Sketchbooks" value={`${infoArtist.sketchbooks_count} published`} />
+            </div>
+
+            {/* Bio */}
+            {infoArtist.bio && (
+              <div className="bg-gray-50 rounded-xl p-4 mb-5">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Bio</p>
+                <p className="text-sm text-gray-600 leading-relaxed">{infoArtist.bio}</p>
+              </div>
+            )}
+
+            {/* Social links */}
+            {infoArtist.social_links && Object.keys(infoArtist.social_links).length > 0 && (
+              <div className="flex items-center gap-3 mb-6">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Social:</p>
+                {infoArtist.social_links?.twitter && (
+                  <a href={infoArtist.social_links.twitter} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-3 py-1 bg-sky-50 text-sky-500 rounded-full text-xs font-bold hover:bg-sky-100 transition-colors">
+                    <Twitter size={12} /> Twitter
+                  </a>
+                )}
+                {infoArtist.social_links?.instagram && (
+                  <a href={infoArtist.social_links.instagram} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-3 py-1 bg-pink-50 text-pink-500 rounded-full text-xs font-bold hover:bg-pink-100 transition-colors">
+                    <Instagram size={12} /> Instagram
+                  </a>
+                )}
+                {infoArtist.social_links?.website && (
+                  <a href={infoArtist.social_links.website} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-500 rounded-full text-xs font-bold hover:bg-indigo-100 transition-colors">
+                    <Globe size={12} /> Website
+                  </a>
+                )}
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex gap-3">
+              {!infoArtist.is_verified && (
+                <button
+                  disabled={acting === infoArtist.id + 'verify'}
+                  onClick={() => { handleAction(infoArtist.id, 'verify', infoArtist.username); setInfoArtist(null); }}
+                  className="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-all active:scale-95 disabled:opacity-50"
+                  style={{ background: P, boxShadow: '0 4px 12px rgba(99,102,241,0.25)' }}>
+                  <Shield size={14} className="inline mr-1.5" />Verify Artist
+                </button>
+              )}
+              <button onClick={() => setInfoArtist(null)}
+                className="flex-1 py-3 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirm Modal ────────────────────────────────────────── */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setDeleteTarget(null)}>
+          <div className="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mx-auto mb-5">
+              <Trash2 size={28} className="text-red-500" />
+            </div>
+            <h3 className="text-xl font-extrabold text-gray-900 mb-2">Delete Artist?</h3>
+            <p className="text-sm text-gray-400 mb-6">
+              You are about to permanently delete <strong>@{deleteTarget.username}</strong> and all their data. This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button onClick={() => setDeleteTarget(null)}
+                className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors">
+                Cancel
+              </button>
+              <button
+                disabled={acting === deleteTarget.id + 'delete'}
+                onClick={() => handleAction(deleteTarget.id, 'delete', deleteTarget.username)}
+                className="flex-1 py-3 rounded-xl text-sm font-bold text-white bg-red-500 hover:bg-red-600 transition-colors disabled:opacity-50">
+                {acting === deleteTarget.id + 'delete' ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1 ml-64 p-8">
+        <div className="mb-8">
+          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Verify Artists</h2>
+          <p className="text-gray-400 text-sm">Review and approve verified creator profiles.</p>
+        </div>
+
+        {/* Summary */}
+        <div className="grid grid-cols-3 gap-5 mb-7">
+          <SCard icon={<Users size={20} />}       label="Total Artists" value={summary.total_artists} color={P} />
+          <SCard icon={<Shield size={20} />}      label="Verified"      value={summary.verified}      color="#10B981" />
+          <SCard icon={<XCircle size={20} />}     label="Unverified"    value={summary.unverified}    color="#F59E0B" />
+        </div>
+
+        {/* Filters */}
+        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 flex items-center gap-3 flex-wrap">
+          <AdminSelect
+            value={filter}
+            onChange={(v) => { setFilter(v); setPage(1); }}
+            options={FILTER_OPTIONS}
+            placeholder="Filter…"
+          />
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              placeholder="Search artist…"
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20" />
+          </div>
+          <span className="ml-auto text-xs text-gray-400">{total} artists</span>
+        </div>
+
+        {/* Cards grid */}
+        {loading ? (
+          <div className="text-center py-16 text-gray-400 text-sm">Loading…</div>
+        ) : data.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-3xl border border-gray-50 shadow-sm">
+            <Shield size={36} className="mx-auto mb-2 text-emerald-400" />
+            <p className="text-gray-400 text-sm">No artists found.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-5">
+            {data.map((a) => (
+              <div key={a.id} className="bg-white rounded-3xl p-6 border border-gray-50 shadow-sm hover:shadow-md transition-shadow">
+                {/* Header */}
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <AdminAvatar src={a.avatar_url} name={a.display_name || a.username} size={48} radius="rounded-2xl" />
+                      {a.is_verified && (
+                        <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+                          <CheckCircle size={11} className="text-white" />
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-extrabold text-gray-900 truncate max-w-[120px]">{a.display_name || a.username}</p>
+                      <p className="text-xs text-gray-400">@{a.username}</p>
+                    </div>
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${a.is_verified ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
+                    {a.is_verified ? '✓ Verified' : 'Pending'}
+                  </span>
+                </div>
+
+                {/* Bio */}
+                {a.bio && <p className="text-xs text-gray-500 leading-relaxed mb-3 line-clamp-2">{a.bio}</p>}
+
+                {/* Tags row */}
+                <div className="flex items-center gap-2 text-[11px] text-gray-400 mb-4 flex-wrap">
+                  {a.art_style && <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full font-bold">{a.art_style}</span>}
+                  <span>{a.sketchbooks_count} books</span>
+                  <span className="capitalize">{a.account_plan}</span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-2">
+                  {!a.is_verified ? (
+                    <button
+                      disabled={acting === a.id + 'verify'}
+                      onClick={() => handleAction(a.id, 'verify', a.username)}
+                      className="flex-1 py-2 rounded-xl text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-50"
+                      style={{ background: P, boxShadow: '0 4px 12px rgba(99,102,241,0.25)' }}>
+                      <Shield size={11} className="inline mr-1" />Verify
+                    </button>
+                  ) : (
+                    <button
+                      disabled={acting === a.id + 'reject'}
+                      onClick={() => handleAction(a.id, 'reject', a.username)}
+                      className="flex-1 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors disabled:opacity-50">
+                      Unverify
+                    </button>
+                  )}
+
+                  {/* More Info */}
+                  <button
+                    onClick={() => setInfoArtist(a)}
+                    className="flex-1 py-2 rounded-xl text-xs font-bold border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-[#6366F1] transition-colors">
+                    More Info
+                  </button>
+
+                  {/* Delete */}
+                  <button
+                    onClick={() => setDeleteTarget(a)}
+                    className="py-2 px-3 rounded-xl text-xs font-bold bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
+                    title="Delete artist">
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {lastPage > 1 && !loading && (
+          <div className="flex items-center justify-between mt-5 bg-white rounded-2xl px-6 py-4 border border-gray-50 shadow-sm">
+            <p className="text-xs text-gray-400">{total} artists</p>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
+              <span className="text-xs font-bold text-gray-700">{page} / {lastPage}</span>
+              <button onClick={() => setPage((p) => Math.min(lastPage, p + 1))} disabled={page === lastPage} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronRight size={16} className="text-gray-500" /></button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+const SCard = ({ icon, label, value, color }) => (
+  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+    <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
+    <div><p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
+  </div>
+);
+
+const InfoRow = ({ icon, label, value }) => (
+  <div className="flex items-center gap-2.5 bg-gray-50 rounded-xl px-3 py-2.5">
+    <span className="text-gray-400 flex-shrink-0">{icon}</span>
+    <div>
+      <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">{label}</p>
+      <p className="text-xs font-semibold text-gray-700 truncate">{value}</p>
+    </div>
+  </div>
+);
+
+export default AdminVerifyArtists;
