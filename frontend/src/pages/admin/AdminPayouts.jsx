@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { Search, DollarSign, Users, TrendingUp, ChevronLeft, ChevronRight, CheckCircle, X, Clock } from 'lucide-react';
 import AdminAvatar from '../../components/admin/AdminAvatar';
+import useDebounce from '../../hooks/useDebounce';
 import { toast } from 'react-hot-toast';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 const AdminPayouts = () => {
   const [data, setData]         = useState([]);
@@ -17,17 +17,19 @@ const AdminPayouts = () => {
   const [total, setTotal]       = useState(0);
   const [processing, setProcessing] = useState(null);
 
+  const debouncedSearch = useDebounce(search, 500);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axiosInstance.get('/admin/payouts', { params: { search: search || undefined, page } });
+      const res = await axiosInstance.get('/admin/payouts', { params: { search: debouncedSearch || undefined, page } });
       setData(res.data.data);
       setSummary(res.data.summary);
       setLastPage(res.data.last_page);
       setTotal(res.data.total);
     } catch { /* silent */ }
     finally { setLoading(false); }
-  }, [search, page]);
+  }, [debouncedSearch, page]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -42,20 +44,18 @@ const AdminPayouts = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Process Payouts</h2>
-          <p className="text-gray-400 text-sm">Manage and transfer earnings to artists.</p>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Process Payouts</h2>
+        <p className="text-gray-400 text-sm font-medium">Manage and transfer earnings to artists.</p>
+      </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-3 gap-5 mb-7">
-          <SCard icon={<DollarSign size={20} />}  label="Total Pending"   value={summary.pending_total}   color={P} />
-          <SCard icon={<TrendingUp size={20} />}  label="Paid This Month" value={summary.paid_this_month} color="#10B981" />
-          <SCard icon={<Users size={20} />}        label="Artists Pending" value={summary.pending_artists} color="#F59E0B" />
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-7">
+        <SCard icon={<DollarSign size={20} />}  label="Total Pending"   value={summary.pending_total}   color={P} />
+        <SCard icon={<TrendingUp size={20} />}  label="Paid This Month" value={summary.paid_this_month} color="#10B981" />
+        <SCard icon={<Users size={20} />}        label="Artists Pending" value={summary.pending_artists} color="#F59E0B" />
+      </div>
 
         {/* Search */}
         <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5">
@@ -115,7 +115,8 @@ const AdminPayouts = () => {
                       <button
                         disabled={processing === a.id + 'approve'}
                         onClick={() => handleAction(a.id, 'approve', a.username)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-[#6366F1] hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors disabled:opacity-50"
+                        style={{ background: P }}
                       >
                         <CheckCircle size={12} /> Approve
                       </button>
@@ -141,7 +142,6 @@ const AdminPayouts = () => {
           </table>
           {lastPage > 1 && <Pagination page={page} lastPage={lastPage} total={total} label="artists" setPage={setPage} />}
         </div>
-      </main>
     </div>
   );
 };

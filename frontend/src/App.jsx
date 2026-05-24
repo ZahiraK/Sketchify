@@ -54,6 +54,7 @@ import PurchaseSuccess from "./pages/Marketplace/PurchaseSuccess";
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ScrollToTop from "./components/ScrollToTop";
+import AdminLayout from "./components/admin/AdminLayout";
 
 // UserLanding Subpages
 
@@ -161,19 +162,23 @@ function App() {
         {/* Connected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserLanding />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/users" element={<AdminUsers />} />
-          <Route path="/admin/sketchbooks" element={<AdminSketchbooks />} />
-          <Route path="/admin/sketchbooks/:id" element={<AdminSketchbookDetail />} />
-          <Route path="/admin/reports" element={<AdminReports />} />
-          <Route path="/admin/marketplace" element={<AdminMarketplace />} />
-          <Route path="/admin/settings" element={<AdminSettings />} />
-          <Route path="/admin/profile" element={<AdminProfile />} />
-          <Route path="/admin/payouts" element={<AdminPayouts />} />
-          <Route path="/admin/ai-queue" element={<AdminAIQueue />} />
-          <Route path="/admin/verify-artists" element={<AdminVerifyArtists />} />
-          <Route path="/admin/comments" element={<AdminComments />} />
-          <Route path="/admin/marketplace-fees" element={<AdminMarketplaceFees />} />
+          
+          {/* Admin Shell */}
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/sketchbooks" element={<AdminSketchbooks />} />
+            <Route path="/admin/sketchbooks/:id" element={<AdminSketchbookDetail />} />
+            <Route path="/admin/sales" element={<AdminReports />} />
+            <Route path="/admin/marketplace" element={<AdminMarketplace />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/profile" element={<AdminProfile />} />
+            <Route path="/admin/payouts" element={<AdminPayouts />} />
+            <Route path="/admin/ai-queue" element={<AdminAIQueue />} />
+            <Route path="/admin/verify-artists" element={<AdminVerifyArtists />} />
+            <Route path="/admin/comments" element={<AdminComments />} />
+            <Route path="/admin/marketplace-fees" element={<AdminMarketplaceFees />} />
+          </Route>
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 

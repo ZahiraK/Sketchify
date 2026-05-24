@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 import axiosInstance from '../../api/axios';
 import { logout, updateUser } from '../../features/authSlice';
@@ -12,7 +11,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
-const P  = '#6366F1';
+const P = '#6f63ff';
 const SH = '0 8px 20px rgba(99,102,241,0.22)';
 
 const AdminProfile = () => {
@@ -100,8 +99,7 @@ const AdminProfile = () => {
     : '2025';
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
+    <div className="max-w-7xl mx-auto">
 
       {/* ── Edit Profile Modal ────────────────────────────────────────────── */}
       {modal === 'edit' && (
@@ -224,7 +222,6 @@ const AdminProfile = () => {
         </div>
       )}
 
-      <main className="flex-1 ml-64 p-8">
         <div className="mb-8">
           <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Admin Profile</h2>
           <p className="text-gray-400 text-sm">Your account details, statistics and security settings.</p>
@@ -339,9 +336,8 @@ const AdminProfile = () => {
               </div>
 
             </div>
-          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

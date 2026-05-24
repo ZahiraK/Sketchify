@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { DollarSign, Percent, TrendingUp, ShoppingCart, Crown } from 'lucide-react';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 const AdminMarketplaceFees = () => {
   const [data, setData] = useState(null);
@@ -18,11 +17,8 @@ const AdminMarketplaceFees = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F9FD] flex">
-        <AdminSidebar />
-        <main className="flex-1 ml-64 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: P }} />
-        </main>
+      <div className="flex items-center justify-center py-12">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: P }} />
       </div>
     );
   }
@@ -34,15 +30,13 @@ const AdminMarketplaceFees = () => {
   const freePct = summary.fee_free_pct ?? 20;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Marketplace Fees</h2>
-          <p className="text-gray-400 text-sm">
-            Platform commission on download purchases — Pro artists {proPct}%, free artists {freePct}%.
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Marketplace Fees</h2>
+        <p className="text-gray-400 text-sm">
+          Platform commission on download purchases — Pro artists {proPct}%, free artists {freePct}%.
+        </p>
+      </div>
 
         <div className="grid grid-cols-4 gap-5 mb-7">
           <SCard icon={<TrendingUp size={20} />} label="Total Revenue" value={summary.total_revenue} color="#8B5CF6" />
@@ -121,7 +115,6 @@ const AdminMarketplaceFees = () => {
             </div>
           </div>
         </div>
-      </main>
     </div>
   );
 };
