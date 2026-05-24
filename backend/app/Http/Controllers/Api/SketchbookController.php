@@ -332,6 +332,23 @@ class SketchbookController extends Controller
             'allow_comments' => $request->boolean('allow_comments', true),
         ]);
 
+        // Notify admins about new sketchbook
+        $admins = \App\Models\User::where('is_admin', true)->get();
+        foreach ($admins as $admin) {
+            \App\Models\Notification::create([
+                'user_id' => $admin->id,
+                'type'    => 'pending_review',
+                'data'    => [
+                    'id'      => $sketchbook->id,
+                    'title'   => $sketchbook->title,
+                    'message' => "\"{$sketchbook->title}\" needs review",
+                    'sub'     => "@{$user->username}",
+                    'avatar'  => $user->avatar_url,
+                    'link_id' => $sketchbook->id,
+                ],
+            ]);
+        }
+
         return response()->json([
             'message' => 'Sketchbook created successfully.',
             'sketchbook' => $this->formatSketchbook($sketchbook->loadCount('pages')),

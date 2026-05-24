@@ -83,6 +83,20 @@ class FulfillPurchase
             ],
         ]);
 
+        // Notify admins about the new sale
+        foreach (User::where('is_admin', true)->get() as $admin) {
+            Notification::create([
+                'user_id' => $admin->id,
+                'type'    => 'new_sale',
+                'data'    => [
+                    'message' => "Purchase · {$price} MAD ({$data['license_type']})",
+                    'sub'     => (Sketchbook::find($data['sketchbook_id'])?->title ?? 'Sketchbook') . ' · @' . (User::find($data['buyer_id'])?->username ?? 'User'),
+                    'avatar'  => User::find($data['buyer_id'])?->avatar_url,
+                    'link_id' => null,
+                ],
+            ]);
+        }
+
         GenerateDownloadJob::dispatch($purchase);
 
         return $purchase;
@@ -90,6 +104,7 @@ class FulfillPurchase
 
     public static function feePctFor(User $artist): int
     {
-        return $artist->isPro() ? 15 : 20;
+        $key = $artist->isPro() ? 'commission_pro' : 'commission_free';
+        return (int) \App\Models\Setting::getValue($key, $artist->isPro() ? 15 : 20);
     }
 }

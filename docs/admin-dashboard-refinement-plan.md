@@ -5,6 +5,58 @@
 
 ---
 
+## Sketchify # Admin Dashboard Refinement & Style Alignment
+
+This plan covers resolving critical errors and aligning the Admin Dashboard with the User Dashboard's responsive design and premium aesthetic.
+
+## User Review Required
+
+> [!IMPORTANT]
+> The primary color will be updated from `#6366F1` to `#6f63ff` to match the user dashboard.
+> Mobile navigation will be introduced via a hamburger menu and a sliding drawer.
+
+## Proposed Changes
+
+### [Layout & Styling] Unification
+
+#### [MODIFY] [AdminLayout.jsx](file:///c:/Users/lenovo/OneDrive/Desktop/Zahira/Sketchify/frontend/src/components/admin/AdminLayout.jsx)
+- Implement state to manage mobile sidebar visibility.
+- Remove fixed `ml-64` on mobile; use conditional classes.
+- Wrap sidebar in a mobile-friendly drawer.
+
+#### [MODIFY] [AdminSidebar.jsx](file:///c:/Users/lenovo/OneDrive/Desktop/Zahira/Sketchify/frontend/src/components/admin/AdminSidebar.jsx)
+- Update primary color to `#6f63ff`.
+- Modernize branding and typography.
+- Add close button for mobile view.
+
+#### [MODIFY] [AdminTopbar.jsx](file:///c:/Users/lenovo/OneDrive/Desktop/Zahira/Sketchify/frontend/src/components/admin/AdminTopbar.jsx)
+- Add hamburger menu button for mobile.
+- Update notifications and profile layout to be responsive.
+
+### [Pages] Responsive Adjustments
+
+#### [MODIFY] [AdminDashboard.jsx](file:///c:/Users/lenovo/OneDrive/Desktop/Zahira/Sketchify/frontend/src/pages/admin/AdminDashboard.jsx)
+- Ensure all grid layouts are mobile-first (`grid-cols-1 md:grid-cols-2...`).
+- Apply the `#6f63ff` color token.
+- Standardize card roundedness to match `UserLanding` (approx 22px).
+
+#### [MODIFY] [All Admin Pages]
+- Sweep through pages to ensure tables are horizontally scrollable on mobile.
+- Unify card styles and color tokens.
+
+## Verification Plan
+
+### Automated Tests
+- `npm run dev` to verify builds.
+- Use Browser tools to check mobile responsiveness (diminsions 390x844).
+
+### Manual Verification
+- Test sidebar toggle on mobile view.
+- Verify color consistency between Admin and User dashboards.
+- check all tables for horizontal overflow handling.
+
+---
+
 ## Sketchify logic the admin must follow
 
 Use this as the rulebook for every admin page:
