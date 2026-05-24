@@ -8,32 +8,25 @@ use Illuminate\Support\Facades\Log;
 
 class ProController extends Controller
 {
-    /**
-     * POST /api/pro/subscribe
-     * Creates a Stripe Checkout Session for Pro subscription.
-     */
     public function subscribe(Request $request)
     {
         $request->validate(['interval' => 'required|in:monthly,yearly']);
-        
+
         $user = $request->user();
-        
+
         $stripeKey = config('services.stripe.secret');
 
-        if (!$stripeKey || str_starts_with($stripeKey, 'sk_your')) {
-            // Mock checkout
+        if (!$stripeKey || str_starts_with($stripeKey, 'sk_your') || !class_exists(\Stripe\Stripe::class)) {
             return response()->json([
-                'checkout_url' => route('pro.mock-success', ['interval' => $request->interval]),
+                'checkout_url' => route('pro.mock-success', ['user_id' => $user->id]),
             ]);
         }
 
         \Stripe\Stripe::setApiKey($stripeKey);
 
-        // Define prices - ideally these are loaded from config or DB,
-        // but hardcoded here for simplicity matching the planned model
         $priceId = $request->interval === 'yearly'
-            ? env('STRIPE_PRICE_PRO_YEARLY')
-            : env('STRIPE_PRICE_PRO_MONTHLY');
+            ? config('services.stripe.price_pro_yearly')
+            : config('services.stripe.price_pro_monthly');
 
         if (!$priceId) {
             return response()->json(['message' => 'Stripe prices not configured.'], 500);
@@ -57,10 +50,6 @@ class ProController extends Controller
         return response()->json(['checkout_url' => $session->url]);
     }
 
-    /**
-     * POST /api/pro/portal
-     * Generates a Stripe Customer Portal link to manage subscription.
-     */
     public function portal(Request $request)
     {
         $user = $request->user();
@@ -71,7 +60,7 @@ class ProController extends Controller
 
         $stripeKey = config('services.stripe.secret');
 
-        if (!$stripeKey || str_starts_with($stripeKey, 'sk_your')) {
+        if (!$stripeKey || str_starts_with($stripeKey, 'sk_your') || !class_exists(\Stripe\Stripe::class)) {
             return response()->json([
                 'portal_url' => config('app.frontend_url') . '/artist/pro?mock_portal=true',
             ]);

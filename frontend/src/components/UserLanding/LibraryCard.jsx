@@ -2,11 +2,20 @@ import React, { useState } from "react";
 import { BookOpen, MoreVertical, HeartOff, User } from "lucide-react";
 import { getImageUrl } from "../../utils/imageUrl";
 
-const LibraryCard = ({ sketchbook, onUnsave, overrideUnsaveLabel }) => {
+const LibraryCard = ({ sketchbook, onUnsave, overrideUnsaveLabel, onOpen }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const artistName =
+    sketchbook.artist ||
+    sketchbook.user?.display_name ||
+    sketchbook.user?.username ||
+    "Unknown";
+
   return (
-    <div className="flex flex-col group cursor-pointer">
+    <div
+      className="flex flex-col group cursor-pointer min-w-0"
+      onClick={() => onOpen?.(sketchbook)}
+    >
       {/* Cover */}
       <div className="relative rounded-xl overflow-hidden mb-3 aspect-[3/4] bg-gray-100 shadow-sm group-hover:shadow-md transition-shadow">
         {sketchbook.cover?.image ? (
@@ -26,7 +35,7 @@ const LibraryCard = ({ sketchbook, onUnsave, overrideUnsaveLabel }) => {
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-all duration-200" />
 
         {/* Action Menu */}
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
           <div className="relative">
             <button
               onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen); }}
@@ -56,7 +65,7 @@ const LibraryCard = ({ sketchbook, onUnsave, overrideUnsaveLabel }) => {
       
       <div className="flex items-center gap-1 mb-1.5 overflow-hidden">
         <User size={11} className="text-[#8895A6] shrink-0" />
-        <span className="text-[#8895A6] text-[12px] truncate">By {sketchbook.artist}</span>
+        <span className="text-[#8895A6] text-[12px] truncate">By {artistName}</span>
       </div>
 
       <div className="flex items-center gap-1.5 text-[#8895A6] text-[11px] font-medium">

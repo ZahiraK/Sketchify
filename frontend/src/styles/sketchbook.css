@@ -108,9 +108,15 @@
 .viewer-nav-arrow {
   opacity: 0;
   transition: opacity 0.25s ease, background 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
 }
 
-.viewer-book-area:hover .viewer-nav-arrow {
+.viewer-nav-arrow.is-active {
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+.viewer-book-area:hover .viewer-nav-arrow.is-active {
   opacity: 1;
 }
 

@@ -65,7 +65,7 @@ class LibraryListController extends Controller
         $list = LibraryList::create([
             'user_id' => $request->user()->id,
             'name' => $request->name,
-            'is_private' => $request->boolean('is_private', false)
+            'is_private' => $request->boolean('is_private', true)
         ]);
 
         return response()->json([
@@ -88,7 +88,10 @@ class LibraryListController extends Controller
     {
         $list = LibraryList::where('user_id', $request->user()->id)->findOrFail($id);
 
-        $sketchbooks = $list->sketchbooks()->paginate(12);
+        $sketchbooks = $list->sketchbooks()
+            ->with('user:id,username,display_name,avatar_url')
+            ->withCount('pages')
+            ->paginate(12);
 
         // Format similarly to SketchbookController
         $sketchbooks->getCollection()->transform(function ($s) use ($request) {
@@ -101,19 +104,23 @@ class LibraryListController extends Controller
                     'image' => $s->cover_image_url,
                     'color' => $s->cover_color ?? '#3B82F6',
                 ],
-                'page_count' => $s->pages()->count(),
+                'page_count' => $s->pages_count ?? 0,
                 'visibility' => $s->visibility,
                 'is_for_sale' => (bool) $s->is_for_sale,
                 'price' => $s->price,
                 'is_liked' => $s->likes()->where('user_id', $request->user()->id)->exists(),
                 'updated_at' => $s->updated_at->diffForHumans(),
                 'created_at' => $s->created_at->toDateString(),
-                'user' => [
+                'artist' => $s->user
+                    ? ($s->user->display_name ?: $s->user->username)
+                    : 'Unknown',
+                'artist_username' => $s->user?->username,
+                'user' => $s->user ? [
                     'id' => $s->user_id,
                     'username' => $s->user->username ?? 'Unknown',
                     'display_name' => $s->user->display_name ?? null,
-                    'avatar_url' => $s->user->avatar_url ?? null
-                ]
+                    'avatar_url' => $s->user->avatar_url ?? null,
+                ] : null,
             ];
         });
 
@@ -168,12 +175,17 @@ class LibraryListController extends Controller
      */
     public function destroy(Request $request, int $id)
     {
-        $list = LibraryList::where('user_id', $request->user()->id)->findOrFail($id);
-        $list->delete(); // Automatically cascades to pivot table if set up correctly, but Laravel detach is also good
+        $deleted = LibraryList::where('user_id', $request->user()->id)
+            ->where('id', $id)
+            ->delete();
+
+        if (!$deleted) {
+            abort(404);
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'List deleted successfully.'
+            'message' => 'List deleted successfully.',
         ]);
     }
 }

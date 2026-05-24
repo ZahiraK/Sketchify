@@ -30,6 +30,11 @@ class Sketchbook extends Model
         'last_opened_at',    // for "Sort by Recently Opened"
         'is_for_sale',
         'price',
+        'price_personal',
+        'price_commercial',
+        'marketplace_description',
+        'total_sales',
+        'is_marketplace_boosted',
         'license_type',
         'visibility',
         'views_count',

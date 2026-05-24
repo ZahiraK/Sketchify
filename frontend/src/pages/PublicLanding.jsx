@@ -4231,7 +4231,7 @@ function Hero() {
                 </button>
                 <button
                   className="btn-primary"
-                  onClick={() => navigate("/auth", { state: { redirect: "/techniques" } })}
+                  onClick={() => navigate("/auth", { state: { redirect: "/explore" } })}
                 >
                   {t("public_landing.hero.cta_explore")}
                 </button>
@@ -4536,7 +4536,7 @@ function FeaturedSketchbooksSection() {
 
           <button
             className="px-5 py-2 text-white rounded-md hover:opacity-90 text-sm bg-indigo-500"
-            onClick={() => navigate("/auth", { state: { redirect: "/techniques" } })}
+            onClick={() => navigate("/auth", { state: { redirect: "/explore" } })}
           >
             {t("public_landing.featured.see_more")}
           </button>
@@ -4559,7 +4559,7 @@ function FeaturedSketchbooksSection() {
             <div
               key={index}
               className="group cursor-pointer min-w-0"
-              onClick={() => navigate("/auth", { state: { redirect: "/techniques" } })}
+              onClick={() => navigate("/auth", { state: { redirect: "/explore" } })}
             >
               <div className="relative overflow-hidden rounded-[22px] mb-4 aspect-square shadow-sm">
                 <img
@@ -4572,7 +4572,7 @@ function FeaturedSketchbooksSection() {
                   className="absolute top-4 right-4 w-12 h-12 bg-white/20 backdrop-blur-md border border-white/40 rounded-full flex items-center justify-center text-white shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300"
                   onClick={(e) => {
                     e.stopPropagation();
-                    navigate("/auth", { state: { redirect: "/techniques" } });
+                    navigate("/auth", { state: { redirect: "/explore" } });
                   }}
                 >
                   <svg

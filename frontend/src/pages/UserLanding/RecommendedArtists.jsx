@@ -50,8 +50,9 @@ const RecommendedArtists = () => {
             const response = await axiosInstance.get("/artists", {
                 params: {
                     page: pageNum,
+                    personalized: pageNum === 1 && tag === "All" && style === "All" ? 1 : undefined,
                     tag: tag !== "All" ? tag : undefined,
-                    art_style: style !== "All" ? style : undefined
+                    art_style: style !== "All" ? style : undefined,
                 }
             });
             if (response.data.success) {

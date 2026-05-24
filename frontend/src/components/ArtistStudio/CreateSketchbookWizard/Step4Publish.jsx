@@ -318,40 +318,19 @@ const Step4Publish = ({ data, setData, brand, forceErrors }) => {
         </div>
       </div>
 
-      {/* ── Selling ──────────────────────────────────────────────────────────── */}
+      {/* ── Selling (list from Artist Studio overview) ─────────────────────── */}
       <div className="bg-white border-2 border-[#E2E8F0] rounded-2xl overflow-hidden">
-        <div className="flex items-center justify-between p-5 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
-              <DollarSign size={18} className="text-green-600" />
-            </div>
-            <div>
-              <p className="font-bold text-[14px] text-[#0F172A]">Sell this sketchbook</p>
-              <p className="text-[12px] text-[#8895A6]">Set a price to monetize your work</p>
-            </div>
+        <div className="flex items-center gap-3 p-5">
+          <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
+            <DollarSign size={18} className="text-green-600" />
           </div>
-          <Toggle checked={data.is_for_sale} onChange={(v) => set("is_for_sale", v)} brand={brand} />
-        </div>
-        {data.is_for_sale && (
-          <div className="p-5">
-            <label className="block text-[12px] font-bold text-[#0F172A] mb-2">Price (MAD)</label>
-            <div className="relative max-w-[200px]">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8895A6] font-bold text-[14px]">MAD</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={data.price}
-                onChange={(e) => set("price", e.target.value)}
-                placeholder="e.g. 49"
-                className={`${inputClass} pl-14`}
-              />
-            </div>
-            <p className="text-[11px] text-[#9DAABB] mt-1.5 ml-1">
-              First 3 pages are shown as a free preview to buyers.
+          <div>
+            <p className="font-bold text-[14px] text-[#0F172A]">Sell on the Marketplace</p>
+            <p className="text-[12px] text-[#8895A6] leading-relaxed">
+              After publishing, open this sketchbook in Artist Studio to list it with personal and commercial license prices.
             </p>
           </div>
-        )}
+        </div>
       </div>
 
       {/* ── Comments toggle ───────────────────────────────────────────────────── */}

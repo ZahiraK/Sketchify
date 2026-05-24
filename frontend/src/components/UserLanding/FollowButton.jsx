@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { followAPI } from "../../api/follow";
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import landingService from '../../api/landingService';
 
 const FollowButton = ({ userId, initialFollowing = false, className = '', size = 'md', showIcon = true }) => {
   const { t } = useTranslation();
+  const { user } = useSelector((state) => state.auth);
   const [isFollowing, setIsFollowing] = useState(initialFollowing);
   const [loading, setLoading] = useState(false);
 
@@ -24,6 +27,9 @@ const FollowButton = ({ userId, initialFollowing = false, className = '', size =
       
       if (response.is_following !== undefined) {
         setIsFollowing(response.is_following);
+        if (user?.id) {
+          landingService.clearLandingCache(user.id);
+        }
       }
     } catch (error) {
       console.error('Failed to toggle follow:', error);

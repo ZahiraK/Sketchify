@@ -41,4 +41,17 @@ class Review extends Model
     {
         return $this->belongsTo(Transaction::class);
     }
+
+    public function purchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class);
+    }
+
+    public static function buyerCanReview(int $userId, int $sketchbookId): bool
+    {
+        return Purchase::where('buyer_id', $userId)
+            ->where('sketchbook_id', $sketchbookId)
+            ->where('status', 'completed')
+            ->exists();
+    }
 }

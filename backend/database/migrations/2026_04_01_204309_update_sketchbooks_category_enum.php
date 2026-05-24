@@ -7,6 +7,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Step 1: expand enum to include BOTH old and new values
         DB::statement("
             ALTER TABLE sketchbooks
@@ -33,6 +37,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         // Step 1: expand temporarily
         DB::statement("
             ALTER TABLE sketchbooks

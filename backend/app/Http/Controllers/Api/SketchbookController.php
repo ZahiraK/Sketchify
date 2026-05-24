@@ -9,6 +9,7 @@ use App\Models\Sketchbook;
 use App\Models\Like;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class SketchbookController extends Controller
 {
@@ -75,21 +76,23 @@ class SketchbookController extends Controller
             ->withCount('pages')
             ->with('user');
 
-        // Search filter
+        // Search: title, artist, description, technique tags
         if ($request->filled('search')) {
-            $searchTerm = '%' . $request->search . '%';
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('title', 'like', $searchTerm)
-                    ->orWhereHas('user', function ($userQuery) use ($searchTerm) {
-                        $userQuery->where('display_name', 'like', $searchTerm)
-                            ->orWhere('username', 'like', $searchTerm);
-                    });
-            });
+            $this->applySketchbookSearch($query, $request->search);
         }
 
-        // Category filter
+        // Technique tag filter
+        if ($request->filled('tag') && $request->tag !== 'All') {
+            $this->applyTechniqueFilter($query, $request->tag);
+        }
+
+        // Status category filter (in_progress | completed)
         if ($request->filled('category') && $request->category !== 'All Works') {
-            $query->where('category', $request->category);
+            $category = $request->category;
+            if (in_array($category, ['personal', 'professional'], true)) {
+                $category = 'in_progress';
+            }
+            $query->where('category', $category);
         }
 
         // Sort options
@@ -103,9 +106,14 @@ class SketchbookController extends Controller
 
         $sketchbooks = $query->paginate($request->get('per_page', 12));
 
-        $sketchbooks->getCollection()->transform(
-            fn($s) => $this->formatSketchbook($s)
-        );
+        $sketchbooks->getCollection()->transform(function ($s) {
+            $formatted = $this->formatSketchbook($s);
+            $formatted['artist'] = $s->user
+                ? ($s->user->display_name ?? $s->user->username)
+                : 'Unknown';
+            $formatted['artist_username'] = $s->user?->username;
+            return $formatted;
+        });
 
         return response()->json($sketchbooks);
     }
@@ -171,6 +179,7 @@ class SketchbookController extends Controller
                 'display_name' => $s->user ? $s->user->display_name : null,
             ];
             $formatted['artist'] = $s->user ? ($s->user->display_name ?? $s->user->username) : 'Unknown';
+            $formatted['artist_username'] = $s->user?->username;
             return $formatted;
         });
 
@@ -181,58 +190,109 @@ class SketchbookController extends Controller
     }
     // ── BY TECHNIQUE (DISCOVER) ──────────────────────────────────────────────
     /**
+     * GET /api/sketchbooks/{id}/resolve
+     * Public lookup for sketchbook owner username (used by /sketchbook/:id redirect).
+     */
+    public function resolve($id)
+    {
+        $sketchbook = Sketchbook::where('id', $id)
+            ->where('visibility', 'public')
+            ->where('is_archived', false)
+            ->with('user:id,username')
+            ->first();
+
+        if (!$sketchbook?->user?->username) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sketchbook not found.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'id' => $sketchbook->id,
+            'username' => $sketchbook->user->username,
+        ]);
+    }
+
+    /**
      * GET /api/sketchbooks/by-technique
      * Returns public sketchbooks matching a specific technique tag.
      */
     public function byTechnique(Request $request)
     {
-        $technique = $request->query('technique');
+        try {
+            $technique = $request->query('technique');
 
-        $query = Sketchbook::where('is_archived', false)
-            ->withCount('pages')
-            ->with('user:id,username');
+            $query = Sketchbook::where('is_archived', false)
+                ->where('visibility', 'public')
+                ->withCount('pages')
+                ->with('user:id,username,display_name,avatar_url');
 
-        if ($technique) {
-            $query->where(function ($q) use ($technique) {
-                // Using LIKE allows case-insensitive matching across JSON text and regular strings
-                $q->where('technique_tags', 'LIKE', "%{$technique}%")
-                  ->orWhere('description', 'LIKE', "%{$technique}%")
-                  ->orWhereHas('user', function ($sub) use ($technique) {
-                      $sub->where('mediums', 'LIKE', "%{$technique}%")
-                          ->orWhere('art_style', 'LIKE', "%{$technique}%");
-                  });
+            if ($request->filled('search')) {
+                $this->applySketchbookSearch($query, $request->search);
+            }
+
+            if ($technique && $technique !== 'All') {
+                $this->applyTechniqueFilter($query, $technique);
+            }
+
+            match ($request->get('sort', 'newest')) {
+                'popular' => $query->orderBy('views_count', 'desc')->orderBy('likes_count', 'desc'),
+                'newest' => $query->orderBy('created_at', 'desc'),
+                default => $query->orderBy('created_at', 'desc'),
+            };
+
+            $sketchbooks = $query->paginate($request->get('per_page', 12));
+            $user = $this->optionalUser($request);
+
+            $likedSet = [];
+            if ($user) {
+                $likedSet = array_flip(
+                    Like::where('user_id', $user->id)
+                        ->whereIn('sketchbook_id', $sketchbooks->pluck('id'))
+                        ->pluck('sketchbook_id')
+                        ->toArray()
+                );
+            }
+
+            $sketchbooks->getCollection()->transform(function ($s) use ($likedSet) {
+                $formatted = $this->formatSketchbook($s);
+                $formatted['user'] = [
+                    'username' => $s->user ? $s->user->username : 'Unknown',
+                    'display_name' => $s->user?->display_name,
+                ];
+                $formatted['artist'] = $s->user?->display_name ?: $s->user?->username ?: 'Unknown';
+                $formatted['artist_username'] = $s->user?->username;
+                $formatted['artist_avatar'] = $s->user?->avatar_url;
+                $formatted['cover_image'] = $s->cover_image_url;
+                $formatted['is_saved'] = isset($likedSet[$s->id]);
+                return $formatted;
             });
+
+            return response()->json([
+                'success' => true,
+                'data' => $sketchbooks->items(),
+                'meta' => [
+                    'current_page' => $sketchbooks->currentPage(),
+                    'last_page' => $sketchbooks->lastPage(),
+                    'total' => $sketchbooks->total(),
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('Error in SketchbookController@byTechnique: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load sketchbooks.',
+                'data' => [],
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'total' => 0,
+                ],
+            ], 500);
         }
-
-        // Sort options
-        match ($request->get('sort', 'newest')) {
-            'popular' => $query->orderBy('views_count', 'desc')->orderBy('likes_count', 'desc'),
-            'newest' => $query->orderBy('created_at', 'desc'),
-            default => $query->orderBy('created_at', 'desc'),
-        };
-
-        $sketchbooks = $query->paginate($request->get('per_page', 12));
-
-        $sketchbooks->getCollection()->transform(function ($s) use ($request) {
-            $formatted = $this->formatSketchbook($s);
-            $formatted['user'] = [
-                'username' => $s->user ? $s->user->username : 'Unknown',
-            ];
-            $formatted['is_saved'] = $request->user() ? $s->likes()->where('user_id', $request->user()->id)->exists() : false;
-            return $formatted;
-        });
-
-        // SketchbooksByTechnique.jsx probably needs success: true, or expects paginated object
-        // Many frontend loops just use `response.data.data` so we return the paginator directly or wrap it
-        return response()->json([
-            'success' => true,
-            'data' => $sketchbooks->items(),
-            'meta' => [
-                'current_page' => $sketchbooks->currentPage(),
-                'last_page' => $sketchbooks->lastPage(),
-                'total' => $sketchbooks->total(),
-            ]
-        ]);
     }
 
     // ── STORE ────────────────────────────────────────────────────────────────
@@ -479,13 +539,117 @@ class SketchbookController extends Controller
             'visibility' => $sketchbook->visibility,
             'is_for_sale' => (bool) $sketchbook->is_for_sale,
             'price' => $sketchbook->price,
+            'price_personal' => $sketchbook->price_personal,
+            'price_commercial' => $sketchbook->price_commercial,
+            'marketplace_description' => $sketchbook->marketplace_description,
+            'total_sales' => $sketchbook->total_sales ?? 0,
+            'is_marketplace_boosted' => (bool) $sketchbook->is_marketplace_boosted,
             'is_archived' => (bool) $sketchbook->is_archived,
             'allow_comments' => $sketchbook->allow_comments !== false, // default true
-            'technique_tags' => $sketchbook->technique_tags ?? [],
+            'technique_tags' => $this->normalizeTechniqueTags($sketchbook->technique_tags),
             'paper_format' => $sketchbook->paper_format,
             'last_opened_at' => $sketchbook->last_opened_at?->diffForHumans(),
-            'updated_at' => $sketchbook->updated_at->diffForHumans(),
-            'created_at' => $sketchbook->created_at->toDateString(),
+            'updated_at' => $sketchbook->updated_at?->diffForHumans(),
+            'created_at' => $sketchbook->created_at?->toDateString(),
         ];
+    }
+
+    /**
+     * Resolve an authenticated user when a bearer token is present (public routes).
+     */
+    private function optionalUser(Request $request): ?\App\Models\User
+    {
+        if ($request->user()) {
+            return $request->user();
+        }
+
+        $token = $request->bearerToken();
+        if (!$token) {
+            return null;
+        }
+
+        return PersonalAccessToken::findToken($token)?->tokenable;
+    }
+
+    /**
+     * Search sketchbooks by title, artist, description, and technique tags.
+     */
+    private function applySketchbookSearch($query, string $term): void
+    {
+        $term = trim($term);
+        if ($term === '') {
+            return;
+        }
+
+        $searchTerm = '%' . $term . '%';
+        $needle = strtolower($term);
+
+        $query->where(function ($q) use ($searchTerm, $needle) {
+            $q->where('title', 'like', $searchTerm)
+                ->orWhere('description', 'like', $searchTerm)
+                ->orWhereRaw('LOWER(CAST(COALESCE(technique_tags, "[]") AS CHAR)) LIKE ?', ['%' . $needle . '%'])
+                ->orWhereHas('user', function ($sub) use ($searchTerm) {
+                    $sub->where('display_name', 'like', $searchTerm)
+                        ->orWhere('username', 'like', $searchTerm);
+                });
+        });
+    }
+
+    /**
+     * Case-insensitive technique filter (tags, description, artist mediums/styles).
+     */
+    private function applyTechniqueFilter($query, string $technique): void
+    {
+        $needle = strtolower(trim($technique));
+        if ($needle === '' || $needle === 'all') {
+            return;
+        }
+
+        $variants = array_values(array_unique(array_filter([
+            $technique,
+            ucfirst($needle),
+            $needle,
+            strtoupper($needle),
+        ])));
+
+        $like = '%' . $needle . '%';
+        $jsonLike = '%"' . $needle . '"%';
+
+        $query->where(function ($q) use ($variants, $like, $jsonLike) {
+            $q->where(function ($tagQ) use ($variants, $jsonLike) {
+                foreach ($variants as $variant) {
+                    $tagQ->orWhereJsonContains('technique_tags', $variant);
+                }
+                // Fallback for legacy double-encoded JSON strings in DB
+                $tagQ->orWhereRaw('LOWER(CAST(technique_tags AS CHAR)) LIKE ?', [$jsonLike]);
+            })
+            ->orWhereRaw('LOWER(COALESCE(description, "")) LIKE ?', [$like])
+            ->orWhereHas('user', function ($sub) use ($like) {
+                $sub->whereRaw('LOWER(CAST(COALESCE(mediums, "[]") AS CHAR)) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(COALESCE(art_style, "")) LIKE ?', [$like]);
+            });
+        });
+    }
+
+    /**
+     * @param  mixed  $tags
+     * @return string[]
+     */
+    private function normalizeTechniqueTags($tags): array
+    {
+        if (is_array($tags)) {
+            return array_values(array_filter(array_map('trim', $tags)));
+        }
+
+        if (is_string($tags) && trim($tags) !== '') {
+            $decoded = json_decode($tags, true);
+            if (is_array($decoded)) {
+                return array_values(array_filter(array_map('trim', $decoded)));
+            }
+
+            return [trim($tags)];
+        }
+
+        return [];
     }
 }

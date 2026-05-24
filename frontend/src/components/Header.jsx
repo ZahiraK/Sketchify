@@ -1,190 +1,314 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+
+import { useNavigate, useLocation } from "react-router-dom";
+
 import { useSelector, useDispatch } from "react-redux";
+
 import { logout } from "../features/authSlice";
+
 import { getImageUrl } from "../utils/imageUrl";
+
 import { useTranslation } from "react-i18next";
+
+import {
+  Home,
+  Compass,
+  Radio,
+  Users,
+  ShoppingBag,
+  BookOpen,
+  Menu,
+  X,
+  LogOut,
+} from "lucide-react";
+
 import LanguageSwitcher from "./UserLanding/LanguageSwitcher";
+
 import NotificationBell from "./UserLanding/NotificationBell";
+
 import ChatIcon from "./UserLanding/ChatIcon";
 
 import "../styles/theme.css";
 
-/* --- ICONS --- */
-const SearchIcon = () => (
-    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-    </svg>
-);
+function isNavActive(pathname, item) {
+  const targets = item.match ?? [item.to];
 
-const BellIcon = () => (
-    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-    </svg>
-);
+  return targets.some((target) => {
+    if (target === "/") {
+      return pathname === "/";
+    }
 
-const MenuIcon = () => (
-    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
-    </svg>
-);
+    return pathname === target || pathname.startsWith(`${target}/`);
+  });
+}
 
-const CloseIcon = () => (
-    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path d="M6 18L18 6M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
-    </svg>
-);
+function isMarketplaceNavActive(pathname) {
+  if (pathname === "/marketplace") return true;
+  if (!pathname.startsWith("/marketplace/")) return false;
+  return !pathname.startsWith("/marketplace/purchase");
+}
 
 export default function Header() {
   const { t } = useTranslation();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+
   const navigate = useNavigate();
+
+  const location = useLocation();
+
   const dispatch = useDispatch();
+
   const { user } = useSelector((state) => state.auth);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery("");
-    }
-  };
+  const links = useMemo(() => {
+    const homePath = user ? "/user" : "/";
+
+    return [
+      {
+        id: "Home",
+
+        name: t("nav.home"),
+
+        to: homePath,
+
+        match: user ? ["/user"] : ["/"],
+
+        icon: Home,
+      },
+
+      {
+        id: "Explore",
+
+        name: t("nav.explore"),
+
+        to: "/explore",
+
+        match: ["/explore", "/techniques"],
+
+        icon: Compass,
+      },
+
+      {
+        id: "Live",
+
+        name: t("nav.lives"),
+
+        to: "/live-sessions",
+
+        match: ["/live-sessions", "/live"],
+
+        icon: Radio,
+      },
+
+      {
+        id: "Artists",
+
+        name: t("nav.artists"),
+
+        to: "/artists",
+
+        match: ["/artists", "/recommended-artists"],
+
+        icon: Users,
+      },
+
+      {
+        id: "MarketPlace",
+
+        name: t("nav.marketplace"),
+
+        to: "/marketplace",
+
+        match: ["/marketplace"],
+
+        icon: ShoppingBag,
+      },
+
+      {
+        id: "My Library",
+
+        name: t("nav.library"),
+
+        to: "/library",
+
+        match: ["/library", "/history"],
+
+        authOnly: true,
+
+        icon: BookOpen,
+      },
+    ];
+  }, [t, user]);
+
+  const visibleLinks = links.filter((item) => !item.authOnly || user);
 
   const handleLogout = () => {
     dispatch(logout());
+
     navigate("/auth");
   };
 
-  // Handle hash navigation on page load
   useEffect(() => {
     const hash = window.location.hash.replace("#", "");
+
     if (hash && window.location.pathname === "/") {
-      // Small delay to ensure the page is rendered
       setTimeout(() => {
-        scrollToSection(hash);
+        const element = document.getElementById(hash);
+
+        element?.scrollIntoView({ behavior: "smooth" });
       }, 100);
     }
   }, []);
 
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = sidebarOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [sidebarOpen]);
 
   const handleNavClick = (item) => {
-    if (item.id === "Home") {
-      if (user) {
-        navigate("/user");
-      } else {
-        window.location.href = "/";
-      }
-    } else if (item.id === "Explore") {
-      // Navigate to user landing and scroll to discover section
-      if (user) {
-        navigate("/user");
-        setTimeout(() => scrollToSection("discover"), 100);
-      } else {
-        window.location.href = "/#featured";
-      }
-    } else if (item.id === "Live") {
-      // Navigate to user landing and scroll to livesession section
-      if (user) {
-        navigate("/user");
-        setTimeout(() => scrollToSection("livesession"), 100);
-      } else {
-        window.location.href = "/#livesession";
-      }
-    } else if (item.id === "Artists") {
-      // Navigate to user landing and scroll to recommended section
-      if (user) {
-        navigate("/user");
-        setTimeout(() => scrollToSection("recommended"), 100);
-      } else {
-        window.location.href = "/#forarticle";
-      }
-    } else if (item.to && !item.to.startsWith("#")) {
-      navigate(item.to);
-    } else {
-      window.location.href = item.to;
-    }
+    navigate(item.to);
+
     setSidebarOpen(false);
-    setMobileMenuOpen(false);
   };
 
-  const links = [
-    { id: "Home", name: t("nav.home"), to: "/user" },
-    { id: "Explore", name: t("nav.explore"), to: "/explore" },
-    { id: "Live", name: t("nav.lives"), to: "/live" },
-    { id: "Artists", name: t("nav.artists"), to: "/artists" },
-    { id: "MarketPlace", name: t("nav.marketplace"), to: "/marketplace" },
-    { id: "My Library", name: t("nav.library"), to: "/library", authOnly: true },
-  ];
+  const renderNavItem = (item, variant = "desktop") => {
+    const active =
+      item.id === "MarketPlace"
+        ? isMarketplaceNavActive(location.pathname)
+        : isNavActive(location.pathname, item);
+
+    const Icon = item.icon;
+
+    if (variant === "mobile") {
+      return (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => handleNavClick(item)}
+          className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[14px] font-medium transition-colors ${
+            active
+              ? "bg-indigo-50 text-[#6f63ff]"
+              : "text-gray-600 hover:bg-gray-50"
+          }`}
+        >
+          <Icon size={18} strokeWidth={active ? 2.25 : 2} />
+
+          <span>{item.name}</span>
+        </button>
+      );
+    }
+
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => handleNavClick(item)}
+        className={`relative pb-2 text-[13px] font-medium transition-colors hover:text-[#6f63ff] ${
+          active ? "text-[#6f63ff]" : "text-gray-600"
+        }`}
+      >
+        {item.name}
+
+        {active && (
+          <span className="absolute -bottom-1 left-0 right-0 mx-auto h-0.5 w-4 rounded-full bg-[#6f63ff]" />
+        )}
+      </button>
+    );
+  };
 
   return (
     <header className="header">
-      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
-        <div 
-          className="lg:hidden fixed inset-0 bg-black/50 z-40 transition-opacity duration-300"
+        <div
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* Mobile Sidebar Drawer */}
-      <div 
-        className={`lg:hidden fixed top-0 left-0 h-full w-[280px] max-w-[75vw] bg-white shadow-xl z-50 transform transition-transform duration-300 ease-in-out ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      <div
+        className={`fixed inset-y-0 left-0 z-50 flex h-full w-[280px] max-w-[80vw] flex-col bg-white shadow-xl transition-transform duration-300 ease-in-out lg:hidden ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Sidebar Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-100">
-          <span className="font-bold text-lg text-[#6f63ff]">Sketchify</span>
-          <button 
-            onClick={() => setSidebarOpen(false)}
-            className="p-2 text-gray-600 hover:text-gray-900"
+        <div className="flex items-center justify-between border-b border-gray-100 p-4">
+          <button
+            type="button"
+            onClick={() => navigate(user ? "/user" : "/")}
+            className="text-lg font-bold text-[#6f63ff]"
           >
-            <CloseIcon />
+            Sketchify
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            aria-label="Close menu"
+          >
+            <X size={20} />
           </button>
         </div>
 
-        {/* Sidebar Navigation */}
-        <nav className="p-4 space-y-1">
-          {links.filter(item => !item.authOnly || user).map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item)}
-              className={`w-full flex items-center gap-3 text-left p-3 rounded-xl text-[14px] font-medium transition-colors
-                ${window.location.pathname === item.to ? 'bg-indigo-50 text-[#6f63ff]' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <span>{item.name}</span>
-            </button>
-          ))}
+        <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+          {visibleLinks.map((item) => renderNavItem(item, "mobile"))}
         </nav>
 
-        {/* Sidebar Footer */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100">
+        <div className="border-t border-gray-100 p-4">
           {user ? (
-            <div className="flex justify-center">
-              <LanguageSwitcher />
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => navigate(`/profile/${user.username}`)}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-[#6f63ff] text-xs font-bold text-white">
+                  {user.avatar_url ? (
+                    <img
+                      src={getImageUrl(user.avatar_url)}
+                      alt={user.username}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    user.username?.charAt(0).toUpperCase()
+                  )}
+                </span>
+
+                <span className="truncate">{user.username}</span>
+              </button>
+
+              <div className="flex justify-center">
+                <LanguageSwitcher />
+              </div>
             </div>
           ) : (
             <div className="space-y-3">
               <button
-                className="w-full btn-outline"
+                type="button"
+                className="btn-outline w-full"
                 onClick={() => navigate("/auth")}
               >
                 {t("header.login")}
               </button>
+
               <button
-                className="w-full btn-primary"
-                onClick={() => navigate("/auth", { state: { view: "register" } })}
+                type="button"
+                className="btn-primary w-full"
+                onClick={() =>
+                  navigate("/auth", { state: { view: "register" } })
+                }
               >
                 {t("header.signup")}
               </button>
+
               <div className="flex justify-center">
                 <LanguageSwitcher />
               </div>
@@ -193,170 +317,132 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="header-container">
-        {/* Mobile Hamburger Button */}
-        <button 
-          className="lg:hidden p-2 text-gray-600 mr-2" 
-          onClick={() => setSidebarOpen(true)}
-        >
-          <MenuIcon />
-        </button>
-
-        {/* Logo */}
-        <div className="logo flex-1 lg:flex-none">
+      <div className="header-container lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4">
+        <div className="flex min-w-0 items-center gap-1">
           <button
-            onClick={() => (user ? navigate("/user") : window.location.href = "/")}
-            style={{
-              textDecoration: "none",
-              color: "inherit",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              fontSize: "inherit",
-              fontWeight: "bold",
-            }}
+            type="button"
+            className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
           >
-            Sketchify
+            <Menu size={22} />
           </button>
+
+          <div className="logo min-w-0 flex-1 lg:flex-none">
+            <button
+              type="button"
+              onClick={() => (user ? navigate("/user") : navigate("/"))}
+              className="truncate border-none bg-transparent text-lg font-bold text-inherit cursor-pointer"
+            >
+              Sketchify
+            </button>
+          </div>
         </div>
 
-        {/* Desktop nav */}
-        <nav className="hidden lg:flex gap-8">
-          {links.filter(item => !item.authOnly || user).map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item)}
-              className={`text-[13px] font-medium transition-colors hover:text-[#6f63ff] ${
-                window.location.pathname === item.to ? 'text-[#6f63ff]' : 'text-gray-600'
-              }`}
-            >
-              {item.name}
-            </button>
-          ))}
+        <nav className="hidden items-center justify-center gap-7 lg:flex">
+          {visibleLinks.map((item) => renderNavItem(item))}
         </nav>
 
-        {/* Desktop buttons */}
-        <div className="hidden lg:flex items-center gap-3">
-          {user ? (
-            <>
-              {/* Search with Input */}
-              <form onSubmit={handleSearch} className="flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5">
-                <button type="submit" className="p-1 text-gray-400 hover:text-[#6f63ff] transition-colors">
-                  <SearchIcon />
+        <div className="flex min-w-0 items-center justify-end gap-1 lg:gap-3">
+          <div className="hidden items-center gap-3 lg:flex">
+            {user ? (
+              <>
+                <ChatIcon />
+
+                <NotificationBell variant="desktop" />
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full p-2 text-gray-400 transition-colors hover:text-[#6f63ff]"
+                  title={t("header.logout")}
+                >
+                  <LogOut size={20} />
                 </button>
-                <input 
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t("header.search")}
-                  className="bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none w-32 focus:w-48 transition-all"
-                />
-              </form>
 
-              {/* Chat & Notification */}
-              <ChatIcon />
-              <NotificationBell />
+                <LanguageSwitcher />
 
-              {/* Logout Icon */}
-              <button 
-                onClick={handleLogout}
-                className="p-2 text-gray-400 hover:text-[#6f63ff] transition-colors"
-                title={t("header.logout")}
-              >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
-                </svg>
-              </button>
-
-              <LanguageSwitcher />
-              
-              {/* Avatar - Last Item */}
-              <div className="h-9 w-9 overflow-hidden rounded-full border border-gray-200 cursor-pointer relative" onClick={() => navigate("/profile/" + user.username)}>
-                {user.avatar_url ? (
-                  <>
-                    <img 
-                      src={getImageUrl(user.avatar_url)} 
-                      alt={user.username} 
-                      className="h-full w-full object-cover" 
-                      onError={(e) => { 
-                        e.target.style.display = 'none'; 
-                        if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'; 
+                <button
+                  type="button"
+                  onClick={() => navigate(`/profile/${user.username}`)}
+                  className="relative h-9 w-9 overflow-hidden rounded-full border border-gray-200"
+                  aria-label="Profile"
+                >
+                  {user.avatar_url ? (
+                    <img
+                      src={getImageUrl(user.avatar_url)}
+                      alt={user.username}
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
                       }}
                     />
-                    <div className="h-full w-full bg-[#6f63ff] hidden items-center justify-center text-white text-xs font-bold absolute inset-0">
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center bg-[#6f63ff] text-xs font-bold text-white">
                       {user.username?.charAt(0).toUpperCase()}
-                    </div>
-                  </>
-                ) : (
-                  <div className="h-full w-full bg-[#6f63ff] flex items-center justify-center text-white text-xs font-bold">
-                    {user.username?.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <button
-                className="btn-outline"
-                onClick={() => (window.location.href = "/auth")}
-              >
-                {t("header.login")}
-              </button>
-              <button
-                className="btn-primary"
-                onClick={() => navigate("/auth", { state: { view: "register" } })}
-              >
-                {t("header.signup")}
-              </button>
-              <LanguageSwitcher />
-            </>
-          )}
-        </div>
+                    </span>
+                  )}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => navigate("/auth")}
+                >
+                  {t("header.login")}
+                </button>
 
-        {/* Mobile Auth Buttons */}
-        <div className="lg:hidden flex items-center gap-1">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() =>
+                    navigate("/auth", { state: { view: "register" } })
+                  }
+                >
+                  {t("header.signup")}
+                </button>
+
+                <LanguageSwitcher />
+              </>
+            )}
+          </div>
+
           {user && (
-            <>
-              {/* Chat & Notification - Mobile */}
+            <div className="flex items-center gap-0.5 lg:hidden">
               <ChatIcon />
-              <NotificationBell />
-              <button 
+
+              <NotificationBell variant="mobile" />
+
+              <button
+                type="button"
                 onClick={handleLogout}
-                className="p-2 text-gray-600 hover:text-[#6f63ff] transition-colors"
+                className="rounded-full p-2 text-gray-600 transition-colors hover:text-[#6f63ff]"
                 title={t("header.logout")}
               >
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
-                </svg>
+                <LogOut size={20} />
               </button>
-              
-              {/* Avatar - Last Item Mobile */}
-              <button 
-                onClick={() => navigate("/profile/" + user.username)}
-                className="h-8 w-8 overflow-hidden rounded-full border border-gray-200 relative"
+
+              <button
+                type="button"
+                onClick={() => navigate(`/profile/${user.username}`)}
+                className="relative h-8 w-8 overflow-hidden rounded-full border border-gray-200"
+                aria-label="Profile"
               >
                 {user.avatar_url ? (
-                  <>
-                    <img 
-                      src={getImageUrl(user.avatar_url)} 
-                      alt={user.username} 
-                      className="h-full w-full object-cover" 
-                      onError={(e) => { 
-                        e.target.style.display = 'none'; 
-                        if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex'; 
-                      }}
-                    />
-                    <div className="h-full w-full bg-[#6f63ff] hidden items-center justify-center text-white text-[10px] font-bold absolute inset-0">
-                      {user.username?.charAt(0).toUpperCase()}
-                    </div>
-                  </>
+                  <img
+                    src={getImageUrl(user.avatar_url)}
+                    alt={user.username}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <div className="h-full w-full bg-[#6f63ff] flex items-center justify-center text-white text-[10px] font-bold">
+                  <span className="flex h-full w-full items-center justify-center bg-[#6f63ff] text-[10px] font-bold text-white">
                     {user.username?.charAt(0).toUpperCase()}
-                  </div>
+                  </span>
                 )}
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>

@@ -143,13 +143,13 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
       setActivitiesLoading(true);
       try {
         const res = await axiosInstance.get("/artist/notifications");
-        const list = res.data.notifications?.data ?? [];
+        const list = res.data.data ?? [];
         setActivities(
           list.slice(0, 4).map((n) => ({
             type: n.type,
             title: n.title,
             subtitle: n.subtitle,
-            time: n.created_at,
+            time: n.created_at_human,
             is_read: n.is_read,
           })),
         );
@@ -256,10 +256,10 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
                 sub: "Start a new digital collection",
               },
               {
-                to: null,
-                Icon: Upload,
-                title: "Upload Art",
-                sub: "Add new pieces to marketplace",
+                to: "/artist/marketplace",
+                Icon: ShoppingBag,
+                title: "My Listings",
+                sub: "List sketchbooks for sale",
               },
             ].map(({ to, Icon, title, sub }) => {
               const inner = (

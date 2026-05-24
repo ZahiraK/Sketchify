@@ -46,4 +46,23 @@ class Purchase extends Model
             && $this->download_token !== null
             && ($this->token_expires_at === null || $this->token_expires_at->isFuture());
     }
+
+    public static function buyerOwnsLicense(int $userId, int $sketchbookId, string $licenseType): bool
+    {
+        return static::where('buyer_id', $userId)
+            ->where('sketchbook_id', $sketchbookId)
+            ->where('license_type', $licenseType)
+            ->where('status', 'completed')
+            ->exists();
+    }
+
+    /** @return list<string> */
+    public static function ownedLicensesFor(int $userId, int $sketchbookId): array
+    {
+        return static::where('buyer_id', $userId)
+            ->where('sketchbook_id', $sketchbookId)
+            ->where('status', 'completed')
+            ->pluck('license_type')
+            ->all();
+    }
 }

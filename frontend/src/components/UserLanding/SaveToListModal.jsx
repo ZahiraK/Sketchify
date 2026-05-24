@@ -3,7 +3,7 @@ import { X, Plus } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 
-const SaveToListModal = ({ sketchbookId, isOpen, onClose }) => {
+const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false }) => {
   const [lists, setLists] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
@@ -12,15 +12,15 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose }) => {
   useEffect(() => {
     if (isOpen) {
       fetchLists();
-      setShowCreate(false);
+      setShowCreate(startInCreate);
       setNewListName("");
     }
-  }, [isOpen]);
+  }, [isOpen, startInCreate]);
 
   const fetchLists = async () => {
     try {
-      const res = await axiosInstance.get('/library-lists');
-      setLists(res.data.data);
+      const res = await axiosInstance.get("/library-lists");
+      setLists(res.data.data || []);
     } catch (err) {
       console.error(err);
     }
@@ -31,19 +31,30 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose }) => {
     if (!newListName.trim()) return;
     setLoading(true);
     try {
-      const res = await axiosInstance.post('/library-lists', { name: newListName.trim() });
+      const res = await axiosInstance.post("/library-lists", { name: newListName.trim() });
       const newList = res.data.list;
       setLists([newList, ...lists]);
       setShowCreate(false);
-      handleAddToList(newList.id);
+      setNewListName("");
+
+      if (sketchbookId) {
+        await axiosInstance.post(`/library-lists/${newList.id}/items`, {
+          sketchbook_id: sketchbookId,
+        });
+        toast.success("Saved to list");
+      } else {
+        toast.success("List created");
+      }
+      onClose();
     } catch (err) {
-      toast.error("Failed to create list");
+      toast.error(sketchbookId ? "Failed to save to list" : "Failed to create list");
     } finally {
       setLoading(false);
     }
   };
 
   const handleAddToList = async (listId) => {
+    if (!sketchbookId) return;
     try {
       await axiosInstance.post(`/library-lists/${listId}/items`, { sketchbook_id: sketchbookId });
       toast.success("Saved to list");
@@ -55,44 +66,56 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const createOnly = !sketchbookId;
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden relative" onClick={e => e.stopPropagation()}>
-        {/* Header */}
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden relative"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between p-5 border-b border-gray-100">
           <h2 className="text-xl font-bold text-gray-900">
-            {showCreate ? "Create new list" : "Save to list"}
+            {showCreate || createOnly ? "Create new list" : "Save to list"}
           </h2>
-          <button onClick={onClose} className="p-2 -mr-2 text-gray-500 hover:bg-gray-50 rounded-full transition-colors">
+          <button
+            onClick={onClose}
+            className="p-2 -mr-2 text-gray-500 hover:bg-gray-50 rounded-full transition-colors"
+          >
             <X size={20} />
           </button>
         </div>
 
-        {showCreate ? (
+        {showCreate || createOnly ? (
           <form onSubmit={handleCreateList} className="p-6">
             <label className="block text-sm font-semibold text-gray-700 mb-2">List name</label>
             <input
               type="text"
               autoFocus
-              placeholder="For example: Voice over options"
+              placeholder="e.g. Watercolor inspiration"
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
               className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:border-[#6366F1] focus:ring-1 focus:ring-[#6366F1] outline-none transition-all"
             />
             <div className="flex justify-end gap-3 mt-6">
-              <button
-                type="button"
-                onClick={() => setShowCreate(false)}
-                className="px-5 py-2.5 text-[15px] font-semibold text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
-              >
-                Cancel
-              </button>
+              {!createOnly && (
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(false)}
+                  className="px-5 py-2.5 text-[15px] font-semibold text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+                >
+                  Cancel
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={loading || !newListName.trim()}
-                className="px-5 py-2.5 text-[15px] font-semibold text-white bg-gray-900 hover:bg-black rounded-xl transition-colors disabled:opacity-50"
+                className="px-5 py-2.5 text-[15px] font-semibold text-white bg-[#6f63ff] hover:bg-[#5a45d1] rounded-xl transition-colors disabled:opacity-50"
               >
-                {loading ? "Creating..." : "Create"}
+                {loading ? "Creating..." : createOnly ? "Create list" : "Create & save"}
               </button>
             </div>
           </form>
@@ -105,11 +128,11 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose }) => {
               <span className="font-[600] text-[17px] text-gray-900">Create a List</span>
               <Plus size={22} className="text-gray-900 group-hover:text-[#6366F1]" />
             </button>
-            
+
             <div className="h-[1px] bg-gray-100 mx-4 my-2" />
-            
+
             <div className="max-h-[350px] overflow-y-auto px-1 pb-2 space-y-1">
-              {lists.map(list => (
+              {lists.map((list) => (
                 <button
                   key={list.id}
                   onClick={() => handleAddToList(list.id)}
@@ -119,8 +142,7 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose }) => {
                     <p className="font-[500] text-[16px] text-gray-800">{list.name}</p>
                     <p className="text-[13px] text-gray-500 mt-0.5">{list.sketchbooks_count} items</p>
                   </div>
-                  <div className="w-[22px] h-[22px] border-[1.5px] border-gray-300 rounded-[6px] flex items-center justify-center group-hover:border-[#6366F1] bg-white transition-colors">
-                  </div>
+                  <div className="w-[22px] h-[22px] border-[1.5px] border-gray-300 rounded-[6px] flex items-center justify-center group-hover:border-[#6366F1] bg-white transition-colors" />
                 </button>
               ))}
             </div>

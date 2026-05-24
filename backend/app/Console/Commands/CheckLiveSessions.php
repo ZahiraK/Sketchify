@@ -28,7 +28,8 @@ class CheckLiveSessions extends Command
      */
     public function handle()
     {
-        $sessions = LiveSession::where('status', 'scheduled')
+        $sessions = LiveSession::with('user')
+            ->where('status', 'scheduled')
             ->where('started_at', '<=', now())
             ->get();
 
@@ -50,12 +51,14 @@ class CheckLiveSessions extends Command
             foreach ($reminders as $reminder) {
                 Notification::create([
                     'user_id' => $reminder->user_id,
-                    'type' => 'system_alert',
+                    'type' => 'live_start',
                     'data' => [
+                        'live_session_id' => $session->id,
                         'message' => "The session '{$session->title}' has just started LIVE!",
+                        'artist_name' => $session->user->display_name ?? $session->user->username ?? 'Artist',
                         'link' => "/live/{$session->id}",
-                        'icon' => 'bell'
-                    ]
+                        'icon' => 'bell',
+                    ],
                 ]);
             }
 

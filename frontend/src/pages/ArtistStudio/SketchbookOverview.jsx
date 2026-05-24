@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2, UploadCloud, ShoppingBag } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
@@ -187,6 +187,7 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
 const SketchbookOverview = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const user = useSelector((state) => state.auth?.user);
   const brand = user?.brand_color || "#6366F1";
   const uploadRef = useRef(null);
@@ -226,6 +227,8 @@ const SketchbookOverview = () => {
           setListPricePersonal(s.price_personal || "");
           setListPriceCommercial(s.price_commercial || "");
           setListDesc(s.marketplace_description || "");
+        } else if (searchParams.get("list") === "1") {
+          setListPanelOpen(true);
         }
       } catch {
         toast.error("Failed to load sketchbook");
@@ -235,7 +238,7 @@ const SketchbookOverview = () => {
       }
     };
     load();
-  }, [id]);
+  }, [id, searchParams]);
 
   const handleSaveListing = async () => {
     try {
@@ -694,7 +697,7 @@ const SketchbookOverview = () => {
           {/* Expanded Content */}
           {listPanelOpen && (
             <div className="p-4 md:p-6 border-t border-gray-100 bg-[#f8fafc]">
-              {user?.plan === "free" && !sketchbook?.is_for_sale && (
+              {user?.account_plan !== "premium" && !sketchbook?.is_for_sale && (
                 <div className="mb-6 p-4 bg-blue-50 border border-blue-100 rounded-xl flex items-start gap-3">
                   <div className="p-1.5 bg-blue-100 text-blue-600 rounded-lg">
                     <Star size={14} fill="currentColor" />
@@ -786,6 +789,15 @@ const SketchbookOverview = () => {
                       </button>
                     )}
                   </div>
+                  {sketchbook?.is_for_sale && user?.username && (
+                    <button
+                      type="button"
+                      onClick={() => window.open(`/marketplace/${user.username}/${sketchbook.id}`, "_blank")}
+                      className="w-full mt-3 py-2.5 text-[13px] font-bold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-colors"
+                    >
+                      View on Marketplace →
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

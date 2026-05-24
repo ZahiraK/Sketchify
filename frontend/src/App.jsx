@@ -1,7 +1,7 @@
 import React from "react";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { fetchUser } from "./features/authSlice";
 
@@ -34,13 +34,14 @@ import PublicProfile from "./pages/Profile/PublicProfile";
 import StorefrontSketchbook from "./pages/Viewer/StorefrontSketchbook";
 import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 
+import MarketplacePublicLanding from "./pages/Marketplace/MarketplacePublicLanding";
 import MarketplaceBrowse from "./pages/Marketplace/MarketplaceBrowse";
 import SketchbookListingDetail from "./pages/Marketplace/SketchbookListingDetail";
 import PurchaseSuccess from "./pages/Marketplace/PurchaseSuccess";
-import MyPurchases from "./pages/Marketplace/MyPurchases";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTop from "./components/ScrollToTop";
 
 // UserLanding Subpages
 
@@ -53,17 +54,31 @@ import LiveSessionsPage from "./pages/UserLanding/LiveSessionsPage";
 import Search from "./pages/UserLanding/Search";
 import ChatPage from "./pages/UserLanding/ChatPage";
 import ChatPanel from "./components/UserLanding/ChatPanel";
-import Techniques from "./pages/UserLanding/Techniques";
-import SketchbooksByTechnique from "./pages/UserLanding/SketchbooksByTechnique";
+import Explore from "./pages/UserLanding/Techniques";
+import SketchbookRedirect from "./pages/Viewer/SketchbookRedirect";
+import LiveSessionDetail from "./pages/UserLanding/LiveSessionDetail";
+import landingService from "./api/landingService";
+
+function ExploreRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/explore${search}`} replace />;
+}
 
 function App() {
   const dispatch = useDispatch();
   const token = useSelector((state) => state.auth.token);
+  const user = useSelector((state) => state.auth.user);
+
   useEffect(() => {
     if (token) {
       dispatch(fetchUser());
     }
   }, []);
+
+  useEffect(() => {
+    if (!token || !user?.id) return;
+    landingService.prefetchLandingData(user.id).catch(() => {});
+  }, [token, user?.id]);
   return (
     <div className="App">
       <Toaster
@@ -90,6 +105,7 @@ function App() {
         }}
       />
       
+      <ScrollToTop />
       <ChatPanel />
 
       <Routes>
@@ -117,10 +133,18 @@ function App() {
         <Route path="/profile/:username" element={<PublicProfile />} />
         <Route path="/profile/:username/sketchbook/:id" element={<StorefrontSketchbook />} />
         <Route path="/profile/:username/sketchbook/:id/read" element={<SketchbookViewer />} />
+        <Route path="/sketchbook/:id" element={<SketchbookRedirect />} />
 
         {/* Public Marketplace Routes */}
         <Route path="/marketplace" element={<MarketplaceBrowse />} />
+        <Route path="/marketplace/landing" element={<MarketplacePublicLanding />} />
+        <Route path="/marketplace/purchase/success" element={<PurchaseSuccess />} />
         <Route path="/marketplace/:username/:slug" element={<SketchbookListingDetail />} />
+
+        {/* Explore — public browse (auth optional for save/like) */}
+        <Route path="/explore" element={<Explore />} />
+        <Route path="/techniques" element={<ExploreRedirect />} />
+        <Route path="/sketchbooks/technique" element={<ExploreRedirect />} />
 
         {/* Connected Routes */}
         <Route element={<ProtectedRoute />}>
@@ -137,12 +161,10 @@ function App() {
           <Route path="/recommended-artists" element={<RecommendedArtists />} />
           <Route path="/artists" element={<Artists />} />
           <Route path="/live-sessions" element={<LiveSessionsPage />} />
+          <Route path="/live/:id" element={<LiveSessionDetail />} />
           <Route path="/search" element={<Search />} />
-          <Route path="/techniques" element={<Techniques />} />
-          <Route path="/sketchbooks/technique" element={<SketchbooksByTechnique />} />
           
-          <Route path="/marketplace/purchase/success" element={<PurchaseSuccess />} />
-          <Route path="/marketplace/purchases" element={<MyPurchases />} />
+          <Route path="/marketplace/purchases" element={<Navigate to="/library?tab=purchases" replace />} />
           
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/chat/:id" element={<ChatPage />} />
