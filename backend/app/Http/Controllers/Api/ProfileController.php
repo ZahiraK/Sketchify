@@ -196,10 +196,11 @@ class ProfileController extends Controller
             if (!$view->exists) {
                 $view->last_page_id = $firstPageId;
                 $view->save();
-                LandingCache::forget($viewer->id);
             } else {
                 $view->touch();
             }
+
+            LandingCache::forget($viewer->id);
         }
 
         // ── Is liked by current viewer ────────────────────────────────────────

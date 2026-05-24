@@ -40,6 +40,7 @@ Route::post('marketplace/webhook', [MarketplaceController::class, 'webhook']);
 // ── Marketplace Browse (public) ─────────────────────────────────────────────────
 Route::get('marketplace', [MarketplaceController::class, 'index']);
 Route::get('marketplace/tags', [MarketplaceController::class, 'trendingTags']);
+Route::get('landing/discover', [LandingController::class, 'discover']);
 Route::get('sketchbooks/by-technique', [SketchbookController::class, 'byTechnique']);
 Route::get('sketchbooks/{id}/resolve', [SketchbookController::class, 'resolve'])->whereNumber('id');
 Route::get('live-sessions/{id}', [LiveSessionController::class, 'show'])->whereNumber('id');

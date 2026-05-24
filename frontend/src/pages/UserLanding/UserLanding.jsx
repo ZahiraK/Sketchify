@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import useSmartTranslation from "../../hooks/useSmartTranslation";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FollowButton from "../../components/UserLanding/FollowButton";
@@ -57,6 +57,7 @@ const UserLanding = () => {
   const { t, i18n, currentLang, translateMany } = useSmartTranslation();
   const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
+  const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [heroImages, setHeroImages] = useState([]);
@@ -70,6 +71,7 @@ const UserLanding = () => {
   const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
   const [discoverCards, setDiscoverCards] = useState([]);
   const [discoverLoading, setDiscoverLoading] = useState(true);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -203,8 +205,44 @@ const UserLanding = () => {
 
     const cached = landingService.readLandingCache(userId);
 
+    const applyLandingPayload = async (data, { awaitRecommendations = false } = {}) => {
+      const { immediate, enrichment } = landingService.applyLandingPayload(data, userId);
+      const needsEnrichment = immediate.recommendedForUser.length < 4;
+
+      if (!cancelled) {
+        setLandingData(immediate);
+      }
+
+      if (!needsEnrichment) {
+        if (!cancelled) setRecommendationsLoading(false);
+        return;
+      }
+
+      setRecommendationsLoading(true);
+
+      if (awaitRecommendations) {
+        const enriched = await enrichment;
+        if (!cancelled) {
+          setLandingData(enriched);
+          setRecommendationsLoading(false);
+        }
+        return;
+      }
+
+      enrichment
+        .then((enriched) => {
+          if (!cancelled) {
+            setLandingData(enriched);
+            setRecommendationsLoading(false);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setRecommendationsLoading(false);
+        });
+    };
+
     if (cached?.success) {
-      setLandingData(landingService.normalizeLandingPayload(cached, userId));
+      applyLandingPayload(cached);
       setLoading(false);
       setError(null);
     }
@@ -213,24 +251,27 @@ const UserLanding = () => {
       try {
         if (!background && !cached?.success) {
           setLoading(true);
+          setRecommendationsLoading(true);
         }
 
-        const data = background
-          ? await landingService.fetchLandingData(userId)
-          : await landingService.getLandingDataForUser(userId);
+        const data = await landingService.fetchLandingData(userId);
 
         if (cancelled) return;
 
         if (data?.success) {
-          setLandingData(landingService.normalizeLandingPayload(data, userId));
+          await applyLandingPayload(data, { awaitRecommendations: !background });
           setError(null);
         } else if (!background && !cached?.success) {
           setError(data.message || t("user.load_error"));
+          setRecommendationsLoading(false);
         }
       } catch (err) {
         console.error("Failed to fetch landing data:", err);
         if (!background && !cached?.success) {
           setError(t("user.content_error"));
+        }
+        if (!cancelled) {
+          setRecommendationsLoading(false);
         }
       } finally {
         if (!cancelled && !background) {
@@ -246,7 +287,6 @@ const UserLanding = () => {
     }
 
     const handleRefresh = () => {
-      landingService.clearLandingCache(userId);
       fetchLandingData(true);
     };
 
@@ -256,7 +296,7 @@ const UserLanding = () => {
       cancelled = true;
       window.removeEventListener("focus", handleRefresh);
     };
-  }, [user?.id]);
+  }, [user?.id, location.key]);
   const displayName = user?.display_name || user?.username || t("user.guest_name", "Artist");
   const avatarUrl = user?.avatar_url || null;
 
@@ -383,7 +423,7 @@ const UserLanding = () => {
       {/* ── MAIN CONTENT ── */}
       <main className="mx-auto max-w-7xl space-y-24 px-4 py-16">
         {/* Continue Where You Left Off */}
-        {landingData.continueWhereYouLeftOff.length > 0 && (
+        {(loading || landingData.continueWhereYouLeftOff.length > 0) && (
           <section id="featured" className="py-20 px-6">
             <div className="max-w-7xl mx-auto w-full">
               <div className="flex flex-wrap justify-between items-center gap-4 mb-12">
@@ -500,10 +540,10 @@ const UserLanding = () => {
             accent={t("user.for_you")}
             subtitle={t("user.recommended_sub")}
             buttonLabel={t("user.see_all")}
-            onButtonClick={() => navigate("/recommended-artists")}
+            onButtonClick={() => navigate("/artists")}
           />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {loading ? (
+            {loading || recommendationsLoading ? (
               [...Array(4)].map((_, i) => (
                 <div
                   key={i}
@@ -519,17 +559,37 @@ const UserLanding = () => {
                   {/* Dismiss Button */}
                   <button
                     className="absolute top-4 right-4 p-1 text-white/60 hover:text-white transition-colors z-10 cursor-pointer"
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
                       if (user?.id) {
                         landingService.dismissArtist(user.id, artist.id);
                       }
+
+                      const remaining = displayData.recommendedForUser.filter(
+                        (a) => a.id !== artist.id,
+                      );
+
                       setLandingData((prev) => ({
                         ...prev,
-                        recommendedForUser: prev.recommendedForUser.filter(
-                          (a) => a.id !== artist.id,
-                        ),
+                        recommendedForUser: remaining,
                       }));
+
+                      if (!user?.id) return;
+
+                      const replacement = await landingService.fetchRecommendedFallback(
+                        user.id,
+                        {
+                          excludeIds: displayData.recommendedForUser.map((a) => a.id),
+                          limit: 1,
+                        },
+                      );
+
+                      if (replacement.length) {
+                        setLandingData((prev) => ({
+                          ...prev,
+                          recommendedForUser: [...remaining, ...replacement],
+                        }));
+                      }
                     }}
                   >
                     <svg

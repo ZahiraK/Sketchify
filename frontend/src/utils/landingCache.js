@@ -27,6 +27,10 @@ export function readLandingCache(userId) {
   }
 }
 
+export function isLandingCacheFresh(userId) {
+  return readLandingCache(userId)?.success === true;
+}
+
 export function writeLandingCache(userId, data) {
   if (!userId || !data?.success) return;
 
@@ -57,7 +61,8 @@ export function readDismissedArtists(userId) {
     const raw = localStorage.getItem(dismissedKey(userId));
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
-    return new Set(Array.isArray(parsed) ? parsed : []);
+    const ids = Array.isArray(parsed) ? parsed : [];
+    return new Set(ids.map((id) => Number(id)).filter((id) => !Number.isNaN(id)));
   } catch {
     return new Set();
   }
@@ -85,7 +90,7 @@ export function filterDismissedArtists(userId, artists) {
   const dismissed = readDismissedArtists(userId);
   if (!dismissed.size) return artists;
 
-  return artists.filter((artist) => !dismissed.has(artist.id));
+  return artists.filter((artist) => !dismissed.has(Number(artist.id)));
 }
 
 export function normalizeLandingPayload(data, userId = null) {

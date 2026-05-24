@@ -49,6 +49,8 @@ class SketchbookViewController extends Controller
             ]
         );
 
+        LandingCache::forget($viewer->id);
+
         return response()->json(['success' => true]);
     }
 

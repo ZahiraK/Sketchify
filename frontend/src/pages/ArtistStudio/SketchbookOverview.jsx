@@ -674,8 +674,8 @@ const SketchbookOverview = () => {
                 </h3>
                 <p className="text-[12px] text-[#8895A6]">
                   {sketchbook?.is_for_sale 
-                    ? `Selling for $${sketchbook.price_personal} (Personal) / $${sketchbook.price_commercial} (Commercial)`
-                    : "Earn money by selling digital downloads of this sketchbook."}
+                    ? `MAD ${sketchbook.price_personal} (Personal)${sketchbook.price_commercial ? ` · MAD ${sketchbook.price_commercial} (Commercial)` : ""}`
+                    : "Fans read free online — set prices for PDF/ZIP download + license."}
                 </p>
               </div>
             </div>
@@ -722,16 +722,16 @@ const SketchbookOverview = () => {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
-                      Personal License Price (USD)
+                      Personal License Price (MAD)
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-[11px]">MAD</span>
                       <input
                         type="number" step="0.01" min="0.99"
                         value={listPricePersonal}
                         onChange={(e) => setListPricePersonal(e.target.value)}
-                        className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-[#0F172A]"
-                        placeholder="5.99"
+                        className="w-full pl-11 pr-3 py-2 border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-[#0F172A]"
+                        placeholder="49.99"
                       />
                     </div>
                     <p className="text-[11px] text-[#8895A6] mt-1.5">
@@ -740,16 +740,16 @@ const SketchbookOverview = () => {
                   </div>
                   <div>
                     <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
-                      Commercial License Price (USD)
+                      Commercial License Price (MAD)
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-[11px]">MAD</span>
                       <input
                         type="number" step="0.01" min="0.99"
                         value={listPriceCommercial}
                         onChange={(e) => setListPriceCommercial(e.target.value)}
-                        className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-[#0F172A]"
-                        placeholder="19.99"
+                        className="w-full pl-11 pr-3 py-2 border border-gray-200 rounded-lg text-[14px] focus:outline-none focus:border-[#0F172A]"
+                        placeholder="199.99"
                       />
                     </div>
                     <p className="text-[11px] text-[#8895A6] mt-1.5">

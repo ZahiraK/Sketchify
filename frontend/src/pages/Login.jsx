@@ -13,6 +13,7 @@ import {
   resendVerificationCode,
   clearError,
 } from "../features/authSlice";
+import landingService from "../api/landingService";
 
 // Images
 import artistPainting from "../assets/images/auth/painting.png";
@@ -86,6 +87,14 @@ const AppleIcon = () => (
   </svg>
 );
 
+async function prefetchLandingIfNeeded(user, redirectUrl) {
+  const isUserHome =
+    redirectUrl === "/user" || redirectUrl.startsWith("/user/");
+  if (!isUserHome || !user?.id) return;
+
+  await landingService.prefetchLandingData(user.id).catch(() => {});
+}
+
 // --- MAIN COMPONENT ---
 const Login = () => {
   const location = useLocation();
@@ -139,28 +148,28 @@ const Login = () => {
           }),
         )
           .unwrap()
-          .then((payload) => {
+          .then(async (payload) => {
             // Force save the token immediately
             localStorage.setItem("token", payload.token);
             toast.success("Welcome to Sketchify!");
 
             const userData = payload.user || payload;
 
-            setTimeout(() => {
-              if (userData) {
-                const isAdmin =
-                  userData.is_admin === 1 || userData.is_admin === true;
-                const destination = isAdmin ? "/admin" : "/user";
-                const savedRedirect = sessionStorage.getItem("auth_redirect");
-                const redirectUrl = location.state?.redirect || savedRedirect || destination;
-                sessionStorage.removeItem("auth_redirect");
-                navigate(redirectUrl, { replace: true });
-              } else {
-                // Safety fallback if data is missing
-                setIsRedirecting(false);
-                navigate("/auth");
-              }
-            }, 500);
+            if (userData) {
+              const isAdmin =
+                userData.is_admin === 1 || userData.is_admin === true;
+              const destination = isAdmin ? "/admin" : "/user";
+              const savedRedirect = sessionStorage.getItem("auth_redirect");
+              const redirectUrl =
+                location.state?.redirect || savedRedirect || destination;
+              sessionStorage.removeItem("auth_redirect");
+              await prefetchLandingIfNeeded(userData, redirectUrl);
+              navigate(redirectUrl, { replace: true });
+            } else {
+              // Safety fallback if data is missing
+              setIsRedirecting(false);
+              navigate("/auth");
+            }
           })
           .catch((err) => {
             setIsRedirecting(false);
@@ -231,21 +240,31 @@ const Login = () => {
   };
 
   useEffect(() => {
-    // Only auto-redirect if we have a user and aren't in a manual Google flow
-    if (user && !isRedirecting) {
-      // Add optional chaining (?.) so it doesn't crash if user is null
-      if (user?.is_verified === 0 || user?.is_verified === false) {
-        setView("verify");
-      } else {
-        const isAdmin = user?.is_admin === 1 || user?.is_admin === true;
-        const defaultDest = isAdmin ? "/admin" : "/user";
-        const savedRedirect = sessionStorage.getItem("auth_redirect");
-        const redirectUrl = location.state?.redirect || savedRedirect || defaultDest;
-        sessionStorage.removeItem("auth_redirect");
+    if (!user || isRedirecting) return undefined;
+
+    if (user?.is_verified === 0 || user?.is_verified === false) {
+      setView("verify");
+      return undefined;
+    }
+
+    let cancelled = false;
+    const isAdmin = user?.is_admin === 1 || user?.is_admin === true;
+    const defaultDest = isAdmin ? "/admin" : "/user";
+    const savedRedirect = sessionStorage.getItem("auth_redirect");
+    const redirectUrl = location.state?.redirect || savedRedirect || defaultDest;
+    sessionStorage.removeItem("auth_redirect");
+
+    (async () => {
+      await prefetchLandingIfNeeded(user, redirectUrl);
+      if (!cancelled) {
         navigate(redirectUrl, { replace: true });
       }
-    }
-  }, [user, navigate, isRedirecting]);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, navigate, isRedirecting, location.state?.redirect]);
 
   useEffect(() => {
     if (error?.general) toast.error(error.general);

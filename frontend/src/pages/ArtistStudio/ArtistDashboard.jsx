@@ -171,9 +171,8 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
             <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">
               Welcome Back {displayName}
             </h2>
-            <p className="text-[#8895A6] text-[12px] md:text-[13px] mt-1 hidden sm:block">
-              Here's an overview of your studio performance and latest
-              activities.
+            <p className="text-[#8895A6] text-[12px] md:text-[13px] mt-1 hidden sm:block max-w-xl">
+              Your studio at a glance — followers, earnings from download sales, and wallet balance.
             </p>
           </div>
           <button
@@ -185,6 +184,11 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
             <Upload size={14} />
             Go live
           </button>
+        </div>
+
+        <div className="mb-6 rounded-xl border border-indigo-100 bg-indigo-50/50 px-4 py-3 text-[12px] text-indigo-900">
+          <strong>Marketplace model:</strong> fans read your sketchbooks free online. Purchases are for{" "}
+          <strong>PDF/ZIP downloads + license</strong> — track earnings in Sales or My Listings.
         </div>
 
         {/* ── KPI Stat Cards ──────────────────────────────────────────────── */}
@@ -203,7 +207,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
           />
           <DashboardStatCard
             icon={<ShoppingBag size={20} className="text-white" />}
-            label="Monthly Sales"
+            label="Monthly Earnings"
             value={statsLoading ? "—" : `${stats?.monthly_sales ?? "0.00"} MAD`}
             brand={brand}
           />
@@ -259,7 +263,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
                 to: "/artist/marketplace",
                 Icon: ShoppingBag,
                 title: "My Listings",
-                sub: "List sketchbooks for sale",
+                sub: "Sell downloads + licenses",
               },
             ].map(({ to, Icon, title, sub }) => {
               const inner = (
@@ -309,7 +313,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
           <div className="bg-white rounded-2xl border border-gray-100 p-4 md:p-5 shadow-sm">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[13px] font-bold text-[#0F172A]">
-                Monthly Sales
+                Monthly Earnings
               </span>
               <button
                 onClick={() => navigate("/artist/sales")}
@@ -337,9 +341,9 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
             ) : chartData.length === 0 ? (
               <div className="h-[200px] md:h-[280px] flex flex-col items-center justify-center text-[#8895A6] gap-2">
                 <ShoppingBag size={28} className="opacity-30" />
-                <p className="text-[12px]">No sales data yet</p>
+                <p className="text-[12px]">No earnings data yet</p>
                 <p className="text-[11px] opacity-70">
-                  Start selling your sketchbooks to see your revenue chart
+                  List a sketchbook to sell downloads — reading stays free
                 </p>
               </div>
             ) : (
@@ -376,7 +380,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
                       fontSize: "11px",
                     }}
                     cursor={{ fill: "#F8FAFC" }}
-                    formatter={(val) => [`${val} MAD`]}
+                    formatter={(val) => [`${val} MAD`, "Earnings"]}
                   />
                   <Legend
                     wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}
@@ -422,7 +426,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
                   <Bell size={24} className="text-gray-200" />
                   <p className="text-[12px] text-[#8895A6]">No activity yet</p>
                   <p className="text-[11px] text-[#CBD5E1]">
-                    Sales, follows and likes will appear here
+                    Purchases, follows and likes will appear here
                   </p>
                 </div>
               ) : (

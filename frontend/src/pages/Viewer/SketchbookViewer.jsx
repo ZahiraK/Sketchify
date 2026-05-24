@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import axiosInstance from "../../api/axios";
+import landingService from "../../api/landingService";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import RealBook from "../../components/Shared/RealBook";
@@ -701,6 +702,11 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
     const timer = window.setTimeout(() => {
       axiosInstance
         .post(`/sketchbooks/${id}/reading-progress`, { page_id: currentPageId })
+        .then(() => {
+          if (authUser?.id) {
+            landingService.clearLandingCache(authUser.id);
+          }
+        })
         .catch(() => {});
     }, 600);
 

@@ -142,7 +142,7 @@ const MarketplacePublicLanding = () => {
                     </div>
                     <h3 className="font-bold text-gray-900 text-lg group-hover:text-indigo-600 transition-colors">{item.title}</h3>
                     <p className="text-sm text-gray-500 mb-2">By {item.artist?.display_name || item.artist?.username}</p>
-                    <p className="font-extrabold text-gray-900">${item.price_personal}</p>
+                    <p className="font-extrabold text-gray-900">MAD {item.price_personal}</p>
                   </div>
                 ))}
               </div>

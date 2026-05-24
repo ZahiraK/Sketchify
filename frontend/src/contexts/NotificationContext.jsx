@@ -216,8 +216,8 @@ export const NotificationProvider = ({ children }) => {
             setUnreadCount(0);
             return;
         }
-        fetchNotifications();
-    }, [token, fetchNotifications]);
+        fetchUnreadCount();
+    }, [token, fetchUnreadCount]);
 
     useEffect(() => {
         if (!token) return undefined;

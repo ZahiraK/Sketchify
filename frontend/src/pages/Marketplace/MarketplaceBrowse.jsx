@@ -74,7 +74,7 @@ function SketchCard({ listing, user }) {
             <p style={{margin:"3px 0 0",fontSize:12,color:"#888"}}>by {listing.artist?.display_name||listing.artist?.username}</p>
           </div>
           <div style={{textAlign:"right",flexShrink:0}}>
-            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#635bff"}}>${listing.price_personal}</p>
+            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#635bff"}}>MAD {listing.price_personal}</p>
             {listing.likes_count > 0 && <p style={{margin:"2px 0 0",fontSize:10,color:"#bbb",display:"flex",alignItems:"center",gap:2,justifyContent:"flex-end"}}><Heart size={9} style={{fill:"#f87171",color:"#f87171"}}/>{likeCount > 999 ? `${(likeCount/1000).toFixed(1)}k` : likeCount}</p>}
           </div>
         </div>

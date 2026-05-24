@@ -68,6 +68,7 @@ class SalesController extends Controller
                 'amount_total'    => number_format($t->amount_paid, 2),
                 'amount_artist'   => number_format($t->artist_share, 2),
                 'amount_platform' => number_format($platformFee, 2),
+                'platform_fee_pct'=> $t->platform_fee_pct,
                 'status'          => $t->status,
             ];
         });
@@ -102,7 +103,8 @@ class SalesController extends Controller
             'this_month'         => number_format($thisMonth, 2),
             'last_month'         => number_format($lastMonth, 2),
             'month_change'       => $change,
-            'total_transactions' => $totalTransactions,
+            'total_purchases'      => $totalTransactions,
+            'total_transactions'   => $totalTransactions,
             'total_commission'   => number_format($totalCommission, 2),
         ];
     }

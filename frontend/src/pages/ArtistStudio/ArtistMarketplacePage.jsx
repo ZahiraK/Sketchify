@@ -318,7 +318,7 @@ const ArtistMarketplacePage = ({ brand = "#6366F1" }) => {
       {/* How it works — short, once */}
       <div className="mt-6 rounded-xl bg-[#F8FAFC] border border-gray-100 px-4 py-3 text-[12px] text-[#64748B] leading-relaxed">
         <span className="font-bold text-[#475569]">How selling works:</span> List from a sketchbook’s overview
-        (personal + optional commercial price) → buyers read all pages free → purchase unlocks PDF/ZIP download.
+        (personal + optional commercial price) → buyers read all pages free → purchase includes PDF/ZIP download + license.
       </div>
     </main>
   );
