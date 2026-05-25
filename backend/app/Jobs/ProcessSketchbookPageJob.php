@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Page;
 use App\Models\Sketchbook;
+use App\Support\ArtAiValidator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -56,7 +57,7 @@ class ProcessSketchbookPageJob implements ShouldQueue
                 }
 
                 $response = Http::timeout(30)
-                    ->post('http://localhost:8001/tags', ['image_b64' => $imageB64]);
+                    ->post(ArtAiValidator::baseUrl() . '/tags', ['image_b64' => $imageB64]);
 
                 if ($response->successful()) {
                     $aiTags = $response->json('tags') ?? [];

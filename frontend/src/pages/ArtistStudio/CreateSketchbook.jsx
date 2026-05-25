@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, Loader2, UploadCloud } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import toast from "react-hot-toast";
+import { fetchUser } from "../../features/authSlice";
 
 import Step1BasicInfo from "../../components/ArtistStudio/CreateSketchbookWizard/Step1BasicInfo";
 import Step2Upload    from "../../components/ArtistStudio/CreateSketchbookWizard/Step2Upload";
@@ -22,6 +23,7 @@ const CreateSketchbook = () => {
   const [searchParams] = useSearchParams();
   const forListing = searchParams.get("forListing") === "1";
   const user      = useSelector((s) => s.auth?.user);
+  const dispatch  = useDispatch();
   const brand     = user?.brand_color || "#6366F1";
   const exitPath  = forListing ? "/artist/marketplace" : "/artist/sketchbooks";
 
@@ -165,6 +167,12 @@ const CreateSketchbook = () => {
               index:  i + 1,
               reason: errData.reason,
             });
+          } else if (status === 413) {
+            rejectedPages.push({
+              name:   page.file?.name ?? `Page ${i + 1}`,
+              index:  i + 1,
+              reason: errData?.message ?? "Storage limit reached.",
+            });
           } else {
             // Unexpected error on this page — log but keep going
             console.warn(`Page ${i + 1} upload failed:`, pageErr);
@@ -194,19 +202,29 @@ const CreateSketchbook = () => {
         }
       }
 
+      const acceptedCount = orderedPages.length - rejectedPages.length;
+
       if (rejectedPages.length > 0) {
-        // ALWAYS show the modal if there are ANY rejections
+        if (acceptedCount === 0) {
+          try {
+            await axiosInstance.delete(`/artist/sketchbooks/${sketchbookId}`);
+          } catch {
+            // Non-fatal — orphan may remain if delete fails
+          }
+        }
+
         setIsPublishing(false);
         setSketchbookData(p => ({
           ...p,
           aiRejections: rejectedPages,
-          pendingPublishId: acceptedCount > 0 ? sketchbookId : null // Only set if some passed
+          pendingPublishId: acceptedCount > 0 ? sketchbookId : null,
         }));
         return;
       }
 
       // 100% success
       toast.success("Sketchbook published!");
+      dispatch(fetchUser());
       setPublishedId(sketchbookId);
     } catch (err) {
       console.error("Publish error:", err);

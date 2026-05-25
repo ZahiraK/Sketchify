@@ -47,6 +47,7 @@ Route::get('sketchbooks/{id}/resolve', [SketchbookController::class, 'resolve'])
 Route::get('live-sessions/{id}', [LiveSessionController::class, 'show'])->whereNumber('id');
 Route::get('marketplace/{username}/{sketchbook}', [MarketplaceController::class, 'show']);
 Route::get('download/{token}', [MarketplaceController::class, 'download']);
+Route::get('plans', [ProController::class, 'plans']);
 
 // ── Public Profile Routes (no auth required) ──────────────────────────────────
 Route::get('profile/{username}', [ProfileController::class, 'show']);

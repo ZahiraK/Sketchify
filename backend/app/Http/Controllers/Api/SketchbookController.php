@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSketchbookRequest;
 use App\Http\Requests\UpdateSketchbookRequest;
 use App\Models\Sketchbook;
+use App\Support\StorageUsage;
 use App\Models\Like;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -459,6 +460,15 @@ class SketchbookController extends Controller
             ->with('pages')
             ->findOrFail($id);
 
+        $user = $request->user();
+        $storageMb = 0;
+        foreach ($sketchbook->pages as $page) {
+            $storageMb += StorageUsage::pageFilesMb($page, $this->disk);
+        }
+        if ($sketchbook->cover_image_url) {
+            $storageMb += StorageUsage::sizeMbFromPublicUrl($sketchbook->cover_image_url, $this->disk);
+        }
+
         // Delete all page image files from local storage
         foreach ($sketchbook->pages as $page) {
             foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
@@ -486,6 +496,7 @@ class SketchbookController extends Controller
         }
 
         $sketchbook->delete(); // Cascades to pages via FK ON DELETE CASCADE
+        StorageUsage::subtract($user, $storageMb);
 
         return response()->json(['message' => 'Sketchbook deleted.']);
     }

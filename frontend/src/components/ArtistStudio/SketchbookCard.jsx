@@ -191,10 +191,10 @@ const SketchbookCard = ({
           <VisibilityBadge visibility={sketchbook.visibility} />
 
           {/* Price badge for public profiles */}
-          {sketchbook.is_for_sale && sketchbook.price && (
+          {sketchbook.is_for_sale && (sketchbook.price_personal ?? sketchbook.price) && (
             <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-lg shadow-sm" style={{ zIndex: 10 }}>
               <p className="text-[10px] font-bold text-[#0F172A]">
-                {sketchbook.price} MAD
+                {sketchbook.price_personal ?? sketchbook.price} MAD
               </p>
             </div>
           )}

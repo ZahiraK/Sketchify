@@ -92,14 +92,16 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
   const storageLimitGb = storage?.limit ?? 0.5;
   const storagePercent = storage?.percent ?? 0;
 
-  // ── Fetch dashboard stats (KPI cards + storage) ─────────────────────────
+  // ── Fetch dashboard stats (KPI cards + storage + recent activity) ────────
   useEffect(() => {
     const load = async () => {
       setStatsLoading(true);
+      setActivitiesLoading(true);
       try {
         const res = await axiosInstance.get("/artist/dashboard/stats");
         setStats(res.data.stats);
         if (res.data.storage) setStorage(res.data.storage);
+        setActivities(res.data.activities ?? []);
       } catch {
         setStats({
           total_sketchbooks: 0,
@@ -107,11 +109,17 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
           monthly_sales: "0.00",
           wallet_balance: "0.00",
         });
+        setActivities([]);
       } finally {
         setStatsLoading(false);
+        setActivitiesLoading(false);
       }
     };
     load();
+
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
 
   // ── Fetch real chart data from sales API ─────────────────────────────────
@@ -133,31 +141,6 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
         setChartData([]); // empty chart — never fake data
       } finally {
         setChartLoading(false);
-      }
-    };
-    load();
-  }, []);
-
-  // ── Fetch real notifications for Recent Activity ──────────────────────────
-  useEffect(() => {
-    const load = async () => {
-      setActivitiesLoading(true);
-      try {
-        const res = await axiosInstance.get("/artist/notifications");
-        const list = res.data.data ?? [];
-        setActivities(
-          list.slice(0, 4).map((n) => ({
-            type: n.type,
-            title: n.title,
-            subtitle: n.subtitle,
-            time: n.created_at_human,
-            is_read: n.is_read,
-          })),
-        );
-      } catch {
-        setActivities([]);
-      } finally {
-        setActivitiesLoading(false);
       }
     };
     load();

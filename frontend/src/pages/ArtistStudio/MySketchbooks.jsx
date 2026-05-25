@@ -185,10 +185,27 @@ const MySketchbooks = ({ brand = "#6366F1" }) => {
 
       {/* ── Empty state — full-page, replaces the grid ─────────────────────── */}
       {!loading && sketchbooks.length === 0 && (
-        <EmptyCollection
-          onAdd={() => navigate("/artist/sketchbooks/create")}
-          brand={brand}
-        />
+        activeTab ? (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <p className="font-bold text-[#0F172A] text-[15px] mb-1">
+              No {activeTab === "in_progress" ? "in progress" : "completed"} sketchbooks
+            </p>
+            <p className="text-[#8895A6] text-[13px] mb-4">
+              Try another filter or create a new sketchbook.
+            </p>
+            <button
+              onClick={() => setActiveTab("")}
+              className="px-5 py-2 rounded-xl text-[13px] font-semibold border-2 border-gray-200 text-[#0F172A] hover:border-gray-300 transition-colors"
+            >
+              View all works
+            </button>
+          </div>
+        ) : (
+          <EmptyCollection
+            onAdd={() => navigate("/artist/sketchbooks/create")}
+            brand={brand}
+          />
+        )
       )}
 
       {/* ── Cards grid — only shown when there are sketchbooks ─────────────── */}

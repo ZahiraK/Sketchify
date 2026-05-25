@@ -22,3 +22,13 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Ad-hoc debug dumps (keep public/robots.txt)
+/debug_*.txt
+/temp_*.txt
+/log_tail*.txt
+/recent_log.txt
+/fix_result.txt
+/test_error.txt
+/test.php
+/test2.php

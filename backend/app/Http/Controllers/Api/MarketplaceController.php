@@ -10,6 +10,7 @@ use App\Models\Sketchbook;
 use App\Models\User;
 use Illuminate\Support\Str;
 use App\Services\Marketplace\FulfillPurchase;
+use App\Support\PlanConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -228,9 +229,10 @@ class MarketplaceController extends Controller
             ], 422);
         }
 
-        if (!$user->isPro() && $user->marketplace_listings_count >= 2 && !$sketchbook->is_for_sale) {
+        $listingLimit = PlanConfig::listingLimitFor($user);
+        if ($listingLimit !== null && $user->marketplace_listings_count >= $listingLimit && !$sketchbook->is_for_sale) {
             return response()->json([
-                'message' => 'Free accounts can list up to 2 sketchbooks. Upgrade to Pro for unlimited listings.',
+                'message' => "Free accounts can list up to {$listingLimit} sketchbooks. Upgrade to Pro for unlimited listings.",
                 'upgrade' => true,
             ], 403);
         }
@@ -406,7 +408,10 @@ class MarketplaceController extends Controller
             $meta = $session->metadata;
 
             if (isset($meta->user_id)) {
-                User::where('id', $meta->user_id)->update(['account_plan' => 'premium']);
+                $proUser = User::find($meta->user_id);
+                if ($proUser) {
+                    PlanConfig::applyProPlan($proUser);
+                }
             } elseif (isset($meta->sketchbook_id)) {
                 $this->fulfillPurchase->fulfill([
                     'buyer_id'          => (int) $meta->buyer_id,
@@ -436,7 +441,9 @@ class MarketplaceController extends Controller
         if ($event->type === 'customer.subscription.deleted') {
             $customerId = $event->data->object->customer ?? null;
             if ($customerId) {
-                User::where('stripe_customer_id', $customerId)->update(['account_plan' => 'free']);
+                User::where('stripe_customer_id', $customerId)
+                    ->get()
+                    ->each(fn (User $user) => PlanConfig::applyFreePlan($user));
             }
         }
 

@@ -43,6 +43,7 @@ export const NotificationProvider = ({ children }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const fetchGenerationRef = useRef(0);
+    const previousUnreadRef = useRef(0);
 
     const invalidatePendingFetches = useCallback(() => {
         fetchGenerationRef.current += 1;
@@ -214,6 +215,7 @@ export const NotificationProvider = ({ children }) => {
         if (!token) {
             setNotifications([]);
             setUnreadCount(0);
+            previousUnreadRef.current = 0;
             return;
         }
         fetchUnreadCount();
@@ -222,12 +224,26 @@ export const NotificationProvider = ({ children }) => {
     useEffect(() => {
         if (!token) return undefined;
 
-        const interval = setInterval(() => {
-            fetchUnreadCount();
-        }, 30000);
+        const poll = async () => {
+            try {
+                const response = await axiosInstance.get('/artist/notifications/unread-count');
+                if (response.data.success) {
+                    const nextCount = response.data.count ?? 0;
+                    if (nextCount > previousUnreadRef.current) {
+                        await fetchNotifications();
+                    }
+                    previousUnreadRef.current = nextCount;
+                    syncUnreadCount(setUnreadCount, nextCount);
+                }
+            } catch (error) {
+                console.error('Failed to fetch unread count:', error);
+            }
+        };
 
+        poll();
+        const interval = setInterval(poll, 30000);
         return () => clearInterval(interval);
-    }, [token, fetchUnreadCount]);
+    }, [token, fetchNotifications]);
 
     useEffect(() => {
         if (isOpen && token) {

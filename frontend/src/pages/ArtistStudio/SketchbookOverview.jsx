@@ -3,7 +3,8 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Upload, X, ImagePlus, BookOpen, Share2, Copy, Check, Edit3, Star, GripVertical, Trash2, ArrowLeft, Settings, Loader2, UploadCloud, ShoppingBag } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { updateUser, fetchUser } from "../../features/authSlice";
 import * as pdfjsLib from "pdfjs-dist";
 import ImageEditorModal from "../../components/ArtistStudio/CreateSketchbookWizard/ImageEditorModal";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
@@ -102,7 +103,7 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
           )}
 
           {/* Processing spinner */}
-          {page.ai_status === "processing" && (
+          {(page.ai_status === "processing" || page.ai_status === "pending") && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             </div>
@@ -187,6 +188,7 @@ const SketchbookOverview = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const user = useSelector((state) => state.auth?.user);
+  const dispatch = useDispatch();
   const brand = user?.brand_color || "#6366F1";
   const uploadRef = useRef(null);
 
@@ -238,7 +240,28 @@ const SketchbookOverview = () => {
     load();
   }, [id, searchParams]);
 
+  const pendingAiCount = pages.filter(
+    (p) => p.ai_status === "pending" || p.ai_status === "processing"
+  ).length;
+
+  useEffect(() => {
+    if (pendingAiCount === 0 || !id) return;
+
+    const timer = setInterval(async () => {
+      try {
+        const res = await axiosInstance.get(`/artist/sketchbooks/${id}`);
+        setSketchbook(res.data.sketchbook);
+        setPages(res.data.pages || []);
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 3000);
+
+    return () => clearInterval(timer);
+  }, [pendingAiCount, id]);
+
   const handleSaveListing = async () => {
+    const wasListed = sketchbook?.is_for_sale;
     try {
       setIsListing(true);
       const res = await axiosInstance.post(`/artist/sketchbooks/${id}/list`, {
@@ -247,6 +270,11 @@ const SketchbookOverview = () => {
         marketplace_description: listDesc
       });
       setSketchbook(res.data.sketchbook);
+      if (!wasListed) {
+        dispatch(updateUser({
+          marketplace_listings_count: (user?.marketplace_listings_count ?? 0) + 1,
+        }));
+      }
       toast.success("Listing saved");
     } catch (err) {
       if (err.response?.status === 403 && err.response?.data?.upgrade) {
@@ -264,6 +292,9 @@ const SketchbookOverview = () => {
       setIsListing(true);
       await axiosInstance.delete(`/artist/sketchbooks/${id}/list`);
       setSketchbook(s => ({ ...s, is_for_sale: false }));
+      dispatch(updateUser({
+        marketplace_listings_count: Math.max(0, (user?.marketplace_listings_count ?? 1) - 1),
+      }));
       setListPanelOpen(false);
       toast.success("Listing removed");
     } catch {
@@ -369,6 +400,8 @@ const SketchbookOverview = () => {
         const errData = err?.response?.data;
         if (status === 422 && errData?.reason) {
           rejected.push({ name: file.name ?? `File ${i + 1}`, index: i + 1, reason: errData.reason });
+        } else if (status === 413) {
+          rejected.push({ name: file.name ?? `File ${i + 1}`, index: i + 1, reason: errData?.message ?? "Storage limit reached." });
         } else {
           toast.error(`Failed to upload ${file.name}`);
         }
@@ -384,6 +417,9 @@ const SketchbookOverview = () => {
       setAiRejections(rejected);
     } else if (newPages.length > 0) {
       toast.success(`${newPages.length} page${newPages.length > 1 ? "s" : ""} uploaded`);
+    }
+    if (newPages.length > 0) {
+      dispatch(fetchUser());
     }
   };
 
@@ -401,12 +437,15 @@ const SketchbookOverview = () => {
       );
       setPages((prev) => { const u = [...prev]; u[index] = res.data.page; return u; });
       setUploadProgress({ current: 1, total: 1, active: true });
+      dispatch(fetchUser());
       toast.success("Page uploaded");
     } catch (err) {
       const status  = err?.response?.status;
       const errData = err?.response?.data;
       if (status === 422 && errData?.reason) {
         setAiRejections([{ name: file.name ?? `Page ${index + 1}`, index: index + 1, reason: errData.reason }]);
+      } else if (status === 413) {
+        toast.error(errData?.message ?? "Storage limit reached.");
       } else {
         toast.error("Failed to upload page");
       }
@@ -433,6 +472,7 @@ const SketchbookOverview = () => {
     setPages((prev) => prev.filter((p) => p.id !== page.id));
     try {
       await axiosInstance.delete(`/artist/sketchbooks/${id}/pages/${page.id}`);
+      dispatch(fetchUser());
       toast.success("Page deleted");
     } catch {
       // Revert if backend call fails
@@ -463,6 +503,7 @@ const SketchbookOverview = () => {
           { headers: { "Content-Type": "multipart/form-data" } }
         );
         setPages((prev) => prev.map((p) => p.id === pageId ? res.data.page : p));
+        dispatch(fetchUser());
         toast.success("Page updated");
       } catch {
         toast.error("Failed to save edit");

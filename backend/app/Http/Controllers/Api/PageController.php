@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePageRequest;
+use App\Jobs\ProcessSketchbookPageJob;
 use App\Models\Page;
 use App\Models\Sketchbook;
-use App\Jobs\ProcessSketchbookPageJob;
+use App\Support\ArtAiValidator;
+use App\Support\StorageUsage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class PageController extends Controller
@@ -31,47 +31,27 @@ class PageController extends Controller
      */
     public function store(StorePageRequest $request, int $sketchbookId)
     {
-        $sketchbook = Sketchbook::where('user_id', $request->user()->id)
+        $user = $request->user();
+        $sketchbook = Sketchbook::where('user_id', $user->id)
             ->findOrFail($sketchbookId);
 
-        // ── AI Art Validation ─────────────────────────────────────────────────
-        // Call the Python microservice to verify this is actual artwork before
-        // wasting storage on a non-artwork image.
-        $imageB64 = base64_encode(
-            file_get_contents($request->file('image')->path())
-        );
+        $file = $request->file('image');
+        $sizeMb = StorageUsage::fileSizeMb($file);
+        StorageUsage::assertCanStore($user, $sizeMb);
 
-        try {
-            $aiResponse = Http::timeout(30)
-                ->post('http://localhost:8001/analyze', ['image_b64' => $imageB64]);
-
-            if ($aiResponse->successful()) {
-                $aiResult = $aiResponse->json();
-
-                if (!($aiResult['is_art'] ?? true)) {
-                    return response()->json([
-                        'message' => 'This image does not appear to be artwork.',
-                        'reason'  => $aiResult['reason'] ?? 'Our AI could not identify this as a drawing or painting.',
-                        'ai_art_score'     => $aiResult['art_score']     ?? null,
-                        'ai_non_art_score' => $aiResult['non_art_score'] ?? null,
-                    ], 422);
-                }
-            } else {
-                // If AI service is down, log and allow upload (fail-open so users aren't blocked)
-                Log::warning('AI service returned non-200. Allowing upload.', [
-                    'status' => $aiResponse->status(),
-                ]);
-            }
-        } catch (\Exception $e) {
-            // AI service unreachable — allow upload but log it
-            Log::warning('AI service unreachable. Allowing upload.', ['error' => $e->getMessage()]);
+        $validation = ArtAiValidator::validateFile($file);
+        if (!$validation['ok']) {
+            return response()->json([
+                'message'          => $validation['message'],
+                'reason'           => $validation['reason'],
+                'ai_art_score'     => $validation['ai_art_score'],
+                'ai_non_art_score' => $validation['ai_non_art_score'],
+            ], 422);
         }
 
-        // Determine next order index (append to end)
-        $nextIndex = $sketchbook->pages()->max('order_index') + 1 ?? 0;
+        $nextIndex = ($sketchbook->pages()->max('order_index') ?? -1) + 1;
 
-        // Store the original image
-        $path = $request->file('image')->store(
+        $path = $file->store(
             "sketchbooks/{$sketchbook->user_id}/pages/{$sketchbookId}",
             $this->disk
         );
@@ -89,8 +69,8 @@ class PageController extends Controller
             'is_visible'          => true,
         ]);
 
-        // Dispatch background AI processing and tag generation
-        ProcessSketchbookPageJob::dispatch($page);
+        StorageUsage::add($user, $sizeMb);
+        $this->dispatchPageProcessing($page);
 
         return response()->json([
             'message' => 'Page uploaded.',
@@ -138,7 +118,8 @@ class PageController extends Controller
      */
     public function update(Request $request, int $sketchbookId, int $pageId)
     {
-        $sketchbook = Sketchbook::where('user_id', $request->user()->id)
+        $user = $request->user();
+        $sketchbook = Sketchbook::where('user_id', $user->id)
             ->findOrFail($sketchbookId);
 
         $page = Page::where('sketchbook_id', $sketchbook->id)
@@ -146,7 +127,24 @@ class PageController extends Controller
 
         $request->validate(['image' => 'required|file|image|max:51200']);
 
-        // Delete old image variants from storage
+        $file = $request->file('image');
+        $validation = ArtAiValidator::validateFile($file);
+        if (!$validation['ok']) {
+            return response()->json([
+                'message'          => $validation['message'],
+                'reason'           => $validation['reason'],
+                'ai_art_score'     => $validation['ai_art_score'],
+                'ai_non_art_score' => $validation['ai_non_art_score'],
+            ], 422);
+        }
+
+        $oldMb = StorageUsage::pageFilesMb($page, $this->disk);
+        $newMb = StorageUsage::fileSizeMb($file);
+        $delta = $newMb - $oldMb;
+        if ($delta > 0) {
+            StorageUsage::assertCanStore($user, $delta);
+        }
+
         foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
             if ($page->$field) {
                 $filePath = str_replace(
@@ -158,14 +156,12 @@ class PageController extends Controller
             }
         }
 
-        // Store the new image
-        $path     = $request->file('image')->store(
+        $path     = $file->store(
             "sketchbooks/{$sketchbook->user_id}/pages/{$sketchbookId}",
             $this->disk
         );
         $imageUrl = Storage::disk($this->disk)->url($path);
 
-        // Update the page record in-place
         $page->update([
             'image_url_original'  => $imageUrl,
             'image_url_processed' => null,
@@ -174,8 +170,9 @@ class PageController extends Controller
             'is_preview_ready'    => false,
         ]);
 
-        // Re-dispatch background processing job
-        ProcessSketchbookPageJob::dispatch($page);
+        StorageUsage::subtract($user, $oldMb);
+        StorageUsage::add($user, $newMb);
+        $this->dispatchPageProcessing($page);
 
         return response()->json([
             'message' => 'Page updated.',
@@ -190,13 +187,15 @@ class PageController extends Controller
      */
     public function destroy(Request $request, int $sketchbookId, int $pageId)
     {
-        $sketchbook = Sketchbook::where('user_id', $request->user()->id)
+        $user = $request->user();
+        $sketchbook = Sketchbook::where('user_id', $user->id)
             ->findOrFail($sketchbookId);
 
         $page = Page::where('sketchbook_id', $sketchbook->id)
             ->findOrFail($pageId);
 
-        // Delete all image variants from disk
+        $sizeMb = StorageUsage::pageFilesMb($page, $this->disk);
+
         foreach (['image_url_original', 'image_url_processed', 'image_url_thumbnail'] as $field) {
             if ($page->$field) {
                 $filePath = str_replace(
@@ -209,8 +208,19 @@ class PageController extends Controller
         }
 
         $page->delete();
+        StorageUsage::subtract($user, $sizeMb);
 
         return response()->json(['message' => 'Page deleted.']);
+    }
+
+    private function dispatchPageProcessing(Page $page): void
+    {
+        if (app()->environment('local', 'testing')) {
+            ProcessSketchbookPageJob::dispatchSync($page);
+            return;
+        }
+
+        ProcessSketchbookPageJob::dispatch($page);
     }
 
     // ── FORMAT HELPER ─────────────────────────────────────────────────────────

@@ -39,8 +39,12 @@ return [
         'key'            => env('STRIPE_KEY'),
         'secret'         => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
-        'price_pro_monthly' => env('STRIPE_PRICE_PRO_MONTHLY'),
-        'price_pro_yearly'  => env('STRIPE_PRICE_PRO_YEARLY'),
+        'price_pro_monthly' => env('STRIPE_PRICE_PRO_MONTHLY'), // 99 MAD/mo
+        'price_pro_yearly'  => env('STRIPE_PRICE_PRO_YEARLY'),  // 990 MAD/yr
+    ],
+
+    'sketchify_ai' => [
+        'url' => env('SKETCHIFY_AI_URL', 'http://localhost:8001'),
     ],
 
 ];

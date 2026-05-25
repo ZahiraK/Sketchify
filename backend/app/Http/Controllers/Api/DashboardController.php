@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Sketchbook;
 use App\Models\Purchase;
 use App\Models\Notification;
+use App\Services\Marketplace\FulfillPurchase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +24,8 @@ class DashboardController extends Controller
     public function stats(Request $request)
     {
         $user = $request->user();
+
+        $this->backfillMissingSaleNotifications($user);
 
         return response()->json([
             'stats'      => $this->getStats($user),
@@ -71,39 +74,100 @@ class DashboardController extends Controller
 
     private function getRecentActivities($user): array
     {
-        // Pull the 10 most recent notifications for this artist
         $notifications = Notification::where('user_id', $user->id)
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('created_at')
             ->take(10)
             ->get();
 
-        return $notifications->map(function ($notification) {
-            $data = $notification->data; // already cast to array in model
+        $activities = $notifications->map(function ($notification) {
+            return $this->formatActivityFromNotification($notification);
+        })->keyBy(fn ($item) => $item['key']);
 
-            // Map notification type to the activity type the frontend expects
-            $type = match ($notification->type) {
-                'sale_success'    => 'sale_success',
-                'new_follower'    => 'new_follower',
-                'sketchbook_like' => 'sketchbook_update',
-                'live_start'      => 'sketchbook_update',
-                default           => 'sketchbook_update',
-            };
+        // Backfill recent completed sales that pre-date notification wiring
+        $recentSales = Purchase::where('artist_id', $user->id)
+            ->where('status', 'completed')
+            ->with(['sketchbook:id,title', 'buyer:id,username,display_name'])
+            ->latest()
+            ->take(10)
+            ->get();
 
-            // Build a human-readable subtitle from the notification data
-            $subtitle = match ($notification->type) {
-                'sale_success' => $data['sketchbook_title'] ?? 'Sketchbook',
-                'new_follower' => ($data['follower_name'] ?? 'Someone') . ' followed you',
-                'sketchbook_like' => ($data['liker_name'] ?? 'Someone') . ' liked ' . ($data['sketchbook_title'] ?? 'your sketchbook'),
-                default        => $data['message'] ?? '',
-            };
+        foreach ($recentSales as $purchase) {
+            $key = 'sale_success:' . $purchase->id;
+            if ($activities->has($key)) {
+                continue;
+            }
 
-            return [
-                'type'     => $type,
-                'subtitle' => $subtitle,
-                'time'     => $notification->created_at->diffForHumans(),
-                'read'     => !is_null($notification->read_at),
-            ];
-        })->toArray();
+            $activities->put($key, $this->formatActivityFromPurchase($purchase));
+        }
+
+        return $activities
+            ->sortByDesc('sort_at')
+            ->take(10)
+            ->values()
+            ->map(fn ($item) => collect($item)->except(['sort_at', 'key'])->all())
+            ->all();
+    }
+
+    private function formatActivityFromNotification(Notification $notification): array
+    {
+        $data = $notification->data ?? [];
+
+        $type = match ($notification->type) {
+            'sale_success'    => 'sale_success',
+            'new_follower'    => 'new_follower',
+            'sketchbook_like' => 'sketchbook_like',
+            'live_start'      => 'live_start',
+            default           => 'system_alert',
+        };
+
+        [$title, $subtitle] = match ($notification->type) {
+            'sale_success' => [
+                'New Sale',
+                ($data['buyer_name'] ?? 'Someone') . ' bought "' . ($data['sketchbook_title'] ?? 'Sketchbook') . '"'
+                    . (isset($data['license_type']) ? ' · ' . ucfirst($data['license_type']) : '')
+                    . (isset($data['amount']) ? ' · ' . number_format((float) $data['amount'], 2) . ' MAD' : ''),
+            ],
+            'new_follower' => [
+                'New Follower',
+                ($data['follower_name'] ?? $data['from_user'] ?? 'Someone') . ' followed you',
+            ],
+            'sketchbook_like' => [
+                'New Like',
+                ($data['liker_name'] ?? 'Someone') . ' liked ' . ($data['sketchbook_title'] ?? 'your sketchbook'),
+            ],
+            default => [
+                'Notification',
+                $data['message'] ?? 'You have a new notification',
+            ],
+        };
+
+        return [
+            'key'      => 'sale_success:' . ($data['purchase_id'] ?? $notification->id),
+            'type'     => $type,
+            'title'    => $title,
+            'subtitle' => $subtitle,
+            'time'     => $notification->created_at?->diffForHumans() ?? '',
+            'read'     => !is_null($notification->read_at),
+            'sort_at'  => $notification->created_at?->timestamp ?? 0,
+        ];
+    }
+
+    private function formatActivityFromPurchase(Purchase $purchase): array
+    {
+        $buyerName = $purchase->buyer?->display_name ?? $purchase->buyer?->username ?? 'Someone';
+        $title = $purchase->sketchbook?->title ?? 'Sketchbook';
+
+        return [
+            'key'      => 'sale_success:' . $purchase->id,
+            'type'     => 'sale_success',
+            'title'    => 'New Sale',
+            'subtitle' => $buyerName . ' bought "' . $title . '" · '
+                . ucfirst($purchase->license_type) . ' · '
+                . number_format((float) $purchase->amount_paid, 2) . ' MAD',
+            'time'     => $purchase->created_at?->diffForHumans() ?? '',
+            'read'     => true,
+            'sort_at'  => $purchase->created_at?->timestamp ?? 0,
+        ];
     }
 
     // ── STORAGE ───────────────────────────────────────────────────────────────
@@ -154,6 +218,18 @@ class DashboardController extends Controller
         }
 
         return $chart;
+    }
+
+    private function backfillMissingSaleNotifications($user): void
+    {
+        $fulfill = app(FulfillPurchase::class);
+
+        Purchase::where('artist_id', $user->id)
+            ->where('status', 'completed')
+            ->latest()
+            ->take(20)
+            ->get()
+            ->each(fn (Purchase $purchase) => $fulfill->ensureSaleNotification($purchase));
     }
 
     // ── HELPER ────────────────────────────────────────────────────────────────

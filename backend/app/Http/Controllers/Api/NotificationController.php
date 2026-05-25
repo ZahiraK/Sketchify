@@ -163,8 +163,9 @@ class NotificationController extends Controller
             'sale_success' => [
                 'New Sale',
                 isset($data['sketchbook_title'])
-                    ? 'You sold "' . $data['sketchbook_title'] . '"'
-                      . (isset($data['amount']) ? ' · ' . $data['amount'] . ' MAD' : '')
+                    ? ($data['buyer_name'] ?? 'Someone') . ' bought "' . $data['sketchbook_title'] . '"'
+                      . (isset($data['license_type']) ? ' · ' . ucfirst($data['license_type']) : '')
+                      . (isset($data['amount']) ? ' · ' . number_format((float) $data['amount'], 2) . ' MAD' : '')
                     : 'You made a sale',
                 '/artist/sales',
             ],

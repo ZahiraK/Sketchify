@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Env (keep examples)
+.env
+.env.local
+!.env.example
+
+# Logs & caches
+*.log
+.phpunit.result.cache
+
+# Build output
+frontend/dist/
