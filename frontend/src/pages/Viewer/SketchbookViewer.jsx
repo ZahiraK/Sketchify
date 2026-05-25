@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   X, Heart, MessageCircle, Lock, DollarSign, Send, Trash2, Tag,
   Share2, Copy, Check, Twitter, ChevronLeft, ChevronRight, Bookmark,
@@ -11,6 +11,7 @@ import landingService from "../../api/landingService";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import RealBook from "../../components/Shared/RealBook";
+import { pageIndexToSpread } from "../../utils/sketchbookNavigation";
 
 const FORMAT_RATIO = { A4: 3 / 4, A5: 3 / 4, A3: 3 / 4, square: 1, landscape: 4 / 3 };
 
@@ -603,12 +604,14 @@ const CommentPanel = ({ username, id, artist, brand, allowComments, authUser }) 
 const SketchbookViewer = ({ backToPrefix = "" }) => {
   const { username, id } = useParams();
   const navigate  = useNavigate();
+  const location = useLocation();
   const authUser  = useSelector((s) => s.auth?.user);
   const bookRef   = useRef(null);
 
   const [data, setData]           = useState(null);
   const [loading, setLoading]     = useState(true);
   const [spread, setSpread]       = useState(0);
+  const [pageIdx, setPageIdx]     = useState(0);
   const [panelTab, setPanelTab]   = useState("comments");
   const [panelOpen, setPanelOpen] = useState(false);
   const [isLiked, setIsLiked]     = useState(false);
@@ -621,6 +624,8 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
   const [isMobile, setIsMobile]   = useState(window.innerWidth < 768);
 
   useEffect(() => {
+    setLoading(true);
+    setData(null);
     axiosInstance.get(`/profile/${username}/sketchbooks/${id}`)
       .then((r) => {
         setData(r.data);
@@ -645,10 +650,28 @@ const SketchbookViewer = ({ backToPrefix = "" }) => {
       result.push([pages[i] ?? null, pages[i + 1] ?? null]);
     }
     return result;
-  }, [data?.pages]);
+  }, [pages]);
+
+  // Resume at last read page (continue section / history / API)
+  useEffect(() => {
+    if (!pages.length || loading) return;
+
+    const resumePageId =
+      location.state?.last_page_id ??
+      data?.resume_page_id ??
+      null;
+
+    if (!resumePageId) return;
+
+    const pageIndex = pages.findIndex((p) => p.id === resumePageId);
+    if (pageIndex < 0) return;
+
+    setPageIdx(pageIndex);
+    setSpread(pageIndexToSpread(pageIndex));
+  }, [pages, loading, data?.resume_page_id, location.state?.last_page_id]);
+
   const totalSpreads = spreads.length;
   // On mobile: use page index instead of spread index
-  const [pageIdx, setPageIdx] = useState(0);
   const canGoForward = isMobile
     ? pageIdx < pages.length - 1
     : spread < totalSpreads - 1;

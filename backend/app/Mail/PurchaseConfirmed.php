@@ -31,8 +31,10 @@ class PurchaseConfirmed extends Mailable
         $downloadBase = config('app.url') . '/api/download/' . $this->purchase->download_token;
         $pdfUrl       = $downloadBase . '?format=pdf';
         $zipUrl       = $downloadBase . '?format=zip';
+        $licenseUrl   = $downloadBase . '?format=license';
         $expiresAt    = $this->purchase->token_expires_at?->format('F j, Y \a\t g:i A');
         $licenseLabel = ucfirst($this->purchase->license_type) . ' License';
+        $amountPaid   = number_format((float) $this->purchase->amount_paid, 2) . ' ' . strtoupper($this->purchase->currency ?: 'MAD');
 
         return new Content(
             htmlString: <<<HTML
@@ -53,11 +55,12 @@ class PurchaseConfirmed extends Mailable
                     Links expire on <strong>{$expiresAt}</strong>.
                   </p>
                   <a href="{$pdfUrl}" style="display:inline-block;background:#0f172a;color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;margin-right:12px">⬇ Download PDF</a>
-                  <a href="{$zipUrl}" style="display:inline-block;background:#f1f5f9;color:#0f172a;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px">⬇ Download ZIP</a>
+                  <a href="{$zipUrl}" style="display:inline-block;background:#f1f5f9;color:#0f172a;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;margin-right:12px">⬇ Download ZIP</a>
+                  <a href="{$licenseUrl}" style="display:inline-block;background:#eef2ff;color:#4338ca;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px">⬇ License Certificate</a>
                   <hr style="border:none;border-top:1px solid #f1f5f9;margin:32px 0">
                   <p style="font-size:11px;color:#8895a6;margin:0">
                     If your links expire, visit <a href="https://sketchify.com/account/purchases" style="color:#6366f1">My Purchases</a> to re-request them.
-                    Amount paid: <strong>\${$this->purchase->amount_paid} USD</strong>
+                    Amount paid: <strong>{$amountPaid}</strong>
                   </p>
                 </div>
               </div>

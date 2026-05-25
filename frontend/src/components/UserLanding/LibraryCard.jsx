@@ -50,7 +50,7 @@ const LibraryCard = ({ sketchbook, onUnsave, overrideUnsaveLabel, onOpen }) => {
                   onClick={(e) => { e.stopPropagation(); onUnsave(sketchbook.id); setMenuOpen(false); }}
                   className="w-full flex items-center gap-2 px-4 py-2 text-[13px] text-red-500 hover:bg-red-50 transition-colors font-medium"
                 >
-                  <HeartOff size={13} /> {overrideUnsaveLabel || "Unsave to Library"}
+                  <HeartOff size={13} /> {overrideUnsaveLabel || "Unlike"}
                 </button>
               </div>
             )}

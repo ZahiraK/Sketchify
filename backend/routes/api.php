@@ -196,6 +196,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
 
     // ── Custom Lists ─────────────────────────────────────────────────────────
+    Route::get('library-lists/saved-status', [LibraryListController::class, 'savedStatus']);
     Route::get('library-lists', [LibraryListController::class, 'index']);
     Route::post('library-lists', [LibraryListController::class, 'store']);
     Route::get('library-lists/{id}', [LibraryListController::class, 'show']);

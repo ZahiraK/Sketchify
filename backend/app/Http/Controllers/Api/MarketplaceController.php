@@ -151,15 +151,16 @@ class MarketplaceController extends Controller
         }
 
         $sketchbook->load(['user', 'pages']);
+        $techniqueTags = $this->normalizeTags($sketchbook->technique_tags);
 
         $related = Sketchbook::where('is_for_sale', true)
             ->where('visibility', 'public')
             ->where('is_archived', false)
             ->where('id', '!=', $sketchbook->id)
-            ->where(function ($q) use ($sketchbook) {
+            ->where(function ($q) use ($sketchbook, $techniqueTags) {
                 $q->where('user_id', $sketchbook->user_id);
-                if (count($sketchbook->technique_tags ?? []) > 0) {
-                    foreach ($sketchbook->technique_tags as $tag) {
+                if (count($techniqueTags) > 0) {
+                    foreach ($techniqueTags as $tag) {
                         $q->orWhereJsonContains('technique_tags', $tag);
                     }
                 }
@@ -458,13 +459,39 @@ class MarketplaceController extends Controller
             ], 410);
         }
 
-        $format = in_array($request->query('format'), ['pdf', 'zip']) ? $request->query('format') : 'pdf';
+        $format = $request->query('format', 'pdf');
+        if (!in_array($format, ['pdf', 'zip', 'license'], true)) {
+            $format = 'pdf';
+        }
+
         $disk = 'local';
+        $sketchbook = $purchase->sketchbook;
+
+        if ($format === 'license') {
+            $filePath = GenerateDownloadJob::licenseRelativePath($purchase);
+
+            if (!GenerateDownloadJob::licenseExists($purchase)) {
+                GenerateDownloadJob::dispatchSync($purchase);
+
+                if (!GenerateDownloadJob::licenseExists($purchase)) {
+                    return response()->json([
+                        'message' => 'License certificate is still being prepared. Please try again in a moment.',
+                        'retry'   => true,
+                    ], 202);
+                }
+            }
+
+            $purchase->updateQuietly(['downloaded_at' => $purchase->downloaded_at ?? now()]);
+            $fileName = Str::slug($sketchbook->title) . '-license-' . $purchase->license_type . '.pdf';
+
+            return Storage::disk($disk)->download($filePath, $fileName);
+        }
+
         $basePath = "downloads/{$purchase->sketchbook_id}";
         $filePath = "{$basePath}/{$format}." . ($format === 'pdf' ? 'pdf' : 'zip');
 
         if (!Storage::disk($disk)->exists($filePath) || ($format === 'pdf' && !GenerateDownloadJob::isValidPdfFile(Storage::disk($disk)->path($filePath)))) {
-            GenerateDownloadJob::dispatchSync($purchase->sketchbook()->with(['pages', 'user'])->first());
+            GenerateDownloadJob::dispatchSync($purchase);
 
             if (!Storage::disk($disk)->exists($filePath) || ($format === 'pdf' && !GenerateDownloadJob::isValidPdfFile(Storage::disk($disk)->path($filePath)))) {
                 return response()->json([
@@ -475,8 +502,6 @@ class MarketplaceController extends Controller
         }
 
         $purchase->updateQuietly(['downloaded_at' => $purchase->downloaded_at ?? now()]);
-
-        $sketchbook = $purchase->sketchbook;
         $fileName = Str::slug($sketchbook->title) . '-' . $purchase->license_type . '.' . ($format === 'pdf' ? 'pdf' : 'zip');
 
         return Storage::disk($disk)->download($filePath, $fileName);
@@ -553,6 +578,7 @@ class MarketplaceController extends Controller
             'download_token'   => $p->isTokenValid() ? $p->download_token : null,
             'token_expires_at' => $p->token_expires_at,
             'stripe_session_id'=> $p->stripe_session_id,
+            'license_available'=> $p->status === 'completed',
             'created_at'       => $p->created_at->diffForHumans(),
             'sketchbook'       => [
                 'id'     => $p->sketchbook->id,

@@ -172,7 +172,14 @@ class SketchbookController extends Controller
                              ->take(8)
                              ->get();
 
-        $recommended->transform(function ($s) {
+        $listedSet = array_flip(
+            \App\Models\LibraryListItem::whereIn('sketchbook_id', $recommended->pluck('id'))
+                ->whereHas('libraryList', fn ($q) => $q->where('user_id', $userId))
+                ->pluck('sketchbook_id')
+                ->toArray()
+        );
+
+        $recommended->transform(function ($s) use ($listedSet) {
             $formatted = $this->formatSketchbook($s);
             $formatted['user'] = [
                 'username' => $s->user ? $s->user->username : 'Unknown',
@@ -180,6 +187,7 @@ class SketchbookController extends Controller
             ];
             $formatted['artist'] = $s->user ? ($s->user->display_name ?? $s->user->username) : 'Unknown';
             $formatted['artist_username'] = $s->user?->username;
+            $formatted['is_saved'] = isset($listedSet[$s->id]);
             return $formatted;
         });
 
@@ -191,15 +199,26 @@ class SketchbookController extends Controller
     // ── BY TECHNIQUE (DISCOVER) ──────────────────────────────────────────────
     /**
      * GET /api/sketchbooks/{id}/resolve
-     * Public lookup for sketchbook owner username (used by /sketchbook/:id redirect).
+     * Lookup owner username for reader redirect (public, or own private when authenticated).
      */
-    public function resolve($id)
+    public function resolve(Request $request, $id)
     {
-        $sketchbook = Sketchbook::where('id', $id)
-            ->where('visibility', 'public')
+        $viewer = $this->optionalUser($request);
+
+        $query = Sketchbook::where('id', $id)
             ->where('is_archived', false)
-            ->with('user:id,username')
-            ->first();
+            ->with('user:id,username');
+
+        if (!$viewer) {
+            $query->where('visibility', 'public');
+        } else {
+            $query->where(function ($q) use ($viewer) {
+                $q->where('visibility', 'public')
+                    ->orWhere('user_id', $viewer->id);
+            });
+        }
+
+        $sketchbook = $query->first();
 
         if (!$sketchbook?->user?->username) {
             return response()->json([
@@ -247,6 +266,7 @@ class SketchbookController extends Controller
             $user = $this->optionalUser($request);
 
             $likedSet = [];
+            $listedSet = [];
             if ($user) {
                 $likedSet = array_flip(
                     Like::where('user_id', $user->id)
@@ -254,9 +274,15 @@ class SketchbookController extends Controller
                         ->pluck('sketchbook_id')
                         ->toArray()
                 );
+                $listedSet = array_flip(
+                    \App\Models\LibraryListItem::whereIn('sketchbook_id', $sketchbooks->pluck('id'))
+                        ->whereHas('libraryList', fn ($q) => $q->where('user_id', $user->id))
+                        ->pluck('sketchbook_id')
+                        ->toArray()
+                );
             }
 
-            $sketchbooks->getCollection()->transform(function ($s) use ($likedSet) {
+            $sketchbooks->getCollection()->transform(function ($s) use ($likedSet, $listedSet) {
                 $formatted = $this->formatSketchbook($s);
                 $formatted['user'] = [
                     'username' => $s->user ? $s->user->username : 'Unknown',
@@ -266,7 +292,8 @@ class SketchbookController extends Controller
                 $formatted['artist_username'] = $s->user?->username;
                 $formatted['artist_avatar'] = $s->user?->avatar_url;
                 $formatted['cover_image'] = $s->cover_image_url;
-                $formatted['is_saved'] = isset($likedSet[$s->id]);
+                $formatted['is_saved'] = isset($likedSet[$s->id]) || isset($listedSet[$s->id]);
+                $formatted['is_liked'] = isset($likedSet[$s->id]);
                 return $formatted;
             });
 

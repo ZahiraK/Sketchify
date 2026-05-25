@@ -35,7 +35,10 @@ export function PurchasesPanel({ embedded = false }) {
     }
     const safeTitle = (title || "sketchbook").replace(/[^\w\-]+/g, "-").replace(/-+/g, "-");
     const ext = format === "zip" ? "zip" : "pdf";
-    downloadPurchaseFile(token, format, `${safeTitle}-${licenseType}.${ext}`);
+    const filename = format === "license"
+      ? `${safeTitle}-license-${licenseType}.pdf`
+      : `${safeTitle}-${licenseType}.${ext}`;
+    downloadPurchaseFile(token, format, filename);
   };
 
   const handleRefreshToken = async (purchaseId) => {
@@ -153,7 +156,7 @@ export function PurchasesPanel({ embedded = false }) {
                     <span className="shrink-0">MAD {purchase.amount_paid}</span>
                   </p>
 
-                  <div className="grid grid-cols-2 gap-2 mt-4">
+                  <div className="grid grid-cols-3 gap-2 mt-4">
                     <button
                       type="button"
                       onClick={() => handleDownload(purchase.download_token, "pdf", sb?.title, purchase.license_type)}
@@ -169,6 +172,14 @@ export function PurchasesPanel({ embedded = false }) {
                       className="flex items-center justify-center gap-1 py-2 bg-gray-50 hover:bg-indigo-50 border border-gray-100 rounded-lg text-[12px] font-bold disabled:opacity-50"
                     >
                       <Download size={13} /> ZIP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(purchase.download_token, "license", sb?.title, purchase.license_type)}
+                      disabled={!purchase.token_valid}
+                      className="flex items-center justify-center gap-1 py-2 bg-violet-50 hover:bg-violet-100 border border-violet-100 rounded-lg text-[12px] font-bold text-violet-700 disabled:opacity-50"
+                    >
+                      <ShieldCheck size={13} /> License
                     </button>
                   </div>
 

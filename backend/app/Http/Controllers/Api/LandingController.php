@@ -121,7 +121,11 @@ class LandingController extends Controller
         $context = $this->buildUserInteractionContext($userId);
 
         return [
-            'continueWhereYouLeftOff' => $this->getContinueSection($userId, $context['liked_sketchbook_ids']),
+            'continueWhereYouLeftOff' => $this->getContinueSection(
+                $userId,
+                $context['liked_sketchbook_ids'],
+                $context['listed_sketchbook_ids']
+            ),
             'recommendedForUser' => $this->getRecommendations($userId, $context),
             'liveSessions' => $this->getLiveSessions($context),
         ];
@@ -137,6 +141,11 @@ class LandingController extends Controller
 
         $likedSketchbookIds = Like::where('user_id', $userId)->pluck('sketchbook_id')->toArray();
         $likedSketchbookSet = array_flip($likedSketchbookIds);
+
+        $listedSketchbookIds = \App\Models\LibraryListItem::whereHas('libraryList', function ($q) use ($userId) {
+            $q->where('user_id', $userId);
+        })->pluck('sketchbook_id')->unique()->all();
+        $listedSketchbookSet = array_flip($listedSketchbookIds);
 
         $likedArtistIds = Like::where('likes.user_id', $userId)
             ->join('sketchbooks', 'likes.sketchbook_id', '=', 'sketchbooks.id')
@@ -164,6 +173,7 @@ class LandingController extends Controller
             'followed_ids' => $followedIds,
             'followed_set' => $followedSet,
             'liked_sketchbook_ids' => $likedSketchbookSet,
+            'listed_sketchbook_ids' => $listedSketchbookSet,
             'interacted_ids' => $interactedIds,
             'excluded_ids' => array_values(array_unique(array_merge($interactedIds, [$userId]))),
             'top_styles' => $topStyles,
@@ -214,7 +224,7 @@ class LandingController extends Controller
         return array_values(array_unique($tokens));
     }
 
-    private function getContinueSection(int $userId, array $likedSketchbookSet): array
+    private function getContinueSection(int $userId, array $likedSketchbookSet, array $listedSketchbookSet): array
     {
         return SketchbookView::with([
                 'sketchbook' => fn ($q) => $q
@@ -230,12 +240,14 @@ class LandingController extends Controller
             ->get()
             ->filter(fn ($view) => $view->sketchbook !== null)
             ->take(4)
-            ->map(function ($view) use ($likedSketchbookSet) {
+            ->map(function ($view) use ($likedSketchbookSet, $listedSketchbookSet) {
                 $fallbacks = self::COVER_FALLBACKS;
                 $randomFallback = $fallbacks[$view->sketchbook_id % count($fallbacks)];
                 $pageCount = max(1, (int) ($view->sketchbook->pages_count ?? 0));
                 $lastOrder = $view->lastPage?->order_index ?? 0;
                 $progressPercent = (int) round((($lastOrder + 1) / $pageCount) * 100);
+                $isLiked = isset($likedSketchbookSet[$view->sketchbook_id]);
+                $inList = isset($listedSketchbookSet[$view->sketchbook_id]);
 
                 return [
                     'sketchbook_id' => $view->sketchbook_id,
@@ -244,7 +256,8 @@ class LandingController extends Controller
                     'last_viewed_at' => $view->updated_at?->toIso8601String() ?? null,
                     'artist' => $view->sketchbook->user->display_name ?: $view->sketchbook->user->username,
                     'artist_username' => $view->sketchbook->user->username,
-                    'is_liked' => isset($likedSketchbookSet[$view->sketchbook_id]),
+                    'is_liked' => $isLiked,
+                    'is_saved' => $isLiked || $inList,
                     'progress_percent' => min(100, max(0, $progressPercent)),
                     'last_page_id' => $view->last_page_id,
                 ];

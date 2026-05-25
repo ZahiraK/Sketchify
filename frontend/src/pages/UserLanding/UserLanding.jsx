@@ -14,13 +14,11 @@ import {
 } from "../../utils/discoverTechniques";
 import { getImageUrl } from "../../utils/imageUrl";
 import { formatRelativeTime, formatDate } from "../../utils/dateFormat";
-import { BookmarkPlus } from "lucide-react";
-import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
-import {
-  backendUnavailableMessage,
-  isBackendUnavailableError,
-} from "../../utils/apiErrors";
 import SaveToListModal from "../../components/UserLanding/SaveToListModal";
+import SaveBookmarkButton from "../../components/UserLanding/SaveBookmarkButton";
+import { unsaveSketchbook } from "../../utils/sketchbookSave";
+import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
+import toast from "react-hot-toast";
 
 const ForArtistsPlans = lazy(() => import("../../components/ForArtistsPlans"));
 
@@ -73,7 +71,46 @@ const UserLanding = () => {
   const [titleTranslations, setTitleTranslations] = useState({});
 
   const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
+  const [savedSketchbookMap, setSavedSketchbookMap] = useState({});
+  const [unsavingId, setUnsavingId] = useState(null);
   const [discoverCards, setDiscoverCards] = useState([]);
+
+  const handleSketchbookSaved = ({ sketchbookId }) => {
+    if (sketchbookId) {
+      setSavedSketchbookMap((prev) => ({ ...prev, [sketchbookId]: true }));
+    }
+  };
+
+  const handleBookmarkClick = async (e, sketchbookId) => {
+    e.stopPropagation();
+    if (!sketchbookId || unsavingId === sketchbookId) return;
+
+    if (savedSketchbookMap[sketchbookId]) {
+      setUnsavingId(sketchbookId);
+      try {
+        await unsaveSketchbook(sketchbookId);
+        setSavedSketchbookMap((prev) => ({ ...prev, [sketchbookId]: false }));
+        toast.success(t("user.removed_library") || "Removed from saved");
+      } catch {
+        toast.error(t("library.remove_error") || "Could not remove save");
+      } finally {
+        setUnsavingId(null);
+      }
+      return;
+    }
+
+    setSaveModalOpenFor(sketchbookId);
+  };
+
+  useEffect(() => {
+    const map = {};
+    landingData.continueWhereYouLeftOff.forEach((card) => {
+      if (card.sketchbook_id && (card.is_saved || card.is_liked)) {
+        map[card.sketchbook_id] = true;
+      }
+    });
+    setSavedSketchbookMap(map);
+  }, [landingData.continueWhereYouLeftOff]);
   const [discoverLoading, setDiscoverLoading] = useState(true);
   const [recommendationsLoading, setRecommendationsLoading] = useState(true);
 
@@ -512,18 +549,11 @@ const UserLanding = () => {
                               </p>
                             </div>
                             <div className="flex gap-2 ml-4">
-                              <button
-                                className="transition-colors text-gray-400 hover:text-[#6f63ff] flex items-center justify-center p-1 rounded-full hover:bg-[#f4f2ff]"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSaveModalOpenFor(card.sketchbook_id);
-                                }}
-                              >
-                                <BookmarkPlus
-                                  className="w-5 h-5"
-                                  strokeWidth={1.5}
-                                />
-                              </button>
+                              <SaveBookmarkButton
+                                isSaved={!!savedSketchbookMap[card.sketchbook_id]}
+                                loading={unsavingId === card.sketchbook_id}
+                                onClick={(e) => handleBookmarkClick(e, card.sketchbook_id)}
+                              />
                             </div>
                           </div>
                         </div>
@@ -535,6 +565,7 @@ const UserLanding = () => {
                     isOpen={!!saveModalOpenFor}
                     onClose={() => setSaveModalOpenFor(null)}
                     sketchbookId={saveModalOpenFor}
+                    onSaved={handleSketchbookSaved}
                   />
                 </>
               )}

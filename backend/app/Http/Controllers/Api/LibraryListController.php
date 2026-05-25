@@ -14,6 +14,7 @@ class LibraryListController extends Controller
     public function index(Request $request)
     {
         $userId = $request->user()->id;
+        $sketchbookId = $request->query('sketchbook_id');
 
         // Auto-create default list if none exist
         if (\App\Models\LibraryList::where('user_id', $userId)->count() === 0) {
@@ -24,21 +25,33 @@ class LibraryListController extends Controller
             ]);
         }
 
+        $containingListIds = [];
+        if ($sketchbookId) {
+            $containingListIds = array_flip(
+                \App\Models\LibraryListItem::where('sketchbook_id', $sketchbookId)
+                    ->whereHas('libraryList', fn ($q) => $q->where('user_id', $userId))
+                    ->pluck('library_list_id')
+                    ->all()
+            );
+        }
+
         $lists = LibraryList::where('user_id', $userId)
             ->with(['sketchbooks' => function ($query) {
-                // Get the first 3 or 4 sketchbooks for the collage thumbnail
                 $query->latest()->limit(4);
             }])
             ->withCount('sketchbooks')
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $data = $lists->map(function ($list) {
+        $data = $lists->map(function ($list) use ($containingListIds, $sketchbookId) {
             return [
                 'id' => $list->id,
                 'name' => $list->name,
                 'is_private' => $list->is_private,
                 'sketchbooks_count' => $list->sketchbooks_count,
+                'contains_sketchbook' => $sketchbookId
+                    ? isset($containingListIds[$list->id])
+                    : false,
                 'thumbnails' => $list->sketchbooks->map(function ($sb) {
                     return $sb->cover_image_url ?? $sb->cover_color ?? '#3B82F6';
                 }),
@@ -49,6 +62,36 @@ class LibraryListController extends Controller
         return response()->json([
             'success' => true,
             'data' => $data
+        ]);
+    }
+
+    /**
+     * Saved status for a sketchbook (liked and/or in custom lists).
+     */
+    public function savedStatus(Request $request)
+    {
+        $request->validate([
+            'sketchbook_id' => 'required|integer|exists:sketchbooks,id',
+        ]);
+
+        $userId = $request->user()->id;
+        $sketchbookId = (int) $request->sketchbook_id;
+
+        $isLiked = \App\Models\Like::where('user_id', $userId)
+            ->where('sketchbook_id', $sketchbookId)
+            ->exists();
+
+        $listIds = \App\Models\LibraryListItem::where('sketchbook_id', $sketchbookId)
+            ->whereHas('libraryList', fn ($q) => $q->where('user_id', $userId))
+            ->pluck('library_list_id')
+            ->values()
+            ->all();
+
+        return response()->json([
+            'success' => true,
+            'is_liked' => $isLiked,
+            'list_ids' => $listIds,
+            'is_saved' => $isLiked || count($listIds) > 0,
         ]);
     }
 

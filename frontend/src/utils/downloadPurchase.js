@@ -37,7 +37,7 @@ export async function downloadPurchaseFile(token, format, filename) {
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = filename || `sketchbook.${format === "zip" ? "zip" : "pdf"}`;
+    link.download = filename || (format === "zip" ? "sketchbook.zip" : "sketchbook.pdf");
     document.body.appendChild(link);
     link.click();
     link.remove();

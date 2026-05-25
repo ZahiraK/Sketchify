@@ -7,6 +7,7 @@ use App\Models\Sketchbook;
 use App\Mail\PurchaseConfirmed;
 use App\Mail\SaleMade;
 use App\Services\Marketplace\DownloadAssetResolver;
+use App\Services\Marketplace\LicensePdfBuilder;
 use App\Services\Marketplace\SketchbookPdfBuilder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,6 +44,7 @@ class GenerateDownloadJob implements ShouldQueue
         $artist     = $purchase->artist;
 
         $this->generateFiles($sketchbook);
+        $this->generateLicense($purchase);
 
         try {
             Mail::to($buyer->email)->send(new PurchaseConfirmed($purchase, $sketchbook));
@@ -71,6 +73,52 @@ class GenerateDownloadJob implements ShouldQueue
         return is_string($head)
             && str_starts_with($head, '%PDF-')
             && !str_contains($head, 'placeholder');
+    }
+
+    public static function licenseRelativePath(Purchase $purchase): string
+    {
+        return "downloads/{$purchase->sketchbook_id}/licenses/{$purchase->id}.pdf";
+    }
+
+    public static function licenseExists(Purchase $purchase): bool
+    {
+        $path = self::licenseRelativePath($purchase);
+
+        if (!Storage::disk('local')->exists($path)) {
+            return false;
+        }
+
+        $absolute = Storage::disk('local')->path($path);
+
+        if (!self::isValidPdfFile($absolute)) {
+            return false;
+        }
+
+        $body = file_get_contents($absolute);
+
+        return is_string($body)
+            && str_contains($body, 'Certificate of License')
+            && str_contains($body, '(Verify at sketchify.com) Tj');
+    }
+
+    private function generateLicense(Purchase $purchase): void
+    {
+        $relativePath = self::licenseRelativePath($purchase);
+        $absolutePath = Storage::disk('local')->path($relativePath);
+        $dir = dirname($absolutePath);
+
+        if (!is_dir($dir)) {
+            Storage::disk('local')->makeDirectory($dir);
+        }
+
+        $builder = new LicensePdfBuilder();
+        $built = $builder->build($purchase, $absolutePath);
+
+        if (!$built || !self::isValidPdfFile($absolutePath)) {
+            Log::warning('License PDF generation failed', [
+                'purchase_id' => $purchase->id,
+            ]);
+        }
     }
 
     private function generateFiles(Sketchbook $sketchbook): void

@@ -79,6 +79,10 @@ const SketchbookListingDetail = () => {
     );
   }
 
+  if (!data?.sketchbook) {
+    return null;
+  }
+
   const { sketchbook, related, owned_purchases: ownedPurchases = [] } = data;
   const ownedLicenses = sketchbook.owned_licenses || [];
   const techniqueTags = normalizeTags(sketchbook.technique_tags);
@@ -98,7 +102,10 @@ const SketchbookListingDetail = () => {
     }
     const safeTitle = (sketchbook.title || "sketchbook").replace(/[^\w\-]+/g, "-").replace(/-+/g, "-");
     const ext = format === "zip" ? "zip" : "pdf";
-    downloadPurchaseFile(purchase.download_token, format, `${safeTitle}-${licenseType}.${ext}`);
+    const filename = format === "license"
+      ? `${safeTitle}-license-${licenseType}.pdf`
+      : `${safeTitle}-${licenseType}.${ext}`;
+    downloadPurchaseFile(purchase.download_token, format, filename);
   };
 
   return (
@@ -261,6 +268,9 @@ const SketchbookListingDetail = () => {
                         <Check size={16} className="text-indigo-500 flex-shrink-0 mt-0.5" /> Includes high-res PDF and ZIP folder
                       </li>
                       <li className="flex items-start gap-2.5 text-[13px] text-[#334155] leading-snug">
+                        <Check size={16} className="text-indigo-500 flex-shrink-0 mt-0.5" /> Includes license certificate for your records
+                      </li>
+                      <li className="flex items-start gap-2.5 text-[13px] text-[#334155] leading-snug">
                         <Check size={16} className="text-indigo-500 flex-shrink-0 mt-0.5" /> Unlimited personal viewing and study
                       </li>
                       <li className="flex items-start gap-2.5 text-[13px] text-[#334155] leading-snug">
@@ -287,7 +297,7 @@ const SketchbookListingDetail = () => {
                     </button>
 
                     {ownsPersonal && (
-                      <div className="grid grid-cols-2 gap-2 mt-3">
+                      <div className="grid grid-cols-3 gap-2 mt-3">
                         <button
                           type="button"
                           onClick={() => handleDownload("personal", "pdf")}
@@ -301,6 +311,13 @@ const SketchbookListingDetail = () => {
                           className="py-2.5 bg-white border border-green-200 rounded-lg text-[12px] font-bold text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5"
                         >
                           <DownloadCloud size={14} /> ZIP
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownload("personal", "license")}
+                          className="py-2.5 bg-violet-50 border border-violet-200 rounded-lg text-[12px] font-bold text-violet-700 hover:bg-violet-100 flex items-center justify-center gap-1.5"
+                        >
+                          <ShieldCheck size={14} /> License
                         </button>
                       </div>
                     )}
@@ -351,7 +368,7 @@ const SketchbookListingDetail = () => {
                     </button>
 
                     {ownsCommercial && (
-                      <div className="grid grid-cols-2 gap-2 mt-3">
+                      <div className="grid grid-cols-3 gap-2 mt-3">
                         <button
                           type="button"
                           onClick={() => handleDownload("commercial", "pdf")}
@@ -365,6 +382,13 @@ const SketchbookListingDetail = () => {
                           className="py-2.5 bg-white border border-green-200 rounded-lg text-[12px] font-bold text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5"
                         >
                           <DownloadCloud size={14} /> ZIP
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownload("commercial", "license")}
+                          className="py-2.5 bg-violet-50 border border-violet-200 rounded-lg text-[12px] font-bold text-violet-700 hover:bg-violet-100 flex items-center justify-center gap-1.5"
+                        >
+                          <ShieldCheck size={14} /> License
                         </button>
                       </div>
                     )}
