@@ -6,37 +6,31 @@ import {
   Sparkles,
   TrendingUp,
   HelpCircle,
+  Loader2,
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
+import { usePlans } from "../../hooks/usePlans";
 import {
   formatMadAmount,
-  PLAN_CURRENCY,
-  PLAN_PRICES,
   yearlyMonthlyEquivalent,
-  yearlySavingsPercent,
-} from "../../constants/plans";
-
-const PRO_INCLUDES = [
-  "Unlimited marketplace listings",
-  "15% platform fee — keep 85% of sales",
-  "Boosted ranking & Pro Artist badge",
-  "10 GB studio storage",
-];
+} from "../../utils/planHelpers";
 
 const ProUpgradePage = () => {
   const { user } = useSelector((state) => state.auth);
+  const { proPlan, currency, loading: plansLoading } = usePlans();
   const [billing, setBilling] = useState("yearly");
   const [loading, setLoading] = useState(false);
 
   const isPro = user?.account_plan === "premium";
-  const proPlan = PLAN_PRICES.pro;
-  const savingsPct = yearlySavingsPercent(proPlan);
-  const monthlyDisplay = billing === "yearly"
-    ? formatMadAmount(yearlyMonthlyEquivalent(proPlan))
-    : formatMadAmount(proPlan.monthly);
-  const yearlyBill = formatMadAmount(proPlan.yearly);
+  const savingsPct = proPlan?.yearlySavingsPct ?? 0;
+  const monthlyDisplay = proPlan
+    ? billing === "yearly"
+      ? formatMadAmount(yearlyMonthlyEquivalent(proPlan))
+      : formatMadAmount(proPlan.monthly)
+    : "—";
+  const yearlyBill = proPlan ? formatMadAmount(proPlan.yearly) : "—";
 
   const listingsCount = user?.marketplace_listings_count ?? 0;
   const storageUsedGb = user?.storage_used_mb
@@ -44,7 +38,25 @@ const ProUpgradePage = () => {
     : null;
   const storageLimitGb = user?.storage_limit_mb
     ? (user.storage_limit_mb / 1024).toFixed(0)
-    : "10";
+    : proPlan
+      ? (proPlan.storageLimitMb / 1024).toFixed(0)
+      : "10";
+
+  const proIncludes = proPlan
+    ? [
+        proPlan.listingLimit == null
+          ? "Unlimited marketplace listings"
+          : `Up to ${proPlan.listingLimit} marketplace listings`,
+        `${proPlan.platformFeePct}% platform fee — keep ${100 - proPlan.platformFeePct}% of sales`,
+        "Boosted ranking & Pro Artist badge",
+        `${(proPlan.storageLimitMb / 1024).toFixed(0)} GB studio storage`,
+      ]
+    : [
+        "Unlimited marketplace listings",
+        "15% platform fee — keep 85% of sales",
+        "Boosted ranking & Pro Artist badge",
+        "10 GB studio storage",
+      ];
 
   const handleUpgrade = async () => {
     setLoading(true);
@@ -77,9 +89,17 @@ const ProUpgradePage = () => {
   const upgradeFeatures = [
     { icon: <Zap size={18} className="text-amber-500" />, title: "Unlimited Marketplace Listings", desc: "List as many sketchbooks for sale as you want — free accounts are capped at 2." },
     { icon: <Sparkles size={18} className="text-purple-500" />, title: "Boosted Marketplace Ranking", desc: "Show up higher in browse results and get the 'Pro Artist' badge." },
-    { icon: <TrendingUp size={18} className="text-green-500" />, title: "Lower Platform Fees", desc: "Keep 85% of your earnings instead of 80%." },
-    { icon: <ImageIcon size={18} className="text-blue-500" />, title: "10 GB Studio Storage", desc: "Upload more sketchbooks and high-resolution pages without hitting the 500 MB free limit." },
+    { icon: <TrendingUp size={18} className="text-green-500" />, title: "Lower Platform Fees", desc: proPlan ? `Keep ${100 - proPlan.platformFeePct}% of your earnings instead of 80%.` : "Keep 85% of your earnings instead of 80%." },
+    { icon: <ImageIcon size={18} className="text-blue-500" />, title: `${storageLimitGb} GB Studio Storage`, desc: "Upload more sketchbooks and high-resolution pages without hitting the 500 MB free limit." },
   ];
+
+  if (plansLoading) {
+    return (
+      <main className="flex flex-1 min-h-[calc(100vh-73px)] w-full items-center justify-center">
+        <Loader2 size={28} className="animate-spin text-indigo-500" />
+      </main>
+    );
+  }
 
   return (
     <main className="flex flex-1 min-h-[calc(100vh-73px)] w-full items-center justify-center p-4 md:p-8">
@@ -104,7 +124,7 @@ const ProUpgradePage = () => {
           <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
             <h3 className="text-[20px] font-bold text-[#0F172A] mb-6">Your plan includes</h3>
             <ul className="space-y-3">
-              {PRO_INCLUDES.map((item) => (
+              {proIncludes.map((item) => (
                 <li key={item} className="flex items-center gap-3 text-[14px] text-[#0F172A]">
                   <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
                     <Check size={12} strokeWidth={3} />
@@ -138,7 +158,9 @@ const ProUpgradePage = () => {
                 <p className="mt-4 text-[12px] font-bold uppercase tracking-wider text-[#8895A6]">
                   Current plan
                 </p>
-                <p className="text-[28px] font-extrabold leading-tight text-[#0F172A]">Sketchify Pro</p>
+                <p className="text-[28px] font-extrabold leading-tight text-[#0F172A]">
+                  {proPlan?.label ?? "Sketchify Pro"}
+                </p>
               </div>
 
               <button
@@ -182,7 +204,7 @@ const ProUpgradePage = () => {
                 <h4 className="font-bold text-[13px] mb-1">Pays for itself as you grow</h4>
                 <p className="text-[12px] opacity-90 leading-relaxed">
                   Unlock unlimited listings and keep an extra 5% on every sale. Most active
-                  artists cover the {proPlan.monthly} {PLAN_CURRENCY}/mo plan with just a few sales.
+                  artists cover the {proPlan?.monthly ?? 99} {currency}/mo plan with just a few sales.
                 </p>
               </div>
             </div>
@@ -216,11 +238,11 @@ const ProUpgradePage = () => {
                 <p className="text-[12px] font-bold mb-2 uppercase tracking-wider text-[#8895A6]">Pricing</p>
                 <div className="flex items-baseline gap-2">
                   <span className="text-[48px] font-extrabold leading-none text-[#0F172A]">{monthlyDisplay}</span>
-                  <span className="text-[15px] font-medium text-[#8895A6]">{PLAN_CURRENCY} / mo</span>
+                  <span className="text-[15px] font-medium text-[#8895A6]">{currency} / mo</span>
                 </div>
-                {billing === "yearly" && (
+                {billing === "yearly" && proPlan && (
                   <p className="text-emerald-600 text-[13px] font-semibold mt-2">
-                    Billed {yearlyBill} {PLAN_CURRENCY} once per year.
+                    Billed {yearlyBill} {currency} once per year.
                   </p>
                 )}
               </div>
@@ -239,7 +261,7 @@ const ProUpgradePage = () => {
               <button
                 type="button"
                 onClick={handleUpgrade}
-                disabled={loading}
+                disabled={loading || !proPlan}
                 className="w-full py-3.5 bg-indigo-500 hover:bg-indigo-600 text-white text-[15px] font-bold rounded-xl transition-all shadow-sm active:scale-[0.99] disabled:opacity-70 flex items-center justify-center"
               >
                 {loading ? "Preparing Checkout..." : `Get Pro ${billing === "yearly" ? "Yearly" : "Monthly"}`}

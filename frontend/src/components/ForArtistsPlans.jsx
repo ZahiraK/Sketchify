@@ -1,14 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, Star, X } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import {
   buildMarketingPlans,
   planPrice,
-  PLAN_CURRENCY,
   yearlyMonthlyEquivalent,
-  yearlySavingsPercent,
-} from "../constants/plans";
+} from "../utils/planHelpers";
+import { usePlans } from "../hooks/usePlans";
 
 function Feature({ text }) {
   return (
@@ -23,14 +21,16 @@ function Feature({ text }) {
 
 export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { currency, proPlan, freePlan, loading } = usePlans();
   const [billing, setBilling] = useState("monthly");
   const [selectedPlanId, setSelectedPlanId] = useState("pro");
 
   const isPage = variant === "page";
-  const plans = useMemo(() => buildMarketingPlans(t), [t]);
-  const proPlan = plans.find((plan) => plan.id === "pro");
-  const proSavingsPct = yearlySavingsPercent(proPlan);
+  const plans = useMemo(
+    () => buildMarketingPlans(t, freePlan && proPlan ? { free: freePlan, pro: proPlan, currency, plans: [freePlan, proPlan] } : null),
+    [t, freePlan, proPlan, currency]
+  );
+  const proSavingsPct = proPlan?.yearlySavingsPct ?? 0;
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId);
 
   const openPlansPage = () => {
@@ -44,6 +44,14 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
     }
     openPlansPage();
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-16">
+        <Loader2 size={28} className="animate-spin text-indigo-500" />
+      </div>
+    );
+  }
 
   if (isPage) {
     return (
@@ -104,7 +112,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                 <p className="text-[36px] font-extrabold leading-none text-[#0F172A]">
                   {selectedPlan ? planPrice(selectedPlan, billing) : 0}
                   <span className="ml-1 text-base font-bold text-[#8895A6]">
-                    {PLAN_CURRENCY}
+                    {currency}
                   </span>
                 </p>
                 <p className="mt-1 text-[12px] font-medium text-[#8895A6]">
@@ -114,7 +122,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                 </p>
                 {billing === "yearly" && selectedPlan?.id === "pro" ? (
                   <p className="mt-1 text-[12px] font-semibold text-emerald-600">
-                    {yearlyMonthlyEquivalent(proPlan)} {PLAN_CURRENCY}/mo
+                    {yearlyMonthlyEquivalent(proPlan)} {currency}/mo
                   </p>
                 ) : null}
               </div>
@@ -185,7 +193,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-[14px] font-bold text-[#0F172A]">
-                        {planPrice(plan, billing)} {PLAN_CURRENCY}
+                        {planPrice(plan, billing)} {currency}
                       </p>
                       <p className="text-[10px] text-[#8895A6]">
                         {billing === "monthly"
@@ -277,7 +285,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                   <div className="text-right">
                     <p className="text-sm font-extrabold text-slate-900">
                       {selectedPlan ? planPrice(selectedPlan, billing) : ""}{" "}
-                      {PLAN_CURRENCY}
+                      {currency}
                     </p>
                     <p className="text-[10px] text-slate-400">
                       {billing === "monthly"
@@ -336,7 +344,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-bold text-slate-900">
-                          {planPrice(plan, billing)} {PLAN_CURRENCY}
+                          {planPrice(plan, billing)} {currency}
                         </p>
                         <p className="text-[10px] text-slate-400">
                           {billing === "monthly"
