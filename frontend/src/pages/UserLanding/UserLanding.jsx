@@ -16,6 +16,10 @@ import { getImageUrl } from "../../utils/imageUrl";
 import { formatRelativeTime, formatDate } from "../../utils/dateFormat";
 import { BookmarkPlus } from "lucide-react";
 import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
+import {
+  backendUnavailableMessage,
+  isBackendUnavailableError,
+} from "../../utils/apiErrors";
 import SaveToListModal from "../../components/UserLanding/SaveToListModal";
 
 const ForArtistsPlans = lazy(() => import("../../components/ForArtistsPlans"));
@@ -268,7 +272,11 @@ const UserLanding = () => {
       } catch (err) {
         console.error("Failed to fetch landing data:", err);
         if (!background && !cached?.success) {
-          setError(t("user.content_error"));
+          setError(
+            isBackendUnavailableError(err)
+              ? backendUnavailableMessage()
+              : t("user.content_error"),
+          );
         }
         if (!cancelled) {
           setRecommendationsLoading(false);

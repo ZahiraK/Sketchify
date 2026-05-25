@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, Loader2, UploadCloud } from "lucide-react";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
@@ -19,8 +19,11 @@ const STEPS = [
 
 const CreateSketchbook = () => {
   const navigate  = useNavigate();
+  const [searchParams] = useSearchParams();
+  const forListing = searchParams.get("forListing") === "1";
   const user      = useSelector((s) => s.auth?.user);
   const brand     = user?.brand_color || "#6366F1";
+  const exitPath  = forListing ? "/artist/marketplace" : "/artist/sketchbooks";
 
   const [currentStep, setCurrentStep]   = useState(1);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -215,6 +218,9 @@ const CreateSketchbook = () => {
 
   // ── Success screen ───────────────────────────────────────────────────────────
   if (publishedId) {
+    const pageCount = sketchbookData.pages.length;
+    const meetsListingRules = sketchbookData.visibility === "public" && pageCount >= 5;
+
     return (
       <div className="flex flex-col h-[calc(100vh-73px)] bg-[#FAFAFA] items-center justify-center p-6 animate-fadeIn">
         <div className="bg-white rounded-3xl p-10 max-w-lg w-full text-center shadow-2xl border border-gray-100 flex flex-col items-center">
@@ -225,22 +231,50 @@ const CreateSketchbook = () => {
           </div>
           <h2 className="text-[26px] font-bold text-[#0F172A] mb-2 tracking-tight">Published!</h2>
           <p className="text-[#8895A6] text-[14px] max-w-sm mb-8 leading-relaxed">
-            Your sketchbook is now live. Let's go check it out.
+            {forListing
+              ? meetsListingRules
+                ? "Your sketchbook is live. Set your marketplace prices next."
+                : `Your sketchbook is live with ${pageCount} page${pageCount !== 1 ? "s" : ""}. Add more pages (5 min) before listing.`
+              : "Your sketchbook is now live. Let's go check it out."}
           </p>
           <div className="flex flex-col gap-3 w-full sm:px-8">
-            <button
-              onClick={() => navigate(`/artist/sketchbooks/${publishedId}`)}
-              className="w-full py-4 rounded-xl text-white font-bold text-[15px] transition-transform hover:-translate-y-0.5"
-              style={{ backgroundColor: brand, boxShadow: `0 8px 24px ${brand}40` }}
-            >
-              View Sketchbook
-            </button>
-            <button
-              onClick={() => navigate("/artist/sketchbooks")}
-              className="w-full py-4 rounded-xl text-[#8895A6] font-bold text-[14px] hover:text-[#0F172A] hover:bg-gray-50 transition-colors"
-            >
-              Back to Dashboard
-            </button>
+            {forListing ? (
+              <>
+                <button
+                  onClick={() =>
+                    meetsListingRules
+                      ? navigate(`/artist/marketplace?listSketchbook=${publishedId}`)
+                      : navigate(`/artist/sketchbooks/${publishedId}?list=1`)
+                  }
+                  className="w-full py-4 rounded-xl text-white font-bold text-[15px] transition-transform hover:-translate-y-0.5"
+                  style={{ backgroundColor: brand, boxShadow: `0 8px 24px ${brand}40` }}
+                >
+                  {meetsListingRules ? "List on Marketplace" : "Add pages to list"}
+                </button>
+                <button
+                  onClick={() => navigate(`/artist/sketchbooks/${publishedId}`)}
+                  className="w-full py-4 rounded-xl text-[#8895A6] font-bold text-[14px] hover:text-[#0F172A] hover:bg-gray-50 transition-colors"
+                >
+                  View Sketchbook
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => navigate(`/artist/sketchbooks/${publishedId}`)}
+                  className="w-full py-4 rounded-xl text-white font-bold text-[15px] transition-transform hover:-translate-y-0.5"
+                  style={{ backgroundColor: brand, boxShadow: `0 8px 24px ${brand}40` }}
+                >
+                  View Sketchbook
+                </button>
+                <button
+                  onClick={() => navigate("/artist/sketchbooks")}
+                  className="w-full py-4 rounded-xl text-[#8895A6] font-bold text-[14px] hover:text-[#0F172A] hover:bg-gray-50 transition-colors"
+                >
+                  Back to Dashboard
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -256,12 +290,14 @@ const CreateSketchbook = () => {
         {/* Back */}
         <div className="flex items-center gap-3 w-1/3">
           <button
-            onClick={() => hasUnsavedChanges ? setShowExitConfirm(true) : navigate("/artist/sketchbooks")}
+            onClick={() => hasUnsavedChanges ? setShowExitConfirm(true) : navigate(exitPath)}
             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
           >
             <ChevronLeft size={20} className="text-[#0F172A]" />
           </button>
-          <h2 className="text-[15px] font-bold text-[#0F172A]">Create Sketchbook</h2>
+          <h2 className="text-[15px] font-bold text-[#0F172A]">
+            {forListing ? "Create sketchbook to list" : "Create Sketchbook"}
+          </h2>
         </div>
 
         {/* Clean stepper — no icons, just pills */}
@@ -436,7 +472,7 @@ const CreateSketchbook = () => {
                 Keep Editing
               </button>
               <button
-                onClick={() => navigate("/artist/sketchbooks")}
+                onClick={() => navigate(exitPath)}
                 className="flex-1 py-2.5 rounded-xl text-white font-bold text-[13px] bg-red-500 hover:bg-red-600 transition-colors"
                 style={{ boxShadow: "0 4px 14px rgba(239, 68, 68, 0.3)" }}
               >

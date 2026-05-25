@@ -5,12 +5,13 @@ import {
   ShoppingBag,
   Wallet,
   Plus,
-  Upload,
+  Tag,
   MoreVertical,
   ShoppingCart,
   Cpu,
   UserPlus,
   Bell,
+  TrendingUp,
 } from "lucide-react";
 import {
   BarChart,
@@ -165,7 +166,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
   return (
     <>
       <main className="flex-1 p-4 md:p-8 overflow-y-auto min-w-0">
-        {/* Welcome + Go Live */}
+        {/* Welcome + primary CTA */}
         <div className="flex items-start justify-between mb-6 md:mb-8 gap-3">
           <div>
             <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">
@@ -176,13 +177,13 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
             </p>
           </div>
           <button
-            className="flex items-center gap-2 px-3 md:px-5 py-2 md:py-2.5 text-white font-bold text-[12px] md:text-[13px] rounded-xl transition-all flex-shrink-0"
+            type="button"
+            onClick={() => navigate("/artist/marketplace?openList=1")}
+            className="flex items-center gap-2 px-3 md:px-5 py-2 md:py-2.5 text-white font-bold text-[12px] md:text-[13px] rounded-xl transition-all flex-shrink-0 hover:opacity-90"
             style={{ backgroundColor: brand, boxShadow: brandShadow }}
-            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
           >
-            <Upload size={14} />
-            Go live
+            <Tag size={14} />
+            List on Marketplace
           </button>
         </div>
 
@@ -193,32 +194,58 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
 
         {/* ── KPI Stat Cards ──────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 mb-6 md:mb-8">
-          <DashboardStatCard
-            icon={<BookOpen size={20} className="text-white" />}
-            label="Total Sketchbook"
-            value={statsLoading ? "—" : (stats?.total_sketchbooks ?? 0)}
-            brand={brand}
-          />
-          <DashboardStatCard
-            icon={<Users size={20} className="text-white" />}
-            label="Followers"
-            value={statsLoading ? "—" : (stats?.followers ?? "0")}
-            brand={brand}
-          />
-          <DashboardStatCard
-            icon={<ShoppingBag size={20} className="text-white" />}
-            label="Monthly Earnings"
-            value={statsLoading ? "—" : `${stats?.monthly_sales ?? "0.00"} MAD`}
-            brand={brand}
-          />
-          <DashboardStatCard
-            icon={<Wallet size={20} className="text-white" />}
-            label="Wallet Balance"
-            value={
-              statsLoading ? "—" : `${stats?.wallet_balance ?? "0.00"} MAD`
+          <button
+            type="button"
+            onClick={() => navigate("/artist/sketchbooks")}
+            className="text-left"
+          >
+            <DashboardStatCard
+              icon={<BookOpen size={20} className="text-white" />}
+              label="Total Sketchbook"
+              value={statsLoading ? "—" : (stats?.total_sketchbooks ?? 0)}
+              brand={brand}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              user?.username && navigate(`/artist/profile/${user.username}`)
             }
-            brand={brand}
-          />
+            className="text-left"
+          >
+            <DashboardStatCard
+              icon={<Users size={20} className="text-white" />}
+              label="Followers"
+              value={statsLoading ? "—" : (stats?.followers ?? "0")}
+              brand={brand}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/artist/sales")}
+            className="text-left"
+          >
+            <DashboardStatCard
+              icon={<ShoppingBag size={20} className="text-white" />}
+              label="Monthly Earnings"
+              value={statsLoading ? "—" : `${stats?.monthly_sales ?? "0.00"} MAD`}
+              brand={brand}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/artist/sales")}
+            className="text-left"
+          >
+            <DashboardStatCard
+              icon={<Wallet size={20} className="text-white" />}
+              label="Wallet Balance"
+              value={
+                statsLoading ? "—" : `${stats?.wallet_balance ?? "0.00"} MAD`
+              }
+              brand={brand}
+            />
+          </button>
         </div>
 
         {/* ── Storage bar — mobile only ────────────────────────────────────── */}
@@ -249,21 +276,33 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
         {/* ── Quick Actions ────────────────────────────────────────────────── */}
         <div className="mb-6 md:mb-0">
           <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-3 md:mb-4">
-            Quick Sketchbook
+            Quick Actions
           </h3>
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             {[
               {
                 to: "/artist/sketchbooks/create",
                 Icon: Plus,
                 title: "New Sketchbook",
-                sub: "Start a new digital collection",
+                sub: "Create a collection",
               },
               {
-                to: "/artist/marketplace",
-                Icon: ShoppingBag,
-                title: "My Listings",
-                sub: "Sell downloads + licenses",
+                to: "/artist/marketplace?openList=1",
+                Icon: Tag,
+                title: "List for Sale",
+                sub: "Add a marketplace listing",
+              },
+              {
+                to: "/artist/sales",
+                Icon: TrendingUp,
+                title: "Sales & Earnings",
+                sub: "Track downloads sold",
+              },
+              {
+                to: "/artist/sketchbooks",
+                Icon: BookOpen,
+                title: "My Sketchbooks",
+                sub: "Manage your work",
               },
             ].map(({ to, Icon, title, sub }) => {
               const inner = (
@@ -402,7 +441,12 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
               <h3 className="font-bold text-[#0F172A] text-[14px] md:text-[15px]">
                 Recent Activity
               </h3>
-              <button className="text-[#8895A6] hover:text-[#0F172A] transition-colors">
+              <button
+                type="button"
+                onClick={openNotifications}
+                className="text-[#8895A6] hover:text-[#0F172A] transition-colors"
+                aria-label="Open notifications"
+              >
                 <MoreVertical size={16} />
               </button>
             </div>

@@ -9,7 +9,7 @@ import {
 import axiosInstance from "../../api/axios";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import CustomDropdown from "../../components/ArtistStudio/Customdropdown";
+import CustomDropdown from "../../components/ArtistStudio/CustomDropdown";
 
 const StatusBadge = ({ status }) => {
   const config = {

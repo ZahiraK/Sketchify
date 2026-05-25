@@ -62,7 +62,7 @@ const ShareMenu = ({ sketchbook, username, brand }) => {
 };
 
 // ── Page Slot ─────────────────────────────────────────────────────────────────
-const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, dragStart, dragEnter, dragEnd }) => {
+const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, onPreview, dragStart, dragEnter, dragEnd }) => {
   const fileRef = useRef(null);
 
   if (page) {
@@ -113,7 +113,7 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
           {/* Hover actions */}
           <div 
             className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-end justify-center pb-2 gap-1.5 opacity-0 group-hover:opacity-100 cursor-pointer"
-            onClick={() => setPreviewingPage(page)}
+            onClick={() => onPreview?.(page)}
           >
             {/* View - hidden but the whole overlay acts as view trigger, though we can add an explicit button too if wanted */}
             {/* Edit */}
@@ -828,6 +828,7 @@ const SketchbookOverview = () => {
               onEdit={page ? setEditing : undefined}
               onSetCover={page ? handleSetCover : undefined}
               onDelete={page ? handleDeletePage : undefined}
+              onPreview={page ? setPreviewingPage : undefined}
               dragStart={handleDragStart}
               dragEnter={handleDragEnter}
               dragEnd={handleDragEnd}

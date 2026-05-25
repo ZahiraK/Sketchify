@@ -15,6 +15,19 @@ class SupportController extends Controller
      */
     public function send(Request $request)
     {
+        return $this->submit($request);
+    }
+
+    /**
+     * Alias for legacy route name.
+     */
+    public function contact(Request $request)
+    {
+        return $this->send($request);
+    }
+
+    private function submit(Request $request)
+    {
         $request->validate([
             'subject' => 'required|string|max:150',
             'message' => 'required|string|min:10|max:2000',

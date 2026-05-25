@@ -223,7 +223,10 @@ class MarketplaceController extends Controller
                 'is_for_sale'            => false,
                 'is_marketplace_boosted' => false,
             ]);
-            $request->user()->decrement('marketplace_listings_count');
+            $user = $request->user();
+            if ($user->marketplace_listings_count > 0) {
+                $user->decrement('marketplace_listings_count');
+            }
         }
 
         return response()->json(['message' => 'Listing removed.']);
