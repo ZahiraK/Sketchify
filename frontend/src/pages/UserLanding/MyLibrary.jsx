@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Search, Plus, ChevronLeft, ChevronRight, ChevronDown, MoreVertical, Trash2, X, AlertTriangle } from "lucide-react";
+import { Search, Plus, ChevronLeft, ChevronRight, BookmarkPlus, ChevronDown, MoreVertical, Trash2, X, AlertTriangle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation } from "react-router-dom";
 import axiosInstance from "../../api/axios";
@@ -10,7 +10,6 @@ import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
 import LibraryCard from "../../components/UserLanding/LibraryCard";
 import SketchbookCardSkeleton from "../../components/ArtistStudio/SketchbookCardSkeleton";
 import SaveToListModal from "../../components/UserLanding/SaveToListModal";
-import SaveBookmarkButton from "../../components/UserLanding/SaveBookmarkButton";
 import { PurchasesPanel } from "../Marketplace/MyPurchases";
 import { getImageUrl } from "../../utils/imageUrl";
 
@@ -162,14 +161,7 @@ const MyLibrary = () => {
   const [loadingLists, setLoadingLists] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [saveModalOpenFor, setSaveModalOpenFor] = useState(null); // to handle recommendation saves
-  const [savedSketchbookMap, setSavedSketchbookMap] = useState({});
   const carouselRef = useRef(null);
-
-  const handleSketchbookSaved = ({ sketchbookId }) => {
-    if (sketchbookId) {
-      setSavedSketchbookMap((prev) => ({ ...prev, [sketchbookId]: true }));
-    }
-  };
 
   // States for Recommendations
   const [recommendations, setRecommendations] = useState([]);
@@ -214,13 +206,7 @@ const MyLibrary = () => {
     setLoadingRecommendations(true);
     try {
       const res = await axiosInstance.get("/library/recommendations");
-      const items = res.data.data || [];
-      setRecommendations(items);
-      const map = {};
-      items.forEach((sb) => {
-        if (sb.id && sb.is_saved) map[sb.id] = true;
-      });
-      setSavedSketchbookMap(map);
+      setRecommendations(res.data.data);
     } catch (err) {
       console.error("Failed to load recommendations");
     } finally {
@@ -845,14 +831,15 @@ const MyLibrary = () => {
                           <h3 className="text-[18px] font-bold text-[#0F172A] truncate">
                             {sb.title}
                           </h3>
-                          <SaveBookmarkButton
-                            isSaved={!!savedSketchbookMap[sb.id]}
-                            size={22}
+                          <button
+                            className="text-[#B3B9C4] hover:text-[#0F172A] transition-colors p-1"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSaveModalOpenFor(sb.id);
                             }}
-                          />
+                          >
+                            <BookmarkPlus size={22} strokeWidth={2} />
+                          </button>
                        </div>
                        
                        <p className="text-[#8895A6] text-[14px] mt-0.5 truncate">
@@ -877,7 +864,6 @@ const MyLibrary = () => {
         }}
         sketchbookId={saveModalOpenFor}
         startInCreate={createModalOpen && !saveModalOpenFor}
-        onSaved={handleSketchbookSaved}
       />
 
       {listToDelete && (

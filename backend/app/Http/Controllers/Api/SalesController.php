@@ -18,12 +18,6 @@ class SalesController extends Controller
             'kpis'            => $this->getKpis($user),
             'chart'           => $this->getChartData($user, $year),
             'top_sketchbooks' => $this->getTopSketchbooks($user),
-            'wallet'          => [
-                'balance'          => number_format((float) ($user->balance ?? 0), 2),
-                'payout_email'     => $user->payout_email,
-                'platform_fee_pct' => $user->isPro() ? 15 : 20,
-                'can_request'      => (float) $user->balance > 0 && !empty($user->payout_email),
-            ],
         ]);
     }
 
@@ -32,15 +26,12 @@ class SalesController extends Controller
         $user = $request->user();
 
         $query = Purchase::where('artist_id', $user->id)
+            ->where('status', 'completed')
             ->with([
                 'sketchbook:id,title,cover_image_url,cover_color',
                 'buyer:id,username,display_name,avatar_url',
             ])
             ->orderBy('created_at', 'desc');
-
-        if (!$request->filled('status')) {
-            $query->where('status', 'completed');
-        }
 
         if ($request->filled('year')) {
             $query->whereYear('created_at', (int) $request->year);
@@ -77,7 +68,6 @@ class SalesController extends Controller
                 'amount_total'    => number_format($t->amount_paid, 2),
                 'amount_artist'   => number_format($t->artist_share, 2),
                 'amount_platform' => number_format($platformFee, 2),
-                'platform_fee_pct'=> $t->platform_fee_pct,
                 'status'          => $t->status,
             ];
         });
@@ -112,8 +102,7 @@ class SalesController extends Controller
             'this_month'         => number_format($thisMonth, 2),
             'last_month'         => number_format($lastMonth, 2),
             'month_change'       => $change,
-            'total_purchases'      => $totalTransactions,
-            'total_transactions'   => $totalTransactions,
+            'total_transactions' => $totalTransactions,
             'total_commission'   => number_format($totalCommission, 2),
         ];
     }

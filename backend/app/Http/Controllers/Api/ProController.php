@@ -3,17 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Support\PlanConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class ProController extends Controller
 {
-    public function plans()
-    {
-        return response()->json(PlanConfig::publicPayload());
-    }
-
     public function subscribe(Request $request)
     {
         $request->validate(['interval' => 'required|in:monthly,yearly']);

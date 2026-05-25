@@ -79,7 +79,7 @@ export function resolveDiscoverCardImage(image, getImageUrl) {
   return image;
 }
 
-async function fetchDiscoverCardsLegacy(axiosInstance, limit = 3) {
+export async function fetchDiscoverCards(axiosInstance, limit = 3) {
   let tags = FALLBACK_TAGS;
 
   try {
@@ -114,27 +114,4 @@ async function fetchDiscoverCardsLegacy(axiosInstance, limit = 3) {
       return { key: tag, label: tag, count, image };
     }),
   );
-}
-
-export async function fetchDiscoverCards(axiosInstance, limit = 3) {
-  try {
-    const res = await axiosInstance.get("/landing/discover", {
-      params: { limit },
-    });
-
-    if (res.data?.success && res.data?.cards?.length) {
-      return Promise.all(
-        res.data.cards.map(async (card) => ({
-          key: card.key,
-          label: card.label,
-          count: card.count ?? 0,
-          image: await resolveTechniqueImage(card.key, card.cover_image),
-        })),
-      );
-    }
-  } catch {
-    // Fall back to legacy multi-request flow.
-  }
-
-  return fetchDiscoverCardsLegacy(axiosInstance, limit);
 }

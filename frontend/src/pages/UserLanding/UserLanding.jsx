@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import useSmartTranslation from "../../hooks/useSmartTranslation";
 import { useSelector } from "react-redux";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import FollowButton from "../../components/UserLanding/FollowButton";
@@ -14,11 +14,9 @@ import {
 } from "../../utils/discoverTechniques";
 import { getImageUrl } from "../../utils/imageUrl";
 import { formatRelativeTime, formatDate } from "../../utils/dateFormat";
-import SaveToListModal from "../../components/UserLanding/SaveToListModal";
-import SaveBookmarkButton from "../../components/UserLanding/SaveBookmarkButton";
-import { unsaveSketchbook } from "../../utils/sketchbookSave";
+import { BookmarkPlus } from "lucide-react";
 import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
-import toast from "react-hot-toast";
+import SaveToListModal from "../../components/UserLanding/SaveToListModal";
 
 const ForArtistsPlans = lazy(() => import("../../components/ForArtistsPlans"));
 
@@ -59,7 +57,6 @@ const UserLanding = () => {
   const { t, i18n, currentLang, translateMany } = useSmartTranslation();
   const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
-  const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [heroImages, setHeroImages] = useState([]);
@@ -71,48 +68,8 @@ const UserLanding = () => {
   const [titleTranslations, setTitleTranslations] = useState({});
 
   const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
-  const [savedSketchbookMap, setSavedSketchbookMap] = useState({});
-  const [unsavingId, setUnsavingId] = useState(null);
   const [discoverCards, setDiscoverCards] = useState([]);
-
-  const handleSketchbookSaved = ({ sketchbookId }) => {
-    if (sketchbookId) {
-      setSavedSketchbookMap((prev) => ({ ...prev, [sketchbookId]: true }));
-    }
-  };
-
-  const handleBookmarkClick = async (e, sketchbookId) => {
-    e.stopPropagation();
-    if (!sketchbookId || unsavingId === sketchbookId) return;
-
-    if (savedSketchbookMap[sketchbookId]) {
-      setUnsavingId(sketchbookId);
-      try {
-        await unsaveSketchbook(sketchbookId);
-        setSavedSketchbookMap((prev) => ({ ...prev, [sketchbookId]: false }));
-        toast.success(t("user.removed_library") || "Removed from saved");
-      } catch {
-        toast.error(t("library.remove_error") || "Could not remove save");
-      } finally {
-        setUnsavingId(null);
-      }
-      return;
-    }
-
-    setSaveModalOpenFor(sketchbookId);
-  };
-
-  useEffect(() => {
-    const map = {};
-    landingData.continueWhereYouLeftOff.forEach((card) => {
-      if (card.sketchbook_id && (card.is_saved || card.is_liked)) {
-        map[card.sketchbook_id] = true;
-      }
-    });
-    setSavedSketchbookMap(map);
-  }, [landingData.continueWhereYouLeftOff]);
   const [discoverLoading, setDiscoverLoading] = useState(true);
-  const [recommendationsLoading, setRecommendationsLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -246,44 +203,8 @@ const UserLanding = () => {
 
     const cached = landingService.readLandingCache(userId);
 
-    const applyLandingPayload = async (data, { awaitRecommendations = false } = {}) => {
-      const { immediate, enrichment } = landingService.applyLandingPayload(data, userId);
-      const needsEnrichment = immediate.recommendedForUser.length < 4;
-
-      if (!cancelled) {
-        setLandingData(immediate);
-      }
-
-      if (!needsEnrichment) {
-        if (!cancelled) setRecommendationsLoading(false);
-        return;
-      }
-
-      setRecommendationsLoading(true);
-
-      if (awaitRecommendations) {
-        const enriched = await enrichment;
-        if (!cancelled) {
-          setLandingData(enriched);
-          setRecommendationsLoading(false);
-        }
-        return;
-      }
-
-      enrichment
-        .then((enriched) => {
-          if (!cancelled) {
-            setLandingData(enriched);
-            setRecommendationsLoading(false);
-          }
-        })
-        .catch(() => {
-          if (!cancelled) setRecommendationsLoading(false);
-        });
-    };
-
     if (cached?.success) {
-      applyLandingPayload(cached);
+      setLandingData(landingService.normalizeLandingPayload(cached, userId));
       setLoading(false);
       setError(null);
     }
@@ -292,31 +213,24 @@ const UserLanding = () => {
       try {
         if (!background && !cached?.success) {
           setLoading(true);
-          setRecommendationsLoading(true);
         }
 
-        const data = await landingService.fetchLandingData(userId);
+        const data = background
+          ? await landingService.fetchLandingData(userId)
+          : await landingService.getLandingDataForUser(userId);
 
         if (cancelled) return;
 
         if (data?.success) {
-          await applyLandingPayload(data, { awaitRecommendations: !background });
+          setLandingData(landingService.normalizeLandingPayload(data, userId));
           setError(null);
         } else if (!background && !cached?.success) {
           setError(data.message || t("user.load_error"));
-          setRecommendationsLoading(false);
         }
       } catch (err) {
         console.error("Failed to fetch landing data:", err);
         if (!background && !cached?.success) {
-          setError(
-            isBackendUnavailableError(err)
-              ? backendUnavailableMessage()
-              : t("user.content_error"),
-          );
-        }
-        if (!cancelled) {
-          setRecommendationsLoading(false);
+          setError(t("user.content_error"));
         }
       } finally {
         if (!cancelled && !background) {
@@ -332,6 +246,7 @@ const UserLanding = () => {
     }
 
     const handleRefresh = () => {
+      landingService.clearLandingCache(userId);
       fetchLandingData(true);
     };
 
@@ -341,7 +256,7 @@ const UserLanding = () => {
       cancelled = true;
       window.removeEventListener("focus", handleRefresh);
     };
-  }, [user?.id, location.key]);
+  }, [user?.id]);
   const displayName = user?.display_name || user?.username || t("user.guest_name", "Artist");
   const avatarUrl = user?.avatar_url || null;
 
@@ -468,7 +383,7 @@ const UserLanding = () => {
       {/* ── MAIN CONTENT ── */}
       <main className="mx-auto max-w-7xl space-y-24 px-4 py-16">
         {/* Continue Where You Left Off */}
-        {(loading || landingData.continueWhereYouLeftOff.length > 0) && (
+        {landingData.continueWhereYouLeftOff.length > 0 && (
           <section id="featured" className="py-20 px-6">
             <div className="max-w-7xl mx-auto w-full">
               <div className="flex flex-wrap justify-between items-center gap-4 mb-12">
@@ -549,11 +464,18 @@ const UserLanding = () => {
                               </p>
                             </div>
                             <div className="flex gap-2 ml-4">
-                              <SaveBookmarkButton
-                                isSaved={!!savedSketchbookMap[card.sketchbook_id]}
-                                loading={unsavingId === card.sketchbook_id}
-                                onClick={(e) => handleBookmarkClick(e, card.sketchbook_id)}
-                              />
+                              <button
+                                className="transition-colors text-gray-400 hover:text-[#6f63ff] flex items-center justify-center p-1 rounded-full hover:bg-[#f4f2ff]"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSaveModalOpenFor(card.sketchbook_id);
+                                }}
+                              >
+                                <BookmarkPlus
+                                  className="w-5 h-5"
+                                  strokeWidth={1.5}
+                                />
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -565,7 +487,6 @@ const UserLanding = () => {
                     isOpen={!!saveModalOpenFor}
                     onClose={() => setSaveModalOpenFor(null)}
                     sketchbookId={saveModalOpenFor}
-                    onSaved={handleSketchbookSaved}
                   />
                 </>
               )}
@@ -579,10 +500,10 @@ const UserLanding = () => {
             accent={t("user.for_you")}
             subtitle={t("user.recommended_sub")}
             buttonLabel={t("user.see_all")}
-            onButtonClick={() => navigate("/artists")}
+            onButtonClick={() => navigate("/recommended-artists")}
           />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {loading || recommendationsLoading ? (
+            {loading ? (
               [...Array(4)].map((_, i) => (
                 <div
                   key={i}
@@ -598,37 +519,17 @@ const UserLanding = () => {
                   {/* Dismiss Button */}
                   <button
                     className="absolute top-4 right-4 p-1 text-white/60 hover:text-white transition-colors z-10 cursor-pointer"
-                    onClick={async (e) => {
+                    onClick={(e) => {
                       e.stopPropagation();
                       if (user?.id) {
                         landingService.dismissArtist(user.id, artist.id);
                       }
-
-                      const remaining = displayData.recommendedForUser.filter(
-                        (a) => a.id !== artist.id,
-                      );
-
                       setLandingData((prev) => ({
                         ...prev,
-                        recommendedForUser: remaining,
+                        recommendedForUser: prev.recommendedForUser.filter(
+                          (a) => a.id !== artist.id,
+                        ),
                       }));
-
-                      if (!user?.id) return;
-
-                      const replacement = await landingService.fetchRecommendedFallback(
-                        user.id,
-                        {
-                          excludeIds: displayData.recommendedForUser.map((a) => a.id),
-                          limit: 1,
-                        },
-                      );
-
-                      if (replacement.length) {
-                        setLandingData((prev) => ({
-                          ...prev,
-                          recommendedForUser: [...remaining, ...replacement],
-                        }));
-                      }
                     }}
                   >
                     <svg

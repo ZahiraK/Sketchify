@@ -2,22 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Star, Check, ArrowLeft, ArrowRight, ShieldCheck, DownloadCloud, Image as ImageIcon, Sparkles, Loader2 } from "lucide-react";
 import axiosInstance from "../../api/axios";
-import { downloadPurchaseFile } from "../../utils/downloadPurchase";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
-
-function normalizeTags(tags) {
-  if (Array.isArray(tags)) return tags;
-  if (typeof tags === "string" && tags.trim()) {
-    try {
-      const parsed = JSON.parse(tags);
-      return Array.isArray(parsed) ? parsed : [tags];
-    } catch {
-      return [tags];
-    }
-  }
-  return [];
-}
 
 const SketchbookListingDetail = () => {
   const { username, slug } = useParams(); /* slug is actually ID here, matching route :username/:id */
@@ -79,34 +65,7 @@ const SketchbookListingDetail = () => {
     );
   }
 
-  if (!data?.sketchbook) {
-    return null;
-  }
-
-  const { sketchbook, related, owned_purchases: ownedPurchases = [] } = data;
-  const ownedLicenses = sketchbook.owned_licenses || [];
-  const techniqueTags = normalizeTags(sketchbook.technique_tags);
-
-  const ownsPersonal = ownedLicenses.includes("personal");
-  const ownsCommercial = ownedLicenses.includes("commercial");
-
-  const purchaseFor = (licenseType) =>
-    ownedPurchases.find((p) => p.license_type === licenseType);
-
-  const handleDownload = (licenseType, format) => {
-    const purchase = purchaseFor(licenseType);
-    if (!purchase?.download_token) {
-      toast.error("Download link expired. Open your Library to refresh it.");
-      navigate("/library?tab=purchases");
-      return;
-    }
-    const safeTitle = (sketchbook.title || "sketchbook").replace(/[^\w\-]+/g, "-").replace(/-+/g, "-");
-    const ext = format === "zip" ? "zip" : "pdf";
-    const filename = format === "license"
-      ? `${safeTitle}-license-${licenseType}.pdf`
-      : `${safeTitle}-${licenseType}.${ext}`;
-    downloadPurchaseFile(purchase.download_token, format, filename);
-  };
+  const { sketchbook, related } = data;
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-24 font-sans text-[#0F172A]">
@@ -169,7 +128,7 @@ const SketchbookListingDetail = () => {
                   <div>
                     <p className="text-[11px] font-bold text-[#8895A6] uppercase tracking-wider mb-1">Style/Technique</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {techniqueTags.length ? techniqueTags.map(t => (
+                      {sketchbook.technique_tags?.length ? sketchbook.technique_tags.map(t => (
                         <span key={t} className="px-2 py-1 bg-gray-50 border border-gray-100 rounded text-[12px] font-medium text-[#64748B]">{t}</span>
                       )) : <span className="text-[13px]">Unspecified</span>}
                     </div>
@@ -188,7 +147,7 @@ const SketchbookListingDetail = () => {
             
             {/* Title & Artist */}
             <div>
-              {!!sketchbook.is_boosted && (
+              {sketchbook.is_boosted && (
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-600 text-[11px] font-bold rounded-lg uppercase tracking-wider mb-4 border border-amber-100">
                   <Sparkles size={12} className="text-amber-500" /> PRO Seller
                 </div>
@@ -215,38 +174,20 @@ const SketchbookListingDetail = () => {
             </div>
 
             {/* Action Buttons: Preview */}
-            <div className="pt-2 space-y-3">
+            <div className="pt-2">
               <button 
                 onClick={() => navigate(`/profile/${sketchbook.artist.username}/sketchbook/${sketchbook.id}/read`)}
                 className="w-full py-3.5 bg-gray-900 hover:bg-gray-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 active:scale-[0.98] shadow-md"
               >
                 <ImageIcon size={18} /> Read Online (Free)
               </button>
-
-              {ownedLicenses.length > 0 && (
-                <div className="p-4 rounded-2xl bg-green-50 border border-green-100">
-                  <p className="text-[13px] font-bold text-green-700 mb-1">
-                    You own: {ownedLicenses.map((l) => l.charAt(0).toUpperCase() + l.slice(1)).join(" & ")} license{ownedLicenses.length > 1 ? "s" : ""}
-                  </p>
-                  <p className="text-[12px] text-green-600/80">
-                    Download your files below or manage them in your Library.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/library?tab=purchases")}
-                    className="mt-3 text-[12px] font-bold text-green-700 hover:text-green-800 underline underline-offset-2"
-                  >
-                    Open Library →
-                  </button>
-                </div>
-              )}
             </div>
 
             {/* License Cards */}
             <div className="space-y-4 pt-4">
               
               {/* Personal License */}
-              {sketchbook.price_personal != null && (
+              {sketchbook.price_personal && (
                 <div className="bg-white rounded-3xl border-2 border-indigo-500 p-1 relative shadow-[0_8px_24px_rgba(99,102,241,0.12)]">
                   <div className="absolute -top-3 left-6 px-3 py-0.5 bg-indigo-500 text-white text-[11px] font-bold rounded-full uppercase tracking-wider">
                     Most Popular
@@ -268,9 +209,6 @@ const SketchbookListingDetail = () => {
                         <Check size={16} className="text-indigo-500 flex-shrink-0 mt-0.5" /> Includes high-res PDF and ZIP folder
                       </li>
                       <li className="flex items-start gap-2.5 text-[13px] text-[#334155] leading-snug">
-                        <Check size={16} className="text-indigo-500 flex-shrink-0 mt-0.5" /> Includes license certificate for your records
-                      </li>
-                      <li className="flex items-start gap-2.5 text-[13px] text-[#334155] leading-snug">
                         <Check size={16} className="text-indigo-500 flex-shrink-0 mt-0.5" /> Unlimited personal viewing and study
                       </li>
                       <li className="flex items-start gap-2.5 text-[13px] text-[#334155] leading-snug">
@@ -280,53 +218,17 @@ const SketchbookListingDetail = () => {
 
                     <button
                       onClick={() => handleCheckout("personal")}
-                      disabled={checkoutLoading || ownsPersonal}
-                      className={`w-full py-3.5 font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 active:scale-[0.98] ${
-                        ownsPersonal
-                          ? "bg-green-50 text-green-700 border-2 border-green-200 cursor-default"
-                          : "bg-indigo-600 hover:bg-indigo-500 text-white"
-                      }`}
+                      disabled={checkoutLoading}
+                      className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 active:scale-[0.98]"
                     >
-                      {checkoutLoading === "personal" ? (
-                        <Loader2 size={18} className="animate-spin" />
-                      ) : ownsPersonal ? (
-                        "Owned — Personal License"
-                      ) : (
-                        "Buy Personal License"
-                      )}
+                      {checkoutLoading === "personal" ? <Loader2 size={18} className="animate-spin" /> : "Buy Personal License"}
                     </button>
-
-                    {ownsPersonal && (
-                      <div className="grid grid-cols-3 gap-2 mt-3">
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("personal", "pdf")}
-                          className="py-2.5 bg-white border border-green-200 rounded-lg text-[12px] font-bold text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5"
-                        >
-                          <DownloadCloud size={14} /> PDF
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("personal", "zip")}
-                          className="py-2.5 bg-white border border-green-200 rounded-lg text-[12px] font-bold text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5"
-                        >
-                          <DownloadCloud size={14} /> ZIP
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("personal", "license")}
-                          className="py-2.5 bg-violet-50 border border-violet-200 rounded-lg text-[12px] font-bold text-violet-700 hover:bg-violet-100 flex items-center justify-center gap-1.5"
-                        >
-                          <ShieldCheck size={14} /> License
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
 
               {/* Commercial License */}
-              {sketchbook.price_commercial != null && (
+              {sketchbook.price_commercial && (
                 <div className="bg-white rounded-3xl border border-gray-200 p-1 hover:border-gray-300 transition-colors">
                   <div className="p-5 md:p-6">
                     <div className="flex justify-between items-start mb-4">
@@ -351,47 +253,11 @@ const SketchbookListingDetail = () => {
 
                     <button
                       onClick={() => handleCheckout("commercial")}
-                      disabled={checkoutLoading || ownsCommercial}
-                      className={`w-full py-3 font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 active:scale-[0.98] ${
-                        ownsCommercial
-                          ? "bg-green-50 text-green-700 border-2 border-green-200 cursor-default"
-                          : "bg-white border-2 border-gray-200 hover:border-gray-300 text-[#0F172A]"
-                      }`}
+                      disabled={checkoutLoading}
+                      className="w-full py-3 bg-white border-2 border-gray-200 hover:border-gray-300 text-[#0F172A] font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 active:scale-[0.98]"
                     >
-                      {checkoutLoading === "commercial" ? (
-                        <Loader2 size={18} className="animate-spin" />
-                      ) : ownsCommercial ? (
-                        "Owned — Commercial License"
-                      ) : (
-                        "Buy Commercial License"
-                      )}
+                      {checkoutLoading === "commercial" ? <Loader2 size={18} className="animate-spin" /> : "Buy Commercial License"}
                     </button>
-
-                    {ownsCommercial && (
-                      <div className="grid grid-cols-3 gap-2 mt-3">
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("commercial", "pdf")}
-                          className="py-2.5 bg-white border border-green-200 rounded-lg text-[12px] font-bold text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5"
-                        >
-                          <DownloadCloud size={14} /> PDF
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("commercial", "zip")}
-                          className="py-2.5 bg-white border border-green-200 rounded-lg text-[12px] font-bold text-green-700 hover:bg-green-50 flex items-center justify-center gap-1.5"
-                        >
-                          <DownloadCloud size={14} /> ZIP
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDownload("commercial", "license")}
-                          className="py-2.5 bg-violet-50 border border-violet-200 rounded-lg text-[12px] font-bold text-violet-700 hover:bg-violet-100 flex items-center justify-center gap-1.5"
-                        >
-                          <ShieldCheck size={14} /> License
-                        </button>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}

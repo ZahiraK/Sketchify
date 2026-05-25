@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { Search, MessageSquare, Trash2, AlertTriangle, UserX, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import useDebounce from '../../hooks/useDebounce';
+import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 const AdminComments = () => {
   const [data, setData]         = useState([]);
@@ -16,11 +17,13 @@ const AdminComments = () => {
   const [total, setTotal]       = useState(0);
   const [acting, setActing]     = useState(null);
 
+  const debouncedSearch = useDebounce(search, 500);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await axiosInstance.get('/admin/comments', {
-        params: { search: search || undefined, page },
+        params: { search: debouncedSearch || undefined, page },
       });
       setData(res.data.data);
       setSummary(res.data.summary);
@@ -28,7 +31,7 @@ const AdminComments = () => {
       setTotal(res.data.total);
     } catch { /* silent */ }
     finally { setLoading(false); }
-  }, [search, page]);
+  }, [debouncedSearch, page]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -53,28 +56,26 @@ const AdminComments = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Moderate Comments</h2>
-          <p className="text-gray-400 text-sm">Review and remove inappropriate comments from the platform.</p>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Moderate Comments</h2>
+        <p className="text-gray-400 text-sm font-medium">Review and remove inappropriate comments from the platform.</p>
+      </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-3 gap-5 mb-7">
-          <SCard icon={<MessageSquare size={20} />} label="Total Comments" value={summary.total}     color={P} />
-          <SCard icon={<Calendar size={20} />}      label="Today"          value={summary.today}     color="#8B5CF6" />
-          <SCard icon={<Calendar size={20} />}      label="This Week"      value={summary.this_week} color="#10B981" />
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-7">
+        <SCard icon={<MessageSquare size={20} />} label="Total Comments" value={summary.total}     color={P} />
+        <SCard icon={<Calendar size={20} />}      label="Today"          value={summary.today}     color="#8B5CF6" />
+        <SCard icon={<Calendar size={20} />}      label="This Week"      value={summary.this_week} color="#10B981" />
+      </div>
 
         {/* Search */}
-        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 flex items-center gap-3">
+        <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5 flex items-center gap-3">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search in comment text…"
-              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20" />
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
           </div>
           <span className="text-xs text-gray-400 ml-auto">{total} comments</span>
         </div>
@@ -89,12 +90,10 @@ const AdminComments = () => {
               <p className="text-gray-400 text-sm">No comments found.</p>
             </div>
           ) : data.map((c) => (
-            <div key={c.id} className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm hover:shadow-md transition-shadow">
+            <div key={c.id} className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
               <div className="flex items-start gap-4">
                 {/* User avatar */}
-                <img src={c.user?.avatar_url || `https://i.pravatar.cc/40?u=${c.user?.id}`} alt=""
-                  className="w-10 h-10 rounded-xl object-cover flex-shrink-0"
-                  onError={(e) => { e.target.src = `https://i.pravatar.cc/40?u=${c.user?.id}`; }} />
+                <AdminAvatar src={c.user?.avatar_url} name={c.user?.username} size={40} radius="rounded-xl" />
 
                 <div className="flex-1 min-w-0">
                   {/* Header */}
@@ -103,7 +102,7 @@ const AdminComments = () => {
                     <span className="text-gray-300">·</span>
                     <span className="text-xs text-gray-400">{c.created_at}</span>
                     <span className="text-gray-300">·</span>
-                    <span className="text-xs text-indigo-500 font-semibold truncate max-w-[200px]">
+                    <span className="text-xs text-[#6f63ff] font-semibold truncate max-w-[200px]">
                       on "{c.sketchbook?.title}"
                     </span>
                   </div>
@@ -148,15 +147,14 @@ const AdminComments = () => {
             </div>
           </div>
         )}
-      </main>
     </div>
   );
 };
 
 const SCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
-    <div><p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
+    <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>
 );
 

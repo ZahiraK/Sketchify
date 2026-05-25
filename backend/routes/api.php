@@ -22,7 +22,6 @@ use App\Http\Controllers\Api\LibraryListController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\MarketplaceController;
 use App\Http\Controllers\Api\ProController;
-use App\Http\Controllers\Api\PayoutController;
 use App\Http\Controllers\Api\TranslationController;
 use App\Http\Controllers\Api\AdminDashboardController;
 
@@ -41,13 +40,11 @@ Route::post('marketplace/webhook', [MarketplaceController::class, 'webhook']);
 // ── Marketplace Browse (public) ─────────────────────────────────────────────────
 Route::get('marketplace', [MarketplaceController::class, 'index']);
 Route::get('marketplace/tags', [MarketplaceController::class, 'trendingTags']);
-Route::get('landing/discover', [LandingController::class, 'discover']);
 Route::get('sketchbooks/by-technique', [SketchbookController::class, 'byTechnique']);
 Route::get('sketchbooks/{id}/resolve', [SketchbookController::class, 'resolve'])->whereNumber('id');
 Route::get('live-sessions/{id}', [LiveSessionController::class, 'show'])->whereNumber('id');
 Route::get('marketplace/{username}/{sketchbook}', [MarketplaceController::class, 'show']);
 Route::get('download/{token}', [MarketplaceController::class, 'download']);
-Route::get('plans', [ProController::class, 'plans']);
 
 // ── Public Profile Routes (no auth required) ──────────────────────────────────
 Route::get('profile/{username}', [ProfileController::class, 'show']);
@@ -97,81 +94,70 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('conversations/{id}/typing', [ConversationController::class, 'typing']);
     Route::post('messages/{id}/react', [ConversationController::class, 'toggleReaction']);
 
-    // ── Artist Studio (requires is_artist) ───────────────────────────────────
-    Route::middleware('artist')->group(function () {
-        Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
-
-        Route::get('artist/sales', [SalesController::class, 'index']);
-        Route::get('artist/sales/transactions', [SalesController::class, 'transactions']);
-
-        Route::post('artist/support/contact', [SupportController::class, 'contact']);
-        Route::post('artist/support', [SupportController::class, 'send']);
-
-        Route::get('artist/search', [SearchController::class, 'search']);
-
-        Route::get('artist/settings', [SettingsController::class, 'index']);
-        Route::put('artist/settings/profile', [SettingsController::class, 'updateProfile']);
-        Route::put('artist/settings/studio', [SettingsController::class, 'updateStudio']);
-        Route::put('artist/settings/socials', [SettingsController::class, 'updateSocials']);
-        Route::put('artist/settings/password', [SettingsController::class, 'updatePassword']);
-        Route::put('artist/settings/payout', [SettingsController::class, 'updatePayout']);
-
-        Route::post('artist/payouts/request', [PayoutController::class, 'request']);
-
-        Route::get('artist/notifications', [NotificationController::class, 'index']);
-        Route::get('artist/notifications/unread-count', [NotificationController::class, 'unreadCount']);
-        Route::patch('artist/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
-        Route::patch('artist/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
-        Route::delete('artist/notifications/{id}', [NotificationController::class, 'destroy']);
-
-        Route::get('artist/sketchbooks/archived', [SketchbookController::class, 'archived']);
-        Route::get('artist/sketchbooks', [SketchbookController::class, 'index']);
-        Route::post('artist/sketchbooks', [SketchbookController::class, 'store']);
-        Route::get('artist/sketchbooks/{id}', [SketchbookController::class, 'show']);
-        Route::put('artist/sketchbooks/{id}', [SketchbookController::class, 'update']);
-        Route::delete('artist/sketchbooks/{id}', [SketchbookController::class, 'destroy']);
-        Route::patch('artist/sketchbooks/{id}/archive', [SketchbookController::class, 'toggleArchive']);
-
-        Route::post('artist/sketchbooks/{sketchbook}/pages', [PageController::class, 'store']);
-        Route::patch('artist/sketchbooks/{sketchbook}/pages/reorder', [PageController::class, 'reorder']);
-        Route::post('artist/sketchbooks/{sketchbook}/pages/{page}/replace', [PageController::class, 'update']);
-        Route::delete('artist/sketchbooks/{sketchbook}/pages/{page}', [PageController::class, 'destroy']);
-
-        Route::post('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'list']);
-        Route::delete('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'unlist']);
-
-        Route::post('pro/subscribe', [ProController::class, 'subscribe']);
-        Route::post('pro/portal', [ProController::class, 'portal']);
+    // ── Dashboard ────────────────────────────────────────────────────────────
+    Route::get('artist/dashboard/stats', [DashboardController::class, 'stats']);
+    // ── Admin Routes ────────────────────────────────────────────────────────
+    Route::middleware('admin')->group(function () {
+        Route::get('admin/dashboard/stats', [AdminDashboardController::class, 'stats']);
+        Route::get('admin/settings', [AdminDashboardController::class, 'getSettings']);
+        Route::patch('admin/settings', [AdminDashboardController::class, 'updateSettings']);
+        Route::patch('admin/change-email', [AdminDashboardController::class, 'changeAdminEmail']);
+        Route::post('admin/danger/clear-pending', [AdminDashboardController::class, 'clearPendingSketchbooks']);
+        Route::post('admin/danger/reset-sessions', [AdminDashboardController::class, 'resetAllSessions']);
+        Route::get('admin/search', [AdminDashboardController::class, 'search']);
+        Route::get('admin/server-stats', [AdminDashboardController::class, 'serverStats']);
+        Route::get('admin/notifications', [AdminDashboardController::class, 'notifications']);
+        Route::patch('admin/notifications/read-all', [AdminDashboardController::class, 'clearNotifications']);
+        Route::patch('admin/notifications/{id}/read', [AdminDashboardController::class, 'markNotificationRead']);
+        Route::delete('admin/notifications/{id}', [AdminDashboardController::class, 'deleteNotification']);
+        Route::get('admin/technique-tags', [AdminDashboardController::class, 'techniqueTags']);
+        Route::get('admin/users', [AdminDashboardController::class, 'users']);
+        Route::get('admin/sketchbooks', [AdminDashboardController::class, 'sketchbooks']);
+        Route::get('admin/sketchbooks/{id}', [AdminDashboardController::class, 'sketchbookDetail']);
+        Route::patch('admin/sketchbooks/{id}/review', [AdminDashboardController::class, 'reviewSketchbook']);
+        Route::get('admin/reports', [AdminDashboardController::class, 'reports']);
+        Route::get('admin/reports/export', [AdminDashboardController::class, 'exportReports']);
+        Route::get('admin/marketplace', [AdminDashboardController::class, 'marketplace']);
+        Route::get('admin/profile-stats', [AdminDashboardController::class, 'adminStats']);
+        Route::get('admin/art-styles', [AdminDashboardController::class, 'artStyles']);
+        Route::get('admin/recent-sketchbooks', [AdminDashboardController::class, 'recentSketchbooks']);
+        Route::get('admin/payouts', [AdminDashboardController::class, 'payouts']);
+        Route::patch('admin/payouts/{id}', [AdminDashboardController::class, 'processPayout']);
+        Route::get('admin/ai-queue', [AdminDashboardController::class, 'aiQueue']);
+        Route::patch('admin/ai-queue/{id}', [AdminDashboardController::class, 'processAiPage']);
+        Route::get('admin/verify-artists', [AdminDashboardController::class, 'verifyArtists']);
+        Route::patch('admin/verify-artists/{id}', [AdminDashboardController::class, 'processVerification']);
+        Route::get('admin/comments', [AdminDashboardController::class, 'comments']);
+        Route::delete('admin/comments/{id}', [AdminDashboardController::class, 'deleteComment']);
+        Route::patch('admin/users/{id}/ban', [AdminDashboardController::class, 'banUser']);
+        Route::get('admin/marketplace-fees', [AdminDashboardController::class, 'marketplaceFees']);
     });
 
-    Route::get('admin/dashboard/stats', [AdminDashboardController::class, 'stats']);
-    Route::get('admin/search', [AdminDashboardController::class, 'search']);
-    Route::get('admin/server-stats', [AdminDashboardController::class, 'serverStats']);
-    Route::get('admin/notifications', [AdminDashboardController::class, 'notifications']);
-    Route::get('admin/technique-tags', [AdminDashboardController::class, 'techniqueTags']);
-    Route::get('admin/users', [AdminDashboardController::class, 'users']);
-    Route::get('admin/sketchbooks', [AdminDashboardController::class, 'sketchbooks']);
-    Route::get('admin/sketchbooks/{id}', [AdminDashboardController::class, 'sketchbookDetail']);
-    Route::patch('admin/sketchbooks/{id}/review', [AdminDashboardController::class, 'reviewSketchbook']);
-    Route::get('admin/reports', [AdminDashboardController::class, 'reports']);
-    Route::get('admin/reports/export', [AdminDashboardController::class, 'exportReports']);
-    Route::get('admin/marketplace', [AdminDashboardController::class, 'marketplace']);
-    Route::get('admin/profile-stats', [AdminDashboardController::class, 'adminStats']);
-    Route::get('admin/art-styles', [AdminDashboardController::class, 'artStyles']);
-    Route::get('admin/recent-sketchbooks', [AdminDashboardController::class, 'recentSketchbooks']);
-    Route::get('admin/payouts', [AdminDashboardController::class, 'payouts']);
-    Route::patch('admin/payouts/{id}', [AdminDashboardController::class, 'processPayout']);
-    Route::get('admin/ai-queue', [AdminDashboardController::class, 'aiQueue']);
-    Route::patch('admin/ai-queue/{id}', [AdminDashboardController::class, 'processAiPage']);
-    Route::get('admin/verify-artists', [AdminDashboardController::class, 'verifyArtists']);
-    Route::patch('admin/verify-artists/{id}', [AdminDashboardController::class, 'processVerification']);
-    Route::get('admin/comments', [AdminDashboardController::class, 'comments']);
-    Route::delete('admin/comments/{id}', [AdminDashboardController::class, 'deleteComment']);
-    Route::patch('admin/users/{id}/ban', [AdminDashboardController::class, 'banUser']);
-    Route::get('admin/marketplace-fees', [AdminDashboardController::class, 'marketplaceFees']);
+    // ── Sales ────────────────────────────────────────────────────────────────
+    Route::get('artist/sales', [SalesController::class, 'index']);
+    Route::get('artist/sales/transactions', [SalesController::class, 'transactions']);
 
-    // ── Search (global) ───────────────────────────────────────────────────────
+    // ── Support ──────────────────────────────────────────────────────────────
+    Route::post('artist/support/contact', [SupportController::class, 'contact']);
+    Route::post('artist/support', [SupportController::class, 'send']);
+
+    // ── Search ───────────────────────────────────────────────────────────────
     Route::get('/search', [SearchController::class, 'globalSearch']);
+    Route::get('artist/search', [SearchController::class, 'search']);
+
+    // ── Settings ─────────────────────────────────────────────────────────────
+    Route::get('artist/settings', [SettingsController::class, 'index']);
+    Route::put('artist/settings/profile', [SettingsController::class, 'updateProfile']);
+    Route::put('artist/settings/studio', [SettingsController::class, 'updateStudio']);
+    Route::put('artist/settings/socials', [SettingsController::class, 'updateSocials']);
+    Route::put('artist/settings/password', [SettingsController::class, 'updatePassword']);
+
+    // ── Notifications
+    Route::get('artist/notifications', [NotificationController::class, 'index']);
+    Route::get('artist/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::patch('artist/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::patch('artist/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::delete('artist/notifications/{id}', [NotificationController::class, 'destroy']);
 
     // ── Follow ──────────────────────────────────────────────────────────
     Route::post('profile/{username}/follow', [ProfileController::class, 'follow']);
@@ -191,13 +177,21 @@ Route::middleware('auth:sanctum')->group(function () {
 
 
 
-    // ── Sketchbooks (public library — any authenticated user) ────────────────
+    // ── Sketchbooks ──────────────────────────────────────────────────────────
+    Route::get('artist/sketchbooks/archived', [SketchbookController::class, 'archived']);
+    Route::get('artist/sketchbooks', [SketchbookController::class, 'index']);
+    Route::post('artist/sketchbooks', [SketchbookController::class, 'store']);
+    Route::get('artist/sketchbooks/{id}', [SketchbookController::class, 'show']);
+    Route::put('artist/sketchbooks/{id}', [SketchbookController::class, 'update']);
+    Route::delete('artist/sketchbooks/{id}', [SketchbookController::class, 'destroy']);
+    Route::patch('artist/sketchbooks/{id}/archive', [SketchbookController::class, 'toggleArchive']);
+
+    // ── Library & Discover ───────────────────────────────────────────────────
     Route::get('library/recommendations', [SketchbookController::class, 'libraryRecommendations']);
     Route::get('library', [SketchbookController::class, 'library']);
     Route::post('sketchbooks/{id}/like', [SketchbookController::class, 'toggleLike']);
 
     // ── Custom Lists ─────────────────────────────────────────────────────────
-    Route::get('library-lists/saved-status', [LibraryListController::class, 'savedStatus']);
     Route::get('library-lists', [LibraryListController::class, 'index']);
     Route::post('library-lists', [LibraryListController::class, 'store']);
     Route::get('library-lists/{id}', [LibraryListController::class, 'show']);
@@ -205,10 +199,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('library-lists/{id}/items/{sketchbookId}', [LibraryListController::class, 'removeSketchbook']);
     Route::delete('library-lists/{id}', [LibraryListController::class, 'destroy']);
 
-    // ── Marketplace (authenticated buyers) ───────────────────────────────────
+    // ── Pages ────────────────────────────────────────────────────────────────
+    Route::post('artist/sketchbooks/{sketchbook}/pages', [PageController::class, 'store']);
+    Route::patch('artist/sketchbooks/{sketchbook}/pages/reorder', [PageController::class, 'reorder']);
+    Route::post('artist/sketchbooks/{sketchbook}/pages/{page}/replace', [PageController::class, 'update']);
+    Route::delete('artist/sketchbooks/{sketchbook}/pages/{page}', [PageController::class, 'destroy']);
+
+    // ── Marketplace (authenticated) ───────────────────────────────────────────────
     Route::get('marketplace/purchases', [MarketplaceController::class, 'myPurchases']);
     Route::post('marketplace/purchases/{purchase}/refresh-token', [MarketplaceController::class, 'refreshDownloadToken']);
     Route::post('marketplace/checkout', [MarketplaceController::class, 'checkout']);
     Route::post('marketplace/{id}/like', [SketchbookController::class, 'toggleLike'])->whereNumber('id');
+    Route::post('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'list']);
+    Route::delete('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'unlist']);
+
+    // ── Pro Plan ─────────────────────────────────────────────────────────────────
+    Route::post('pro/subscribe', [ProController::class, 'subscribe']);
+    Route::post('pro/portal', [ProController::class, 'portal']);
 });
 

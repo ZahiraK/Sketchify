@@ -25,57 +25,6 @@ class LandingController extends Controller
         'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&q=80&w=800',
     ];
 
-    private const FEATURED_TECHNIQUE_PRIORITY = ['Pen', 'Watercolor', 'Pencil'];
-
-    private const FALLBACK_TECHNIQUE_TAGS = ['Pen', 'Watercolor', 'Pencil', 'Digital', 'Ink'];
-
-    /**
-     * Batched featured techniques for the landing discover section.
-     */
-    public function discover(Request $request)
-    {
-        try {
-            $limit = min(6, max(1, (int) $request->query('limit', 3)));
-            $tags = $this->getTrendingTechniqueTags(12);
-            $featured = $this->pickFeaturedTechniqueTags($tags, $limit);
-            $fallbacks = self::COVER_FALLBACKS;
-
-            $cards = [];
-            foreach ($featured as $index => $tag) {
-                $query = Sketchbook::query()
-                    ->where('visibility', 'public')
-                    ->where('is_archived', false);
-
-                $this->applyTechniqueTagFilter($query, $tag);
-
-                $count = (clone $query)->count();
-                $cover = (clone $query)
-                    ->orderByDesc('views_count')
-                    ->orderByDesc('likes_count')
-                    ->value('cover_image_url');
-
-                $cards[] = [
-                    'key' => $tag,
-                    'label' => $tag,
-                    'count' => $count,
-                    'cover_image' => $cover ?? $fallbacks[$index % count($fallbacks)],
-                ];
-            }
-
-            return response()->json([
-                'success' => true,
-                'cards' => $cards,
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Error in LandingController@discover: ' . $e->getMessage());
-
-            return response()->json([
-                'success' => false,
-                'cards' => [],
-            ], 500);
-        }
-    }
-
     /**
      * Get data for the user landing page.
      */
@@ -88,16 +37,6 @@ class LandingController extends Controller
             $payload = Cache::remember($cacheKey, 90, function () use ($user) {
                 return $this->buildLandingPayload($user->id);
             });
-
-            $dismissedIds = $this->parseIdList($request->query('dismissed'));
-            if (!empty($dismissedIds)) {
-                $context = $this->buildUserInteractionContext($user->id);
-                $payload['recommendedForUser'] = $this->getRecommendations(
-                    $user->id,
-                    $context,
-                    $dismissedIds
-                );
-            }
 
             return response()->json([
                 'success' => true,
@@ -121,11 +60,7 @@ class LandingController extends Controller
         $context = $this->buildUserInteractionContext($userId);
 
         return [
-            'continueWhereYouLeftOff' => $this->getContinueSection(
-                $userId,
-                $context['liked_sketchbook_ids'],
-                $context['listed_sketchbook_ids']
-            ),
+            'continueWhereYouLeftOff' => $this->getContinueSection($userId, $context['liked_sketchbook_ids']),
             'recommendedForUser' => $this->getRecommendations($userId, $context),
             'liveSessions' => $this->getLiveSessions($context),
         ];
@@ -142,11 +77,6 @@ class LandingController extends Controller
         $likedSketchbookIds = Like::where('user_id', $userId)->pluck('sketchbook_id')->toArray();
         $likedSketchbookSet = array_flip($likedSketchbookIds);
 
-        $listedSketchbookIds = \App\Models\LibraryListItem::whereHas('libraryList', function ($q) use ($userId) {
-            $q->where('user_id', $userId);
-        })->pluck('sketchbook_id')->unique()->all();
-        $listedSketchbookSet = array_flip($listedSketchbookIds);
-
         $likedArtistIds = Like::where('likes.user_id', $userId)
             ->join('sketchbooks', 'likes.sketchbook_id', '=', 'sketchbooks.id')
             ->pluck('sketchbooks.user_id')
@@ -154,7 +84,7 @@ class LandingController extends Controller
             ->values()
             ->toArray();
 
-        $viewedArtistIds = SketchbookView::where('sketchbook_views.user_id', $userId)
+        $viewedArtistIds = SketchbookView::where('user_id', $userId)
             ->join('sketchbooks', 'sketchbook_views.sketchbook_id', '=', 'sketchbooks.id')
             ->pluck('sketchbooks.user_id')
             ->unique()
@@ -167,64 +97,29 @@ class LandingController extends Controller
             $viewedArtistIds
         )));
 
-        $topStyles = $this->extractTopStyles($interactedIds);
+        $topStyles = [];
+        if (!empty($interactedIds)) {
+            $preferredStyles = User::whereIn('id', $interactedIds)
+                ->whereNotNull('art_style')
+                ->pluck('art_style')
+                ->toArray();
+
+            $styleCounts = array_count_values($preferredStyles);
+            arsort($styleCounts);
+            $topStyles = array_slice(array_keys($styleCounts), 0, 2);
+        }
 
         return [
             'followed_ids' => $followedIds,
             'followed_set' => $followedSet,
             'liked_sketchbook_ids' => $likedSketchbookSet,
-            'listed_sketchbook_ids' => $listedSketchbookSet,
             'interacted_ids' => $interactedIds,
             'excluded_ids' => array_values(array_unique(array_merge($interactedIds, [$userId]))),
             'top_styles' => $topStyles,
         ];
     }
 
-    /**
-     * Pull style keywords from artists the user has engaged with.
-     */
-    private function extractTopStyles(array $userIds, int $limit = 3): array
-    {
-        if (empty($userIds)) {
-            return [];
-        }
-
-        $styles = User::whereIn('id', $userIds)
-            ->whereNotNull('art_style')
-            ->where('art_style', '!=', '')
-            ->pluck('art_style')
-            ->all();
-
-        $tokenCounts = [];
-        foreach ($styles as $style) {
-            foreach ($this->extractStyleTokens($style) as $token) {
-                $tokenCounts[$token] = ($tokenCounts[$token] ?? 0) + 1;
-            }
-        }
-
-        arsort($tokenCounts);
-
-        return array_slice(array_keys($tokenCounts), 0, $limit);
-    }
-
-    private function extractStyleTokens(?string $artStyle): array
-    {
-        if (!$artStyle) {
-            return [];
-        }
-
-        $tokens = [];
-        foreach (preg_split('/[,|\/&]+/', $artStyle) as $part) {
-            $token = trim($part);
-            if ($token !== '') {
-                $tokens[] = ucwords(strtolower($token));
-            }
-        }
-
-        return array_values(array_unique($tokens));
-    }
-
-    private function getContinueSection(int $userId, array $likedSketchbookSet, array $listedSketchbookSet): array
+    private function getContinueSection(int $userId, array $likedSketchbookSet): array
     {
         return SketchbookView::with([
                 'sketchbook' => fn ($q) => $q
@@ -240,14 +135,12 @@ class LandingController extends Controller
             ->get()
             ->filter(fn ($view) => $view->sketchbook !== null)
             ->take(4)
-            ->map(function ($view) use ($likedSketchbookSet, $listedSketchbookSet) {
+            ->map(function ($view) use ($likedSketchbookSet) {
                 $fallbacks = self::COVER_FALLBACKS;
                 $randomFallback = $fallbacks[$view->sketchbook_id % count($fallbacks)];
                 $pageCount = max(1, (int) ($view->sketchbook->pages_count ?? 0));
                 $lastOrder = $view->lastPage?->order_index ?? 0;
                 $progressPercent = (int) round((($lastOrder + 1) / $pageCount) * 100);
-                $isLiked = isset($likedSketchbookSet[$view->sketchbook_id]);
-                $inList = isset($listedSketchbookSet[$view->sketchbook_id]);
 
                 return [
                     'sketchbook_id' => $view->sketchbook_id,
@@ -256,8 +149,7 @@ class LandingController extends Controller
                     'last_viewed_at' => $view->updated_at?->toIso8601String() ?? null,
                     'artist' => $view->sketchbook->user->display_name ?: $view->sketchbook->user->username,
                     'artist_username' => $view->sketchbook->user->username,
-                    'is_liked' => $isLiked,
-                    'is_saved' => $isLiked || $inList,
+                    'is_liked' => isset($likedSketchbookSet[$view->sketchbook_id]),
                     'progress_percent' => min(100, max(0, $progressPercent)),
                     'last_page_id' => $view->last_page_id,
                 ];
@@ -266,22 +158,16 @@ class LandingController extends Controller
             ->all();
     }
 
-    private function getRecommendations(int $userId, array $context, array $extraExcluded = []): array
+    private function getRecommendations(int $userId, array $context): array
     {
         $followedSet = $context['followed_set'];
-        $followedIds = $context['followed_ids'];
+        $interactedIds = $context['interacted_ids'];
+        $excludedIds = $context['excluded_ids'];
         $topStyles = $context['top_styles'];
 
-        // Only hide artists the user already follows, themselves, or explicitly dismisses.
-        $excludedIds = array_values(array_unique(array_merge(
-            [$userId],
-            $followedIds,
-            $extraExcluded
-        )));
-
-        if (empty($context['interacted_ids'])) {
+        if (empty($interactedIds)) {
             return User::where('is_artist', true)
-                ->whereNotIn('id', $excludedIds)
+                ->where('id', '!=', $userId)
                 ->withCount('followers')
                 ->orderByDesc('followers_count')
                 ->orderByDesc('id')
@@ -291,30 +177,8 @@ class LandingController extends Controller
                 ->all();
         }
 
-        $recommendations = collect();
-
-        // Artists followed by people you follow (common follows / social graph).
-        if (!empty($followedIds)) {
-            $socialArtists = User::where('is_artist', true)
-                ->whereNotIn('id', $excludedIds)
-                ->whereHas('followers', function ($q) use ($followedIds) {
-                    $q->whereIn('follower_id', $followedIds);
-                })
-                ->withCount('followers')
-                ->orderByDesc('followers_count')
-                ->orderByDesc('id')
-                ->limit(2)
-                ->get();
-
-            $recommendations = $recommendations->concat($socialArtists);
-            $excludedIds = array_values(array_unique(array_merge(
-                $excludedIds,
-                $socialArtists->pluck('id')->all()
-            )));
-        }
-
-        // Artists sharing the same art style as people you've engaged with.
-        if (!empty($topStyles) && $recommendations->count() < 4) {
+        $styledArtists = collect();
+        if (!empty($topStyles)) {
             $styledArtists = User::where('is_artist', true)
                 ->whereNotIn('id', $excludedIds)
                 ->where(function ($q) use ($topStyles) {
@@ -325,19 +189,28 @@ class LandingController extends Controller
                 ->withCount('followers')
                 ->orderByDesc('followers_count')
                 ->orderByDesc('id')
-                ->limit(4 - $recommendations->count())
+                ->limit(2)
                 ->get();
-
-            $recommendations = $recommendations->concat($styledArtists);
-            $excludedIds = array_values(array_unique(array_merge(
-                $excludedIds,
-                $styledArtists->pluck('id')->all()
-            )));
         }
+
+        $excludeForSocial = array_merge($excludedIds, $styledArtists->pluck('id')->toArray());
+
+        $socialArtists = User::where('is_artist', true)
+            ->whereNotIn('id', $excludeForSocial)
+            ->whereHas('followers', function ($q) use ($context) {
+                $q->whereIn('follower_id', $context['followed_ids']);
+            })
+            ->withCount('followers')
+            ->orderByDesc('followers_count')
+            ->orderByDesc('id')
+            ->limit(2)
+            ->get();
+
+        $recommendations = $styledArtists->concat($socialArtists);
 
         if ($recommendations->count() < 4) {
             $fill = User::where('is_artist', true)
-                ->whereNotIn('id', $excludedIds)
+                ->whereNotIn('id', array_merge($excludedIds, $recommendations->pluck('id')->toArray()))
                 ->withCount('followers')
                 ->orderByDesc('followers_count')
                 ->orderByDesc('id')
@@ -347,9 +220,7 @@ class LandingController extends Controller
         }
 
         return $recommendations
-            ->take(4)
             ->map(fn ($artist) => $this->formatArtist($artist, $followedSet))
-            ->values()
             ->all();
     }
 
@@ -446,103 +317,6 @@ class LandingController extends Controller
         }
 
         return (bool) preg_match('/(unsplash|bing\.net|cloudinary|images\.|imgur|picsum)/i', $url);
-    }
-
-    private function parseIdList(?string $value): array
-    {
-        if (!$value) {
-            return [];
-        }
-
-        return collect(explode(',', $value))
-            ->map(fn ($id) => (int) trim($id))
-            ->filter(fn ($id) => $id > 0)
-            ->unique()
-            ->values()
-            ->all();
-    }
-
-    private function getTrendingTechniqueTags(int $limit = 12): array
-    {
-        $sketchbooks = Sketchbook::where('visibility', 'public')
-            ->where('is_archived', false)
-            ->whereNotNull('technique_tags')
-            ->pluck('technique_tags');
-
-        $tagCounts = [];
-        foreach ($sketchbooks as $tags) {
-            if (is_string($tags)) {
-                $decoded = json_decode($tags, true);
-                $tags = is_array($decoded) ? $decoded : [];
-            }
-            if (!is_array($tags)) {
-                continue;
-            }
-            foreach ($tags as $tag) {
-                $tag = trim((string) $tag);
-                if ($tag !== '') {
-                    $canonical = ucfirst(strtolower($tag));
-                    $tagCounts[$canonical] = ($tagCounts[$canonical] ?? 0) + 1;
-                }
-            }
-        }
-
-        arsort($tagCounts);
-
-        return array_keys(array_slice($tagCounts, 0, $limit));
-    }
-
-    private function pickFeaturedTechniqueTags(array $apiTags, int $limit): array
-    {
-        $source = !empty($apiTags) ? $apiTags : self::FALLBACK_TECHNIQUE_TAGS;
-        $byLower = [];
-        foreach ($source as $tag) {
-            $byLower[strtolower($tag)] = $tag;
-        }
-
-        $picked = [];
-        foreach (self::FEATURED_TECHNIQUE_PRIORITY as $preferred) {
-            $match = $byLower[strtolower($preferred)] ?? null;
-            if ($match && !in_array($match, $picked, true)) {
-                $picked[] = $match;
-            }
-        }
-
-        foreach ($source as $tag) {
-            if (count($picked) >= $limit) {
-                break;
-            }
-            if (!in_array($tag, $picked, true)) {
-                $picked[] = $tag;
-            }
-        }
-
-        foreach (self::FALLBACK_TECHNIQUE_TAGS as $tag) {
-            if (count($picked) >= $limit) {
-                break;
-            }
-            if (!in_array($tag, $picked, true)) {
-                $picked[] = $tag;
-            }
-        }
-
-        return array_slice($picked, 0, $limit);
-    }
-
-    private function applyTechniqueTagFilter($query, string $technique): void
-    {
-        $needle = strtolower(trim($technique));
-        if ($needle === '' || $needle === 'all') {
-            return;
-        }
-
-        $like = '%' . $needle . '%';
-        $jsonLike = '%"' . $needle . '"%';
-
-        $query->where(function ($q) use ($like, $jsonLike) {
-            $q->whereRaw('LOWER(JSON_EXTRACT(technique_tags, "$")) LIKE ?', [$like])
-              ->orWhereRaw('LOWER(technique_tags) LIKE ?', [$jsonLike]);
-        });
     }
 
     /**

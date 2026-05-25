@@ -16,7 +16,6 @@ import PressMedia from "./pages/footerpages/PressMedia";
 import AffiliateProgram from "./pages/footerpages/AffiliateProgram";
 import Sustainability from "./pages/footerpages/Sustainability";
 import HelpCenter from "./pages/footerpages/HelpCenter";
-import PlansPage from "./pages/PlansPage";
 import PrivacyPolicy from "./pages/footerpages/PrivacyPolicy";
 import TermsOfService from "./pages/footerpages/TermsOfService";
 import CookiePolicy from "./pages/footerpages/CookiePolicy";
@@ -47,14 +46,15 @@ import PublicProfile from "./pages/Profile/PublicProfile";
 import StorefrontSketchbook from "./pages/Viewer/StorefrontSketchbook";
 import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 
+import MarketplacePublicLanding from "./pages/Marketplace/MarketplacePublicLanding";
 import MarketplaceBrowse from "./pages/Marketplace/MarketplaceBrowse";
 import SketchbookListingDetail from "./pages/Marketplace/SketchbookListingDetail";
 import PurchaseSuccess from "./pages/Marketplace/PurchaseSuccess";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
-import ArtistRoute from "./components/ArtistRoute";
 import ScrollToTop from "./components/ScrollToTop";
+import AdminLayout from "./components/admin/AdminLayout";
 
 // UserLanding Subpages
 
@@ -132,7 +132,6 @@ function App() {
         <Route path="/affiliate" element={<AffiliateProgram />} />
         <Route path="/sustainability" element={<Sustainability />} />
         <Route path="/help" element={<HelpCenter />} />
-        <Route path="/plans" element={<PlansPage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/cookies" element={<CookiePolicy />} />
@@ -151,7 +150,7 @@ function App() {
 
         {/* Public Marketplace Routes */}
         <Route path="/marketplace" element={<MarketplaceBrowse />} />
-        <Route path="/marketplace/landing" element={<Navigate to="/marketplace" replace />} />
+        <Route path="/marketplace/landing" element={<MarketplacePublicLanding />} />
         <Route path="/marketplace/purchase/success" element={<PurchaseSuccess />} />
         <Route path="/marketplace/:username/:slug" element={<SketchbookListingDetail />} />
 
@@ -163,25 +162,27 @@ function App() {
         {/* Connected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/user" element={<UserLanding />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/users" element={<AdminUsers />} />
-          <Route path="/admin/sketchbooks" element={<AdminSketchbooks />} />
-          <Route path="/admin/sketchbooks/:id" element={<AdminSketchbookDetail />} />
-          <Route path="/admin/reports" element={<AdminReports />} />
-          <Route path="/admin/marketplace" element={<AdminMarketplace />} />
-          <Route path="/admin/settings" element={<AdminSettings />} />
-          <Route path="/admin/profile" element={<AdminProfile />} />
-          <Route path="/admin/payouts" element={<AdminPayouts />} />
-          <Route path="/admin/ai-queue" element={<AdminAIQueue />} />
-          <Route path="/admin/verify-artists" element={<AdminVerifyArtists />} />
-          <Route path="/admin/comments" element={<AdminComments />} />
-          <Route path="/admin/marketplace-fees" element={<AdminMarketplaceFees />} />
+          
+          {/* Admin Shell */}
+          <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/sketchbooks" element={<AdminSketchbooks />} />
+            <Route path="/admin/sketchbooks/:id" element={<AdminSketchbookDetail />} />
+            <Route path="/admin/sales" element={<AdminReports />} />
+            <Route path="/admin/marketplace" element={<AdminMarketplace />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/profile" element={<AdminProfile />} />
+            <Route path="/admin/payouts" element={<AdminPayouts />} />
+            <Route path="/admin/ai-queue" element={<AdminAIQueue />} />
+            <Route path="/admin/verify-artists" element={<AdminVerifyArtists />} />
+            <Route path="/admin/comments" element={<AdminComments />} />
+            <Route path="/admin/marketplace-fees" element={<AdminMarketplaceFees />} />
+          </Route>
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 
-          <Route element={<ArtistRoute />}>
-            <Route path="/artist/*" element={<ArtistStudio />} />
-          </Route>
+          <Route path="/artist/*" element={<ArtistStudio />} />
 
           <Route path="/library" element={<MyLibrary />} />
           <Route path="/library/lists/:id" element={<LibraryListView />} />

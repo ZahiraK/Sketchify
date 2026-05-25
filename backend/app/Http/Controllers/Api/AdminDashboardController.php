@@ -8,10 +8,56 @@ use App\Models\Sketchbook;
 use App\Models\Purchase;
 use App\Services\Marketplace\FulfillPurchase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AdminDashboardController extends Controller
 {
     // ── Dashboard overview ────────────────────────────────────────────────────
+    public function getSettings()
+    {
+        return response()->json([
+            'settings' => \App\Models\Setting::all()->pluck('value', 'key')
+        ]);
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $settings = $request->input('settings', []);
+        foreach ($settings as $key => $value) {
+            \App\Models\Setting::updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+        return response()->json(['message' => 'Settings updated successfully']);
+    }
+
+    public function changeAdminEmail(Request $request)
+    {
+        $request->validate([
+            'email'    => 'required|email|unique:users,email,' . $request->user()->id,
+            'password' => 'required',
+        ]);
+
+        $admin = $request->user();
+
+        if (!\Hash::check($request->password, $admin->password)) {
+            return response()->json(['message' => 'Current password is incorrect.'], 422);
+        }
+
+        $admin->update(['email' => $request->email]);
+
+        return response()->json(['message' => 'Email updated successfully.', 'email' => $admin->email]);
+    }
+
+    public function clearPendingSketchbooks()
+    {
+        Sketchbook::where('review_status', 'pending')->update(['review_status' => 'rejected']);
+        return response()->json(['message' => 'All pending listings have been rejected.']);
+    }
+
+    public function resetAllSessions()
+    {
+        \DB::table('personal_access_tokens')->delete();
+        return response()->json(['message' => 'All user sessions have been reset.']);
+    }
 
     public function stats()
     {
@@ -22,7 +68,9 @@ class AdminDashboardController extends Controller
         $totalUsers       = User::count();
         $totalSketchbooks = Sketchbook::count();
         $pendingReviews   = Sketchbook::where('review_status', 'pending')->count();
-        $salesThisMonth   = (float) $this->completedPurchases()
+        
+        $completedPurchases = $this->completedPurchases();
+        $salesThisMonth   = (float) (clone $completedPurchases)
             ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)
             ->sum('amount_paid');
 
@@ -42,19 +90,19 @@ class AdminDashboardController extends Controller
         $pendingThisMonth = Sketchbook::where('review_status', 'pending')
             ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->count();
 
-        $salesLastMonth = (float) $this->completedPurchases()
+        $salesLastMonth = (float) (clone $completedPurchases)
             ->whereMonth('created_at', $prev->month)->whereYear('created_at', $prev->year)
             ->sum('amount_paid');
 
         // ── Recent sketchbooks (recently published/updated, public) ──────────
-        $recentSketchbooks = Sketchbook::with('user')
+        $recentSketchbooks = Sketchbook::with('user:id,username,avatar_url')
             ->where('visibility', 'public')
             ->orderBy('updated_at', 'desc')->take(5)->get()
             ->map(fn($sb) => [
                 'id'            => $sb->id,
                 'title'         => $sb->title,
-                'username'      => $sb->user->username,
-                'avatar'        => $sb->user->avatar_url,
+                'username'      => $sb->user?->username ?? 'Unknown',
+                'avatar'        => $sb->user?->avatar_url,
                 'likes'         => $this->fmt($sb->likes_count),
                 'review_status' => $sb->review_status,
                 'time'          => $sb->updated_at->diffForHumans(),
@@ -62,18 +110,35 @@ class AdminDashboardController extends Controller
 
         // ── User state ────────────────────────────────────────────────────────
         $activeUsersCount   = User::where('updated_at', '>=', now()->subDays(30))->count();
-        $purchasesTotal     = $this->completedPurchases()->count();
+        $purchasesTotal     = (clone $completedPurchases)->count();
         $listingsLive       = Sketchbook::where('is_for_sale', true)->count();
-        $pendingUploads     = Sketchbook::where('review_status', 'pending')
-            ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->count();
-        $earningsThisMonth  = (float) $this->completedPurchases()
-            ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)
-            ->sum('amount_paid');
-        $platformFeesMonth  = (float) $this->completedPurchases()
+        
+        $platformFeesMonth  = (float) (clone $completedPurchases)
             ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)
             ->selectRaw('SUM(amount_paid - artist_share) as total')->value('total') ?? 0;
 
-        return response()->json([
+        // ── Action Queue ──────────────────────────────────────────────────────
+        $actionQueue = [
+            'pending_reviews'    => (int) $pendingReviews,
+            'failed_ai'          => \App\Models\Page::where('ai_status', 'failed')->count(),
+            'unverified_artists' => User::where('is_artist', true)->where('is_verified', false)->count(),
+            'pending_payouts'    => User::where('is_artist', true)->where('balance', '>', 0)->count(),
+        ];
+
+        // ── Recent Purchases ──────────────────────────────────────────────────
+        $recentPurchases = Purchase::with(['buyer:id,display_name,username', 'sketchbook:id,title'])
+            ->where('status', 'completed')
+            ->orderBy('created_at', 'desc')->take(5)->get()
+            ->map(fn($p) => [
+                'id'               => $p->id,
+                'sketchbook_title' => $p->sketchbook->title ?? 'Deleted Sketchbook',
+                'buyer_name'       => $p->buyer->display_name ?? $p->buyer->username ?? 'Unknown',
+                'license_type'     => $p->license_type,
+                'amount_mad'       => number_format($p->amount_paid, 2),
+                'time'             => $p->created_at->diffForHumans(),
+            ]);
+
+        return [
             'stat_cards' => [
                 'total_users'     => [
                     'value'  => $this->fmt($totalUsers),
@@ -93,15 +158,17 @@ class AdminDashboardController extends Controller
                 ],
             ],
             'recent_sketchbooks' => $recentSketchbooks,
+            'recent_purchases'   => $recentPurchases,
+            'action_queue'       => $actionQueue,
             'user_state' => [
                 'active_users'     => number_format($activeUsersCount),
-                'pending_uploads'  => number_format($pendingUploads),
+                'pending_uploads'  => number_format($pendingThisMonth),
                 'purchases_total'  => number_format($purchasesTotal),
                 'listings_live'    => number_format($listingsLive),
-                'earnings_month'   => number_format($earningsThisMonth, 2) . ' MAD',
-                'platform_fees_month' => number_format($platformFeesMonth, 2) . ' MAD',
+                'earnings_month'   => number_format($salesThisMonth, 2),
+                'platform_fees_month' => number_format($platformFeesMonth, 2),
             ],
-        ]);
+        ];
     }
 
     // ── Server performance ────────────────────────────────────────────────────
@@ -136,53 +203,62 @@ class AdminDashboardController extends Controller
 
     // ── Admin notifications ───────────────────────────────────────────────────
 
-    public function notifications()
+    public function notifications(Request $request)
     {
-        $items = collect();
+        $user = $request->user();
 
-        Sketchbook::with('user:id,username,avatar_url')
-            ->where('review_status', 'pending')
-            ->orderBy('created_at', 'desc')->take(5)->get()
-            ->each(fn($sb) => $items->push([
-                'type'      => 'pending_review',
-                'message'   => "\"{$sb->title}\" needs review",
-                'sub'       => "@{$sb->user->username}",
-                'avatar'    => $sb->user->avatar_url,
-                'link_id'   => $sb->id,
-                'ts'        => $sb->created_at->timestamp,
-                'time'      => $sb->created_at->diffForHumans(),
-            ]));
+        // Fetch PERSISTENT notifications for this admin
+        $notifs = \App\Models\Notification::where('user_id', $user->id)
+            ->orderByDesc('created_at')
+            ->take(15)
+            ->get();
 
-        User::orderBy('created_at', 'desc')->take(5)->get()
-            ->each(fn($u) => $items->push([
-                'type'    => 'new_user',
-                'message' => "@{$u->username} joined",
-                'sub'     => $u->is_artist ? 'Artist' : 'User',
-                'avatar'  => $u->avatar_url,
-                'link_id' => null,
-                'ts'      => $u->created_at->timestamp,
-                'time'    => $u->created_at->diffForHumans(),
-            ]));
+        $unreadCount = \App\Models\Notification::where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->count();
 
-        Purchase::with(['buyer:id,username,avatar_url', 'sketchbook:id,title'])
-            ->where('status', 'completed')
-            ->orderBy('created_at', 'desc')->take(5)->get()
-            ->each(fn($p) => $items->push([
-                'type'    => 'new_sale',
-                'message' => "Purchase · {$p->amount_paid} MAD ({$p->license_type})",
-                'sub'     => ($p->sketchbook->title ?? 'Sketchbook') . ' · @' . $p->buyer->username,
-                'avatar'  => $p->buyer->avatar_url,
-                'link_id' => null,
-                'ts'      => $p->created_at->timestamp,
-                'time'    => $p->created_at->diffForHumans(),
-            ]));
-
-        $sorted = $items->sortByDesc('ts')->take(12)->values();
+        $formatted = $notifs->map(fn($n) => [
+            'id'      => $n->id,
+            'type'    => $n->type,
+            'message' => $n->data['message'] ?? 'New system event',
+            'sub'     => $n->data['sub'] ?? '',
+            'avatar'  => $n->data['avatar'] ?? null,
+            'link_id' => $n->data['link_id'] ?? null,
+            'is_read' => !is_null($n->read_at),
+            'time'    => $n->created_at->diffForHumans(),
+        ]);
 
         return response()->json([
-            'notifications' => $sorted,
-            'unread_count'  => Sketchbook::where('review_status', 'pending')->count(),
+            'notifications' => $formatted,
+            'unread_count'  => $unreadCount,
         ]);
+    }
+
+    public function clearNotifications(Request $request)
+    {
+        \App\Models\Notification::where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return response()->json(['message' => 'All notifications cleared']);
+    }
+
+    public function markNotificationRead(Request $request, int $id)
+    {
+        \App\Models\Notification::where('user_id', $request->user()->id)
+            ->where('id', $id)
+            ->update(['read_at' => now()]);
+
+        return response()->json(['message' => 'Notification marked as read']);
+    }
+
+    public function deleteNotification(Request $request, int $id)
+    {
+        \App\Models\Notification::where('user_id', $request->user()->id)
+            ->where('id', $id)
+            ->delete();
+
+        return response()->json(['message' => 'Notification deleted']);
     }
 
     // ── Users list ────────────────────────────────────────────────────────────
@@ -208,6 +284,13 @@ class AdminDashboardController extends Controller
 
         $users = $query->paginate(15);
 
+        $summary = User::selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN is_artist = 1 THEN 1 ELSE 0 END) as artists,
+            SUM(CASE WHEN is_verified = 1 THEN 1 ELSE 0 END) as verified,
+            SUM(CASE WHEN account_plan = "premium" THEN 1 ELSE 0 END) as premium
+        ')->first()->toArray();
+
         return response()->json([
             'data' => $users->map(fn($u) => [
                 'id'               => $u->id,
@@ -220,18 +303,14 @@ class AdminDashboardController extends Controller
                 'is_verified'      => $u->is_verified,
                 'account_plan'     => $u->account_plan,
                 'art_style'        => $u->art_style,
+                'is_banned'        => $u->is_banned,
                 'sketchbooks_count'=> $u->sketchbooks_count,
                 'joined'           => $u->created_at->format('d M Y'),
             ]),
             'total'        => $users->total(),
             'current_page' => $users->currentPage(),
             'last_page'    => $users->lastPage(),
-            'summary' => [
-                'total'    => User::count(),
-                'artists'  => User::where('is_artist', true)->count(),
-                'verified' => User::where('is_verified', true)->count(),
-                'premium'  => User::where('account_plan', 'premium')->count(),
-            ],
+            'summary'      => $summary,
         ]);
     }
 
@@ -271,6 +350,13 @@ class AdminDashboardController extends Controller
 
         $sketchbooks = $query->paginate(15);
 
+        $summary = Sketchbook::selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN review_status = "pending" THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN review_status = "approved" THEN 1 ELSE 0 END) as approved,
+            SUM(CASE WHEN review_status = "rejected" THEN 1 ELSE 0 END) as rejected
+        ')->first()->toArray();
+
         return response()->json([
             'data' => $sketchbooks->map(fn($sb) => [
                 'id'            => $sb->id,
@@ -284,7 +370,7 @@ class AdminDashboardController extends Controller
                 'price_personal'    => $sb->price_personal,
                 'price_commercial'  => $sb->price_commercial,
                 'total_sales'   => $sb->total_sales,
-                'technique_tags'=> is_array($sb->technique_tags) ? $sb->technique_tags : (json_decode($sb->getRawOriginal('technique_tags') ?? '[]', true) ?? []),
+                'technique_tags'=> is_array($sb->technique_tags) ? $sb->technique_tags : (json_decode(($sb instanceof \Illuminate\Database\Eloquent\Model ? $sb->getRawOriginal('technique_tags') : ($sb->technique_tags ?? '[]')) ?? '[]', true) ?? []),
                 'likes_count'   => $sb->likes_count,
                 'views_count'   => $sb->views_count,
                 'created_at'    => $sb->created_at->format('d M Y'),
@@ -293,12 +379,7 @@ class AdminDashboardController extends Controller
             'total'        => $sketchbooks->total(),
             'current_page' => $sketchbooks->currentPage(),
             'last_page'    => $sketchbooks->lastPage(),
-            'summary' => [
-                'total'    => Sketchbook::count(),
-                'pending'  => Sketchbook::where('review_status', 'pending')->count(),
-                'approved' => Sketchbook::where('review_status', 'approved')->count(),
-                'rejected' => Sketchbook::where('review_status', 'rejected')->count(),
-            ],
+            'summary'      => $summary,
         ]);
     }
 
@@ -391,20 +472,14 @@ class AdminDashboardController extends Controller
 
     public function techniqueTags()
     {
-        $tags = Sketchbook::whereNotNull('technique_tags')
-            ->get(['technique_tags'])
-            ->flatMap(function ($sb) {
-                $raw = $sb->getRawOriginal('technique_tags');
-                if (is_null($raw)) return [];
-                $decoded = json_decode($raw, true);
-                return is_array($decoded) ? $decoded : [];
-            })
-            ->filter(fn($t) => is_string($t) && strlen(trim($t)) > 0)
-            ->map(fn($t) => trim($t))
-            ->unique()
-            ->sort()
-            ->values();
-
+        $tags = Cache::remember('admin_technique_tags', 3600, function () {
+            return Sketchbook::whereNotNull('technique_tags')
+                ->get(['technique_tags'])
+                ->flatMap(fn($sb) => is_array($sb->technique_tags) ? $sb->technique_tags : [])
+                ->filter(fn($t) => is_string($t) && strlen(trim($t)) > 0)
+                ->map(fn($t) => trim($t))
+                ->unique()->sort()->values();
+        });
         return response()->json(['tags' => $tags]);
     }
 
@@ -425,15 +500,26 @@ class AdminDashboardController extends Controller
         }
 
         $purchases = $query->paginate(15);
-        $completed = fn () => $this->completedPurchases();
+        
+        $now = now();
+        $res = Purchase::where('status', 'completed')
+            ->selectRaw('
+                COUNT(*) as total_sales,
+                SUM(amount_paid) as total_revenue,
+                SUM(CASE WHEN created_at >= ? THEN amount_paid ELSE 0 END) as month_revenue,
+                SUM(amount_paid - artist_share) as platform_fees
+            ', [$now->startOfMonth()->toDateTimeString()])
+            ->first();
+
+        $summary = [
+            'total_revenue' => number_format((float) ($res->total_revenue ?? 0), 2) . ' MAD',
+            'month_revenue' => number_format((float) ($res->month_revenue ?? 0), 2) . ' MAD',
+            'platform_fees' => number_format((float) ($res->platform_fees ?? 0), 2) . ' MAD',
+            'total_sales'   => $res->total_sales ?? 0,
+        ];
 
         return response()->json([
-            'summary' => [
-                'total_revenue' => number_format((float) $completed()->sum('amount_paid'), 2) . ' MAD',
-                'month_revenue' => number_format((float) $completed()->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('amount_paid'), 2) . ' MAD',
-                'platform_fees' => number_format((float) $completed()->selectRaw('SUM(amount_paid - artist_share) as total')->value('total') ?? 0, 2) . ' MAD',
-                'total_sales'   => $completed()->count(),
-            ],
+            'summary' => $summary,
             'data' => $purchases->map(fn($p) => [
                 'id'              => $p->id,
                 'buyer'           => ['username' => $p->buyer->username,  'avatar' => $p->buyer->avatar_url],
@@ -503,14 +589,20 @@ class AdminDashboardController extends Controller
         }
 
         $listings = $query->paginate(15);
-        $completed = fn () => $this->completedPurchases();
+
+        $totalListings = Sketchbook::where('is_for_sale', true)->count();
+        $res = Purchase::where('status', 'completed')
+            ->selectRaw('COUNT(*) as total_sales, SUM(amount_paid) as total_revenue')
+            ->first();
+
+        $summary = [
+            'total_listings' => $totalListings,
+            'total_revenue'  => number_format((float) ($res->total_revenue ?? 0), 2) . ' MAD',
+            'total_sales'    => $res->total_sales ?? 0,
+        ];
 
         return response()->json([
-            'summary' => [
-                'total_listings' => Sketchbook::where('is_for_sale', true)->count(),
-                'total_revenue'  => number_format((float) $completed()->sum('amount_paid'), 2) . ' MAD',
-                'total_sales'    => $completed()->count(),
-            ],
+            'summary' => $summary,
             'data' => $listings->map(fn($sb) => [
                 'id'          => $sb->id,
                 'title'       => $sb->title,
@@ -556,10 +648,12 @@ class AdminDashboardController extends Controller
 
     public function artStyles()
     {
-        $styles = User::where('is_artist', true)
-            ->whereNotNull('art_style')
-            ->where('art_style', '!=', '')
-            ->distinct()->pluck('art_style')->sort()->values();
+        $styles = Cache::remember('admin_art_styles', 3600, function () {
+            return User::where('is_artist', true)
+                ->whereNotNull('art_style')
+                ->where('art_style', '!=', '')
+                ->distinct()->pluck('art_style')->sort()->values();
+        });
         return response()->json(['styles' => $styles]);
     }
 
@@ -579,7 +673,7 @@ class AdminDashboardController extends Controller
                 'review_status' => $sb->review_status,
                 'likes_count'   => $sb->likes_count,
                 'views_count'   => $sb->views_count,
-                'technique_tags'=> is_array($sb->technique_tags) ? $sb->technique_tags : (json_decode($sb->getRawOriginal('technique_tags') ?? '[]', true) ?? []),
+                'technique_tags'=> is_array($sb->technique_tags) ? $sb->technique_tags : (json_decode(($sb instanceof \Illuminate\Database\Eloquent\Model ? $sb->getRawOriginal('technique_tags') : ($sb->technique_tags ?? '[]')) ?? '[]', true) ?? []),
                 'time'          => $sb->updated_at->diffForHumans(),
                 'user'          => ['username' => $sb->user->username, 'avatar_url' => $sb->user->avatar_url],
             ]);
@@ -595,17 +689,26 @@ class AdminDashboardController extends Controller
             $query->where(fn($q) => $q->where('username', 'like', "%{$search}%")->orWhere('display_name', 'like', "%{$search}%"));
         }
         $artists = $query->paginate(15);
-        $totalPending = User::where('is_artist', true)->sum('balance');
-        $paidThisMonth = $this->completedPurchases()
+
+        $res = User::where('is_artist', true)
+            ->selectRaw('
+                SUM(balance) as pending_total,
+                COUNT(CASE WHEN balance > 0 THEN 1 END) as pending_artists
+            ')
+            ->first();
+        
+        $paidThisMonth = Purchase::where('status', 'completed')
             ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)
             ->sum('artist_share');
 
+        $summary = [
+            'pending_total'  => number_format((float) ($res->pending_total ?? 0), 2) . ' MAD',
+            'paid_this_month'=> number_format((float) $paidThisMonth, 2) . ' MAD',
+            'pending_artists'=> $res->pending_artists ?? 0,
+        ];
+
         return response()->json([
-            'summary' => [
-                'pending_total'  => number_format($totalPending, 2) . ' MAD',
-                'paid_this_month'=> number_format($paidThisMonth, 2) . ' MAD',
-                'pending_artists'=> User::where('is_artist', true)->where('balance', '>', 0)->count(),
-            ],
+            'summary' => $summary,
             'data' => $artists->map(fn($u) => [
                 'id'           => $u->id,
                 'username'     => $u->username,
@@ -643,12 +746,12 @@ class AdminDashboardController extends Controller
         }
         $pages = $query->paginate(20);
 
-        $summary = [
-            'pending'    => \App\Models\Page::where('ai_status', 'pending')->count(),
-            'processing' => \App\Models\Page::where('ai_status', 'processing')->count(),
-            'completed'  => \App\Models\Page::where('ai_status', 'completed')->count(),
-            'failed'     => \App\Models\Page::where('ai_status', 'failed')->count(),
-        ];
+        $summary = \App\Models\Page::selectRaw('
+            SUM(CASE WHEN ai_status = "pending" THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN ai_status = "processing" THEN 1 ELSE 0 END) as processing,
+            SUM(CASE WHEN ai_status = "completed" THEN 1 ELSE 0 END) as completed,
+            SUM(CASE WHEN ai_status = "failed" THEN 1 ELSE 0 END) as failed
+        ')->first()->toArray();
 
         return response()->json([
             'summary' => $summary,
@@ -657,9 +760,15 @@ class AdminDashboardController extends Controller
                 'ai_status'    => $p->ai_status,
                 'order_index'  => $p->order_index,
                 'thumbnail'    => $p->image_url_thumbnail ?? $p->image_url_processed ?? $p->image_url_original,
-                'created_at'   => $p->created_at->diffForHumans(),
-                'sketchbook'   => ['id' => $p->sketchbook->id, 'title' => $p->sketchbook->title],
-                'user'         => ['username' => $p->sketchbook->user->username, 'avatar_url' => $p->sketchbook->user->avatar_url],
+                'created_at'   => $p->created_at?->diffForHumans() ?? 'Unknown',
+                'sketchbook'   => [
+                    'id'    => $p->sketchbook?->id,
+                    'title' => $p->sketchbook?->title ?? 'Deleted Sketchbook'
+                ],
+                'user'         => [
+                    'username'   => $p->sketchbook?->user?->username ?? 'Unknown',
+                    'avatar_url' => $p->sketchbook?->user?->avatar_url
+                ],
             ]),
             'total'        => $pages->total(),
             'current_page' => $pages->currentPage(),
@@ -689,12 +798,14 @@ class AdminDashboardController extends Controller
         }
         $artists = $query->withCount('sketchbooks')->paginate(12);
 
+        $summary = User::where('is_artist', true)->selectRaw('
+            COUNT(*) as total_artists,
+            SUM(CASE WHEN is_verified = 1 THEN 1 ELSE 0 END) as verified,
+            SUM(CASE WHEN is_verified = 0 THEN 1 ELSE 0 END) as unverified
+        ')->first()->toArray();
+
         return response()->json([
-            'summary' => [
-                'total_artists'  => User::where('is_artist', true)->count(),
-                'verified'       => User::where('is_artist', true)->where('is_verified', true)->count(),
-                'unverified'     => User::where('is_artist', true)->where('is_verified', false)->count(),
-            ],
+            'summary' => $summary,
             'data' => $artists->map(fn($u) => [
                 'id'               => $u->id,
                 'username'         => $u->username,
@@ -741,12 +852,15 @@ class AdminDashboardController extends Controller
 
         $comments = $query->paginate(20);
 
+        $summary = \App\Models\Comment::selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as today,
+            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as this_week
+        ', [today()->toDateTimeString(), now()->subWeek()->toDateTimeString()])
+        ->first()->toArray();
+
         return response()->json([
-            'summary' => [
-                'total'       => \App\Models\Comment::count(),
-                'today'       => \App\Models\Comment::whereDate('created_at', today())->count(),
-                'this_week'   => \App\Models\Comment::where('created_at', '>=', now()->subWeek())->count(),
-            ],
+            'summary' => $summary,
             'data' => $comments->map(fn($c) => [
                 'id'         => $c->id,
                 'body'       => $c->body,
@@ -768,48 +882,70 @@ class AdminDashboardController extends Controller
 
     public function banUser(Request $request, int $id)
     {
-        $request->validate(['action' => 'required|in:warn,ban']);
+        $request->validate(['action' => 'required|in:warn,ban,unban']);
         $user = User::findOrFail($id);
-        // ban = disable account (could set a banned flag if exists)
-        return response()->json(['message' => $request->action . ' applied to @' . $user->username]);
+        
+        if ($request->action === 'ban') {
+            $user->update(['is_banned' => true]);
+            $msg = 'User @' . $user->username . ' has been banned.';
+        } elseif ($request->action === 'unban') {
+            $user->update(['is_banned' => false]);
+            $msg = 'User @' . $user->username . ' has been unbanned.';
+        } else {
+            // warn logic could be adding a notification for the user
+            $msg = 'Warning issued to @' . $user->username;
+        }
+
+        return response()->json(['message' => $msg]);
     }
 
     // ── Marketplace fees & revenue ────────────────────────────────────────────
 
     public function marketplaceFees()
     {
-        $months = collect(range(0, 5))->map(function ($i) {
-            $m = now()->subMonths($i);
-            $base = Purchase::where('status', 'completed')
-                ->whereMonth('created_at', $m->month)->whereYear('created_at', $m->year);
-            $revenue  = (float) (clone $base)->sum('amount_paid');
-            $artist   = (float) (clone $base)->sum('artist_share');
-            $platform = round($revenue - $artist, 2);
-            return [
-                'month'    => $m->format('M Y'),
-                'revenue'  => round($revenue, 2),
-                'platform' => $platform,
-                'artist'   => round($artist, 2),
-                'count'    => (clone $base)->count(),
-            ];
-        })->reverse()->values();
+        // Grouped query for last 6 months
+        $monthly = Purchase::where('status', 'completed')
+            ->where('created_at', '>=', now()->subMonths(6))
+            ->selectRaw('
+                DATE_FORMAT(created_at, "%b %Y") as month_label,
+                SUM(amount_paid) as revenue,
+                SUM(artist_share) as artist,
+                COUNT(*) as count
+            ')
+            ->groupBy('month_label')
+            ->orderByRaw('MIN(created_at) DESC')
+            ->get()
+            ->map(fn($r) => [
+                'month'    => $r->month_label,
+                'revenue'  => round((float) $r->revenue, 2),
+                'platform' => round((float) $r->revenue - (float) $r->artist, 2),
+                'artist'   => round((float) $r->artist, 2),
+                'count'    => (int) $r->count,
+            ]);
 
-        $completed = $this->completedPurchases();
-        $totalRevenue  = (float) $completed->sum('amount_paid');
-        $totalArtist   = (float) $completed->sum('artist_share');
+        $totals = Purchase::where('status', 'completed')
+            ->selectRaw('
+                SUM(amount_paid) as total_revenue,
+                SUM(artist_share) as total_artist,
+                COUNT(*) as total_sales
+            ')
+            ->first();
+
+        $totalRevenue  = (float) ($totals->total_revenue ?? 0);
+        $totalArtist   = (float) ($totals->total_artist ?? 0);
         $totalPlatform = round($totalRevenue - $totalArtist, 2);
 
-        return response()->json([
+        return [
             'summary' => [
                 'fee_pro_pct'     => FulfillPurchase::feePctFor(new User(['account_plan' => 'premium'])),
                 'fee_free_pct'    => FulfillPurchase::feePctFor(new User(['account_plan' => 'free'])),
                 'total_revenue'   => number_format($totalRevenue, 2) . ' MAD',
                 'platform_earned' => number_format($totalPlatform, 2) . ' MAD',
                 'artist_paid'     => number_format($totalArtist, 2) . ' MAD',
-                'total_sales'     => $completed->count(),
+                'total_sales'     => (int) ($totals->total_sales ?? 0),
             ],
-            'monthly' => $months,
-        ]);
+            'monthly' => $monthly,
+        ];
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────

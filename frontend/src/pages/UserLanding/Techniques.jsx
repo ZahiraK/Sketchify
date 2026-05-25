@@ -7,9 +7,8 @@ import { getImageUrl } from "../../utils/imageUrl";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import SaveToListModal from "../../components/UserLanding/SaveToListModal";
-import SaveBookmarkButton from "../../components/UserLanding/SaveBookmarkButton";
 import { navigateToSketchbook } from "../../utils/sketchbookNavigation";
-import { Search, ChevronDown } from "lucide-react";
+import { Search, ChevronDown, BookmarkPlus } from "lucide-react";
 
 const FALLBACK_TAGS = ["Pen", "Watercolor", "Pencil", "Digital", "Ink"];
 
@@ -51,7 +50,6 @@ const Explore = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [saveModalOpenFor, setSaveModalOpenFor] = useState(null);
-  const [savedSketchbookMap, setSavedSketchbookMap] = useState({});
   const [tags, setTags] = useState([{ key: "All", label: "All" }]);
   const [showTagMoreOpen, setShowTagMoreOpen] = useState(false);
   const tagMoreRef = useRef(null);
@@ -197,22 +195,6 @@ const Explore = () => {
     return () => clearTimeout(timer);
   }, [searchInput, search, activeTag, sort, updateUrl]);
 
-  const handleSketchbookSaved = ({ sketchbookId }) => {
-    if (sketchbookId) {
-      setSavedSketchbookMap((prev) => ({ ...prev, [sketchbookId]: true }));
-    }
-  };
-
-  const syncSavedMapFromItems = (items, replace = false) => {
-    setSavedSketchbookMap((prev) => {
-      const next = replace ? {} : { ...prev };
-      items.forEach((sb) => {
-        if (sb.id && sb.is_saved) next[sb.id] = true;
-      });
-      return next;
-    });
-  };
-
   const fetchSketchbooks = useCallback(async (pageNum, technique, q, sortVal, append = false) => {
     const requestId = ++fetchIdRef.current;
 
@@ -239,7 +221,6 @@ const Explore = () => {
         const newData = response.data.data || [];
         const meta = response.data.meta || {};
         setSketchbooks((prev) => (append ? [...prev, ...newData] : newData));
-        syncSavedMapFromItems(newData, !append);
         setTotalCount(meta.total ?? newData.length);
         setHasMore((meta.current_page || 1) < (meta.last_page || 1));
         setPage(pageNum);
@@ -515,14 +496,15 @@ const Explore = () => {
                     />
                     <div className="absolute inset-0 bg-black/5 group-hover:bg-black/0 transition-colors duration-300" />
                     {user && (
-                      <SaveBookmarkButton
-                        variant="overlay"
-                        isSaved={!!savedSketchbookMap[sketchbook.id]}
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setSaveModalOpenFor(sketchbook.id);
                         }}
-                      />
+                        className="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg text-gray-400 hover:text-[#6f63ff] transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                      >
+                        <BookmarkPlus strokeWidth={1.5} className="w-5 h-5" />
+                      </button>
                     )}
                   </div>
 
@@ -560,7 +542,6 @@ const Explore = () => {
           isOpen={!!saveModalOpenFor}
           onClose={() => setSaveModalOpenFor(null)}
           sketchbookId={saveModalOpenFor}
-          onSaved={handleSketchbookSaved}
         />
 
         {showEmpty && (

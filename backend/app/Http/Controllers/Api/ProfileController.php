@@ -196,24 +196,19 @@ class ProfileController extends Controller
             if (!$view->exists) {
                 $view->last_page_id = $firstPageId;
                 $view->save();
+                LandingCache::forget($viewer->id);
             } else {
                 $view->touch();
             }
-
-            LandingCache::forget($viewer->id);
         }
 
+        // ── Is liked by current viewer ────────────────────────────────────────
         $isLiked = false;
-        $resumePageId = null;
         if ($viewer) {
             $isLiked = DB::table('likes')
                 ->where('user_id', $viewer->id)
                 ->where('sketchbook_id', $sketchbook->id)
                 ->exists();
-
-            $resumePageId = SketchbookView::where('user_id', $viewer->id)
-                ->where('sketchbook_id', $sketchbook->id)
-                ->value('last_page_id');
         }
 
         $formattedPages = $displayedPages->map(fn($page) => [
@@ -251,7 +246,6 @@ class ProfileController extends Controller
             'is_paywalled'   => false,
             'owned_licenses' => $ownedLicenses,
             'is_liked'       => $isLiked,
-            'resume_page_id' => $resumePageId,
             'artist'       => [
                 'id'           => $artist->id,
                 'username'     => $artist->username,

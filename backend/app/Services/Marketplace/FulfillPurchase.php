@@ -7,7 +7,6 @@ use App\Models\Notification;
 use App\Models\Purchase;
 use App\Models\Sketchbook;
 use App\Models\User;
-use App\Support\PlanConfig;
 use Illuminate\Support\Str;
 
 class FulfillPurchase
@@ -30,8 +29,6 @@ class FulfillPurchase
         if (!empty($data['stripe_session_id'])) {
             $existing = Purchase::where('stripe_session_id', $data['stripe_session_id'])->first();
             if ($existing) {
-                $this->ensureSaleNotification($existing);
-
                 return $existing;
             }
         }
@@ -43,8 +40,6 @@ class FulfillPurchase
             ->first();
 
         if ($existing) {
-            $this->ensureSaleNotification($existing);
-
             return $existing;
         }
 
@@ -73,46 +68,43 @@ class FulfillPurchase
 
         $artist->increment('balance', $artistShare);
 
-        $this->ensureSaleNotification($purchase);
+        Notification::create([
+            'user_id' => $artist->id,
+            'type'    => 'sale_success',
+            'data'    => [
+                'sketchbook_id'    => $data['sketchbook_id'],
+                'sketchbook_title' => Sketchbook::find($data['sketchbook_id'])?->title ?? 'Sketchbook',
+                'buyer_name'       => User::find($data['buyer_id'])?->display_name
+                    ?? User::find($data['buyer_id'])?->username
+                    ?? 'A buyer',
+                'amount'           => $price,
+                'license_type'     => $data['license_type'],
+                'artist_share'     => $artistShare,
+            ],
+        ]);
 
-        GenerateDownloadJob::dispatchSync($purchase);
+        // Notify admins about the new sale
+        foreach (User::where('is_admin', true)->get() as $admin) {
+            Notification::create([
+                'user_id' => $admin->id,
+                'type'    => 'new_sale',
+                'data'    => [
+                    'message' => "Purchase · {$price} MAD ({$data['license_type']})",
+                    'sub'     => (Sketchbook::find($data['sketchbook_id'])?->title ?? 'Sketchbook') . ' · @' . (User::find($data['buyer_id'])?->username ?? 'User'),
+                    'avatar'  => User::find($data['buyer_id'])?->avatar_url,
+                    'link_id' => null,
+                ],
+            ]);
+        }
+
+        GenerateDownloadJob::dispatch($purchase);
 
         return $purchase;
     }
 
-    /** Create a dashboard notification for the artist when a sale completes. */
-    public function ensureSaleNotification(Purchase $purchase): void
-    {
-        $purchase->loadMissing(['sketchbook', 'buyer', 'artist']);
-
-        $alreadyNotified = Notification::where('user_id', $purchase->artist_id)
-            ->where('type', 'sale_success')
-            ->where('data->purchase_id', $purchase->id)
-            ->exists();
-
-        if ($alreadyNotified) {
-            return;
-        }
-
-        Notification::create([
-            'user_id' => $purchase->artist_id,
-            'type'    => 'sale_success',
-            'data'    => [
-                'purchase_id'      => $purchase->id,
-                'sketchbook_id'    => $purchase->sketchbook_id,
-                'sketchbook_title' => $purchase->sketchbook?->title ?? 'Sketchbook',
-                'buyer_name'       => $purchase->buyer?->display_name
-                    ?? $purchase->buyer?->username
-                    ?? 'A buyer',
-                'amount'           => (float) $purchase->amount_paid,
-                'license_type'     => $purchase->license_type,
-                'artist_share'     => (float) $purchase->artist_share,
-            ],
-        ]);
-    }
-
     public static function feePctFor(User $artist): int
     {
-        return PlanConfig::feePctFor($artist);
+        $key = $artist->isPro() ? 'commission_pro' : 'commission_free';
+        return (int) \App\Models\Setting::getValue($key, $artist->isPro() ? 15 : 20);
     }
 }

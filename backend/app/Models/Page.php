@@ -28,6 +28,7 @@ class Page extends Model
         'is_preview_ready' => 'boolean',
         'is_visible'       => 'boolean',
         'order_index'      => 'integer',
+        'created_at'       => 'datetime',
     ];
 
     // ── Relationships ─────────────────────────────────────────────────────────

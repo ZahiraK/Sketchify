@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { Search, BookOpen, Clock, CheckCircle, XCircle, ChevronLeft, ChevronRight, Tag, SlidersHorizontal } from 'lucide-react';
 import AdminAvatar from '../../components/admin/AdminAvatar';
+import useDebounce from '../../hooks/useDebounce';
 import { toast } from 'react-hot-toast';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 // technique_tags can arrive as an array OR a JSON string — normalize to array
 const parseTags = (v) => {
@@ -55,13 +55,15 @@ const AdminSketchbooks = () => {
     axiosInstance.get('/admin/technique-tags').then((r) => setTags(r.data.tags)).catch(() => {});
   }, []);
 
+  const debouncedSearch = useDebounce(search, 500);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await axiosInstance.get('/admin/sketchbooks', {
         params: {
           status:    status    || undefined,
-          search:    search    || undefined,
+          search:    debouncedSearch || undefined,
           technique: technique || undefined,
           price_min: priceMin  || undefined,
           price_max: priceMax  || undefined,
@@ -77,7 +79,7 @@ const AdminSketchbooks = () => {
     } finally {
       setLoading(false);
     }
-  }, [status, search, technique, priceMin, priceMax, page]);
+  }, [status, debouncedSearch, technique, priceMin, priceMax, page]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -99,24 +101,22 @@ const AdminSketchbooks = () => {
   const hasActiveFilter = status || search || technique || priceMin || priceMax;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Sketchbooks</h2>
-          <p className="text-gray-400 text-sm">Review, approve and moderate all sketchbooks.</p>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Sketchbooks</h2>
+        <p className="text-gray-400 text-sm font-medium">Review, approve and moderate all sketchbooks.</p>
+      </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-4 gap-5 mb-7">
-          <SummaryCard icon={<BookOpen size={20} />}    label="Total"    value={summary.total}    color={P} />
-          <SummaryCard icon={<Clock size={20} />}       label="Pending"  value={summary.pending}  color="#F59E0B" />
-          <SummaryCard icon={<CheckCircle size={20} />} label="Approved" value={summary.approved} color="#10B981" />
-          <SummaryCard icon={<XCircle size={20} />}     label="Rejected" value={summary.rejected} color="#EF4444" />
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
+        <SummaryCard icon={<BookOpen size={20} />}    label="Total"    value={summary.total}    color={P} />
+        <SummaryCard icon={<Clock size={20} />}       label="Pending"  value={summary.pending}  color="#F59E0B" />
+        <SummaryCard icon={<CheckCircle size={20} />} label="Approved" value={summary.approved} color="#10B981" />
+        <SummaryCard icon={<XCircle size={20} />}     label="Rejected" value={summary.rejected} color="#EF4444" />
+      </div>
 
         {/* Filter bar */}
-        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 space-y-4">
+        <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5 space-y-4">
           {/* Row 1: search + status tabs + toggle */}
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[220px] max-w-sm">
@@ -125,14 +125,14 @@ const AdminSketchbooks = () => {
                 type="text" value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Search by title or artist name…"
-                className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
+                className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
               {STATUS_FILTERS.map((f) => (
                 <button key={f.value} onClick={() => { setStatus(f.value); setPage(1); }}
-                  className="px-4 py-2 rounded-xl text-xs font-bold transition-all"
-                  style={status === f.value ? { background: P, color: '#fff', boxShadow: '0 4px 12px rgba(99,102,241,0.25)' } : { background: '#F3F4F6', color: '#6B7280' }}>
+                  className="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                  style={status === f.value ? { background: P, color: '#fff', boxShadow: `0 4px 12px ${P}40` } : { background: '#F3F4F6', color: '#6B7280' }}>
                   {f.label}
                 </button>
               ))}
@@ -151,7 +151,7 @@ const AdminSketchbooks = () => {
               <div className="flex items-center gap-2">
                 <Tag size={14} className="text-gray-400" />
                 <select value={technique} onChange={(e) => { setTechnique(e.target.value); setPage(1); }}
-                  className="border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20 bg-white">
+                  className="border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10 bg-white">
                   <option value="">All Techniques</option>
                   {tags.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -160,10 +160,10 @@ const AdminSketchbooks = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs text-gray-400 font-medium whitespace-nowrap">Price (MAD)</span>
                 <input type="number" value={priceMin} onChange={(e) => { setPriceMin(e.target.value); setPage(1); }}
-                  placeholder="Min" className="w-20 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20" />
+                  placeholder="Min" className="w-20 border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
                 <span className="text-gray-300">—</span>
                 <input type="number" value={priceMax} onChange={(e) => { setPriceMax(e.target.value); setPage(1); }}
-                  placeholder="Max" className="w-20 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20" />
+                  placeholder="Max" className="w-20 border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
               </div>
               {hasActiveFilter && (
                 <button onClick={resetFilters} className="text-xs text-red-400 font-bold hover:text-red-600 transition-colors ml-auto">
@@ -175,15 +175,16 @@ const AdminSketchbooks = () => {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100">
-                {['Sketchbook', 'Artist', 'Status', 'Listed', 'Technique', 'Prices', 'Likes', 'Date', 'Actions'].map((h) => (
-                  <th key={h} className="text-left text-xs font-bold text-gray-400 uppercase tracking-wider px-5 py-4">{h}</th>
-                ))}
-              </tr>
-            </thead>
+        <div className="bg-white rounded-[22px] border border-gray-100 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto overflow-y-hidden">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-50">
+                  {['Sketchbook', 'Artist', 'Status', 'Listed', 'Technique', 'Prices', 'Likes', 'Date', 'Actions'].map((h, i) => (
+                    <th key={i} className="text-left text-[10px] font-black text-gray-400 uppercase tracking-widest px-5 py-4 whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
             <tbody>
               {loading ? (
                 <tr><td colSpan={9} className="text-center py-16 text-gray-400 text-sm">Loading…</td></tr>
@@ -211,7 +212,7 @@ const AdminSketchbooks = () => {
                   <td className="px-5 py-4"><StatusBadge status={sb.review_status} /></td>
                   <td className="px-5 py-4">
                     {sb.is_for_sale
-                      ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600">For sale</span>
+                      ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 whitespace-nowrap">For sale</span>
                       : <span className="text-gray-300 text-xs">—</span>}
                   </td>
                   <td className="px-5 py-4">
@@ -243,7 +244,8 @@ const AdminSketchbooks = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
 
           {lastPage > 1 && (
             <div className="flex items-center justify-between px-6 py-4 border-t border-gray-50">
@@ -255,16 +257,15 @@ const AdminSketchbooks = () => {
               </div>
             </div>
           )}
-        </div>
-      </main>
+      </div>
     </div>
   );
 };
 
 const SummaryCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
-    <div><p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
+    <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>
 );
 

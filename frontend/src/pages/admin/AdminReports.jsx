@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { TrendingUp, DollarSign, ShoppingCart, Percent, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 const STATUS_FILTERS = [
   { label: 'All',       value: '' },
   { label: 'Completed', value: 'completed' },
@@ -66,53 +66,54 @@ const AdminReports = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="flex items-start justify-between mb-8">
-          <div>
-            <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Sales</h2>
-            <p className="text-gray-400 text-sm">Marketplace purchases — downloads and licenses (MAD).</p>
-          </div>
-          <button
-            onClick={handleExport} disabled={exporting}
-            className="flex items-center gap-2 px-5 py-2.5 text-white rounded-xl font-bold text-sm transition-all active:scale-95 disabled:opacity-60"
-            style={{ background: P, boxShadow: '0 6px 16px rgba(99,102,241,0.25)' }}
-          >
-            <Download size={16} /> {exporting ? 'Exporting…' : 'Export CSV'}
-          </button>
+    <div className="max-w-7xl mx-auto">
+      <div className="flex items-start justify-between mb-8">
+        <div>
+          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Sales</h2>
+          <p className="text-gray-400 text-sm font-medium">Marketplace purchases — downloads and licenses (MAD).</p>
         </div>
+        <button
+          onClick={handleExport} disabled={exporting}
+          className="flex items-center gap-2 px-5 py-2.5 text-white rounded-xl font-bold text-sm transition-all active:scale-95 disabled:opacity-60"
+          style={{ background: P, boxShadow: `0 6px 16px ${P}40` }}
+        >
+          <Download size={16} /> {exporting ? 'Exporting…' : 'Export CSV'}
+        </button>
+      </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-4 gap-5 mb-7">
-          <SummaryCard icon={<TrendingUp size={20} />}   label="Total Revenue"  value={summary.total_revenue}  color={P} />
-          <SummaryCard icon={<DollarSign size={20} />}   label="This Month"     value={summary.month_revenue}  color="#8B5CF6" />
-          <SummaryCard icon={<ShoppingCart size={20} />} label="Total Sales"    value={summary.total_sales}    color="#10B981" />
-          <SummaryCard icon={<Percent size={20} />}      label="Platform Fees"  value={summary.platform_fees}  color="#F59E0B" />
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
+        <SummaryCard icon={<TrendingUp size={20} />}   label="Total Revenue"  value={summary.total_revenue}  color={P} />
+        <SummaryCard icon={<DollarSign size={20} />}   label="This Month"     value={summary.month_revenue}  color="#8B5CF6" />
+        <SummaryCard icon={<ShoppingCart size={20} />} label="Total Sales"    value={summary.total_sales}    color="#10B981" />
+        <SummaryCard icon={<Percent size={20} />}      label="Platform Fees"  value={summary.platform_fees}  color="#F59E0B" />
+      </div>
 
         {/* Status filter */}
-        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 flex items-center gap-2 flex-wrap">
-          {STATUS_FILTERS.map((f) => (
-            <button key={f.value} onClick={() => { setStatus(f.value); setPage(1); }}
-              className="px-4 py-2 rounded-xl text-xs font-bold transition-all"
-              style={status === f.value ? { background: P, color: '#fff', boxShadow: '0 4px 12px rgba(99,102,241,0.25)' } : { background: '#F3F4F6', color: '#6B7280' }}>
-              {f.label}
-            </button>
-          ))}
+        <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5 flex items-center gap-2 flex-wrap">
+          <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
+            {STATUS_FILTERS.map((f) => (
+              <button key={f.value} onClick={() => { setStatus(f.value); setPage(1); }}
+                className="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                style={status === f.value ? { background: P, color: '#fff', boxShadow: `0 4px 12px ${P}40` } : { background: '#F3F4F6', color: '#6B7280' }}>
+                {f.label}
+              </button>
+            ))}
+          </div>
           <span className="ml-auto text-xs text-gray-400">{total} purchases</span>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100">
-                {['Buyer', 'Artist', 'Sketchbook', 'License', 'Total', 'Artist', 'Platform', 'Download', 'Status', 'Date'].map((h) => (
-                  <th key={h} className="text-left text-xs font-bold text-gray-400 uppercase tracking-wider px-5 py-4">{h}</th>
-                ))}
-              </tr>
-            </thead>
+        <div className="bg-white rounded-[22px] border border-gray-100 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto overflow-y-hidden">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-50">
+                  {['Buyer', 'Artist', 'Sketchbook', 'License', 'Total', 'Artist', 'Platform', 'Download', 'Status', 'Date'].map((h) => (
+                    <th key={h} className="text-left text-[10px] font-black text-gray-400 uppercase tracking-widest px-5 py-4 whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
             <tbody>
               {loading ? (
                 <tr><td colSpan={10} className="text-center py-16 text-gray-400 text-sm">Loading…</td></tr>
@@ -144,7 +145,8 @@ const AdminReports = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
 
           {lastPage > 1 && (
             <div className="flex items-center justify-between px-6 py-4 border-t border-gray-50">
@@ -156,22 +158,21 @@ const AdminReports = () => {
               </div>
             </div>
           )}
-        </div>
-      </main>
+      </div>
     </div>
   );
 };
 
 const SummaryCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
-    <div><p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p><p className="text-lg font-black text-gray-900 leading-tight">{value ?? '—'}</p></div>
+    <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-lg font-black text-gray-900 leading-tight">{value ?? '—'}</p></div>
   </div>
 );
 
 const UserCell = ({ user }) => (
   <div className="flex items-center gap-2">
-    <img src={user?.avatar || `https://i.pravatar.cc/32?u=${user?.username}`} alt="" className="w-7 h-7 rounded-full object-cover flex-shrink-0" />
+    <AdminAvatar src={user?.avatar || user?.avatar_url} name={user?.username} size={28} />
     <span className="text-sm text-gray-600 whitespace-nowrap">@{user?.username}</span>
   </div>
 );

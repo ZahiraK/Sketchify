@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
+import useDebounce from '../../hooks/useDebounce';
 import { ShoppingBag, TrendingUp, DollarSign, Search, ChevronLeft, ChevronRight, Zap, X } from 'lucide-react';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 const AdminMarketplace = () => {
   const [data, setData]         = useState([]);
@@ -17,12 +17,14 @@ const AdminMarketplace = () => {
   const [lastPage, setLastPage] = useState(1);
   const [total, setTotal]       = useState(0);
 
+  const debouncedSearch = useDebounce(search, 500);
+
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await axiosInstance.get('/admin/marketplace', {
         params: {
-          search:    search    || undefined,
+          search:    debouncedSearch || undefined,
           price_min: priceMin  || undefined,
           price_max: priceMax  || undefined,
           page,
@@ -34,7 +36,7 @@ const AdminMarketplace = () => {
       setTotal(res.data.total);
     } catch { /* silent */ }
     finally { setLoading(false); }
-  }, [search, priceMin, priceMax, page]);
+  }, [debouncedSearch, priceMin, priceMax, page]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -42,20 +44,18 @@ const AdminMarketplace = () => {
   const reset = () => { setSearch(''); setPriceMin(''); setPriceMax(''); setPage(1); };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Marketplace</h2>
-          <p className="text-gray-400 text-sm">Active listings — buyers get PDF/ZIP download + license; reading stays free.</p>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Marketplace</h2>
+        <p className="text-gray-400 text-sm font-medium">Active listings — buyers get PDF/ZIP download + license; reading stays free.</p>
+      </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-3 gap-5 mb-7">
-          <SummaryCard icon={<ShoppingBag size={20} />} label="Total Listings" value={summary.total_listings} color={P} />
-          <SummaryCard icon={<TrendingUp size={20} />}  label="Total Sales"    value={summary.total_sales}    color="#8B5CF6" />
-          <SummaryCard icon={<DollarSign size={20} />}  label="Total Revenue"  value={summary.total_revenue}  color="#10B981" />
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-7">
+        <SummaryCard icon={<ShoppingBag size={20} />} label="Total Listings" value={summary.total_listings} color={P} />
+        <SummaryCard icon={<TrendingUp size={20} />}  label="Total Sales"    value={summary.total_sales}    color="#8B5CF6" />
+        <SummaryCard icon={<DollarSign size={20} />}  label="Total Revenue"  value={summary.total_revenue}  color="#10B981" />
+      </div>
 
         {/* Filters */}
         <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 space-y-3">
@@ -184,8 +184,7 @@ const AdminMarketplace = () => {
               </div>
             </div>
           )}
-        </div>
-      </main>
+      </div>
     </div>
   );
 };

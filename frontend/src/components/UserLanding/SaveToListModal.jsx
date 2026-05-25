@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { X, Plus, Check } from "lucide-react";
+import { X, Plus } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 
-const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false, onSaved }) => {
+const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false }) => {
   const [lists, setLists] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
@@ -15,20 +15,15 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false,
       setShowCreate(startInCreate);
       setNewListName("");
     }
-  }, [isOpen, startInCreate, sketchbookId]);
+  }, [isOpen, startInCreate]);
 
   const fetchLists = async () => {
     try {
-      const params = sketchbookId ? { sketchbook_id: sketchbookId } : {};
-      const res = await axiosInstance.get("/library-lists", { params });
+      const res = await axiosInstance.get("/library-lists");
       setLists(res.data.data || []);
     } catch (err) {
       console.error(err);
     }
-  };
-
-  const notifySaved = () => {
-    onSaved?.({ sketchbookId, is_saved: true });
   };
 
   const handleCreateList = async (e) => {
@@ -47,8 +42,6 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false,
           sketchbook_id: sketchbookId,
         });
         toast.success("Saved to list");
-        notifySaved();
-        await fetchLists();
       } else {
         toast.success("List created");
       }
@@ -60,19 +53,11 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false,
     }
   };
 
-  const handleAddToList = async (listId, alreadySaved) => {
+  const handleAddToList = async (listId) => {
     if (!sketchbookId) return;
-
-    if (alreadySaved) {
-      toast("Already saved in this list", { icon: "📚" });
-      return;
-    }
-
     try {
       await axiosInstance.post(`/library-lists/${listId}/items`, { sketchbook_id: sketchbookId });
       toast.success("Saved to list");
-      notifySaved();
-      await fetchLists();
       onClose();
     } catch (err) {
       toast.error("Failed to save to list");
@@ -82,7 +67,6 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false,
   if (!isOpen) return null;
 
   const createOnly = !sketchbookId;
-  const savedCount = lists.filter((list) => list.contains_sketchbook).length;
 
   return (
     <div
@@ -94,16 +78,9 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false,
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-5 border-b border-gray-100">
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">
-              {showCreate || createOnly ? "Create new list" : "Save to list"}
-            </h2>
-            {!showCreate && !createOnly && savedCount > 0 && (
-              <p className="text-[13px] text-[#6f63ff] font-medium mt-0.5">
-                Saved in {savedCount} {savedCount === 1 ? "list" : "lists"}
-              </p>
-            )}
-          </div>
+          <h2 className="text-xl font-bold text-gray-900">
+            {showCreate || createOnly ? "Create new list" : "Save to list"}
+          </h2>
           <button
             onClick={onClose}
             className="p-2 -mr-2 text-gray-500 hover:bg-gray-50 rounded-full transition-colors"
@@ -155,34 +132,19 @@ const SaveToListModal = ({ sketchbookId, isOpen, onClose, startInCreate = false,
             <div className="h-[1px] bg-gray-100 mx-4 my-2" />
 
             <div className="max-h-[350px] overflow-y-auto px-1 pb-2 space-y-1">
-              {lists.map((list) => {
-                const alreadySaved = !!list.contains_sketchbook;
-                return (
-                  <button
-                    key={list.id}
-                    onClick={() => handleAddToList(list.id, alreadySaved)}
-                    className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors text-left group ${
-                      alreadySaved ? "bg-[#f4f2ff]" : "hover:bg-gray-50"
-                    }`}
-                  >
-                    <div className="flex-1 min-w-0 pr-3">
-                      <p className="font-[500] text-[16px] text-gray-800 truncate">{list.name}</p>
-                      <p className="text-[13px] text-gray-500 mt-0.5">
-                        {alreadySaved ? "Already saved" : `${list.sketchbooks_count} items`}
-                      </p>
-                    </div>
-                    <div
-                      className={`w-[22px] h-[22px] border-[1.5px] rounded-[6px] flex items-center justify-center shrink-0 transition-colors ${
-                        alreadySaved
-                          ? "border-[#6f63ff] bg-[#6f63ff] text-white"
-                          : "border-gray-300 bg-white group-hover:border-[#6366F1]"
-                      }`}
-                    >
-                      {alreadySaved && <Check size={14} strokeWidth={3} />}
-                    </div>
-                  </button>
-                );
-              })}
+              {lists.map((list) => (
+                <button
+                  key={list.id}
+                  onClick={() => handleAddToList(list.id)}
+                  className="w-full flex items-center justify-between p-3 hover:bg-gray-50 rounded-xl transition-colors text-left group"
+                >
+                  <div className="flex-1">
+                    <p className="font-[500] text-[16px] text-gray-800">{list.name}</p>
+                    <p className="text-[13px] text-gray-500 mt-0.5">{list.sketchbooks_count} items</p>
+                  </div>
+                  <div className="w-[22px] h-[22px] border-[1.5px] border-gray-300 rounded-[6px] flex items-center justify-center group-hover:border-[#6366F1] bg-white transition-colors" />
+                </button>
+              ))}
             </div>
           </div>
         )}

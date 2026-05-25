@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Routes, Route, Navigate, Link, useLocation, Outlet, useNavigate } from "react-router-dom";
-import { Search, Menu, X, BookOpen, LayoutDashboard, ShoppingBag, Cpu, Settings, LifeBuoy, TrendingUp } from "lucide-react";
+import { Routes, Route, Navigate, Link, useLocation, Outlet } from "react-router-dom";
+import { Search, Menu, X, BookOpen, LayoutDashboard, ShoppingBag, Cpu, Settings, LifeBuoy } from "lucide-react";
 import { useSelector } from "react-redux";
 import { useNotifications } from "../../contexts/NotificationContext";
 import MySketchbooks from "./MySketchbooks";
@@ -43,7 +43,6 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
     { label: "My Sketchbooks", to: "/artist/sketchbooks", icon: <BookOpen size={18} /> },
     { label: "Dashboard", to: "/artist/dashboard", icon: <LayoutDashboard size={18} /> },
     { label: "My Listings", to: "/artist/marketplace", icon: <ShoppingBag size={18} /> },
-    { label: "Sales", to: "/artist/sales", icon: <TrendingUp size={18} /> },
     { label: "AI Tools", to: "/artist/ai-tools", icon: <Cpu size={18} /> },
     { label: "Settings", to: "/artist/settings", icon: <Settings size={18} /> },
     { label: "Support", to: "/artist/support", icon: <LifeBuoy size={18} /> },
@@ -253,30 +252,19 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNo
 };
 
 // ── Shared Footer ─────────────────────────────────────────────────────────────
-const StudioFooter = ({ brand = "#6366F1" }) => {
-  const navigate = useNavigate();
-
-  const links = [
-    { label: "Terms Service", to: "/terms" },
-    { label: "Privacy policy", to: "/privacy" },
-    { label: "Support", to: "/artist/support" },
-  ];
-
-  return (
+const StudioFooter = ({ brand = "#6366F1" }) => (
   <footer className="bg-white border-t border-gray-100 font-poppins">
     <div className="px-4 md:px-10 py-4 md:py-5 flex flex-col md:flex-row items-center justify-between gap-3">
       <p className="text-[11px] text-[#8895A6] font-medium">
         2026 Sketchify. All rights reserved.
       </p>
       <div className="flex gap-4 md:gap-6 text-[11px] text-[#8895A6] font-medium">
-        {links.map(({ label, to }) => (
+        {["Terms Service", "Privacy policy", "Support"].map((label) => (
           <button
             key={label}
-            type="button"
-            onClick={() => navigate(to)}
-            className="transition-colors hover:opacity-80"
-            onMouseEnter={(e) => { e.currentTarget.style.color = brand; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = ""; }}
+            className="transition-colors"
+            onMouseEnter={(e) => e.target.style.color = brand}
+            onMouseLeave={(e) => e.target.style.color = ""}
           >
             {label}
           </button>
@@ -284,8 +272,7 @@ const StudioFooter = ({ brand = "#6366F1" }) => {
       </div>
     </div>
   </footer>
-  );
-};
+);
 
 
 // ── Dashboard Sidebar Layout ──────────────────────────────────────────────────
@@ -300,7 +287,6 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
     { label: "Dashboard", icon: <LayoutDashboard size={16} />, to: "/artist/dashboard" },
     { label: "Sketchbook", icon: <BookOpen size={16} />, to: "/artist/sketchbooks" },
     { label: "My Listings", icon: <ShoppingBag size={16} />, to: "/artist/marketplace" },
-    { label: "Sales", icon: <TrendingUp size={16} />, to: "/artist/sales" },
     { label: "AI Tools", icon: <Cpu size={16} />, to: "/artist/ai-tools" },
     { label: "Settings", icon: <Settings size={16} />, to: "/artist/settings" },
     { label: "Support", icon: <LifeBuoy size={16} />, to: "/artist/support" },
@@ -368,16 +354,11 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
 const ArtistStudio = () => {
   const location = useLocation();
   const user = useSelector((state) => state.auth?.user);
-  const [brandOverride, setBrandOverride] = useState(null);
-  const brand = brandOverride || user?.brand_color || "#6366F1";
+  const brand = user?.brand_color || "#6366F1";
   const isDashboard = location.pathname.includes("dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const { unreadCount } = useNotifications();
-
-  useEffect(() => {
-    setBrandOverride(null);
-  }, [user?.brand_color]);
 
   const cssVars = {
     "--brand": brand,
@@ -422,7 +403,7 @@ const ArtistStudio = () => {
               <Route path="ai-tools" element={<AIToolsPage brand={brand} />} />
               <Route path="sales" element={<SalesPage brand={brand} />} />
               <Route path="pro" element={<ProUpgradePage />} />
-              <Route path="settings" element={<SettingsPage brand={brand} onBrandChange={setBrandOverride} />} />
+              <Route path="settings" element={<SettingsPage brand={brand} onBrandChange={(c) => { }} />} />
               <Route path="support" element={<SupportPage brand={brand} />} />
             </Route>
             {/* Profile routes — keep studio header */}

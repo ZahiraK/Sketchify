@@ -4,16 +4,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateDownloadJob;
-use App\Models\Like;
 use App\Models\Purchase;
 use App\Models\Sketchbook;
 use App\Models\User;
-use Illuminate\Support\Str;
 use App\Services\Marketplace\FulfillPurchase;
-use App\Support\PlanConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class MarketplaceController extends Controller
 {
@@ -49,13 +47,7 @@ class MarketplaceController extends Controller
         }
 
         if ($search = $request->query('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($uq) use ($search) {
-                        $uq->where('display_name', 'like', "%{$search}%")
-                            ->orWhere('username', 'like', "%{$search}%");
-                    });
-            });
+            $query->where('title', 'like', "%{$search}%");
         }
 
         $sort = $request->query('sort', 'popular');
@@ -70,36 +62,8 @@ class MarketplaceController extends Controller
         $perPage = min((int) $request->query('limit', 16), 48) ?: 16;
         $items = $query->paginate($perPage);
 
-        $viewer = auth('sanctum')->user();
-        $ids = $items->pluck('id');
-
-        $likedIds = $viewer && $ids->isNotEmpty()
-            ? Like::where('user_id', $viewer->id)
-                ->whereIn('sketchbook_id', $ids)
-                ->pluck('sketchbook_id')
-                ->flip()
-            : collect();
-
-        $ownedMap = [];
-        if ($viewer && $ids->isNotEmpty()) {
-            Purchase::where('buyer_id', $viewer->id)
-                ->whereIn('sketchbook_id', $ids)
-                ->where('status', 'completed')
-                ->get(['sketchbook_id', 'license_type'])
-                ->groupBy('sketchbook_id')
-                ->each(function ($group, $sketchbookId) use (&$ownedMap) {
-                    $ownedMap[$sketchbookId] = $group->pluck('license_type')->all();
-                });
-        }
-
         return response()->json([
-            'data' => $items->map(fn ($s) => $this->formatListing(
-                $s,
-                false,
-                $ownedMap[$s->id] ?? [],
-                $likedIds->has($s->id),
-                $viewer && $s->user_id === $viewer->id
-            )),
+            'data' => $items->map(fn ($s) => $this->formatListing($s)),
             'meta' => [
                 'current_page' => $items->currentPage(),
                 'last_page'    => $items->lastPage(),
@@ -152,16 +116,15 @@ class MarketplaceController extends Controller
         }
 
         $sketchbook->load(['user', 'pages']);
-        $techniqueTags = $this->normalizeTags($sketchbook->technique_tags);
 
         $related = Sketchbook::where('is_for_sale', true)
             ->where('visibility', 'public')
             ->where('is_archived', false)
             ->where('id', '!=', $sketchbook->id)
-            ->where(function ($q) use ($sketchbook, $techniqueTags) {
+            ->where(function ($q) use ($sketchbook) {
                 $q->where('user_id', $sketchbook->user_id);
-                if (count($techniqueTags) > 0) {
-                    foreach ($techniqueTags as $tag) {
+                if (count($sketchbook->technique_tags ?? []) > 0) {
+                    foreach ($sketchbook->technique_tags as $tag) {
                         $q->orWhereJsonContains('technique_tags', $tag);
                     }
                 }
@@ -176,30 +139,9 @@ class MarketplaceController extends Controller
             ? Purchase::ownedLicensesFor($viewer->id, $sketchbook->id)
             : [];
 
-        $ownedPurchases = $viewer && count($ownedLicenses) > 0
-            ? Purchase::where('buyer_id', $viewer->id)
-                ->where('sketchbook_id', $sketchbook->id)
-                ->where('status', 'completed')
-                ->get()
-                ->map(fn ($p) => [
-                    'id'             => $p->id,
-                    'license_type'   => $p->license_type,
-                    'token_valid'    => $p->isTokenValid(),
-                    'download_token' => $p->isTokenValid() ? $p->download_token : null,
-                ])
-                ->values()
-            : [];
-
         return response()->json([
-            'sketchbook'       => $this->formatListing(
-                $sketchbook,
-                true,
-                $ownedLicenses,
-                null,
-                $viewer && $sketchbook->user_id === $viewer->id
-            ),
-            'related'          => $related,
-            'owned_purchases'  => $ownedPurchases,
+            'sketchbook' => $this->formatListing($sketchbook, true, $ownedLicenses),
+            'related'    => $related,
         ]);
     }
 
@@ -229,10 +171,9 @@ class MarketplaceController extends Controller
             ], 422);
         }
 
-        $listingLimit = PlanConfig::listingLimitFor($user);
-        if ($listingLimit !== null && $user->marketplace_listings_count >= $listingLimit && !$sketchbook->is_for_sale) {
+        if (!$user->isPro() && $user->marketplace_listings_count >= 2 && !$sketchbook->is_for_sale) {
             return response()->json([
-                'message' => "Free accounts can list up to {$listingLimit} sketchbooks. Upgrade to Pro for unlimited listings.",
+                'message' => 'Free accounts can list up to 2 sketchbooks. Upgrade to Pro for unlimited listings.',
                 'upgrade' => true,
             ], 403);
         }
@@ -282,10 +223,7 @@ class MarketplaceController extends Controller
                 'is_for_sale'            => false,
                 'is_marketplace_boosted' => false,
             ]);
-            $user = $request->user();
-            if ($user->marketplace_listings_count > 0) {
-                $user->decrement('marketplace_listings_count');
-            }
+            $request->user()->decrement('marketplace_listings_count');
         }
 
         return response()->json(['message' => 'Listing removed.']);
@@ -408,10 +346,7 @@ class MarketplaceController extends Controller
             $meta = $session->metadata;
 
             if (isset($meta->user_id)) {
-                $proUser = User::find($meta->user_id);
-                if ($proUser) {
-                    PlanConfig::applyProPlan($proUser);
-                }
+                User::where('id', $meta->user_id)->update(['account_plan' => 'premium']);
             } elseif (isset($meta->sketchbook_id)) {
                 $this->fulfillPurchase->fulfill([
                     'buyer_id'          => (int) $meta->buyer_id,
@@ -441,9 +376,7 @@ class MarketplaceController extends Controller
         if ($event->type === 'customer.subscription.deleted') {
             $customerId = $event->data->object->customer ?? null;
             if ($customerId) {
-                User::where('stripe_customer_id', $customerId)
-                    ->get()
-                    ->each(fn (User $user) => PlanConfig::applyFreePlan($user));
+                User::where('stripe_customer_id', $customerId)->update(['account_plan' => 'free']);
             }
         }
 
@@ -466,41 +399,15 @@ class MarketplaceController extends Controller
             ], 410);
         }
 
-        $format = $request->query('format', 'pdf');
-        if (!in_array($format, ['pdf', 'zip', 'license'], true)) {
-            $format = 'pdf';
-        }
-
+        $format = in_array($request->query('format'), ['pdf', 'zip']) ? $request->query('format') : 'pdf';
         $disk = 'local';
-        $sketchbook = $purchase->sketchbook;
-
-        if ($format === 'license') {
-            $filePath = GenerateDownloadJob::licenseRelativePath($purchase);
-
-            if (!GenerateDownloadJob::licenseExists($purchase)) {
-                GenerateDownloadJob::dispatchSync($purchase);
-
-                if (!GenerateDownloadJob::licenseExists($purchase)) {
-                    return response()->json([
-                        'message' => 'License certificate is still being prepared. Please try again in a moment.',
-                        'retry'   => true,
-                    ], 202);
-                }
-            }
-
-            $purchase->updateQuietly(['downloaded_at' => $purchase->downloaded_at ?? now()]);
-            $fileName = Str::slug($sketchbook->title) . '-license-' . $purchase->license_type . '.pdf';
-
-            return Storage::disk($disk)->download($filePath, $fileName);
-        }
-
         $basePath = "downloads/{$purchase->sketchbook_id}";
         $filePath = "{$basePath}/{$format}." . ($format === 'pdf' ? 'pdf' : 'zip');
 
-        if (!Storage::disk($disk)->exists($filePath) || ($format === 'pdf' && !GenerateDownloadJob::isValidPdfFile(Storage::disk($disk)->path($filePath)))) {
-            GenerateDownloadJob::dispatchSync($purchase);
+        if (!Storage::disk($disk)->exists($filePath)) {
+            GenerateDownloadJob::dispatchSync($purchase->sketchbook);
 
-            if (!Storage::disk($disk)->exists($filePath) || ($format === 'pdf' && !GenerateDownloadJob::isValidPdfFile(Storage::disk($disk)->path($filePath)))) {
+            if (!Storage::disk($disk)->exists($filePath)) {
                 return response()->json([
                     'message' => 'Download is still being prepared. Please try again in a moment.',
                     'retry'   => true,
@@ -509,6 +416,8 @@ class MarketplaceController extends Controller
         }
 
         $purchase->updateQuietly(['downloaded_at' => $purchase->downloaded_at ?? now()]);
+
+        $sketchbook = $purchase->sketchbook;
         $fileName = Str::slug($sketchbook->title) . '-' . $purchase->license_type . '.' . ($format === 'pdf' ? 'pdf' : 'zip');
 
         return Storage::disk($disk)->download($filePath, $fileName);
@@ -585,7 +494,6 @@ class MarketplaceController extends Controller
             'download_token'   => $p->isTokenValid() ? $p->download_token : null,
             'token_expires_at' => $p->token_expires_at,
             'stripe_session_id'=> $p->stripe_session_id,
-            'license_available'=> $p->status === 'completed',
             'created_at'       => $p->created_at->diffForHumans(),
             'sketchbook'       => [
                 'id'     => $p->sketchbook->id,
@@ -593,37 +501,27 @@ class MarketplaceController extends Controller
                 'pages'  => $p->sketchbook->pages()->count(),
                 'cover'  => $this->absoluteUrl($p->sketchbook->cover_image_url),
                 'artist' => $p->sketchbook->user->display_name ?? $p->sketchbook->user->username,
-                'artist_username' => $p->sketchbook->user->username,
             ],
         ];
     }
 
-    private function formatListing(
-        Sketchbook $s,
-        bool $full = false,
-        array $ownedLicenses = [],
-        ?bool $isLiked = null,
-        ?bool $isOwnListing = null
-    ): array {
+    private function formatListing(Sketchbook $s, bool $full = false, array $ownedLicenses = []): array
+    {
         $cover = $this->absoluteUrl($s->cover_image_url);
-        $description = trim($s->marketplace_description ?: $s->description ?: '');
 
         $base = [
             'id'                 => $s->id,
             'title'              => $s->title,
-            'description'        => $description !== '' ? Str::limit($description, 120) : null,
             'cover'              => $cover,
             'cover_color'        => $s->cover_color,
             'price_personal'     => $s->price_personal,
             'price_commercial'   => $s->price_commercial,
             'total_sales'        => $s->total_sales,
             'likes_count'        => $s->likes_count,
-            'is_liked'           => $isLiked,
-            'is_own_listing'     => $isOwnListing ?? false,
-            'is_boosted'         => (bool) $s->is_marketplace_boosted,
-            'technique_tags'     => $this->normalizeTags($s->technique_tags),
+            'is_boosted'         => $s->is_marketplace_boosted,
+            'technique_tags'     => $s->technique_tags ?? [],
             'page_count'         => $s->relationLoaded('pages') ? $s->pages->count() : $s->pages()->count(),
-            'owned_licenses'     => array_values($ownedLicenses),
+            'owned_licenses'     => $ownedLicenses,
             'artist'             => [
                 'username'      => $s->user->username,
                 'display_name'  => $s->user->display_name ?? $s->user->username,
@@ -642,25 +540,6 @@ class MarketplaceController extends Controller
         }
 
         return $base;
-    }
-
-    /** @return list<string> */
-    private function normalizeTags(mixed $tags): array
-    {
-        if (is_array($tags)) {
-            return array_values(array_filter(array_map('strval', $tags)));
-        }
-
-        if (is_string($tags) && $tags !== '') {
-            $decoded = json_decode($tags, true);
-            if (is_array($decoded)) {
-                return array_values(array_filter(array_map('strval', $decoded)));
-            }
-
-            return [$tags];
-        }
-
-        return [];
     }
 
     private function absoluteUrl(?string $url): ?string

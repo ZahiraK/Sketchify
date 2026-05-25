@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { ArrowLeft, Heart, Eye, Tag, CheckCircle, XCircle, Clock, DollarSign } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 const parseTags = (v) => {
   if (!v) return [];
@@ -41,11 +41,8 @@ const AdminSketchbookDetail = () => {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: P }}></div>
-      </main>
+    <div className="flex items-center justify-center min-h-[400px]">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: P }}></div>
     </div>
   );
 
@@ -59,15 +56,13 @@ const AdminSketchbookDetail = () => {
   const sc = statusConfig[sb.review_status] || statusConfig.pending;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        {/* Back button */}
-        <button onClick={() => navigate('/admin/sketchbooks')} className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-gray-900 transition-colors mb-8">
-          <ArrowLeft size={16} /> Back to Sketchbooks
-        </button>
+    <>
+      {/* Back button */}
+      <button onClick={() => navigate('/admin/sketchbooks')} className="flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-gray-900 transition-colors mb-8">
+        <ArrowLeft size={16} /> Back to Sketchbooks
+      </button>
 
-        <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: info */}
           <div className="col-span-1 flex flex-col gap-5">
             {/* Cover */}
@@ -86,7 +81,7 @@ const AdminSketchbookDetail = () => {
             <div className="bg-white rounded-3xl p-6 border border-gray-50 shadow-sm">
               <h3 className="text-sm font-black text-gray-500 uppercase tracking-wider mb-4">Artist</h3>
               <div className="flex items-center gap-3">
-                <img src={sb.user?.avatar_url || 'https://i.pravatar.cc/60'} alt="" className="w-12 h-12 rounded-2xl object-cover" />
+                <AdminAvatar src={sb.user?.avatar_url} name={sb.user?.display_name || sb.user?.username} size={48} radius="rounded-2xl" />
                 <div>
                   <p className="font-bold text-gray-900">{sb.user?.display_name || sb.user?.username}</p>
                   <p className="text-sm text-gray-400">@{sb.user?.username}</p>
@@ -235,8 +230,7 @@ const AdminSketchbookDetail = () => {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+      </>
   );
 };
 

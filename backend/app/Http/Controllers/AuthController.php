@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Notification;
 use App\Models\VerificationToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,20 @@ class AuthController extends Controller
             'is_admin' => false,
             'is_verified' => false,
         ]);
+
+        // Notify admins about new user
+        $admins = User::where('is_admin', true)->get();
+        foreach ($admins as $admin) {
+            Notification::create([
+                'user_id' => $admin->id,
+                'type'    => 'new_user',
+                'data'    => [
+                    'username'   => $user->username,
+                    'avatar_url' => $user->avatar_url,
+                    'message'    => "@{$user->username} joined",
+                ],
+            ]);
+        }
 
         // GENERATE CODE
         $code = (string) rand(100000, 999999);
@@ -155,6 +170,20 @@ class AuthController extends Controller
                 'is_admin' => false,
                 'is_verified' => true,
             ]);
+
+            // Notify admins about new social user
+            $admins = User::where('is_admin', true)->get();
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'type'    => 'new_user',
+                    'data'    => [
+                        'username'   => $user->username,
+                        'avatar_url' => $user->avatar_url,
+                        'message'    => "@{$user->username} joined via Social",
+                    ],
+                ]);
+            }
         } else {
             // Force verification update for existing accounts
             $user->is_verified = true;

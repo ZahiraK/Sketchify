@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import AdminSidebar from '../../components/admin/AdminSidebar';
 import axiosInstance from '../../api/axios';
 import { Cpu, Clock, CheckCircle, XCircle, RefreshCw, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6366F1';
+const P = '#6f63ff';
 
 const STATUS_MAP = {
   pending:    { label: 'Pending',    bg: 'bg-amber-50',   text: 'text-amber-600',  icon: <Clock size={12} /> },
@@ -53,44 +53,47 @@ const AdminAIQueue = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex">
-      <AdminSidebar />
-      <main className="flex-1 ml-64 p-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">AI Processing Queue</h2>
-          <p className="text-gray-400 text-sm">Monitor and manage AI-processed sketchbook pages.</p>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-8">
+        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">AI Processing Queue</h2>
+        <p className="text-gray-400 text-sm font-medium">Monitor and manage AI-processed sketchbook pages.</p>
+      </div>
 
-        {/* Summary */}
-        <div className="grid grid-cols-4 gap-5 mb-7">
-          <SCard icon={<Clock size={20} />}        label="Pending"    value={summary.pending}    color="#F59E0B" />
-          <SCard icon={<RefreshCw size={20} />}    label="Processing" value={summary.processing} color="#3B82F6" />
-          <SCard icon={<CheckCircle size={20} />}  label="Completed"  value={summary.completed}  color="#10B981" />
-          <SCard icon={<XCircle size={20} />}      label="Failed"     value={summary.failed}     color="#EF4444" />
-        </div>
+      {/* Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
+        <SCard icon={<Clock size={20} />}        label="Pending"    value={summary.pending}    color="#F59E0B" />
+        <SCard icon={<RefreshCw size={20} />}    label="Processing" value={summary.processing} color="#3B82F6" />
+        <SCard icon={<CheckCircle size={20} />}  label="Completed"  value={summary.completed}  color="#10B981" />
+        <SCard icon={<XCircle size={20} />}      label="Failed"     value={summary.failed}     color="#EF4444" />
+      </div>
 
         {/* Filter */}
-        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 flex items-center gap-2 flex-wrap">
-          {FILTERS.map((f) => (
-            <button key={f.value} onClick={() => { setStatus(f.value); setPage(1); }}
-              className="px-4 py-2 rounded-xl text-xs font-bold transition-all"
-              style={status === f.value ? { background: P, color: '#fff', boxShadow: '0 4px 12px rgba(99,102,241,0.25)' } : { background: '#F3F4F6', color: '#6B7280' }}>
-              {f.label}
-            </button>
-          ))}
-          <span className="ml-auto text-xs text-gray-400">{total} pages</span>
+        <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
+              {FILTERS.map((f) => (
+                <button key={f.value} onClick={() => { setStatus(f.value); setPage(1); }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
+                  style={status === f.value ? { background: P, color: '#fff', boxShadow: `0 4px 12px ${P}40` } : { background: '#F3F4F6', color: '#6B7280' }}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <span className="ml-auto text-xs text-gray-400">{total} pages</span>
+          </div>
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-100">
-                {['Page', 'Sketchbook', 'Artist', 'AI Status', 'Added', 'Actions'].map((h) => (
-                  <th key={h} className="text-left text-xs font-bold text-gray-400 uppercase tracking-wider px-6 py-4">{h}</th>
-                ))}
-              </tr>
-            </thead>
+        <div className="bg-white rounded-[22px] border border-gray-100 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto overflow-y-hidden">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-gray-50">
+                  {['Page', 'Sketchbook', 'Artist', 'AI Status', 'Added', 'Actions'].map((h, i) => (
+                    <th key={i} className="text-left text-[10px] font-black text-gray-400 uppercase tracking-widest px-6 py-4 whitespace-nowrap">{h}</th>
+                  ))}
+                </tr>
+              </thead>
             <tbody>
               {loading ? (
                 <tr><td colSpan={6} className="text-center py-16 text-gray-400 text-sm">Loading…</td></tr>
@@ -110,7 +113,7 @@ const AdminAIQueue = () => {
                     <td className="px-6 py-4 text-sm font-semibold text-gray-800 max-w-[140px] truncate">{p.sketchbook?.title}</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <img src={p.user?.avatar_url || `https://i.pravatar.cc/32?u=${p.id}`} alt="" className="w-7 h-7 rounded-full object-cover" onError={(e) => { e.target.style.display = 'none'; }} />
+                        <AdminAvatar src={p.user?.avatar_url} name={p.user?.username} size={28} />
                         <span className="text-sm text-gray-600">@{p.user?.username}</span>
                       </div>
                     </td>
@@ -124,7 +127,8 @@ const AdminAIQueue = () => {
                       <div className="flex items-center gap-2">
                         {p.ai_status !== 'completed' && (
                           <button onClick={() => handleAction(p.id, 'retry')}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-[#6366F1] hover:bg-indigo-700 transition-colors">
+                          className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors"
+                          style={{ background: P }}>
                             <RefreshCw size={11} /> Retry
                           </button>
                         )}
@@ -138,18 +142,18 @@ const AdminAIQueue = () => {
                 );
               })}
             </tbody>
-          </table>
+            </table>
+          </div>
           {lastPage > 1 && <Pagination page={page} lastPage={lastPage} total={total} setPage={setPage} />}
         </div>
-      </main>
     </div>
   );
 };
 
 const SCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
-    <div><p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
+    <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>
 );
 
