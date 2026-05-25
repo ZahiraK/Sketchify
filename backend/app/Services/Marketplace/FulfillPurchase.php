@@ -83,7 +83,7 @@ class FulfillPurchase
             ],
         ]);
 
-        GenerateDownloadJob::dispatch($purchase);
+        GenerateDownloadJob::dispatchSync($purchase);
 
         return $purchase;
     }

@@ -46,13 +46,13 @@ import PublicProfile from "./pages/Profile/PublicProfile";
 import StorefrontSketchbook from "./pages/Viewer/StorefrontSketchbook";
 import SketchbookViewer from "./pages/Viewer/SketchbookViewer";
 
-import MarketplacePublicLanding from "./pages/Marketplace/MarketplacePublicLanding";
 import MarketplaceBrowse from "./pages/Marketplace/MarketplaceBrowse";
 import SketchbookListingDetail from "./pages/Marketplace/SketchbookListingDetail";
 import PurchaseSuccess from "./pages/Marketplace/PurchaseSuccess";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ArtistRoute from "./components/ArtistRoute";
 import ScrollToTop from "./components/ScrollToTop";
 
 // UserLanding Subpages
@@ -149,7 +149,7 @@ function App() {
 
         {/* Public Marketplace Routes */}
         <Route path="/marketplace" element={<MarketplaceBrowse />} />
-        <Route path="/marketplace/landing" element={<MarketplacePublicLanding />} />
+        <Route path="/marketplace/landing" element={<Navigate to="/marketplace" replace />} />
         <Route path="/marketplace/purchase/success" element={<PurchaseSuccess />} />
         <Route path="/marketplace/:username/:slug" element={<SketchbookListingDetail />} />
 
@@ -177,7 +177,9 @@ function App() {
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 
-          <Route path="/artist/*" element={<ArtistStudio />} />
+          <Route element={<ArtistRoute />}>
+            <Route path="/artist/*" element={<ArtistStudio />} />
+          </Route>
 
           <Route path="/library" element={<MyLibrary />} />
           <Route path="/library/lists/:id" element={<LibraryListView />} />

@@ -18,6 +18,12 @@ class SalesController extends Controller
             'kpis'            => $this->getKpis($user),
             'chart'           => $this->getChartData($user, $year),
             'top_sketchbooks' => $this->getTopSketchbooks($user),
+            'wallet'          => [
+                'balance'          => number_format((float) ($user->balance ?? 0), 2),
+                'payout_email'     => $user->payout_email,
+                'platform_fee_pct' => $user->isPro() ? 15 : 20,
+                'can_request'      => (float) $user->balance > 0 && !empty($user->payout_email),
+            ],
         ]);
     }
 
@@ -26,12 +32,15 @@ class SalesController extends Controller
         $user = $request->user();
 
         $query = Purchase::where('artist_id', $user->id)
-            ->where('status', 'completed')
             ->with([
                 'sketchbook:id,title,cover_image_url,cover_color',
                 'buyer:id,username,display_name,avatar_url',
             ])
             ->orderBy('created_at', 'desc');
+
+        if (!$request->filled('status')) {
+            $query->where('status', 'completed');
+        }
 
         if ($request->filled('year')) {
             $query->whereYear('created_at', (int) $request->year);

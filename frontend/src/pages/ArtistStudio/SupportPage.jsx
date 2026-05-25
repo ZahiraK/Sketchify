@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown, Send, Loader2, MessageCircle, Mail, ExternalLink } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 
@@ -30,11 +31,11 @@ const FAQ = [
     items: [
       {
         q: "How does pricing work?",
-        a: "You set your own price. Sketchify takes a 15% platform fee per transaction. The remaining 85% goes directly to your wallet balance.",
+        a: "You set your own license prices. Free sellers pay a 20% platform fee; Pro sellers pay 15%. The rest goes to your wallet balance after each completed sale.",
       },
       {
         q: "When do I get paid?",
-        a: "Earnings are added to your wallet instantly when a sale completes. You can request a withdrawal to your bank account from the Marketplace section.",
+        a: "Earnings are added to your wallet instantly when a sale completes. Go to Sales → Request payout when you're ready. Add your payout email in Settings → Account first. Our team processes withdrawals manually, typically within 7 business days.",
       },
       {
         q: "What licenses can I offer buyers?",
@@ -105,6 +106,7 @@ const FaqItem = ({ item, brand, isOpen, onToggle }) => (
 );
 
 const SupportPage = ({ brand = "#6366F1" }) => {
+  const navigate = useNavigate();
   const [openItem, setOpenItem] = useState(null);
   const [search, setSearch]     = useState("");
   const [form, setForm]         = useState({ subject: "", message: "" });
@@ -176,7 +178,7 @@ const SupportPage = ({ brand = "#6366F1" }) => {
             icon: <ExternalLink size={18} />,
             label: "Documentation",
             sub: "Guides & tutorials",
-            action: () => {},
+            action: () => window.open("/help", "_blank", "noopener,noreferrer"),
           },
         ].map(({ icon, label, sub, action }) => (
           <button

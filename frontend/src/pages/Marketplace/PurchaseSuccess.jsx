@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Check, DownloadCloud, AlertCircle, Loader2, ArrowRight } from "lucide-react";
-import axiosInstance, { API_ROOT } from "../../api/axios";
+import axiosInstance from "../../api/axios";
+import { downloadPurchaseFile } from "../../utils/downloadPurchase";
 
 const PurchaseSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -64,7 +65,8 @@ const PurchaseSuccess = () => {
 
   const handleDownload = (format) => {
     if (!purchase?.download_token) return;
-    window.open(`${API_ROOT}/api/download/${purchase.download_token}?format=${format}`, "_blank");
+    const ext = format === "zip" ? "zip" : "pdf";
+    downloadPurchaseFile(purchase.download_token, format, `sketchify-purchase.${ext}`);
   };
 
   if (loading) {

@@ -11,11 +11,9 @@ const ProtectedRoute = () => {
   const isAuthenticated = reduxToken || localToken;
 
   if (!isAuthenticated) {
-    console.log("Bouncer: No token found, redirecting to auth");
     return <Navigate to="/auth" replace />;
   }
 
-  console.log("Bouncer: Token found, access granted");
   return <Outlet />;
 };
 

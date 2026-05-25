@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { updateUser } from "../../features/authSlice";
 import {
@@ -179,9 +179,10 @@ const Toggle = ({ checked, onChange, brand }) => (
   </button>
 );
 
-const SaveButton = ({ loading, brand, label = "Save Changes", disabled = false }) => (
+const SaveButton = ({ loading, brand, label = "Save Changes", disabled = false, onClick, type = "submit" }) => (
   <button
-    type="submit"
+    type={type}
+    onClick={onClick}
     disabled={loading || disabled}
     className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-white font-bold text-[13px] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
     style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
@@ -824,10 +825,13 @@ const PasswordField = ({ field, label, showKey, form, errors, showPass, onToggle
   </div>
 );
 
-const AccountTab = ({ data, brand, storage }) => {
+const AccountTab = ({ data, brand, storage, payout, onPayoutSaved }) => {
+  const navigate = useNavigate();
   const [form, setForm]       = useState({
     current_password: "", password: "", password_confirmation: "",
   });
+  const [payoutEmail, setPayoutEmail] = useState(payout?.payout_email || "");
+  const [payoutLoading, setPayoutLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors]   = useState({});
   const [showPass, setShowPass] = useState({ current: false, new: false, confirm: false });
@@ -838,6 +842,27 @@ const AccountTab = ({ data, brand, storage }) => {
   };
 
   const toggleShow = (key) => setShowPass((p) => ({ ...p, [key]: !p[key] }));
+
+  useEffect(() => {
+    setPayoutEmail(payout?.payout_email || "");
+  }, [payout?.payout_email]);
+
+  const handleSavePayout = async () => {
+    if (!payoutEmail.trim()) {
+      toast.error("Payout email is required");
+      return;
+    }
+    setPayoutLoading(true);
+    try {
+      const res = await axiosInstance.put("/artist/settings/payout", { payout_email: payoutEmail.trim() });
+      toast.success("Payout email saved");
+      onPayoutSaved?.(res.data.payout_email);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to save payout email");
+    } finally {
+      setPayoutLoading(false);
+    }
+  };
 
   const validate = () => {
     const e = {};
@@ -930,14 +955,40 @@ const AccountTab = ({ data, brand, storage }) => {
           {data.account_plan === "free" && (
             <button
               type="button"
-              className="text-[11px] font-bold px-3 py-1.5 rounded-xl text-white transition-all"
+              onClick={() => navigate("/artist/pro")}
+              className="text-[11px] font-bold px-3 py-1.5 rounded-xl text-white transition-all hover:opacity-90"
               style={{ backgroundColor: brand }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
               Upgrade to Premium
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Payout */}
+      <div className="bg-gray-50 rounded-2xl p-5 space-y-4">
+        <div>
+          <h4 className="font-bold text-[#0F172A] text-[14px]">Payout settings</h4>
+          <p className="text-[12px] text-[#8895A6] mt-1 leading-relaxed">
+            Wallet balance: <span className="font-bold text-[#0F172A]">{payout?.balance ?? "0.00"} MAD</span>.
+            We send withdrawals to this email after you request a payout from Sales.
+          </p>
+        </div>
+        <div>
+          <label className={labelClass}>Payout email</label>
+          <input
+            type="email"
+            value={payoutEmail}
+            onChange={(e) => setPayoutEmail(e.target.value)}
+            placeholder="you@example.com"
+            className={inputBase()}
+          />
+          <p className="text-[11px] text-[#94A3B8] mt-1.5">
+            Use PayPal, bank transfer email, or whichever account you receive payments on.
+          </p>
+        </div>
+        <div className="flex justify-end">
+          <SaveButton loading={payoutLoading} brand={brand} label="Save payout email" type="button" onClick={handleSavePayout} />
         </div>
       </div>
 
@@ -1010,11 +1061,12 @@ const AccountTab = ({ data, brand, storage }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const SettingsPage = ({ brand: initialBrand = "#6366F1", onBrandChange }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const user     = useSelector((state) => state.auth?.user);
   const brand    = user?.brand_color || initialBrand;
 
-  const [activeTab, setActiveTab] = useState("profile");
+  const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "profile");
   const [settings, setSettings]  = useState(null);
   const [loading, setLoading]    = useState(true);
 
@@ -1117,6 +1169,13 @@ const SettingsPage = ({ brand: initialBrand = "#6366F1", onBrandChange }) => {
             data={settings.profile}
             brand={brand}
             storage={settings.storage}
+            payout={settings.payout}
+            onPayoutSaved={(email) => {
+              setSettings((p) => ({
+                ...p,
+                payout: { ...p.payout, payout_email: email },
+              }));
+            }}
           />
         )}
       </div>

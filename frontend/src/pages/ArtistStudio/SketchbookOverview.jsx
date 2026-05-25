@@ -7,6 +7,7 @@ import { useSelector } from "react-redux";
 import * as pdfjsLib from "pdfjs-dist";
 import ImageEditorModal from "../../components/ArtistStudio/CreateSketchbookWizard/ImageEditorModal";
 import EditSketchbookModal from "../../components/ArtistStudio/EditSketchbookModal";
+import { getImageUrl } from "../../utils/imageUrl";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
@@ -16,9 +17,6 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 const SCALE = 1.8;
 const canvasToBlob = (canvas) =>
   new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.92));
-
-const fmt = (url) =>
-  url && !url.startsWith("http") ? `http://127.0.0.1:8000/storage/${url}` : url;
 
 // ── Share Button (copied-URL style) ──────────────────────────────────────────
 const ShareMenu = ({ sketchbook, username, brand }) => {
@@ -66,7 +64,7 @@ const PageSlot = ({ index, page, brand, onUpload, onEdit, onSetCover, onDelete, 
   const fileRef = useRef(null);
 
   if (page) {
-    const imgSrc = fmt(page.thumbnail || page.display || page.image_url_original);
+    const imgSrc = getImageUrl(page.thumbnail || page.display || page.image_url_original);
     return (
       <div
         className="flex flex-col gap-1.5 group cursor-grab active:cursor-grabbing"
@@ -419,7 +417,7 @@ const SketchbookOverview = () => {
   };
 
   const handleSetCover = async (page) => {
-    const imgUrl = fmt(page.thumbnail || page.display || page.image_url_original);
+    const imgUrl = getImageUrl(page.thumbnail || page.display || page.image_url_original);
     try {
       await axiosInstance.put(`/artist/sketchbooks/${id}`, { cover_image_url_override: imgUrl });
       setSketchbook((s) => ({ ...s, cover: { ...s.cover, image: imgUrl } }));
@@ -510,7 +508,7 @@ const SketchbookOverview = () => {
 
   // Editor page needs a preview property too
   const editorPage = editing
-    ? { ...editing, preview: fmt(editing.thumbnail || editing.display || editing.image_url_original) }
+    ? { ...editing, preview: getImageUrl(editing.thumbnail || editing.display || editing.image_url_original) }
     : null;
 
   const isEmpty = pages.length === 0;
@@ -566,7 +564,7 @@ const SketchbookOverview = () => {
             <div className="relative bg-white rounded-[16px] shadow-lg w-[140px] h-[100px] md:w-[180px] md:h-[130px] flex items-center justify-center border border-gray-100 overflow-hidden z-10 transition-all duration-300 group-hover:shadow-xl">
               <div className="absolute inset-0 border-2 border-dashed border-gray-200 rounded-[16px] pointer-events-none m-2.5 opacity-60" />
               {sketchbook?.cover?.image ? (
-                <img src={fmt(sketchbook.cover.image)} alt="cover" className="w-full h-full object-cover" />
+                <img src={getImageUrl(sketchbook.cover.image)} alt="cover" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-[80px] h-[60px] rounded-xl flex flex-col items-center justify-center gap-1.5" style={{ backgroundColor: `${brand}08` }}>
                   <ImagePlus size={24} style={{ color: brand }} strokeWidth={1.5} className="opacity-80" />
@@ -639,7 +637,7 @@ const SketchbookOverview = () => {
       {!isEmpty && sketchbook?.cover?.image && (
         <div className="flex items-center gap-4 mb-6 p-4 bg-amber-50 border border-amber-100 rounded-2xl">
           <img
-            src={fmt(sketchbook.cover.image)}
+            src={getImageUrl(sketchbook.cover.image)}
             alt="cover"
             className="w-14 h-18 object-cover rounded-lg border-2 border-amber-200 flex-shrink-0"
             style={{ height: 72 }}
@@ -894,7 +892,7 @@ const SketchbookOverview = () => {
         >
           <div className="relative max-w-full max-h-full flex items-center justify-center">
             <img 
-              src={fmt(previewingPage.display || previewingPage.image_url_original || previewingPage.thumbnail)} 
+              src={getImageUrl(previewingPage.display || previewingPage.image_url_original || previewingPage.thumbnail)} 
               alt="Page Preview" 
               className="max-w-full max-h-[90vh] object-contain rounded-sm shadow-2xl"
               onClick={(e) => e.stopPropagation()}

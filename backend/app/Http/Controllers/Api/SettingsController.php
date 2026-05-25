@@ -49,6 +49,11 @@ class SettingsController extends Controller
                 'limit_gb' => round($user->storage_limit_mb / 1024, 2),
                 'percent' => $user->storagePercent(),
             ],
+            'payout' => [
+                'balance'          => number_format((float) ($user->balance ?? 0), 2),
+                'payout_email'     => $user->payout_email,
+                'platform_fee_pct' => $user->isPro() ? 15 : 20,
+            ],
         ]);
     }
 
@@ -181,5 +186,24 @@ class SettingsController extends Controller
         $user->update(['password' => Hash::make($request->password)]);
 
         return response()->json(['message' => 'Password changed successfully.']);
+    }
+
+    /**
+     * PUT /api/artist/settings/payout
+     * Update payout email for wallet withdrawals.
+     */
+    public function updatePayout(Request $request)
+    {
+        $request->validate([
+            'payout_email' => 'required|email|max:255',
+        ]);
+
+        $user = $request->user();
+        $user->update(['payout_email' => $request->payout_email]);
+
+        return response()->json([
+            'message'      => 'Payout email saved.',
+            'payout_email' => $user->payout_email,
+        ]);
     }
 }

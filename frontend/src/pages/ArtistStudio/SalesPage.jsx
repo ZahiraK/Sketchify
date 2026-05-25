@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ArrowLeft, TrendingUp, TrendingDown, ShoppingBag, DollarSign, BarChart2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, TrendingUp, TrendingDown, ShoppingBag, DollarSign, BarChart2, RefreshCw, ChevronLeft, ChevronRight, Wallet, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
   BarChart, Bar, LineChart, Line,
@@ -67,6 +67,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
   const feePct   = user?.account_plan === "premium" ? 15 : 20;
 
   const [kpis, setKpis]               = useState(null);
+  const [wallet, setWallet]           = useState(null);
   const [chartData, setChartData]     = useState([]);
   const [topBooks, setTopBooks]       = useState([]);
   const [purchases, setPurchases]     = useState([]);
@@ -79,6 +80,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
   const [filterStatus, setFilterStatus] = useState("");
   const [filterMonth, setFilterMonth]   = useState("");
   const [page, setPage]                 = useState(1);
+  const [requestingPayout, setRequestingPayout] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -86,6 +88,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
       try {
         const res = await axiosInstance.get("/artist/sales", { params: { year } });
         setKpis(res.data.kpis);
+        setWallet(res.data.wallet);
         setChartData(res.data.chart.data);
         setTopBooks(res.data.top_sketchbooks);
       } catch {
@@ -96,6 +99,23 @@ const SalesPage = ({ brand = "#6366F1" }) => {
     };
     load();
   }, [year]);
+
+  const handleRequestPayout = async () => {
+    if (!wallet?.payout_email) {
+      toast.error("Add a payout email in Settings → Account first.");
+      navigate("/artist/settings");
+      return;
+    }
+    setRequestingPayout(true);
+    try {
+      const res = await axiosInstance.post("/artist/payouts/request");
+      toast.success(res.data.message);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to submit payout request");
+    } finally {
+      setRequestingPayout(false);
+    }
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -176,7 +196,59 @@ const SalesPage = ({ brand = "#6366F1" }) => {
 
       <div className="mb-6 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-3 text-[12px] text-indigo-900">
         Buyers pay for <strong>PDF/ZIP downloads</strong> and a <strong>personal or commercial license</strong>.
-        Your share is credited after the {feePct}% platform fee ({user?.account_plan === "premium" ? "Pro" : "free plan"}).
+        Your share is credited to your wallet after the {feePct}% platform fee ({user?.account_plan === "premium" ? "Pro" : "free plan"}).
+      </div>
+
+      {/* Wallet */}
+      <div className="mb-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 md:p-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: brand, boxShadow: `0 4px 14px ${brand}40` }}
+            >
+              <Wallet size={22} className="text-white" />
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#8895A6]">Wallet balance</p>
+              <p className="text-[28px] md:text-[32px] font-bold text-[#0F172A] tracking-tight mt-0.5">
+                {loading ? "—" : `${wallet?.balance ?? "0.00"} MAD`}
+              </p>
+              <p className="text-[12px] text-[#64748B] mt-1 flex items-center gap-1.5">
+                <Mail size={13} className="shrink-0" />
+                {wallet?.payout_email ? (
+                  <>Payouts sent to <span className="font-semibold text-[#0F172A]">{wallet.payout_email}</span></>
+                ) : (
+                  <span className="text-amber-700">No payout email — add one in Settings → Account</span>
+                )}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+            {!wallet?.payout_email && (
+              <button
+                type="button"
+                onClick={() => navigate("/artist/settings?tab=account")}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 text-[12px] font-bold text-[#475569] hover:bg-gray-50"
+              >
+                Add payout email
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleRequestPayout}
+              disabled={requestingPayout || loading || !wallet?.can_request}
+              className="px-5 py-2.5 rounded-xl text-white text-[12px] font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+              style={{ backgroundColor: brand }}
+            >
+              {requestingPayout ? <Loader2 size={14} className="animate-spin" /> : null}
+              Request payout
+            </button>
+          </div>
+        </div>
+        <p className="text-[11px] text-[#94A3B8] mt-4 pt-4 border-t border-gray-100 leading-relaxed">
+          Sales credit your wallet instantly. Request a payout when you&apos;re ready — our team processes withdrawals manually, typically within 7 business days.
+        </p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 mb-6 md:mb-8">

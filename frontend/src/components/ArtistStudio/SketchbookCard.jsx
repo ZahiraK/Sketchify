@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Edit2, Trash2, Archive, BookOpen, Heart, MoreVertical, LockKeyhole } from "lucide-react";
-
-const fmt = (url) => url && !url.startsWith("http") ? `http://127.0.0.1:8000${url}` : url;
+import { getImageUrl } from "../../utils/imageUrl";
 
 // ── Visibility badge ──────────────────────────────────────────────────────────
 const VisibilityBadge = ({ visibility }) => {
@@ -124,7 +123,7 @@ const SketchbookCard = ({
         >
           {sketchbook.cover?.image ? (
             <img
-              src={fmt(sketchbook.cover.image)}
+              src={getImageUrl(sketchbook.cover.image)}
               alt={sketchbook.title}
               className="w-full h-full object-cover"
               style={{

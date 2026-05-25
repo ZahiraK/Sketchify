@@ -42,6 +42,8 @@ class User extends Authenticatable
         'stripe_account_id',
         'stripe_customer_id',
         'default_payment_method_id',
+        'payout_email',
+        'marketplace_listings_count',
     ];
 
     /**

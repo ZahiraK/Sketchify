@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateDownloadJob;
+use App\Models\Like;
 use App\Models\Purchase;
 use App\Models\Sketchbook;
 use App\Models\User;
+use Illuminate\Support\Str;
 use App\Services\Marketplace\FulfillPurchase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class MarketplaceController extends Controller
 {
@@ -47,7 +48,13 @@ class MarketplaceController extends Controller
         }
 
         if ($search = $request->query('search')) {
-            $query->where('title', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('display_name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%");
+                    });
+            });
         }
 
         $sort = $request->query('sort', 'popular');
@@ -62,8 +69,36 @@ class MarketplaceController extends Controller
         $perPage = min((int) $request->query('limit', 16), 48) ?: 16;
         $items = $query->paginate($perPage);
 
+        $viewer = auth('sanctum')->user();
+        $ids = $items->pluck('id');
+
+        $likedIds = $viewer && $ids->isNotEmpty()
+            ? Like::where('user_id', $viewer->id)
+                ->whereIn('sketchbook_id', $ids)
+                ->pluck('sketchbook_id')
+                ->flip()
+            : collect();
+
+        $ownedMap = [];
+        if ($viewer && $ids->isNotEmpty()) {
+            Purchase::where('buyer_id', $viewer->id)
+                ->whereIn('sketchbook_id', $ids)
+                ->where('status', 'completed')
+                ->get(['sketchbook_id', 'license_type'])
+                ->groupBy('sketchbook_id')
+                ->each(function ($group, $sketchbookId) use (&$ownedMap) {
+                    $ownedMap[$sketchbookId] = $group->pluck('license_type')->all();
+                });
+        }
+
         return response()->json([
-            'data' => $items->map(fn ($s) => $this->formatListing($s)),
+            'data' => $items->map(fn ($s) => $this->formatListing(
+                $s,
+                false,
+                $ownedMap[$s->id] ?? [],
+                $likedIds->has($s->id),
+                $viewer && $s->user_id === $viewer->id
+            )),
             'meta' => [
                 'current_page' => $items->currentPage(),
                 'last_page'    => $items->lastPage(),
@@ -139,9 +174,30 @@ class MarketplaceController extends Controller
             ? Purchase::ownedLicensesFor($viewer->id, $sketchbook->id)
             : [];
 
+        $ownedPurchases = $viewer && count($ownedLicenses) > 0
+            ? Purchase::where('buyer_id', $viewer->id)
+                ->where('sketchbook_id', $sketchbook->id)
+                ->where('status', 'completed')
+                ->get()
+                ->map(fn ($p) => [
+                    'id'             => $p->id,
+                    'license_type'   => $p->license_type,
+                    'token_valid'    => $p->isTokenValid(),
+                    'download_token' => $p->isTokenValid() ? $p->download_token : null,
+                ])
+                ->values()
+            : [];
+
         return response()->json([
-            'sketchbook' => $this->formatListing($sketchbook, true, $ownedLicenses),
-            'related'    => $related,
+            'sketchbook'       => $this->formatListing(
+                $sketchbook,
+                true,
+                $ownedLicenses,
+                null,
+                $viewer && $sketchbook->user_id === $viewer->id
+            ),
+            'related'          => $related,
+            'owned_purchases'  => $ownedPurchases,
         ]);
     }
 
@@ -407,10 +463,10 @@ class MarketplaceController extends Controller
         $basePath = "downloads/{$purchase->sketchbook_id}";
         $filePath = "{$basePath}/{$format}." . ($format === 'pdf' ? 'pdf' : 'zip');
 
-        if (!Storage::disk($disk)->exists($filePath)) {
-            GenerateDownloadJob::dispatchSync($purchase->sketchbook);
+        if (!Storage::disk($disk)->exists($filePath) || ($format === 'pdf' && !GenerateDownloadJob::isValidPdfFile(Storage::disk($disk)->path($filePath)))) {
+            GenerateDownloadJob::dispatchSync($purchase->sketchbook()->with(['pages', 'user'])->first());
 
-            if (!Storage::disk($disk)->exists($filePath)) {
+            if (!Storage::disk($disk)->exists($filePath) || ($format === 'pdf' && !GenerateDownloadJob::isValidPdfFile(Storage::disk($disk)->path($filePath)))) {
                 return response()->json([
                     'message' => 'Download is still being prepared. Please try again in a moment.',
                     'retry'   => true,
@@ -504,27 +560,37 @@ class MarketplaceController extends Controller
                 'pages'  => $p->sketchbook->pages()->count(),
                 'cover'  => $this->absoluteUrl($p->sketchbook->cover_image_url),
                 'artist' => $p->sketchbook->user->display_name ?? $p->sketchbook->user->username,
+                'artist_username' => $p->sketchbook->user->username,
             ],
         ];
     }
 
-    private function formatListing(Sketchbook $s, bool $full = false, array $ownedLicenses = []): array
-    {
+    private function formatListing(
+        Sketchbook $s,
+        bool $full = false,
+        array $ownedLicenses = [],
+        ?bool $isLiked = null,
+        ?bool $isOwnListing = null
+    ): array {
         $cover = $this->absoluteUrl($s->cover_image_url);
+        $description = trim($s->marketplace_description ?: $s->description ?: '');
 
         $base = [
             'id'                 => $s->id,
             'title'              => $s->title,
+            'description'        => $description !== '' ? Str::limit($description, 120) : null,
             'cover'              => $cover,
             'cover_color'        => $s->cover_color,
             'price_personal'     => $s->price_personal,
             'price_commercial'   => $s->price_commercial,
             'total_sales'        => $s->total_sales,
             'likes_count'        => $s->likes_count,
-            'is_boosted'         => $s->is_marketplace_boosted,
-            'technique_tags'     => $s->technique_tags ?? [],
+            'is_liked'           => $isLiked,
+            'is_own_listing'     => $isOwnListing ?? false,
+            'is_boosted'         => (bool) $s->is_marketplace_boosted,
+            'technique_tags'     => $this->normalizeTags($s->technique_tags),
             'page_count'         => $s->relationLoaded('pages') ? $s->pages->count() : $s->pages()->count(),
-            'owned_licenses'     => $ownedLicenses,
+            'owned_licenses'     => array_values($ownedLicenses),
             'artist'             => [
                 'username'      => $s->user->username,
                 'display_name'  => $s->user->display_name ?? $s->user->username,
@@ -543,6 +609,25 @@ class MarketplaceController extends Controller
         }
 
         return $base;
+    }
+
+    /** @return list<string> */
+    private function normalizeTags(mixed $tags): array
+    {
+        if (is_array($tags)) {
+            return array_values(array_filter(array_map('strval', $tags)));
+        }
+
+        if (is_string($tags) && $tags !== '') {
+            $decoded = json_decode($tags, true);
+            if (is_array($decoded)) {
+                return array_values(array_filter(array_map('strval', $decoded)));
+            }
+
+            return [$tags];
+        }
+
+        return [];
     }
 
     private function absoluteUrl(?string $url): ?string

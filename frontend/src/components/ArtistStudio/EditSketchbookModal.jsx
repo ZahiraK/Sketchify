@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Save, Loader2, Globe, Lock, DollarSign, MessageCircle, ImagePlus, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../api/axios';
+import { getImageUrl } from '../../utils/imageUrl';
 
 const CATEGORIES = [
   { id: 'in_progress', label: 'In Progress' },
@@ -14,8 +15,6 @@ const ALL_SUGGESTIONS = [
   'Gouache', 'Acrylic', 'Oil', 'Pen & Ink', 'Urban Sketching',
   'Architecture', 'Botanical', 'Abstract', 'Character Design',
 ];
-
-const fmt = (url) => url && !url.startsWith('http') ? `http://127.0.0.1:8000/storage/${url}` : url;
 
 // ── Toggle ─────────────────────────────────────────────────────────────────────
 const Toggle = ({ checked, onChange, activeColor }) => (
@@ -63,7 +62,7 @@ const CoverSection = ({ sketchbookId, currentCover, brand, onCoverChange }) => {
   };
 
   const selectPageAsCover = async (page) => {
-    const imageUrl = fmt(page.thumbnail || page.display);
+    const imageUrl = getImageUrl(page.thumbnail || page.display);
     try {
       await axiosInstance.put(`/artist/sketchbooks/${sketchbookId}`, {
         cover_image_url_override: imageUrl,
@@ -87,7 +86,7 @@ const CoverSection = ({ sketchbookId, currentCover, brand, onCoverChange }) => {
       {/* Current cover */}
       <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-xl">
         {currentCover ? (
-          <img src={fmt(currentCover)} alt="cover" className="w-12 h-16 object-cover rounded-lg border border-gray-200 flex-shrink-0" />
+          <img src={getImageUrl(currentCover)} alt="cover" className="w-12 h-16 object-cover rounded-lg border border-gray-200 flex-shrink-0" />
         ) : (
           <div className="w-12 h-16 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center flex-shrink-0">
             <ImagePlus size={16} className="text-[#CBD5E1]" />
@@ -124,8 +123,8 @@ const CoverSection = ({ sketchbookId, currentCover, brand, onCoverChange }) => {
           <p className="text-[11px] text-[#8895A6] mb-2 font-medium">Or select a page as cover:</p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {pages.map((page, i) => {
-              const src = fmt(page.thumbnail || page.display);
-              const isCurrent = currentCover && (currentCover.includes(page.thumbnail) || currentCover === fmt(page.thumbnail));
+              const src = getImageUrl(page.thumbnail || page.display);
+              const isCurrent = currentCover && (currentCover.includes(page.thumbnail) || currentCover === getImageUrl(page.thumbnail));
               return (
                 <button
                   key={page.id}

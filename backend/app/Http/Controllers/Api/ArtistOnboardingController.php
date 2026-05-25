@@ -13,6 +13,12 @@ class ArtistOnboardingController extends Controller
     {
         $user = $request->user();
 
+        if ($user->is_artist) {
+            return response()->json([
+                'message' => 'You already have an artist account.',
+            ], 403);
+        }
+
         // ── Step 1: Validate the top-level request fields ─────────────────────
         $request->validate([
             'displayName' => 'required|string|max:100',

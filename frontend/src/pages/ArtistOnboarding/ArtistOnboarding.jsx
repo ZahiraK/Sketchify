@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import HelpModal from "../../components/ArtistOnboarding/HelpModal";
@@ -9,6 +10,7 @@ import Step3Socials from "./Step3Socials";
 
 const ArtistOnboarding = () => {
   const navigate = useNavigate();
+  const user = useSelector((state) => state.auth?.user);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
@@ -28,6 +30,10 @@ const ArtistOnboarding = () => {
       isPublic: true,
     },
   });
+
+  if (user?.is_artist) {
+    return <Navigate to="/artist/sketchbooks" replace />;
+  }
 
   const canGoNext = () => {
     if (step === 1) {
