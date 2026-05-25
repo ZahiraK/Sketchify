@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
 import { Lock, DollarSign } from "lucide-react";
+import "../../styles/reader.css";
 
 const fmt = (url) => {
   if (!url) return url;
@@ -123,27 +124,45 @@ const RealBook = forwardRef(({
   const rafRef  = useRef(null);
   const touchRef = useRef(null);
   const flippingRef = useRef(false);
+  const dragListenersRef = useRef(null);
 
   const [drag, setDrag]           = useState(null);
   const [hoverSide, setHoverSide] = useState(null);
   const [curl, setCurl]           = useState(0);
 
-  const getAngle = useCallback((clientX) => {
+  const getCornerSide = useCallback((clientX, clientY) => {
+    if (!bookRef.current) return null;
+    const rect = bookRef.current.getBoundingClientRect();
+    const xRel = (clientX - rect.left) / rect.width;
+    const yRel = (clientY - rect.top) / rect.height;
+    if (yRel < 0.54) return null;
+    if (xRel >= 0.52 && canGoForward && !isPaywalled) return "right";
+    if (xRel <= 0.48 && canGoBackward) return "left";
+    return null;
+  }, [canGoForward, canGoBackward, isPaywalled]);
+
+  const getAngleForSide = useCallback((side, clientX) => {
     if (!bookRef.current) return 0;
     const rect   = bookRef.current.getBoundingClientRect();
     const spineX = rect.left + rect.width * 0.5;
-    if (drag?.side === "right") {
+    if (side === "right") {
       const rightEdge = rect.right;
       const travel    = rightEdge - spineX;
       const progress  = (rightEdge - clientX) / travel;
       return Math.max(-180, Math.min(0, progress * -180));
-    } else {
-      const leftEdge = rect.left;
-      const travel   = spineX - leftEdge;
-      const progress = (clientX - leftEdge) / travel;
-      return Math.max(0, Math.min(180, progress * 180));
     }
-  }, [drag?.side]);
+    const leftEdge = rect.left;
+    const travel   = spineX - leftEdge;
+    const progress = (clientX - leftEdge) / travel;
+    return Math.max(0, Math.min(180, progress * 180));
+  }, []);
+
+  const detachDragListeners = useCallback(() => {
+    if (dragListenersRef.current) {
+      dragListenersRef.current();
+      dragListenersRef.current = null;
+    }
+  }, []);
 
   const snapTo = useCallback((fromAngle, toAngle, cb) => {
     const start = performance.now();
@@ -181,48 +200,78 @@ const RealBook = forwardRef(({
     flipBackward: () => runFlip("left"),
   }), [runFlip]);
 
-  useEffect(() => {
-    if (!drag || drag.snapping) return;
-    const onMove = (e) => {
-      const angle = getAngle(e.clientX);
-      setDrag((d) => d ? { ...d, angle } : null);
-    };
-    const onUp = (e) => {
-      const angle   = getAngle(e.clientX);
-      const moved   = drag.startX != null ? Math.abs(e.clientX - drag.startX) : 0;
+  useEffect(() => () => {
+    cancelAnimationFrame(rafRef.current);
+    detachDragListeners();
+  }, [detachDragListeners]);
 
-      if (moved < 10) {
-        cancelAnimationFrame(rafRef.current);
-        const side = drag.side;
-        setDrag(null);
-        runFlip(side);
-        return;
-      }
+  const finishDrag = useCallback((side, angle, startX, clientX) => {
+    detachDragListeners();
+    const moved = Math.abs(clientX - startX);
 
-      const thresh  = drag.side === "right" ? -90 : 90;
-      const complete = drag.side === "right" ? angle <= thresh : angle >= thresh;
-      const target   = complete ? (drag.side === "right" ? -180 : 180) : 0;
-      setDrag((d) => d ? { ...d, snapping: true } : null);
+    if (moved < 8) {
       cancelAnimationFrame(rafRef.current);
-      snapTo(angle, target, () => {
-        if (complete) { drag.side === "right" ? onForward() : onBackward(); }
-        setDrag(null);
-      });
+      setDrag(null);
+      runFlip(side);
+      return;
+    }
+
+    const thresh = side === "right" ? -90 : 90;
+    const complete = side === "right" ? angle <= thresh : angle >= thresh;
+    const target = complete ? (side === "right" ? -180 : 180) : 0;
+    setDrag((d) => (d ? { ...d, snapping: true } : null));
+    cancelAnimationFrame(rafRef.current);
+    snapTo(angle, target, () => {
+      if (complete) {
+        if (side === "right") onForward();
+        else onBackward();
+      }
+      setDrag(null);
+    });
+  }, [detachDragListeners, snapTo, runFlip, onForward, onBackward]);
+
+  const startDrag = useCallback((e, side) => {
+    if (flippingRef.current) return;
+    if (side === "right" && !canGoForward) return;
+    if (side === "left" && !canGoBackward) return;
+    if (e.button !== 0) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    detachDragListeners();
+
+    const startX = e.clientX;
+    setDrag({ side, angle: 0, snapping: false, startX });
+
+    const onMove = (ev) => {
+      const angle = getAngleForSide(side, ev.clientX);
+      setDrag((d) => (d ? { ...d, angle } : null));
     };
+
+    const onUp = (ev) => {
+      const angle = getAngleForSide(side, ev.clientX);
+      finishDrag(side, angle, startX, ev.clientX);
+    };
+
+    const onCancel = () => {
+      detachDragListeners();
+      setDrag(null);
+    };
+
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
-    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
-  }, [drag, getAngle, snapTo, onForward, onBackward, runFlip]);
+    window.addEventListener("blur", onCancel);
+    dragListenersRef.current = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("blur", onCancel);
+    };
+  }, [canGoForward, canGoBackward, detachDragListeners, finishDrag, getAngleForSide]);
 
-  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
-
-  const startDrag = (e, side) => {
-    if (flippingRef.current) return;
-    if (side === "right" && !canGoForward)  return;
-    if (side === "left"  && !canGoBackward) return;
-    if (e.button !== 0) return;
-    e.preventDefault();
-    setDrag({ side, angle: 0, snapping: false, startX: e.clientX });
+  const onBookMouseDown = (e) => {
+    if (flippingRef.current || drag) return;
+    const side = getCornerSide(e.clientX, e.clientY);
+    if (side) startDrag(e, side);
   };
 
   const onTouchStart = (e) => {
@@ -245,12 +294,19 @@ const RealBook = forwardRef(({
 
   const onMouseMove = (e) => {
     if (!bookRef.current || drag) return;
+    const side = getCornerSide(e.clientX, e.clientY);
+    setHoverSide(side);
+    if (!side) {
+      setCurl(0);
+      return;
+    }
     const rect = bookRef.current.getBoundingClientRect();
     const xRel = (e.clientX - rect.left) / rect.width;
-    const side = xRel < 0.5 ? "left" : "right";
-    setHoverSide(side);
-    const closestCornerProgress = Math.max(0, Math.min(1, 1 - Math.abs(xRel - (side === "right" ? 1 : 0)) * 3.5));
-    setCurl(closestCornerProgress);
+    const yRel = (e.clientY - rect.top) / rect.height;
+    const cornerDist = side === "right"
+      ? Math.hypot(1 - xRel, 1 - yRel)
+      : Math.hypot(xRel, 1 - yRel);
+    setCurl(Math.max(0, Math.min(1, 1 - cornerDist * 2.2)));
   };
 
   const angle          = drag?.angle ?? 0;
@@ -264,13 +320,25 @@ const RealBook = forwardRef(({
   const backFacePage  = isDraggingRight ? nextLeft : prevRight;
   const frontFacePage = isDraggingRight ? rightPage : leftPage;
 
+  const surfaceClass = isDragging
+    ? "realbook-dragging"
+    : hoverSide === "right"
+      ? "realbook-cursor-forward"
+      : hoverSide === "left"
+        ? "realbook-cursor-back"
+        : "";
+
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%", perspective: "2400px",
-      transform: "rotateX(4deg)", transformStyle: "preserve-3d" }}
+    <div
+      className={surfaceClass}
+      style={{ position: "relative", width: "100%", height: "100%", perspective: "2400px",
+        transform: "rotateX(4deg)", transformStyle: "preserve-3d" }}
       onMouseMove={onMouseMove}
+      onMouseDown={onBookMouseDown}
       onMouseLeave={() => { setHoverSide(null); setCurl(0); }}
       onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}>
+      onTouchEnd={onTouchEnd}
+    >
       <div style={{ position: "absolute", bottom: "-50px", left: "5%", right: "5%", height: "60px",
         background: "radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, transparent 70%)",
         filter: "blur(22px)", pointerEvents: "none", zIndex: 0 }} />
@@ -292,14 +360,9 @@ const RealBook = forwardRef(({
             "inset 0 -2px 2px rgba(0,0,0,0.4)",
           ].join(", "),
           transformStyle: "preserve-3d",
-          cursor: isDragging ? "grabbing" : hoverSide === "right" && canGoForward ? "grab" : hoverSide === "left" && canGoBackward ? "grab" : "default",
+          cursor: "default",
           userSelect: "none" }}
-        onMouseDown={(e) => {
-          if (!bookRef.current) return;
-          const rect = bookRef.current.getBoundingClientRect();
-          const xRel = (e.clientX - rect.left) / rect.width;
-          startDrag(e, xRel < 0.5 ? "left" : "right");
-        }}>
+      >
 
         <div style={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: "4px 0 0 4px",
           backgroundColor: "#fdf9f3",
@@ -310,9 +373,17 @@ const RealBook = forwardRef(({
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 80%, rgba(0,0,0,0.28) 100%)", pointerEvents: "none" }} />
           <div style={{ position: "absolute", inset: 0, opacity: 0.07, backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")", backgroundSize: "180px", pointerEvents: "none" }} />
           {hoverSide === "left" && canGoBackward && !isDragging && (
-            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 52 + 10}px`, height: `${curl * 52 + 10}px`,
-              background: `conic-gradient(from 225deg, transparent 75deg, rgba(195,182,162,${curl * 0.65}) 75deg)`,
-              pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
+            <div style={{ position: "absolute", bottom: 0, left: 0, width: `${curl * 58 + 14}px`, height: `${curl * 58 + 14}px`,
+              background: `conic-gradient(from 135deg, transparent 70deg, rgba(195,182,162,${curl * 0.75}) 70deg)`,
+              pointerEvents: "none", transition: "width 0.08s, height 0.08s" }} />
+          )}
+          {!isDragging && canGoBackward && (
+            <div
+              role="button"
+              tabIndex={-1}
+              aria-label="Turn page backward"
+              className="realbook-corner-zone realbook-corner-zone--left"
+            />
           )}
         </div>
 
@@ -353,37 +424,20 @@ const RealBook = forwardRef(({
 
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to left, transparent 85%, rgba(0,0,0,0.3) 100%)", pointerEvents: "none" }} />
           {hoverSide === "right" && canGoForward && !isDragging && !isPaywalled && (
-            <div style={{ position: "absolute", bottom: 0, left: 0, width: `${curl * 48 + 10}px`, height: `${curl * 48 + 10}px`,
-              background: `conic-gradient(from 315deg, transparent 75deg, rgba(200,190,170,${curl * 0.6}) 75deg)`,
-              pointerEvents: "none", transition: "width 0.1s, height 0.1s" }} />
+            <div style={{ position: "absolute", bottom: 0, right: 0, width: `${curl * 58 + 14}px`, height: `${curl * 58 + 14}px`,
+              background: `conic-gradient(from 315deg, transparent 70deg, rgba(200,190,170,${curl * 0.75}) 70deg)`,
+              pointerEvents: "none", transition: "width 0.08s, height 0.08s" }} />
           )}
 
           {!isDragging && canGoForward && !isPaywalled && (
-            <button
-              type="button"
-              aria-label="Next page"
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) => { e.stopPropagation(); runFlip("right"); }}
-              style={{
-                position: "absolute", top: 0, right: 0, bottom: 0, width: "30%",
-                zIndex: 12, background: "transparent", border: "none", cursor: "grab",
-              }}
+            <div
+              role="button"
+              tabIndex={-1}
+              aria-label="Turn page forward"
+              className="realbook-corner-zone realbook-corner-zone--right"
             />
           )}
         </div>
-
-        {!isDragging && canGoBackward && (
-          <button
-            type="button"
-            aria-label="Previous page"
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => { e.stopPropagation(); runFlip("left"); }}
-            style={{
-              position: "absolute", top: "7px", left: "10px", bottom: "7px", width: "calc(25% - 10px)",
-              zIndex: 12, background: "transparent", border: "none", cursor: "grab",
-            }}
-          />
-        )}
 
         {isDragging && (
           <div ref={flipRef}

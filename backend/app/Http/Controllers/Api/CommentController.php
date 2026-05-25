@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\Sketchbook;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CommentController extends Controller
 {
@@ -29,17 +30,24 @@ class CommentController extends Controller
             return response()->json(['data' => [], 'allow_comments' => false]);
         }
 
-        $authUserId = $request->user()?->id;
+        $authUserId = auth('sanctum')->id();
 
         $comments = Comment::where('sketchbook_id', $sketchbook->id)
             ->with('user:id,username,display_name,avatar_url')
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        $comments->getCollection()->transform(function ($c) use ($authUserId) {
-            $likedByMe = $authUserId
-                ? $c->likedBy()->where('user_id', $authUserId)->exists()
-                : false;
+        $likedSet = collect();
+        if ($authUserId && $comments->isNotEmpty()) {
+            $likedSet = DB::table('comment_likes')
+                ->where('user_id', $authUserId)
+                ->whereIn('comment_id', $comments->pluck('id'))
+                ->pluck('comment_id')
+                ->flip();
+        }
+
+        $comments->getCollection()->transform(function ($c) use ($authUserId, $likedSet) {
+            $likedByMe = $authUserId ? $likedSet->has($c->id) : false;
 
             return [
                 'id'           => $c->id,
@@ -111,6 +119,9 @@ class CommentController extends Controller
      */
     public function toggleLike(Request $request, string $username, int $id, int $commentId)
     {
+        $artist = User::where('username', $username)->firstOrFail();
+        Sketchbook::where('user_id', $artist->id)->findOrFail($id);
+
         $comment = Comment::where('sketchbook_id', $id)->findOrFail($commentId);
         $user    = $request->user();
 
@@ -118,17 +129,16 @@ class CommentController extends Controller
 
         if ($alreadyLiked) {
             $comment->likedBy()->detach($user->id);
-            $comment->decrement('likes');
-            $liked = false;
         } else {
-            $comment->likedBy()->attach($user->id);
-            $comment->increment('likes');
-            $liked = true;
+            $comment->likedBy()->attach($user->id, ['created_at' => now()]);
         }
 
+        $likes = $comment->likedBy()->count();
+        $comment->update(['likes' => $likes]);
+
         return response()->json([
-            'likes'       => $comment->fresh()->likes,
-            'liked_by_me' => $liked,
+            'likes'       => $likes,
+            'liked_by_me' => !$alreadyLiked,
         ]);
     }
 
