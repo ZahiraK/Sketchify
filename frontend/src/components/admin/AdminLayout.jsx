@@ -208,7 +208,7 @@ const AdminLayout = () => {
 
       <AdminHeader brand={brand} onMenuOpen={() => setDrawerOpen(true)} />
 
-      <div className="flex flex-1 min-h-0 flex-row rtl:flex-row-reverse">
+      <div className="flex flex-1 min-h-0">
         <AdminSidebar brand={brand} />
         <main className="flex-1 p-4 md:p-8 overflow-y-auto min-w-0">
           <Outlet />
