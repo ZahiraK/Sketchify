@@ -62,7 +62,7 @@ const LanguageSwitcher = () => {
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-lg"
+          className="absolute end-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white py-1 shadow-lg"
         >
           {languages.map((lang) => (
             <button

@@ -1,0 +1,663 @@
+{
+  "brand": {
+    "appName": "Sketchfiy",
+    "dashboard": "Admin Dashboard"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "users": "Users",
+    "verifyArtists": "Verify Artists",
+    "sketchbooks": "Sketchbooks",
+    "comments": "Comments",
+    "aiQueue": "AI Queue",
+    "listings": "Listings",
+    "sales": "Sales",
+    "fees": "Fees",
+    "payouts": "Payouts",
+    "settings": "Settings",
+    "profile": "Profile",
+    "backToHome": "Back to Home"
+  },
+  "common": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "reset": "Reset",
+    "resetAll": "Reset all",
+    "advanced": "Advanced",
+    "actions": "Actions",
+    "emptyDash": "—",
+    "viewAll": "View all",
+    "total": "total",
+    "currencyMad": "{{amount}} MAD",
+    "adminFallback": "Admin",
+    "min": "Min",
+    "max": "Max",
+    "priceMad": "Price (MAD)",
+    "deleting": "Deleting…",
+    "exporting": "Exporting…",
+    "change": "Change",
+    "confirm": "Confirm",
+    "required": "Required",
+    "since": "Since {{date}}",
+    "onSketchbook": "on \"{{title}}\"",
+    "books": "{{count}} books",
+    "published": "{{count}} published",
+    "pages": "{{count}} pages",
+    "pagesTotal": "{{count}} pages total",
+    "usersTotal": "{{count}} users total",
+    "artistsTotal": "{{count}} artists",
+    "commentsTotal": "{{count}} comments",
+    "listingsTotal": "{{count}} listings total",
+    "purchasesTotal": "{{count}} purchases",
+    "results": "Showing {{count}} result",
+    "results_plural": "Showing {{count}} results",
+    "forQuery": " for \"{{query}}\"",
+    "priceRange": " · {{min}} – {{max}} MAD",
+    "feePct": "{{pct}}% fee",
+    "actionFailed": "Action failed"
+  },
+  "enums": {
+    "status": {
+      "all": "All",
+      "live": "Live",
+      "listed": "Listed",
+      "hidden": "Hidden",
+      "pending": "Pending",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "refunded": "Refunded"
+    },
+    "reviewStatus": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "role": {
+      "all": "All",
+      "artist": "Artist",
+      "user": "User",
+      "admin": "Admin"
+    },
+    "license": {
+      "personal": "Personal",
+      "commercial": "Commercial"
+    },
+    "download": {
+      "ready": "Ready",
+      "expired": "Expired"
+    },
+    "comments": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "Search users, sketchbooks…",
+      "noResults": "No results for \"{{query}}\"",
+      "sections": {
+        "users": "Users",
+        "sketchbooks": "Sketchbooks"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "markAllRead": "Mark all read",
+      "allCaughtUp": "All caught up",
+      "empty": "No recent activity",
+      "dismiss": "Dismiss",
+      "viewAiQueue": "View AI Queue"
+    },
+    "profile": {
+      "administrator": "Administrator",
+      "myProfile": "My Profile",
+      "settings": "Settings",
+      "logout": "Logout"
+    }
+  },
+  "footer": {
+    "copyright": "2026 Sketchify. All rights reserved.",
+    "terms": "Terms Service",
+    "privacy": "Privacy policy",
+    "settings": "Settings"
+  },
+  "select": {
+    "placeholder": "Select…",
+    "filter": "Filter…"
+  },
+  "dashboard": {
+    "welcome": "Welcome Back {{name}}",
+    "subtitle": "Content is auto-published after AI validation. Step in only when something needs attention.",
+    "openAiQueue": "Open AI Queue",
+    "autoPublish": {
+      "title": "Auto-publish model:",
+      "body": "AI validates uploads and tags pages. Artists publish directly — admin uses hide, unlist, or remove page only when intervention is needed."
+    },
+    "kpis": {
+      "totalUsers": "Total Users",
+      "liveListings": "Live Listings",
+      "failedAiPages": "Failed AI Pages",
+      "monthlyPurchases": "Monthly Purchases"
+    },
+    "actionQueue": {
+      "title": "Needs Attention",
+      "subtitle": "Hidden content or AI processing failures",
+      "fullQueue": "Full queue",
+      "failedAiPages": "Failed AI Pages",
+      "hiddenByAdmin": "Hidden by Admin",
+      "unverifiedArtists": "Unverified Artists",
+      "artistBalances": "Artist Balances",
+      "allClear": "All clear — nothing needs attention"
+    },
+    "quickActions": {
+      "title": "Quick Actions",
+      "aiQueue": "AI Queue",
+      "aiQueueSub": "Fix failed page jobs",
+      "hiddenContent": "Hidden Content",
+      "hiddenContentSub": "Admin-hidden books",
+      "salesLedger": "Sales Ledger",
+      "salesLedgerSub": "Marketplace revenue",
+      "comments": "Comments",
+      "commentsSub": "Light moderation"
+    },
+    "recentPurchases": {
+      "title": "Recent Purchases",
+      "empty": "No recent purchases"
+    },
+    "internalTools": {
+      "title": "Internal Tools",
+      "moderationRules": "Moderation Rules",
+      "pricingConfig": "Pricing Config",
+      "reportLogs": "Report Logs",
+      "aiDebugger": "AI Debugger"
+    },
+    "issues": {
+      "hidden": "Hidden by admin",
+      "aiFailed": "AI failed",
+      "aiFailedCount": "{{count}} failed page(s)"
+    },
+    "toast": {
+      "loadFailed": "Failed to load dashboard statistics"
+    }
+  },
+  "sketchbooks": {
+    "title": "Sketchbooks",
+    "subtitle": "Browse all content. Hide or unlist only when intervention is needed.",
+    "summary": {
+      "total": "Total",
+      "live": "Live",
+      "aiIssues": "AI Issues",
+      "hidden": "Hidden"
+    },
+    "searchPlaceholder": "Search by title or artist name…",
+    "filters": {
+      "aiIssues": "AI Issues",
+      "allTechniques": "All Techniques"
+    },
+    "table": {
+      "sketchbook": "Sketchbook",
+      "artist": "Artist",
+      "status": "Status",
+      "listed": "Listed",
+      "technique": "Technique",
+      "prices": "Prices",
+      "likes": "Likes",
+      "date": "Date"
+    },
+    "forSale": "For sale",
+    "aiFailedCount": "{{count}} AI failed",
+    "empty": "No sketchbooks found.",
+    "actions": {
+      "hide": "Hide",
+      "restore": "Restore",
+      "unlist": "Unlist",
+      "ai": "AI"
+    },
+    "confirm": {
+      "hide": "Hide this sketchbook from public view?",
+      "reasonOptional": "Reason (optional):"
+    },
+    "toast": {
+      "loadFailed": "Failed to load sketchbooks",
+      "hidden": "Sketchbook hidden",
+      "unlisted": "Unlisted",
+      "updated": "Updated",
+      "hiddenReasonDefault": "Hidden by admin"
+    }
+  },
+  "sketchbookDetail": {
+    "back": "Back to Sketchbooks",
+    "viewReader": "View reader",
+    "viewListing": "View listing",
+    "artistProfile": "Artist profile",
+    "sections": {
+      "artist": "Artist",
+      "marketplaceListing": "Marketplace Listing",
+      "stats": "Stats",
+      "aiTags": "AI Tags",
+      "adminActions": "Admin Actions",
+      "aiPipeline": "AI Pipeline",
+      "pages": "Pages"
+    },
+    "adminActionsSubtitle": "Content is live after AI validation. Use these only when needed.",
+    "hiddenReason": "Hidden reason:",
+    "actions": {
+      "hide": "Hide",
+      "restore": "Restore",
+      "unlist": "Unlist",
+      "disableComments": "Disable comments",
+      "enableComments": "Enable comments",
+      "failedPages": "{{count}} failed page(s)"
+    },
+    "marketplace": {
+      "personal": "Personal",
+      "commercial": "Commercial",
+      "purchases": "Purchases"
+    },
+    "stats": {
+      "visibility": "Visibility",
+      "comments": "Comments",
+      "likes": "Likes",
+      "views": "Views"
+    },
+    "aiPipelineNote": "Pages are auto-tagged after upload. Failed jobs appear in the AI Queue.",
+    "noPages": "No pages uploaded yet",
+    "confirm": {
+      "hide": "Hide this sketchbook from public view and unlist it?",
+      "reasonOptional": "Reason for hiding (optional):"
+    },
+    "toast": {
+      "loadFailed": "Failed to load sketchbook"
+    }
+  },
+  "aiQueue": {
+    "title": "AI Processing Queue",
+    "subtitle": "Fix failed page processing or retry AI tagging. Content publishes automatically when healthy.",
+    "summary": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "table": {
+      "page": "Page",
+      "sketchbook": "Sketchbook",
+      "artist": "Artist",
+      "aiStatus": "AI Status",
+      "added": "Added"
+    },
+    "empty": "No pages found.",
+    "actions": {
+      "retry": "Retry",
+      "removePage": "Remove page"
+    },
+    "confirm": {
+      "remove": "Remove this page permanently?"
+    },
+    "toast": {
+      "retryQueued": "Page queued for retry",
+      "pageRemoved": "Page removed"
+    }
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Manage all registered users and artists.",
+    "summary": {
+      "totalUsers": "Total Users",
+      "artists": "Artists",
+      "verified": "Verified",
+      "premiumPlan": "Premium Plan"
+    },
+    "searchPlaceholder": "Search by name or email…",
+    "artStyle": "Art Style:",
+    "allStyles": "All styles",
+    "roles": {
+      "artists": "Artists",
+      "users": "Users"
+    },
+    "table": {
+      "user": "User",
+      "email": "Email",
+      "role": "Role",
+      "verified": "Verified",
+      "plan": "Plan",
+      "sketchbooks": "Sketchbooks",
+      "joined": "Joined"
+    },
+    "badges": {
+      "banned": "Banned",
+      "verified": "Verified"
+    },
+    "empty": "No users found.",
+    "actions": {
+      "verifyArtist": "Verify Artist",
+      "unverifyArtist": "Unverify Artist",
+      "warn": "Warn",
+      "ban": "Ban",
+      "unban": "Unban"
+    },
+    "toast": {
+      "verified": "✓ Verified",
+      "unverified": "Unverified",
+      "deleted": "Deleted",
+      "banned": "Banned",
+      "unbanned": "Unbanned",
+      "warned": "Warned"
+    }
+  },
+  "verifyArtists": {
+    "title": "Verify Artists",
+    "subtitle": "Review and approve verified creator profiles.",
+    "summary": {
+      "totalArtists": "Total Artists",
+      "verified": "Verified",
+      "unverified": "Unverified"
+    },
+    "searchPlaceholder": "Search artist…",
+    "filters": {
+      "unverified": "Unverified",
+      "verified": "Verified",
+      "all": "All"
+    },
+    "badges": {
+      "verified": "✓ Verified",
+      "pending": "Pending"
+    },
+    "empty": "No artists found.",
+    "actions": {
+      "verify": "Verify",
+      "unverify": "Unverify",
+      "verifyArtist": "Verify Artist",
+      "deleteArtist": "Delete artist"
+    },
+    "detail": {
+      "title": "Artist Details",
+      "artStyle": "Art Style:",
+      "email": "Email",
+      "joined": "Joined",
+      "location": "Location",
+      "sketchbooks": "Sketchbooks",
+      "bio": "Bio"
+    },
+    "social": {
+      "twitter": "Twitter",
+      "instagram": "Instagram",
+      "website": "Website"
+    },
+    "deleteModal": {
+      "title": "Delete Artist?",
+      "body": "You are about to permanently delete @{{username}} and all their data. This action cannot be undone."
+    },
+    "toast": {
+      "verified": "✓ Verified",
+      "rejected": "Rejected",
+      "deleted": "Deleted"
+    }
+  },
+  "comments": {
+    "title": "Moderate Comments",
+    "subtitle": "Review and remove inappropriate comments from the platform.",
+    "summary": {
+      "totalComments": "Total Comments",
+      "today": "Today",
+      "thisWeek": "This Week"
+    },
+    "searchPlaceholder": "Search in comment text…",
+    "empty": "No comments found.",
+    "actions": {
+      "delete": "Delete",
+      "warnUser": "Warn User",
+      "banUser": "Ban User"
+    },
+    "toast": {
+      "deleted": "Comment deleted",
+      "deleteFailed": "Failed to delete",
+      "warningSent": "Warning sent",
+      "userBanned": "User banned"
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle": "Active listings — buyers get PDF/ZIP download + license; reading stays free.",
+    "summary": {
+      "totalListings": "Total Listings",
+      "totalSales": "Total Sales",
+      "totalRevenue": "Total Revenue"
+    },
+    "searchPlaceholder": "Search by title or artist name…",
+    "table": {
+      "sketchbook": "Sketchbook",
+      "artist": "Artist",
+      "personal": "Personal",
+      "commercial": "Commercial",
+      "sales": "Sales",
+      "review": "Review",
+      "visibility": "Visibility",
+      "boosted": "Boosted",
+      "listed": "Listed"
+    },
+    "boosted": "Boosted",
+    "empty": "No listings found."
+  },
+  "sales": {
+    "title": "Sales",
+    "subtitle": "Marketplace purchases — downloads and licenses (MAD).",
+    "exportCsv": "Export CSV",
+    "summary": {
+      "totalRevenue": "Total Revenue",
+      "thisMonth": "This Month",
+      "totalSales": "Total Sales",
+      "platformFees": "Platform Fees"
+    },
+    "table": {
+      "buyer": "Buyer",
+      "artist": "Artist",
+      "sketchbook": "Sketchbook",
+      "license": "License",
+      "total": "Total",
+      "artistShare": "Artist",
+      "platformShare": "Platform",
+      "download": "Download",
+      "status": "Status",
+      "date": "Date"
+    },
+    "empty": "No purchases found.",
+    "toast": {
+      "exported": "Report exported!",
+      "exportFailed": "Export failed"
+    }
+  },
+  "marketplaceFees": {
+    "title": "Marketplace Fees",
+    "subtitle": "Platform commission on download purchases — Pro artists {{proPct}}%, free artists {{freePct}}%.",
+    "summary": {
+      "totalRevenue": "Total Revenue",
+      "platformEarned": "Platform Earned",
+      "totalPurchases": "Total Purchases",
+      "artistPaidOut": "Artist Paid Out"
+    },
+    "monthlyRevenue": "Monthly Revenue (MAD)",
+    "revenueBreakdown": "Revenue Breakdown",
+    "breakdownTable": {
+      "month": "Month",
+      "revenue": "Revenue",
+      "platform": "Platform",
+      "artists": "Artists",
+      "purchases": "Purchases"
+    },
+    "feeStructure": {
+      "title": "Fee Structure",
+      "description": "Applied at purchase fulfillment via FulfillPurchase — buyers pay for download + license; reading online stays free.",
+      "proTitle": "Pro artists (premium)",
+      "proSplit": "{{platform}}% platform · {{artist}}% artist",
+      "proNote": "Lower fee for Sketchify Pro subscribers",
+      "freeTitle": "Free plan artists",
+      "freeSplit": "{{platform}}% platform · {{artist}}% artist",
+      "freeNote": "Standard marketplace commission"
+    }
+  },
+  "payouts": {
+    "title": "Process Payouts",
+    "subtitle": "Manage and transfer earnings to artists.",
+    "summary": {
+      "totalPending": "Total Pending",
+      "paidThisMonth": "Paid This Month",
+      "artistsPending": "Artists Pending"
+    },
+    "searchPlaceholder": "Search artist…",
+    "table": {
+      "artist": "Artist",
+      "balanceMad": "Balance (MAD)",
+      "paymentMethod": "Payment Method",
+      "plan": "Plan",
+      "actions": "Actions"
+    },
+    "empty": "No pending payouts — all artists have been paid!",
+    "actions": {
+      "approve": "Approve",
+      "markPaid": "Mark Paid",
+      "reject": "Reject"
+    },
+    "toast": {
+      "actionSuccess": "Payout {{action}} for @{{username}}"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage platform configuration and preferences.",
+    "saveAll": "Save All Changes",
+    "loading": "Loading settings…",
+    "sections": {
+      "general": "General",
+      "notifications": "Notifications",
+      "security": "Security",
+      "marketplace": "Marketplace",
+      "dangerZone": "Danger Zone"
+    },
+    "general": {
+      "platformName": "Platform Name",
+      "platformNameDesc": "Displayed across the site and emails.",
+      "maintenanceMode": "Maintenance Mode",
+      "maintenanceModeDesc": "Only admins can access the platform.",
+      "allowRegistrations": "Allow Registrations",
+      "allowRegistrationsDesc": "Let new users sign up."
+    },
+    "notifications": {
+      "emailNotifications": "Email Notifications",
+      "emailNotificationsDesc": "Send system emails to admins.",
+      "newListingAlert": "New Listing Alert",
+      "newListingAlertDesc": "Notify when a listing is submitted.",
+      "newUserAlert": "New User Alert",
+      "newUserAlertDesc": "Notify on every new registration.",
+      "reportAlert": "Report Alert",
+      "reportAlertDesc": "Notify when content is reported."
+    },
+    "security": {
+      "adminPassword": "Admin Password",
+      "adminPasswordDesc": "Change the current admin password.",
+      "adminEmail": "Admin Email",
+      "adminEmailDesc": "Update the admin account email address.",
+      "newEmailPlaceholder": "New email address",
+      "currentPasswordPlaceholder": "Current password (to confirm)",
+      "confirmEmailChange": "Confirm Email Change",
+      "passwordComingSoon": "Password change coming soon"
+    },
+    "marketplace": {
+      "proCommission": "Pro Artist Commission",
+      "proCommissionDesc": "Fee deducted from each Pro sale.",
+      "freeCommission": "Free Artist Commission",
+      "freeCommissionDesc": "Fee deducted from each Free-tier sale.",
+      "manageFeeTiers": "Manage Fee Tiers",
+      "openFeesPage": "Open Fees Page"
+    },
+    "dangerZone": {
+      "warning": "These actions are irreversible. Proceed with caution.",
+      "autoPublishInfo": "About auto-publish moderation",
+      "resetSessions": "Reset All User Sessions",
+      "resetSessionsConfirm": "Are you sure you want to RESET ALL user sessions? Everyone will be logged out.",
+      "sessionsReset": "All sessions reset."
+    },
+    "toast": {
+      "loadFailed": "Failed to load settings",
+      "saved": "Settings saved successfully!",
+      "saveFailed": "Failed to save settings",
+      "fillBothFields": "Fill in both fields.",
+      "emailUpdated": "Email updated successfully!",
+      "emailUpdateFailed": "Failed to update email."
+    }
+  },
+  "profile": {
+    "title": "Admin Profile",
+    "subtitle": "Your account details, statistics and security settings.",
+    "superAdmin": "Super Admin",
+    "editProfile": "Edit Profile",
+    "sections": {
+      "personalInfo": "Personal info",
+      "adminStatistics": "Admin Statistics",
+      "accountSecurity": "Account Security"
+    },
+    "fields": {
+      "displayName": "Display Name",
+      "username": "Username",
+      "location": "Location",
+      "bio": "Bio",
+      "email": "Email",
+      "phone": "Phone",
+      "joined": "Joined",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmPassword": "Confirm New Password"
+    },
+    "placeholders": {
+      "displayName": "Aya El Idrissi",
+      "username": "aya_admin",
+      "location": "Tangier, Morocco",
+      "bio": "Platform administrator…"
+    },
+    "stats": {
+      "usersManaged": "Users Managed",
+      "approvedSketchbooks": "Approved Sketchbooks",
+      "totalPurchases": "Total Purchases",
+      "revenueGenerated": "Revenue Generated",
+      "actionsThisWeek": "Actions This Week"
+    },
+    "security": {
+      "password": "Password",
+      "passwordHint": "Update regularly for best security.",
+      "status": "Status",
+      "protected": "Protected",
+      "changePassword": "Change Password",
+      "logoutAllDevices": "Logout All Devices",
+      "logoutAllHint": "Revoke access from every active session.",
+      "yourSession": "Your session",
+      "activeNow": "Active now"
+    },
+    "modals": {
+      "editTitle": "Edit Profile",
+      "passwordTitle": "Change Password",
+      "saveChanges": "Save Changes",
+      "updatePassword": "Update Password"
+    },
+    "toast": {
+      "displayNameRequired": "Display name is required",
+      "usernameRequired": "Username is required",
+      "profileUpdated": "Profile updated",
+      "profileUpdateFailed": "Failed to update profile",
+      "passwordsMismatch": "Passwords do not match",
+      "passwordMinLength": "Min 8 characters required",
+      "passwordChanged": "Password changed successfully",
+      "passwordIncorrect": "Current password is incorrect",
+      "logoutFailed": "Logout failed"
+    },
+    "defaults": {
+      "location": "Morocco",
+      "joinedYear": "2025"
+    }
+  }
+}

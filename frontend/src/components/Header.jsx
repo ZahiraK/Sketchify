@@ -59,10 +59,11 @@ export default function Header() {
 
   const dispatch = useDispatch();
 
-  const { user } = useSelector((state) => state.auth);
+  const { user, token, loading: authLoading } = useSelector((state) => state.auth);
+  const isAuthenticated = Boolean(token && (user || authLoading));
 
   const links = useMemo(() => {
-    const homePath = user ? "/user" : "/";
+    const homePath = isAuthenticated ? "/user" : "/";
 
     return [
       {
@@ -72,7 +73,7 @@ export default function Header() {
 
         to: homePath,
 
-        match: user ? ["/user"] : ["/"],
+        match: isAuthenticated ? ["/user"] : ["/"],
 
         icon: Home,
       },
@@ -139,9 +140,9 @@ export default function Header() {
         icon: BookOpen,
       },
     ];
-  }, [t, user]);
+  }, [t, isAuthenticated]);
 
-  const visibleLinks = links.filter((item) => !item.authOnly || user);
+  const visibleLinks = links.filter((item) => !item.authOnly || isAuthenticated);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -242,7 +243,7 @@ export default function Header() {
         <div className="flex items-center justify-between border-b border-gray-100 p-4">
           <button
             type="button"
-            onClick={() => navigate(user ? "/user" : "/")}
+            onClick={() => navigate(isAuthenticated ? "/user" : "/")}
             className="text-lg font-bold text-[#6f63ff]"
           >
             Sketchify
@@ -263,27 +264,31 @@ export default function Header() {
         </nav>
 
         <div className="border-t border-gray-100 p-4">
-          {user ? (
+          {isAuthenticated ? (
             <div className="space-y-3">
-              <button
-                type="button"
-                onClick={() => navigate(`/profile/${user.username}`)}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
-              >
-                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-[#6f63ff] text-xs font-bold text-white">
-                  {user.avatar_url ? (
-                    <img
-                      src={getImageUrl(user.avatar_url)}
-                      alt={user.username}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    user.username?.charAt(0).toUpperCase()
-                  )}
-                </span>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/profile/${user.username}`)}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-[#6f63ff] text-xs font-bold text-white">
+                    {user.avatar_url ? (
+                      <img
+                        src={getImageUrl(user.avatar_url)}
+                        alt={user.username}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      user.username?.charAt(0).toUpperCase()
+                    )}
+                  </span>
 
-                <span className="truncate">{user.username}</span>
-              </button>
+                  <span className="truncate">{user.username}</span>
+                </button>
+              ) : (
+                <div className="h-10 animate-pulse rounded-xl bg-gray-100" />
+              )}
 
               <div className="flex justify-center">
                 <LanguageSwitcher />
@@ -331,7 +336,7 @@ export default function Header() {
           <div className="logo min-w-0 flex-1 lg:flex-none">
             <button
               type="button"
-              onClick={() => (user ? navigate("/user") : navigate("/"))}
+              onClick={() => (isAuthenticated ? navigate("/user") : navigate("/"))}
               className="truncate border-none bg-transparent text-lg font-bold text-inherit cursor-pointer"
             >
               Sketchify
@@ -345,7 +350,7 @@ export default function Header() {
 
         <div className="flex min-w-0 items-center justify-end gap-1 lg:gap-3">
           <div className="hidden items-center gap-3 lg:flex">
-            {user ? (
+            {isAuthenticated ? (
               <>
                 <ChatIcon />
 
@@ -362,27 +367,31 @@ export default function Header() {
 
                 <LanguageSwitcher />
 
-                <button
-                  type="button"
-                  onClick={() => navigate(`/profile/${user.username}`)}
-                  className="relative h-9 w-9 overflow-hidden rounded-full border border-gray-200"
-                  aria-label="Profile"
-                >
-                  {user.avatar_url ? (
-                    <img
-                      src={getImageUrl(user.avatar_url)}
-                      alt={user.username}
-                      className="h-full w-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center bg-[#6f63ff] text-xs font-bold text-white">
-                      {user.username?.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </button>
+                {user ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/profile/${user.username}`)}
+                    className="relative h-9 w-9 overflow-hidden rounded-full border border-gray-200"
+                    aria-label="Profile"
+                  >
+                    {user.avatar_url ? (
+                      <img
+                        src={getImageUrl(user.avatar_url)}
+                        alt={user.username}
+                        className="h-full w-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-[#6f63ff] text-xs font-bold text-white">
+                        {user.username?.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </button>
+                ) : (
+                  <span className="inline-block h-9 w-9 animate-pulse rounded-full bg-gray-200" />
+                )}
               </>
             ) : (
               <>
@@ -409,7 +418,7 @@ export default function Header() {
             )}
           </div>
 
-          {user && (
+          {isAuthenticated && (
             <div className="flex items-center gap-0.5 lg:hidden">
               <ChatIcon />
 
@@ -424,24 +433,28 @@ export default function Header() {
                 <LogOut size={20} />
               </button>
 
-              <button
-                type="button"
-                onClick={() => navigate(`/profile/${user.username}`)}
-                className="relative h-8 w-8 overflow-hidden rounded-full border border-gray-200"
-                aria-label="Profile"
-              >
-                {user.avatar_url ? (
-                  <img
-                    src={getImageUrl(user.avatar_url)}
-                    alt={user.username}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-full w-full items-center justify-center bg-[#6f63ff] text-[10px] font-bold text-white">
-                    {user.username?.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </button>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/profile/${user.username}`)}
+                  className="relative h-8 w-8 overflow-hidden rounded-full border border-gray-200"
+                  aria-label="Profile"
+                >
+                  {user.avatar_url ? (
+                    <img
+                      src={getImageUrl(user.avatar_url)}
+                      alt={user.username}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center bg-[#6f63ff] text-[10px] font-bold text-white">
+                      {user.username?.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <span className="inline-block h-8 w-8 animate-pulse rounded-full bg-gray-200" />
+              )}
             </div>
           )}
         </div>

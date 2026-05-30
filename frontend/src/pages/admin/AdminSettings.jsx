@@ -6,9 +6,9 @@ import {
   DollarSign, Users, Mail, Eye, EyeOff, Check,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import axiosInstance from '../../api/axios';
+import { useAdminT } from '../../utils/adminI18n';
 
-
-/* ── Toggle ───────────────────────────────────────────────────────────────── */
 const Toggle = ({ value, onChange }) => (
   <button
     onClick={() => onChange(!value)}
@@ -22,7 +22,6 @@ const Toggle = ({ value, onChange }) => (
   </button>
 );
 
-/* ── Section Card ─────────────────────────────────────────────────────────── */
 const Card = ({ icon, iconColor, title, children }) => (
   <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
     <div className="flex items-center gap-3 mb-5">
@@ -38,7 +37,6 @@ const Card = ({ icon, iconColor, title, children }) => (
   </div>
 );
 
-/* ── Row ──────────────────────────────────────────────────────────────────── */
 const Row = ({ label, desc, children }) => (
   <div className="flex items-center justify-between py-3 border-b border-gray-50 last:border-0 gap-4">
     <div className="min-w-0">
@@ -49,21 +47,19 @@ const Row = ({ label, desc, children }) => (
   </div>
 );
 
-/* ── Main ─────────────────────────────────────────────────────────────────── */
-import axiosInstance from '../../api/axios';
-
 const AdminSettings = () => {
+  const { ta } = useAdminT();
   const [emailForm, setEmailForm] = useState({ newEmail: '', password: '', showPw: false, open: false, saving: false });
 
   const handleChangeEmail = async () => {
-    if (!emailForm.newEmail || !emailForm.password) return toast.error('Fill in both fields.');
+    if (!emailForm.newEmail || !emailForm.password) return toast.error(ta('settings.toast.fillBothFields'));
     setEmailForm((p) => ({ ...p, saving: true }));
     try {
       await axiosInstance.patch('/admin/change-email', { email: emailForm.newEmail, password: emailForm.password });
-      toast.success('Email updated successfully!');
+      toast.success(ta('settings.toast.emailUpdated'));
       setEmailForm({ newEmail: '', password: '', showPw: false, open: false, saving: false });
     } catch (e) {
-      toast.error(e?.response?.data?.message || 'Failed to update email.');
+      toast.error(e?.response?.data?.message || ta('settings.toast.emailUpdateFailed'));
       setEmailForm((p) => ({ ...p, saving: false }));
     }
   };
@@ -98,9 +94,9 @@ const AdminSettings = () => {
         commission_pro: s.commission_pro ?? '15',
         commission_free: s.commission_free ?? '20',
       });
-    } catch { toast.error('Failed to load settings'); }
+    } catch { toast.error(ta('settings.toast.loadFailed')); }
     finally { setLoading(false); }
-  }, []);
+  }, [ta]);
 
   useEffect(() => { fetchSettings(); }, [fetchSettings]);
 
@@ -108,94 +104,88 @@ const AdminSettings = () => {
 
   const handleSave = async () => {
     try {
-      // Convert booleans to 1/0 for backend
       const payload = {};
       Object.keys(cfg).forEach(k => {
         const v = cfg[k];
         payload[k] = typeof v === 'boolean' ? (v ? '1' : '0') : v;
       });
       await axiosInstance.patch('/admin/settings', { settings: payload });
-      toast.success('Settings saved successfully!');
-    } catch { toast.error('Failed to save settings'); }
+      toast.success(ta('settings.toast.saved'));
+    } catch { toast.error(ta('settings.toast.saveFailed')); }
   };
 
-  if (loading) return <div className="p-20 text-center text-gray-400">Loading settings…</div>;
+  if (loading) return <div className="p-20 text-center text-gray-400">{ta('settings.loading')}</div>;
 
   return (
     <div className="max-w-5xl mx-auto">
-      {/* Header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Settings</h2>
-          <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Manage platform configuration and preferences.</p>
+          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('settings.title')}</h2>
+          <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">{ta('settings.subtitle')}</p>
         </div>
         <button
           onClick={handleSave}
           className="flex items-center gap-2 px-5 py-2.5 text-white rounded-xl text-sm font-bold transition-all active:scale-95"
           style={{ background: P, boxShadow: '0 4px 14px rgba(111,99,255,0.35)' }}
         >
-          <Save size={15} /> Save All Changes
+          <Save size={15} /> {ta('settings.saveAll')}
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-        {/* General */}
-        <Card icon={<Globe size={18} />} iconColor={P} title="General">
-          <Row label="Platform Name" desc="Displayed across the site and emails.">
+        <Card icon={<Globe size={18} />} iconColor={P} title={ta('settings.sections.general')}>
+          <Row label={ta('settings.general.platformName')} desc={ta('settings.general.platformNameDesc')}>
             <input
               value={cfg.site_name}
               onChange={(e) => set('site_name')(e.target.value)}
               className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             />
           </Row>
-          <Row label="Maintenance Mode" desc="Only admins can access the platform.">
+          <Row label={ta('settings.general.maintenanceMode')} desc={ta('settings.general.maintenanceModeDesc')}>
             <Toggle value={cfg.maintenance_mode} onChange={set('maintenance_mode')} />
           </Row>
-          <Row label="Allow Registrations" desc="Let new users sign up.">
+          <Row label={ta('settings.general.allowRegistrations')} desc={ta('settings.general.allowRegistrationsDesc')}>
             <Toggle value={cfg.allow_registrations} onChange={set('allow_registrations')} />
           </Row>
         </Card>
 
-        {/* Notifications */}
-        <Card icon={<Bell size={18} />} iconColor="#F59E0B" title="Notifications">
-          <Row label="Email Notifications" desc="Send system emails to admins.">
+        <Card icon={<Bell size={18} />} iconColor="#F59E0B" title={ta('settings.sections.notifications')}>
+          <Row label={ta('settings.notifications.emailNotifications')} desc={ta('settings.notifications.emailNotificationsDesc')}>
             <Toggle value={cfg.email_notifications} onChange={set('email_notifications')} />
           </Row>
-          <Row label="New Listing Alert" desc="Notify when a listing is submitted.">
+          <Row label={ta('settings.notifications.newListingAlert')} desc={ta('settings.notifications.newListingAlertDesc')}>
             <Toggle value={cfg.new_listing_alert} onChange={set('new_listing_alert')} />
           </Row>
-          <Row label="New User Alert" desc="Notify on every new registration.">
+          <Row label={ta('settings.notifications.newUserAlert')} desc={ta('settings.notifications.newUserAlertDesc')}>
             <Toggle value={cfg.new_user_alert} onChange={set('new_user_alert')} />
           </Row>
-          <Row label="Report Alert" desc="Notify when content is reported.">
+          <Row label={ta('settings.notifications.reportAlert')} desc={ta('settings.notifications.reportAlertDesc')}>
             <Toggle value={cfg.report_alert} onChange={set('report_alert')} />
           </Row>
         </Card>
 
-        {/* Security */}
-        <Card icon={<Shield size={18} />} iconColor="#10B981" title="Security">
-          <Row label="Admin Password" desc="Change the current admin password.">
+        <Card icon={<Shield size={18} />} iconColor="#10B981" title={ta('settings.sections.security')}>
+          <Row label={ta('settings.security.adminPassword')} desc={ta('settings.security.adminPasswordDesc')}>
             <button
               className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition"
-              onClick={() => toast('Password change coming soon')}
+              onClick={() => toast(ta('settings.security.passwordComingSoon'))}
             >
-              <Lock size={12} /> Change
+              <Lock size={12} /> {ta('common.change')}
             </button>
           </Row>
 
-          {/* Change Email */}
           <div className="py-3 border-b border-gray-50 last:border-0">
             <div className="flex items-center justify-between gap-4 mb-0">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-800">Admin Email</p>
-                <p className="text-xs text-gray-400 mt-0.5 leading-tight">Update the admin account email address.</p>
+                <p className="text-sm font-semibold text-gray-800">{ta('settings.security.adminEmail')}</p>
+                <p className="text-xs text-gray-400 mt-0.5 leading-tight">{ta('settings.security.adminEmailDesc')}</p>
               </div>
               <button
                 className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition flex-shrink-0"
                 onClick={() => setEmailForm((p) => ({ ...p, open: !p.open }))}
               >
-                <Mail size={12} /> {emailForm.open ? 'Cancel' : 'Change'}
+                <Mail size={12} /> {emailForm.open ? ta('common.cancel') : ta('common.change')}
               </button>
             </div>
 
@@ -203,7 +193,7 @@ const AdminSettings = () => {
               <div className="mt-3 space-y-2">
                 <input
                   type="email"
-                  placeholder="New email address"
+                  placeholder={ta('settings.security.newEmailPlaceholder')}
                   value={emailForm.newEmail}
                   onChange={(e) => setEmailForm((p) => ({ ...p, newEmail: e.target.value }))}
                   className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
@@ -211,7 +201,7 @@ const AdminSettings = () => {
                 <div className="relative">
                   <input
                     type={emailForm.showPw ? 'text' : 'password'}
-                    placeholder="Current password (to confirm)"
+                    placeholder={ta('settings.security.currentPasswordPlaceholder')}
                     value={emailForm.password}
                     onChange={(e) => setEmailForm((p) => ({ ...p, password: e.target.value }))}
                     className="w-full border border-gray-200 rounded-xl px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300"
@@ -230,16 +220,15 @@ const AdminSettings = () => {
                   className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold text-white transition disabled:opacity-50"
                   style={{ background: '#10B981' }}
                 >
-                  <Check size={13} /> {emailForm.saving ? 'Saving…' : 'Confirm Email Change'}
+                  <Check size={13} /> {emailForm.saving ? ta('common.saving') : ta('settings.security.confirmEmailChange')}
                 </button>
               </div>
             )}
           </div>
         </Card>
 
-        {/* Marketplace */}
-        <Card icon={<DollarSign size={18} />} iconColor="#8B5CF6" title="Marketplace">
-          <Row label="Pro Artist Commission" desc="Fee deducted from each Pro sale.">
+        <Card icon={<DollarSign size={18} />} iconColor="#8B5CF6" title={ta('settings.sections.marketplace')}>
+          <Row label={ta('settings.marketplace.proCommission')} desc={ta('settings.marketplace.proCommissionDesc')}>
             <div className="flex items-center gap-1">
               <input
                 type="number"
@@ -252,7 +241,7 @@ const AdminSettings = () => {
               <span className="text-gray-400 text-sm">%</span>
             </div>
           </Row>
-          <Row label="Free Artist Commission" desc="Fee deducted from each Free-tier sale.">
+          <Row label={ta('settings.marketplace.freeCommission')} desc={ta('settings.marketplace.freeCommissionDesc')}>
             <div className="flex items-center gap-1">
               <input
                 type="number"
@@ -265,20 +254,20 @@ const AdminSettings = () => {
               <span className="text-gray-400 text-sm">%</span>
             </div>
           </Row>
-          <Row label="Manage Fee Tiers">
+          <Row label={ta('settings.marketplace.manageFeeTiers')}>
             <a
               href="/admin/marketplace-fees"
               className="text-xs font-bold px-3 py-1.5 rounded-lg text-white transition"
               style={{ background: P }}
             >
-              Open Fees Page
+              {ta('settings.marketplace.openFeesPage')}
             </a>
           </Row>
         </Card>
 
-        <Card icon={<AlertTriangle size={18} />} iconColor="#EF4444" title="Danger Zone">
+        <Card icon={<AlertTriangle size={18} />} iconColor="#EF4444" title={ta('settings.sections.dangerZone')}>
           <p className="text-xs text-gray-400 mb-4 leading-relaxed">
-            These actions are irreversible. Proceed with caution.
+            {ta('settings.dangerZone.warning')}
           </p>
           <div className="flex flex-col gap-3">
             <button
@@ -286,23 +275,23 @@ const AdminSettings = () => {
                 try {
                   const r = await axiosInstance.post('/admin/danger/clear-pending');
                   toast.success(r.data.message);
-                } catch { toast.error('Action failed'); }
+                } catch { toast.error(ta('common.actionFailed')); }
               }}
               className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-gray-500 border-2 border-gray-100 hover:bg-gray-50 transition"
             >
-              <Trash2 size={14} /> About auto-publish moderation
+              <Trash2 size={14} /> {ta('settings.dangerZone.autoPublishInfo')}
             </button>
             <button
               onClick={async () => {
-                if (!window.confirm('Are you sure you want to RESET ALL user sessions? Everyone will be logged out.')) return;
+                if (!window.confirm(ta('settings.dangerZone.resetSessionsConfirm'))) return;
                 try {
                   await axiosInstance.post('/admin/danger/reset-sessions');
-                  toast.success('All sessions reset.');
-                } catch { toast.error('Action failed'); }
+                  toast.success(ta('settings.dangerZone.sessionsReset'));
+                } catch { toast.error(ta('common.actionFailed')); }
               }}
               className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-red-500 border-2 border-red-100 hover:bg-red-50 transition"
             >
-              <Users size={14} /> Reset All User Sessions
+              <Users size={14} /> {ta('settings.dangerZone.resetSessions')}
             </button>
           </div>
         </Card>

@@ -1,6 +1,28 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "../api/axios";
 
+// ── Persisted session (token + user snapshot for instant header hydration) ───
+const USER_STORAGE_KEY = "user";
+
+const readStoredUser = () => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const persistUser = (user) => {
+  if (user) {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  } else {
+    localStorage.removeItem(USER_STORAGE_KEY);
+  }
+};
+
 // ── Helper ────────────────────────────────────────────────────────────────────
 const getErrorPayload = (error) => {
   if (error.response?.data?.errors)  return error.response.data.errors;
@@ -136,9 +158,9 @@ export const fetchUser = createAsyncThunk(
 const authSlice = createSlice({
   name: "auth",
   initialState: {
-    user:    null,
+    user:    readStoredUser(),
     token:   localStorage.getItem("token") || null,
-    loading: false,
+    loading: Boolean(localStorage.getItem("token") && !readStoredUser()),
     error:   null,
   },
   reducers: {
@@ -146,6 +168,7 @@ const authSlice = createSlice({
       state.user  = null;
       state.token = null;
       localStorage.removeItem("token");
+      persistUser(null);
     },
     clearError: (state) => {
       state.error = null;
@@ -166,6 +189,7 @@ const authSlice = createSlice({
         state.loading = false;
         state.user  = action.payload;
         state.token = localStorage.getItem("token") || state.token;
+        persistUser(action.payload);
       })
       .addCase(registerUser.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
 
@@ -175,6 +199,7 @@ const authSlice = createSlice({
         state.user  = action.payload;
         // Also persist token in Redux so ProtectedRoute sees it immediately
         state.token = localStorage.getItem("token") || state.token;
+        persistUser(action.payload);
       })
       .addCase(loginUser.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
 
@@ -185,6 +210,7 @@ const authSlice = createSlice({
         state.token   = action.payload.token;
         state.error   = null;
         localStorage.setItem("token", action.payload.token);
+        persistUser(action.payload.user);
       })
 
       // ── Fetch User (on app load / refresh) ────────────────────────────────
@@ -194,6 +220,7 @@ const authSlice = createSlice({
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.loading = false;
         state.user    = action.payload;
+        persistUser(action.payload);
       })
       .addCase(fetchUser.rejected, (state) => {
         // Token is invalid or expired — clear everything
@@ -201,6 +228,7 @@ const authSlice = createSlice({
         state.user    = null;
         state.token   = null;
         localStorage.removeItem("token");
+        persistUser(null);
       });
   },
 });

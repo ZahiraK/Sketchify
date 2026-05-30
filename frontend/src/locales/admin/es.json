@@ -1,0 +1,663 @@
+{
+  "brand": {
+    "appName": "Sketchfiy",
+    "dashboard": "Panel de administración"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "users": "Usuarios",
+    "verifyArtists": "Verificar artistas",
+    "sketchbooks": "Cuadernos",
+    "comments": "Comentarios",
+    "aiQueue": "Cola IA",
+    "listings": "Anuncios",
+    "sales": "Ventas",
+    "fees": "Comisiones",
+    "payouts": "Pagos",
+    "settings": "Ajustes",
+    "profile": "Perfil",
+    "backToHome": "Volver al inicio"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "reset": "Restablecer",
+    "resetAll": "Restablecer todo",
+    "advanced": "Avanzado",
+    "actions": "Acciones",
+    "emptyDash": "—",
+    "viewAll": "Ver todo",
+    "total": "en total",
+    "currencyMad": "{{amount}} MAD",
+    "adminFallback": "Admin",
+    "min": "Mín",
+    "max": "Máx",
+    "priceMad": "Precio (MAD)",
+    "deleting": "Eliminando…",
+    "exporting": "Exportando…",
+    "change": "Cambiar",
+    "confirm": "Confirmar",
+    "required": "Obligatorio",
+    "since": "Desde {{date}}",
+    "onSketchbook": "en \"{{title}}\"",
+    "books": "{{count}} cuadernos",
+    "published": "{{count}} publicados",
+    "pages": "{{count}} páginas",
+    "pagesTotal": "{{count}} páginas en total",
+    "usersTotal": "{{count}} usuarios en total",
+    "artistsTotal": "{{count}} artistas",
+    "commentsTotal": "{{count}} comentarios",
+    "listingsTotal": "{{count}} anuncios en total",
+    "purchasesTotal": "{{count}} compras",
+    "results": "Mostrando {{count}} resultado",
+    "results_plural": "Mostrando {{count}} resultados",
+    "forQuery": " para \"{{query}}\"",
+    "priceRange": " · {{min}} – {{max}} MAD",
+    "feePct": "{{pct}}% de comisión",
+    "actionFailed": "Acción fallida"
+  },
+  "enums": {
+    "status": {
+      "all": "Todos",
+      "live": "En vivo",
+      "listed": "Publicado",
+      "hidden": "Oculto",
+      "pending": "Pendiente",
+      "processing": "Procesando",
+      "completed": "Completado",
+      "failed": "Fallido",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "refunded": "Reembolsado"
+    },
+    "reviewStatus": {
+      "pending": "Pendiente",
+      "approved": "Aprobado",
+      "rejected": "Rechazado"
+    },
+    "role": {
+      "all": "Todos",
+      "artist": "Artista",
+      "user": "Usuario",
+      "admin": "Admin"
+    },
+    "license": {
+      "personal": "Personal",
+      "commercial": "Comercial"
+    },
+    "download": {
+      "ready": "Listo",
+      "expired": "Expirado"
+    },
+    "comments": {
+      "enabled": "Activados",
+      "disabled": "Desactivados"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "Buscar usuarios, cuadernos…",
+      "noResults": "Sin resultados para \"{{query}}\"",
+      "sections": {
+        "users": "Usuarios",
+        "sketchbooks": "Cuadernos"
+      }
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "markAllRead": "Marcar todo como leído",
+      "allCaughtUp": "Estás al día",
+      "empty": "Sin actividad reciente",
+      "dismiss": "Descartar",
+      "viewAiQueue": "Ver cola IA"
+    },
+    "profile": {
+      "administrator": "Administrador",
+      "myProfile": "Mi perfil",
+      "settings": "Ajustes",
+      "logout": "Cerrar sesión"
+    }
+  },
+  "footer": {
+    "copyright": "2026 Sketchify. Todos los derechos reservados.",
+    "terms": "Términos del servicio",
+    "privacy": "Política de privacidad",
+    "settings": "Ajustes"
+  },
+  "select": {
+    "placeholder": "Seleccionar…",
+    "filter": "Filtrar…"
+  },
+  "dashboard": {
+    "welcome": "Bienvenido de nuevo {{name}}",
+    "subtitle": "El contenido se publica automáticamente tras la validación IA. Interviene solo cuando sea necesario.",
+    "openAiQueue": "Abrir cola IA",
+    "autoPublish": {
+      "title": "Modelo de publicación automática:",
+      "body": "La IA valida las subidas y etiqueta las páginas. Los artistas publican directamente — el admin usa ocultar, retirar de la lista o eliminar página solo cuando haga falta."
+    },
+    "kpis": {
+      "totalUsers": "Usuarios totales",
+      "liveListings": "Anuncios activos",
+      "failedAiPages": "Páginas IA fallidas",
+      "monthlyPurchases": "Compras del mes"
+    },
+    "actionQueue": {
+      "title": "Requiere atención",
+      "subtitle": "Contenido oculto o fallos de procesamiento IA",
+      "fullQueue": "Cola completa",
+      "failedAiPages": "Páginas IA fallidas",
+      "hiddenByAdmin": "Oculto por admin",
+      "unverifiedArtists": "Artistas no verificados",
+      "artistBalances": "Saldos de artistas",
+      "allClear": "Todo en orden — nada requiere atención"
+    },
+    "quickActions": {
+      "title": "Acciones rápidas",
+      "aiQueue": "Cola IA",
+      "aiQueueSub": "Corregir trabajos de páginas fallidas",
+      "hiddenContent": "Contenido oculto",
+      "hiddenContentSub": "Cuadernos ocultos por admin",
+      "salesLedger": "Registro de ventas",
+      "salesLedgerSub": "Ingresos del marketplace",
+      "comments": "Comentarios",
+      "commentsSub": "Moderación ligera"
+    },
+    "recentPurchases": {
+      "title": "Compras recientes",
+      "empty": "Sin compras recientes"
+    },
+    "internalTools": {
+      "title": "Herramientas internas",
+      "moderationRules": "Reglas de moderación",
+      "pricingConfig": "Configuración de precios",
+      "reportLogs": "Registros de informes",
+      "aiDebugger": "Depurador IA"
+    },
+    "issues": {
+      "hidden": "Oculto por el admin",
+      "aiFailed": "IA fallida",
+      "aiFailedCount": "{{count}} página(s) fallida(s)"
+    },
+    "toast": {
+      "loadFailed": "Error al cargar las estadísticas del panel"
+    }
+  },
+  "sketchbooks": {
+    "title": "Cuadernos",
+    "subtitle": "Explorar todo el contenido. Ocultar o retirar de la lista solo cuando sea necesario.",
+    "summary": {
+      "total": "Total",
+      "live": "En vivo",
+      "aiIssues": "Problemas IA",
+      "hidden": "Ocultos"
+    },
+    "searchPlaceholder": "Buscar por título o nombre del artista…",
+    "filters": {
+      "aiIssues": "Problemas IA",
+      "allTechniques": "Todas las técnicas"
+    },
+    "table": {
+      "sketchbook": "Cuaderno",
+      "artist": "Artista",
+      "status": "Estado",
+      "listed": "Publicado",
+      "technique": "Técnica",
+      "prices": "Precios",
+      "likes": "Me gusta",
+      "date": "Fecha"
+    },
+    "forSale": "En venta",
+    "aiFailedCount": "{{count}} fallo(s) IA",
+    "empty": "No se encontraron cuadernos.",
+    "actions": {
+      "hide": "Ocultar",
+      "restore": "Restaurar",
+      "unlist": "Retirar",
+      "ai": "IA"
+    },
+    "confirm": {
+      "hide": "¿Ocultar este cuaderno del público?",
+      "reasonOptional": "Motivo (opcional):"
+    },
+    "toast": {
+      "loadFailed": "Error al cargar los cuadernos",
+      "hidden": "Cuaderno oculto",
+      "unlisted": "Retirado de la lista",
+      "updated": "Actualizado",
+      "hiddenReasonDefault": "Oculto por admin"
+    }
+  },
+  "sketchbookDetail": {
+    "back": "Volver a cuadernos",
+    "viewReader": "Ver lector",
+    "viewListing": "Ver anuncio",
+    "artistProfile": "Perfil del artista",
+    "sections": {
+      "artist": "Artista",
+      "marketplaceListing": "Anuncio del marketplace",
+      "stats": "Estadísticas",
+      "aiTags": "Etiquetas IA",
+      "adminActions": "Acciones admin",
+      "aiPipeline": "Pipeline IA",
+      "pages": "Páginas"
+    },
+    "adminActionsSubtitle": "El contenido está en vivo tras la validación IA. Usa estas acciones solo cuando sea necesario.",
+    "hiddenReason": "Motivo de ocultación:",
+    "actions": {
+      "hide": "Ocultar",
+      "restore": "Restaurar",
+      "unlist": "Retirar",
+      "disableComments": "Desactivar comentarios",
+      "enableComments": "Activar comentarios",
+      "failedPages": "{{count}} página(s) fallida(s)"
+    },
+    "marketplace": {
+      "personal": "Personal",
+      "commercial": "Comercial",
+      "purchases": "Compras"
+    },
+    "stats": {
+      "visibility": "Visibilidad",
+      "comments": "Comentarios",
+      "likes": "Me gusta",
+      "views": "Vistas"
+    },
+    "aiPipelineNote": "Las páginas se etiquetan automáticamente tras la subida. Los trabajos fallidos aparecen en la cola IA.",
+    "noPages": "Aún no hay páginas subidas",
+    "confirm": {
+      "hide": "¿Ocultar este cuaderno del público y retirarlo de la lista?",
+      "reasonOptional": "Motivo de ocultación (opcional):"
+    },
+    "toast": {
+      "loadFailed": "Error al cargar el cuaderno"
+    }
+  },
+  "aiQueue": {
+    "title": "Cola de procesamiento IA",
+    "subtitle": "Corregir fallos de procesamiento o reintentar el etiquetado IA. El contenido se publica automáticamente cuando está correcto.",
+    "summary": {
+      "pending": "Pendiente",
+      "processing": "Procesando",
+      "completed": "Completado",
+      "failed": "Fallido"
+    },
+    "table": {
+      "page": "Página",
+      "sketchbook": "Cuaderno",
+      "artist": "Artista",
+      "aiStatus": "Estado IA",
+      "added": "Añadido"
+    },
+    "empty": "No se encontraron páginas.",
+    "actions": {
+      "retry": "Reintentar",
+      "removePage": "Eliminar página"
+    },
+    "confirm": {
+      "remove": "¿Eliminar esta página permanentemente?"
+    },
+    "toast": {
+      "retryQueued": "Página en cola para reintento",
+      "pageRemoved": "Página eliminada"
+    }
+  },
+  "users": {
+    "title": "Usuarios",
+    "subtitle": "Gestionar todos los usuarios y artistas registrados.",
+    "summary": {
+      "totalUsers": "Usuarios totales",
+      "artists": "Artistas",
+      "verified": "Verificados",
+      "premiumPlan": "Plan Premium"
+    },
+    "searchPlaceholder": "Buscar por nombre o correo…",
+    "artStyle": "Estilo artístico:",
+    "allStyles": "Todos los estilos",
+    "roles": {
+      "artists": "Artistas",
+      "users": "Usuarios"
+    },
+    "table": {
+      "user": "Usuario",
+      "email": "Correo",
+      "role": "Rol",
+      "verified": "Verificado",
+      "plan": "Plan",
+      "sketchbooks": "Cuadernos",
+      "joined": "Registro"
+    },
+    "badges": {
+      "banned": "Baneado",
+      "verified": "Verificado"
+    },
+    "empty": "No se encontraron usuarios.",
+    "actions": {
+      "verifyArtist": "Verificar artista",
+      "unverifyArtist": "Quitar verificación",
+      "warn": "Advertir",
+      "ban": "Banear",
+      "unban": "Desbanear"
+    },
+    "toast": {
+      "verified": "✓ Verificado",
+      "unverified": "No verificado",
+      "deleted": "Eliminado",
+      "banned": "Baneado",
+      "unbanned": "Desbaneado",
+      "warned": "Advertido"
+    }
+  },
+  "verifyArtists": {
+    "title": "Verificar artistas",
+    "subtitle": "Revisar y aprobar perfiles de creadores verificados.",
+    "summary": {
+      "totalArtists": "Artistas totales",
+      "verified": "Verificados",
+      "unverified": "No verificados"
+    },
+    "searchPlaceholder": "Buscar artista…",
+    "filters": {
+      "unverified": "No verificados",
+      "verified": "Verificados",
+      "all": "Todos"
+    },
+    "badges": {
+      "verified": "✓ Verificado",
+      "pending": "Pendiente"
+    },
+    "empty": "No se encontraron artistas.",
+    "actions": {
+      "verify": "Verificar",
+      "unverify": "Quitar verificación",
+      "verifyArtist": "Verificar artista",
+      "deleteArtist": "Eliminar artista"
+    },
+    "detail": {
+      "title": "Detalles del artista",
+      "artStyle": "Estilo artístico:",
+      "email": "Correo",
+      "joined": "Registro",
+      "location": "Ubicación",
+      "sketchbooks": "Cuadernos",
+      "bio": "Bio"
+    },
+    "social": {
+      "twitter": "Twitter",
+      "instagram": "Instagram",
+      "website": "Sitio web"
+    },
+    "deleteModal": {
+      "title": "¿Eliminar artista?",
+      "body": "Estás a punto de eliminar permanentemente a @{{username}} y todos sus datos. Esta acción no se puede deshacer."
+    },
+    "toast": {
+      "verified": "✓ Verificado",
+      "rejected": "Rechazado",
+      "deleted": "Eliminado"
+    }
+  },
+  "comments": {
+    "title": "Moderar comentarios",
+    "subtitle": "Revisar y eliminar comentarios inapropiados de la plataforma.",
+    "summary": {
+      "totalComments": "Comentarios totales",
+      "today": "Hoy",
+      "thisWeek": "Esta semana"
+    },
+    "searchPlaceholder": "Buscar en el texto del comentario…",
+    "empty": "No se encontraron comentarios.",
+    "actions": {
+      "delete": "Eliminar",
+      "warnUser": "Advertir usuario",
+      "banUser": "Banear usuario"
+    },
+    "toast": {
+      "deleted": "Comentario eliminado",
+      "deleteFailed": "Error al eliminar",
+      "warningSent": "Advertencia enviada",
+      "userBanned": "Usuario baneado"
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle": "Anuncios activos — los compradores reciben descarga PDF/ZIP + licencia; la lectura sigue siendo gratuita.",
+    "summary": {
+      "totalListings": "Anuncios totales",
+      "totalSales": "Ventas totales",
+      "totalRevenue": "Ingresos totales"
+    },
+    "searchPlaceholder": "Buscar por título o nombre del artista…",
+    "table": {
+      "sketchbook": "Cuaderno",
+      "artist": "Artista",
+      "personal": "Personal",
+      "commercial": "Comercial",
+      "sales": "Ventas",
+      "review": "Revisión",
+      "visibility": "Visibilidad",
+      "boosted": "Impulsado",
+      "listed": "Publicado"
+    },
+    "boosted": "Impulsado",
+    "empty": "No se encontraron anuncios."
+  },
+  "sales": {
+    "title": "Ventas",
+    "subtitle": "Compras del marketplace — descargas y licencias (MAD).",
+    "exportCsv": "Exportar CSV",
+    "summary": {
+      "totalRevenue": "Ingresos totales",
+      "thisMonth": "Este mes",
+      "totalSales": "Ventas totales",
+      "platformFees": "Comisiones de plataforma"
+    },
+    "table": {
+      "buyer": "Comprador",
+      "artist": "Artista",
+      "sketchbook": "Cuaderno",
+      "license": "Licencia",
+      "total": "Total",
+      "artistShare": "Artista",
+      "platformShare": "Plataforma",
+      "download": "Descarga",
+      "status": "Estado",
+      "date": "Fecha"
+    },
+    "empty": "No se encontraron compras.",
+    "toast": {
+      "exported": "¡Informe exportado!",
+      "exportFailed": "Error al exportar"
+    }
+  },
+  "marketplaceFees": {
+    "title": "Comisiones del marketplace",
+    "subtitle": "Comisión de plataforma en compras de descarga — artistas Pro {{proPct}}%, artistas gratuitos {{freePct}}%.",
+    "summary": {
+      "totalRevenue": "Ingresos totales",
+      "platformEarned": "Ganancias de plataforma",
+      "totalPurchases": "Compras totales",
+      "artistPaidOut": "Pagado a artistas"
+    },
+    "monthlyRevenue": "Ingresos mensuales (MAD)",
+    "revenueBreakdown": "Desglose de ingresos",
+    "breakdownTable": {
+      "month": "Mes",
+      "revenue": "Ingresos",
+      "platform": "Plataforma",
+      "artists": "Artistas",
+      "purchases": "Compras"
+    },
+    "feeStructure": {
+      "title": "Estructura de comisiones",
+      "description": "Aplicada al completar la compra vía FulfillPurchase — los compradores pagan descarga + licencia; la lectura en línea sigue siendo gratuita.",
+      "proTitle": "Artistas Pro (premium)",
+      "proSplit": "{{platform}}% plataforma · {{artist}}% artista",
+      "proNote": "Comisión reducida para suscriptores Sketchify Pro",
+      "freeTitle": "Artistas plan gratuito",
+      "freeSplit": "{{platform}}% plataforma · {{artist}}% artista",
+      "freeNote": "Comisión estándar del marketplace"
+    }
+  },
+  "payouts": {
+    "title": "Procesar pagos",
+    "subtitle": "Gestionar y transferir ganancias a los artistas.",
+    "summary": {
+      "totalPending": "Total pendiente",
+      "paidThisMonth": "Pagado este mes",
+      "artistsPending": "Artistas pendientes"
+    },
+    "searchPlaceholder": "Buscar artista…",
+    "table": {
+      "artist": "Artista",
+      "balanceMad": "Saldo (MAD)",
+      "paymentMethod": "Método de pago",
+      "plan": "Plan",
+      "actions": "Acciones"
+    },
+    "empty": "Sin pagos pendientes — ¡todos los artistas han sido pagados!",
+    "actions": {
+      "approve": "Aprobar",
+      "markPaid": "Marcar pagado",
+      "reject": "Rechazar"
+    },
+    "toast": {
+      "actionSuccess": "Pago {{action}} para @{{username}}"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Gestionar la configuración y preferencias de la plataforma.",
+    "saveAll": "Guardar todos los cambios",
+    "loading": "Cargando ajustes…",
+    "sections": {
+      "general": "General",
+      "notifications": "Notificaciones",
+      "security": "Seguridad",
+      "marketplace": "Marketplace",
+      "dangerZone": "Zona de peligro"
+    },
+    "general": {
+      "platformName": "Nombre de la plataforma",
+      "platformNameDesc": "Mostrado en el sitio y en los correos.",
+      "maintenanceMode": "Modo mantenimiento",
+      "maintenanceModeDesc": "Solo los admins pueden acceder a la plataforma.",
+      "allowRegistrations": "Permitir registros",
+      "allowRegistrationsDesc": "Permitir que nuevos usuarios se registren."
+    },
+    "notifications": {
+      "emailNotifications": "Notificaciones por correo",
+      "emailNotificationsDesc": "Enviar correos del sistema a los admins.",
+      "newListingAlert": "Alerta de nuevo anuncio",
+      "newListingAlertDesc": "Notificar cuando se envía un anuncio.",
+      "newUserAlert": "Alerta de nuevo usuario",
+      "newUserAlertDesc": "Notificar en cada nuevo registro.",
+      "reportAlert": "Alerta de informe",
+      "reportAlertDesc": "Notificar cuando se reporta contenido."
+    },
+    "security": {
+      "adminPassword": "Contraseña admin",
+      "adminPasswordDesc": "Cambiar la contraseña admin actual.",
+      "adminEmail": "Correo admin",
+      "adminEmailDesc": "Actualizar el correo de la cuenta admin.",
+      "newEmailPlaceholder": "Nueva dirección de correo",
+      "currentPasswordPlaceholder": "Contraseña actual (confirmación)",
+      "confirmEmailChange": "Confirmar cambio de correo",
+      "passwordComingSoon": "Cambio de contraseña próximamente"
+    },
+    "marketplace": {
+      "proCommission": "Comisión artista Pro",
+      "proCommissionDesc": "Comisión deducida de cada venta Pro.",
+      "freeCommission": "Comisión artista gratuito",
+      "freeCommissionDesc": "Comisión deducida de cada venta plan gratuito.",
+      "manageFeeTiers": "Gestionar niveles de comisión",
+      "openFeesPage": "Abrir página de comisiones"
+    },
+    "dangerZone": {
+      "warning": "Estas acciones son irreversibles. Procede con precaución.",
+      "autoPublishInfo": "Sobre la moderación de auto-publicación",
+      "resetSessions": "Restablecer todas las sesiones de usuario",
+      "resetSessionsConfirm": "¿Seguro que quieres RESTABLECER TODAS las sesiones? Todos serán desconectados.",
+      "sessionsReset": "Todas las sesiones restablecidas."
+    },
+    "toast": {
+      "loadFailed": "Error al cargar los ajustes",
+      "saved": "¡Ajustes guardados correctamente!",
+      "saveFailed": "Error al guardar los ajustes",
+      "fillBothFields": "Completa ambos campos.",
+      "emailUpdated": "¡Correo actualizado correctamente!",
+      "emailUpdateFailed": "Error al actualizar el correo."
+    }
+  },
+  "profile": {
+    "title": "Perfil admin",
+    "subtitle": "Detalles de tu cuenta, estadísticas y ajustes de seguridad.",
+    "superAdmin": "Super admin",
+    "editProfile": "Editar perfil",
+    "sections": {
+      "personalInfo": "Información personal",
+      "adminStatistics": "Estadísticas admin",
+      "accountSecurity": "Seguridad de la cuenta"
+    },
+    "fields": {
+      "displayName": "Nombre visible",
+      "username": "Nombre de usuario",
+      "location": "Ubicación",
+      "bio": "Bio",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "joined": "Registro",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña"
+    },
+    "placeholders": {
+      "displayName": "Aya El Idrissi",
+      "username": "aya_admin",
+      "location": "Tánger, Marruecos",
+      "bio": "Administradora de la plataforma…"
+    },
+    "stats": {
+      "usersManaged": "Usuarios gestionados",
+      "approvedSketchbooks": "Cuadernos aprobados",
+      "totalPurchases": "Compras totales",
+      "revenueGenerated": "Ingresos generados",
+      "actionsThisWeek": "Acciones esta semana"
+    },
+    "security": {
+      "password": "Contraseña",
+      "passwordHint": "Actualízala regularmente para mayor seguridad.",
+      "status": "Estado",
+      "protected": "Protegida",
+      "changePassword": "Cambiar contraseña",
+      "logoutAllDevices": "Cerrar sesión en todos los dispositivos",
+      "logoutAllHint": "Revocar acceso de todas las sesiones activas.",
+      "yourSession": "Tu sesión",
+      "activeNow": "Activa ahora"
+    },
+    "modals": {
+      "editTitle": "Editar perfil",
+      "passwordTitle": "Cambiar contraseña",
+      "saveChanges": "Guardar cambios",
+      "updatePassword": "Actualizar contraseña"
+    },
+    "toast": {
+      "displayNameRequired": "El nombre visible es obligatorio",
+      "usernameRequired": "El nombre de usuario es obligatorio",
+      "profileUpdated": "Perfil actualizado",
+      "profileUpdateFailed": "Error al actualizar el perfil",
+      "passwordsMismatch": "Las contraseñas no coinciden",
+      "passwordMinLength": "Mínimo 8 caracteres requeridos",
+      "passwordChanged": "Contraseña cambiada correctamente",
+      "passwordIncorrect": "Contraseña actual incorrecta",
+      "logoutFailed": "Error al cerrar sesión"
+    },
+    "defaults": {
+      "location": "Marruecos",
+      "joinedYear": "2025"
+    }
+  }
+}

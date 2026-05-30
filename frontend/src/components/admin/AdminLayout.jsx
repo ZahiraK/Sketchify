@@ -9,23 +9,25 @@ import AdminHeader from "./AdminTopbar";
 import AdminFooter from "./AdminFooter";
 import { ADMIN_BRAND, adminBrandLight, adminBrandShadow } from "./adminTheme";
 import { getImageUrl } from "../../utils/imageUrl";
+import { useAdminT } from "../../utils/adminI18n";
 
 const NAV = [
-  { label: "Dashboard", icon: LayoutDashboard, to: "/admin" },
-  { label: "Users", icon: Users, to: "/admin/users" },
-  { label: "Verify Artists", icon: ShieldCheck, to: "/admin/verify-artists" },
-  { label: "Sketchbooks", icon: BookOpen, to: "/admin/sketchbooks" },
-  { label: "Comments", icon: MessageSquare, to: "/admin/comments" },
-  { label: "AI Queue", icon: Cpu, to: "/admin/ai-queue" },
-  { label: "Listings", icon: ShoppingBag, to: "/admin/marketplace" },
-  { label: "Sales", icon: FileText, to: "/admin/sales" },
-  { label: "Fees", icon: DollarSign, to: "/admin/marketplace-fees" },
-  { label: "Payouts", icon: CreditCard, to: "/admin/payouts" },
-  { label: "Settings", icon: Settings, to: "/admin/settings" },
-  { label: "Profile", icon: UserCircle, to: "/admin/profile" },
+  { labelKey: "nav.dashboard", icon: LayoutDashboard, to: "/admin" },
+  { labelKey: "nav.users", icon: Users, to: "/admin/users" },
+  { labelKey: "nav.verifyArtists", icon: ShieldCheck, to: "/admin/verify-artists" },
+  { labelKey: "nav.sketchbooks", icon: BookOpen, to: "/admin/sketchbooks" },
+  { labelKey: "nav.comments", icon: MessageSquare, to: "/admin/comments" },
+  { labelKey: "nav.aiQueue", icon: Cpu, to: "/admin/ai-queue" },
+  { labelKey: "nav.listings", icon: ShoppingBag, to: "/admin/marketplace" },
+  { labelKey: "nav.sales", icon: FileText, to: "/admin/sales" },
+  { labelKey: "nav.fees", icon: DollarSign, to: "/admin/marketplace-fees" },
+  { labelKey: "nav.payouts", icon: CreditCard, to: "/admin/payouts" },
+  { labelKey: "nav.settings", icon: Settings, to: "/admin/settings" },
+  { labelKey: "nav.profile", icon: UserCircle, to: "/admin/profile" },
 ];
 
 const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
+  const { ta } = useAdminT();
   const location = useLocation();
 
   useEffect(() => { onClose(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -45,14 +47,16 @@ const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
         onClick={onClose}
       />
       <div
-        className={`fixed top-0 left-0 h-full w-[280px] bg-white z-40 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed top-0 start-0 h-full w-[280px] bg-white z-40 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${
+          open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full"
+        }`}
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
           <div>
-            <h2 className="text-[17px] font-bold text-[#0F172A]">Sketchfiy</h2>
+            <h2 className="text-[17px] font-bold text-[#0F172A]">{ta("brand.appName")}</h2>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
-              <p className="text-[11px] text-[#8895A6] font-medium">Admin Console</p>
+              <p className="text-[11px] text-[#8895A6] font-medium">{ta("brand.dashboard")}</p>
             </div>
           </div>
           <button
@@ -78,18 +82,18 @@ const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
           </div>
           <div className="min-w-0">
             <p className="font-bold text-[#0F172A] text-[14px] truncate">
-              {user?.display_name || user?.username || "Admin"}
+              {user?.display_name || user?.username || ta("common.adminFallback")}
             </p>
             <p className="text-[#8895A6] text-[11px] truncate">{user?.email}</p>
           </div>
         </div>
 
         <nav className="flex flex-col gap-1 px-3 py-4 flex-1 overflow-y-auto">
-          {NAV.map(({ label, icon: Icon, to }) => {
+          {NAV.map(({ labelKey, icon: Icon, to }) => {
             const active = isActive(to);
             return (
               <Link
-                key={label}
+                key={labelKey}
                 to={to}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-[14px] font-semibold transition-all"
                 style={
@@ -111,7 +115,7 @@ const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
                 }}
               >
                 <Icon size={18} />
-                {label}
+                {ta(labelKey)}
               </Link>
             );
           })}
@@ -125,7 +129,7 @@ const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-            Back to Home
+            {ta("nav.backToHome")}
           </Link>
         </div>
       </div>
@@ -134,6 +138,7 @@ const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
 };
 
 const AdminSidebar = ({ brand = ADMIN_BRAND }) => {
+  const { ta } = useAdminT();
   const location = useLocation();
   const brandLight = adminBrandLight(brand);
   const brandShadow = adminBrandShadow(brand);
@@ -142,13 +147,13 @@ const AdminSidebar = ({ brand = ADMIN_BRAND }) => {
     path === "/admin" ? location.pathname === "/admin" : location.pathname.startsWith(path);
 
   return (
-    <aside className="hidden md:flex w-[210px] bg-white border-r border-gray-100 flex-col py-6 px-3 shrink-0 sticky top-[73px] h-[calc(100vh-73px)] overflow-y-auto">
+    <aside className="hidden md:flex w-[210px] bg-white border-e border-gray-100 flex-col py-6 px-3 shrink-0 sticky top-[73px] h-[calc(100vh-73px)] overflow-y-auto">
       <nav className="flex flex-col gap-1 flex-1">
-        {NAV.map(({ label, icon: Icon, to }) => {
+        {NAV.map(({ labelKey, icon: Icon, to }) => {
           const active = isActive(to);
           return (
             <Link
-              key={label}
+              key={labelKey}
               to={to}
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all"
               style={
@@ -170,7 +175,7 @@ const AdminSidebar = ({ brand = ADMIN_BRAND }) => {
               }}
             >
               <Icon size={16} />
-              {label}
+              {ta(labelKey)}
             </Link>
           );
         })}
@@ -203,7 +208,7 @@ const AdminLayout = () => {
 
       <AdminHeader brand={brand} onMenuOpen={() => setDrawerOpen(true)} />
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 flex-row rtl:flex-row-reverse">
         <AdminSidebar brand={brand} />
         <main className="flex-1 p-4 md:p-8 overflow-y-auto min-w-0">
           <Outlet />

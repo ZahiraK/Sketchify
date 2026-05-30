@@ -1,0 +1,663 @@
+{
+  "brand": {
+    "appName": "Sketchfiy",
+    "dashboard": "Admin-Dashboard"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "users": "Benutzer",
+    "verifyArtists": "Künstler verifizieren",
+    "sketchbooks": "Skizzenbücher",
+    "comments": "Kommentare",
+    "aiQueue": "KI-Warteschlange",
+    "listings": "Angebote",
+    "sales": "Verkäufe",
+    "fees": "Gebühren",
+    "payouts": "Auszahlungen",
+    "settings": "Einstellungen",
+    "profile": "Profil",
+    "backToHome": "Zur Startseite"
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "saving": "Wird gespeichert…",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "reset": "Zurücksetzen",
+    "resetAll": "Alles zurücksetzen",
+    "advanced": "Erweitert",
+    "actions": "Aktionen",
+    "emptyDash": "—",
+    "viewAll": "Alle anzeigen",
+    "total": "insgesamt",
+    "currencyMad": "{{amount}} MAD",
+    "adminFallback": "Admin",
+    "min": "Min",
+    "max": "Max",
+    "priceMad": "Preis (MAD)",
+    "deleting": "Wird gelöscht…",
+    "exporting": "Wird exportiert…",
+    "change": "Ändern",
+    "confirm": "Bestätigen",
+    "required": "Pflichtfeld",
+    "since": "Seit {{date}}",
+    "onSketchbook": "in „{{title}}“",
+    "books": "{{count}} Bücher",
+    "published": "{{count}} veröffentlicht",
+    "pages": "{{count}} Seiten",
+    "pagesTotal": "{{count}} Seiten insgesamt",
+    "usersTotal": "{{count}} Benutzer insgesamt",
+    "artistsTotal": "{{count}} Künstler",
+    "commentsTotal": "{{count}} Kommentare",
+    "listingsTotal": "{{count}} Angebote insgesamt",
+    "purchasesTotal": "{{count}} Käufe",
+    "results": "{{count}} Ergebnis angezeigt",
+    "results_plural": "{{count}} Ergebnisse angezeigt",
+    "forQuery": " für „{{query}}“",
+    "priceRange": " · {{min}} – {{max}} MAD",
+    "feePct": "{{pct}} % Gebühr",
+    "actionFailed": "Aktion fehlgeschlagen"
+  },
+  "enums": {
+    "status": {
+      "all": "Alle",
+      "live": "Live",
+      "listed": "Gelistet",
+      "hidden": "Versteckt",
+      "pending": "Ausstehend",
+      "processing": "In Bearbeitung",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt",
+      "refunded": "Erstattet"
+    },
+    "reviewStatus": {
+      "pending": "Ausstehend",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt"
+    },
+    "role": {
+      "all": "Alle",
+      "artist": "Künstler",
+      "user": "Benutzer",
+      "admin": "Admin"
+    },
+    "license": {
+      "personal": "Persönlich",
+      "commercial": "Kommerziell"
+    },
+    "download": {
+      "ready": "Bereit",
+      "expired": "Abgelaufen"
+    },
+    "comments": {
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "Benutzer, Skizzenbücher suchen…",
+      "noResults": "Keine Ergebnisse für „{{query}}“",
+      "sections": {
+        "users": "Benutzer",
+        "sketchbooks": "Skizzenbücher"
+      }
+    },
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "markAllRead": "Alle als gelesen markieren",
+      "allCaughtUp": "Alles erledigt",
+      "empty": "Keine recente Aktivität",
+      "dismiss": "Verwerfen",
+      "viewAiQueue": "KI-Warteschlange anzeigen"
+    },
+    "profile": {
+      "administrator": "Administrator",
+      "myProfile": "Mein Profil",
+      "settings": "Einstellungen",
+      "logout": "Abmelden"
+    }
+  },
+  "footer": {
+    "copyright": "2026 Sketchify. Alle Rechte vorbehalten.",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzrichtlinie",
+    "settings": "Einstellungen"
+  },
+  "select": {
+    "placeholder": "Auswählen…",
+    "filter": "Filtern…"
+  },
+  "dashboard": {
+    "welcome": "Willkommen zurück {{name}}",
+    "subtitle": "Inhalte werden nach KI-Validierung automatisch veröffentlicht. Greifen Sie nur ein, wenn Aufmerksamkeit nötig ist.",
+    "openAiQueue": "KI-Warteschlange öffnen",
+    "autoPublish": {
+      "title": "Auto-Publish-Modell:",
+      "body": "Die KI validiert Uploads und taggt Seiten. Künstler veröffentlichen direkt — Admin nutzt Verbergen, Delisten oder Seite entfernen nur bei Bedarf."
+    },
+    "kpis": {
+      "totalUsers": "Benutzer gesamt",
+      "liveListings": "Aktive Angebote",
+      "failedAiPages": "Fehlgeschlagene KI-Seiten",
+      "monthlyPurchases": "Käufe diesen Monat"
+    },
+    "actionQueue": {
+      "title": "Erfordert Aufmerksamkeit",
+      "subtitle": "Versteckte Inhalte oder KI-Verarbeitungsfehler",
+      "fullQueue": "Vollständige Warteschlange",
+      "failedAiPages": "Fehlgeschlagene KI-Seiten",
+      "hiddenByAdmin": "Vom Admin versteckt",
+      "unverifiedArtists": "Nicht verifizierte Künstler",
+      "artistBalances": "Künstlerguthaben",
+      "allClear": "Alles in Ordnung — nichts zu tun"
+    },
+    "quickActions": {
+      "title": "Schnellaktionen",
+      "aiQueue": "KI-Warteschlange",
+      "aiQueueSub": "Fehlgeschlagene Seitenjobs beheben",
+      "hiddenContent": "Versteckte Inhalte",
+      "hiddenContentSub": "Vom Admin versteckte Bücher",
+      "salesLedger": "Verkaufsbuch",
+      "salesLedgerSub": "Marktplatz-Umsatz",
+      "comments": "Kommentare",
+      "commentsSub": "Leichte Moderation"
+    },
+    "recentPurchases": {
+      "title": "Neueste Käufe",
+      "empty": "Keine recenten Käufe"
+    },
+    "internalTools": {
+      "title": "Interne Tools",
+      "moderationRules": "Moderationsregeln",
+      "pricingConfig": "Preiskonfiguration",
+      "reportLogs": "Meldungsprotokolle",
+      "aiDebugger": "KI-Debugger"
+    },
+    "issues": {
+      "hidden": "Vom Admin ausgeblendet",
+      "aiFailed": "KI fehlgeschlagen",
+      "aiFailedCount": "{{count}} fehlgeschlagene Seite(n)"
+    },
+    "toast": {
+      "loadFailed": "Dashboard-Statistiken konnten nicht geladen werden"
+    }
+  },
+  "sketchbooks": {
+    "title": "Skizzenbücher",
+    "subtitle": "Alle Inhalte durchsuchen. Nur bei Bedarf verbergen oder delisten.",
+    "summary": {
+      "total": "Gesamt",
+      "live": "Live",
+      "aiIssues": "KI-Probleme",
+      "hidden": "Versteckt"
+    },
+    "searchPlaceholder": "Nach Titel oder Künstlername suchen…",
+    "filters": {
+      "aiIssues": "KI-Probleme",
+      "allTechniques": "Alle Techniken"
+    },
+    "table": {
+      "sketchbook": "Skizzenbuch",
+      "artist": "Künstler",
+      "status": "Status",
+      "listed": "Gelistet",
+      "technique": "Technik",
+      "prices": "Preise",
+      "likes": "Likes",
+      "date": "Datum"
+    },
+    "forSale": "Zu verkaufen",
+    "aiFailedCount": "{{count}} KI-Fehler",
+    "empty": "Keine Skizzenbücher gefunden.",
+    "actions": {
+      "hide": "Verbergen",
+      "restore": "Wiederherstellen",
+      "unlist": "Delisten",
+      "ai": "KI"
+    },
+    "confirm": {
+      "hide": "Dieses Skizzenbuch vor der Öffentlichkeit verbergen?",
+      "reasonOptional": "Grund (optional):"
+    },
+    "toast": {
+      "loadFailed": "Skizzenbücher konnten nicht geladen werden",
+      "hidden": "Skizzenbuch verborgen",
+      "unlisted": "Delisted",
+      "updated": "Aktualisiert",
+      "hiddenReasonDefault": "Vom Admin verborgen"
+    }
+  },
+  "sketchbookDetail": {
+    "back": "Zurück zu Skizzenbüchern",
+    "viewReader": "Reader anzeigen",
+    "viewListing": "Angebot anzeigen",
+    "artistProfile": "Künstlerprofil",
+    "sections": {
+      "artist": "Künstler",
+      "marketplaceListing": "Marktplatz-Angebot",
+      "stats": "Statistiken",
+      "aiTags": "KI-Tags",
+      "adminActions": "Admin-Aktionen",
+      "aiPipeline": "KI-Pipeline",
+      "pages": "Seiten"
+    },
+    "adminActionsSubtitle": "Inhalt ist nach KI-Validierung live. Nur bei Bedarf nutzen.",
+    "hiddenReason": "Versteckungsgrund:",
+    "actions": {
+      "hide": "Verbergen",
+      "restore": "Wiederherstellen",
+      "unlist": "Delisten",
+      "disableComments": "Kommentare deaktivieren",
+      "enableComments": "Kommentare aktivieren",
+      "failedPages": "{{count}} fehlgeschlagene Seite(n)"
+    },
+    "marketplace": {
+      "personal": "Persönlich",
+      "commercial": "Kommerziell",
+      "purchases": "Käufe"
+    },
+    "stats": {
+      "visibility": "Sichtbarkeit",
+      "comments": "Kommentare",
+      "likes": "Likes",
+      "views": "Aufrufe"
+    },
+    "aiPipelineNote": "Seiten werden nach Upload automatisch getaggt. Fehlgeschlagene Jobs erscheinen in der KI-Warteschlange.",
+    "noPages": "Noch keine Seiten hochgeladen",
+    "confirm": {
+      "hide": "Dieses Skizzenbuch verbergen und delisten?",
+      "reasonOptional": "Grund für Verbergen (optional):"
+    },
+    "toast": {
+      "loadFailed": "Skizzenbuch konnte nicht geladen werden"
+    }
+  },
+  "aiQueue": {
+    "title": "KI-Verarbeitungswarteschlange",
+    "subtitle": "Fehlgeschlagene Verarbeitung beheben oder KI-Tagging erneut versuchen. Inhalte werden automatisch veröffentlicht, wenn alles in Ordnung ist.",
+    "summary": {
+      "pending": "Ausstehend",
+      "processing": "In Bearbeitung",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen"
+    },
+    "table": {
+      "page": "Seite",
+      "sketchbook": "Skizzenbuch",
+      "artist": "Künstler",
+      "aiStatus": "KI-Status",
+      "added": "Hinzugefügt"
+    },
+    "empty": "Keine Seiten gefunden.",
+    "actions": {
+      "retry": "Erneut versuchen",
+      "removePage": "Seite entfernen"
+    },
+    "confirm": {
+      "remove": "Diese Seite dauerhaft entfernen?"
+    },
+    "toast": {
+      "retryQueued": "Seite zur Wiederholung eingereiht",
+      "pageRemoved": "Seite entfernt"
+    }
+  },
+  "users": {
+    "title": "Benutzer",
+    "subtitle": "Alle registrierten Benutzer und Künstler verwalten.",
+    "summary": {
+      "totalUsers": "Benutzer gesamt",
+      "artists": "Künstler",
+      "verified": "Verifiziert",
+      "premiumPlan": "Premium-Plan"
+    },
+    "searchPlaceholder": "Nach Name oder E-Mail suchen…",
+    "artStyle": "Kunststil:",
+    "allStyles": "Alle Stile",
+    "roles": {
+      "artists": "Künstler",
+      "users": "Benutzer"
+    },
+    "table": {
+      "user": "Benutzer",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "verified": "Verifiziert",
+      "plan": "Plan",
+      "sketchbooks": "Skizzenbücher",
+      "joined": "Beigetreten"
+    },
+    "badges": {
+      "banned": "Gesperrt",
+      "verified": "Verifiziert"
+    },
+    "empty": "Keine Benutzer gefunden.",
+    "actions": {
+      "verifyArtist": "Künstler verifizieren",
+      "unverifyArtist": "Verifizierung entfernen",
+      "warn": "Verwarnen",
+      "ban": "Sperren",
+      "unban": "Entsperren"
+    },
+    "toast": {
+      "verified": "✓ Verifiziert",
+      "unverified": "Nicht verifiziert",
+      "deleted": "Gelöscht",
+      "banned": "Gesperrt",
+      "unbanned": "Entsperrt",
+      "warned": "Verwarnt"
+    }
+  },
+  "verifyArtists": {
+    "title": "Künstler verifizieren",
+    "subtitle": "Verifizierte Creator-Profile prüfen und genehmigen.",
+    "summary": {
+      "totalArtists": "Künstler gesamt",
+      "verified": "Verifiziert",
+      "unverified": "Nicht verifiziert"
+    },
+    "searchPlaceholder": "Künstler suchen…",
+    "filters": {
+      "unverified": "Nicht verifiziert",
+      "verified": "Verifiziert",
+      "all": "Alle"
+    },
+    "badges": {
+      "verified": "✓ Verifiziert",
+      "pending": "Ausstehend"
+    },
+    "empty": "Keine Künstler gefunden.",
+    "actions": {
+      "verify": "Verifizieren",
+      "unverify": "Verifizierung entfernen",
+      "verifyArtist": "Künstler verifizieren",
+      "deleteArtist": "Künstler löschen"
+    },
+    "detail": {
+      "title": "Künstlerdetails",
+      "artStyle": "Kunststil:",
+      "email": "E-Mail",
+      "joined": "Beigetreten",
+      "location": "Standort",
+      "sketchbooks": "Skizzenbücher",
+      "bio": "Bio"
+    },
+    "social": {
+      "twitter": "Twitter",
+      "instagram": "Instagram",
+      "website": "Website"
+    },
+    "deleteModal": {
+      "title": "Künstler löschen?",
+      "body": "Sie sind dabei, @{{username}} und alle zugehörigen Daten dauerhaft zu löschen. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "toast": {
+      "verified": "✓ Verifiziert",
+      "rejected": "Abgelehnt",
+      "deleted": "Gelöscht"
+    }
+  },
+  "comments": {
+    "title": "Kommentare moderieren",
+    "subtitle": "Unangemessene Kommentare auf der Plattform prüfen und entfernen.",
+    "summary": {
+      "totalComments": "Kommentare gesamt",
+      "today": "Heute",
+      "thisWeek": "Diese Woche"
+    },
+    "searchPlaceholder": "Im Kommentartext suchen…",
+    "empty": "Keine Kommentare gefunden.",
+    "actions": {
+      "delete": "Löschen",
+      "warnUser": "Benutzer verwarnen",
+      "banUser": "Benutzer sperren"
+    },
+    "toast": {
+      "deleted": "Kommentar gelöscht",
+      "deleteFailed": "Löschen fehlgeschlagen",
+      "warningSent": "Verwarnung gesendet",
+      "userBanned": "Benutzer gesperrt"
+    }
+  },
+  "marketplace": {
+    "title": "Marktplatz",
+    "subtitle": "Aktive Angebote — Käufer erhalten PDF/ZIP-Download + Lizenz; Lesen bleibt kostenlos.",
+    "summary": {
+      "totalListings": "Angebote gesamt",
+      "totalSales": "Verkäufe gesamt",
+      "totalRevenue": "Gesamtumsatz"
+    },
+    "searchPlaceholder": "Nach Titel oder Künstlername suchen…",
+    "table": {
+      "sketchbook": "Skizzenbuch",
+      "artist": "Künstler",
+      "personal": "Persönlich",
+      "commercial": "Kommerziell",
+      "sales": "Verkäufe",
+      "review": "Prüfung",
+      "visibility": "Sichtbarkeit",
+      "boosted": "Geboostet",
+      "listed": "Gelistet"
+    },
+    "boosted": "Geboostet",
+    "empty": "Keine Angebote gefunden."
+  },
+  "sales": {
+    "title": "Verkäufe",
+    "subtitle": "Marktplatz-Käufe — Downloads und Lizenzen (MAD).",
+    "exportCsv": "CSV exportieren",
+    "summary": {
+      "totalRevenue": "Gesamtumsatz",
+      "thisMonth": "Diesen Monat",
+      "totalSales": "Verkäufe gesamt",
+      "platformFees": "Plattformgebühren"
+    },
+    "table": {
+      "buyer": "Käufer",
+      "artist": "Künstler",
+      "sketchbook": "Skizzenbuch",
+      "license": "Lizenz",
+      "total": "Gesamt",
+      "artistShare": "Künstler",
+      "platformShare": "Plattform",
+      "download": "Download",
+      "status": "Status",
+      "date": "Datum"
+    },
+    "empty": "Keine Käufe gefunden.",
+    "toast": {
+      "exported": "Bericht exportiert!",
+      "exportFailed": "Export fehlgeschlagen"
+    }
+  },
+  "marketplaceFees": {
+    "title": "Marktplatzgebühren",
+    "subtitle": "Plattformprovision bei Download-Käufen — Pro-Künstler {{proPct}} %, Free-Künstler {{freePct}} %.",
+    "summary": {
+      "totalRevenue": "Gesamtumsatz",
+      "platformEarned": "Plattform verdient",
+      "totalPurchases": "Käufe gesamt",
+      "artistPaidOut": "An Künstler ausgezahlt"
+    },
+    "monthlyRevenue": "Monatlicher Umsatz (MAD)",
+    "revenueBreakdown": "Umsatzaufschlüsselung",
+    "breakdownTable": {
+      "month": "Monat",
+      "revenue": "Umsatz",
+      "platform": "Plattform",
+      "artists": "Künstler",
+      "purchases": "Käufe"
+    },
+    "feeStructure": {
+      "title": "Gebührenstruktur",
+      "description": "Angewendet bei Kaufabwicklung via FulfillPurchase — Käufer zahlen für Download + Lizenz; Online-Lesen bleibt kostenlos.",
+      "proTitle": "Pro-Künstler (Premium)",
+      "proSplit": "{{platform}} % Plattform · {{artist}} % Künstler",
+      "proNote": "Niedrigere Gebühr für Sketchify-Pro-Abonnenten",
+      "freeTitle": "Free-Plan-Künstler",
+      "freeSplit": "{{platform}} % Plattform · {{artist}} % Künstler",
+      "freeNote": "Standard-Marktplatzprovision"
+    }
+  },
+  "payouts": {
+    "title": "Auszahlungen bearbeiten",
+    "subtitle": "Einnahmen an Künstler verwalten und überweisen.",
+    "summary": {
+      "totalPending": "Ausstehend gesamt",
+      "paidThisMonth": "Diesen Monat ausgezahlt",
+      "artistsPending": "Ausstehende Künstler"
+    },
+    "searchPlaceholder": "Künstler suchen…",
+    "table": {
+      "artist": "Künstler",
+      "balanceMad": "Guthaben (MAD)",
+      "paymentMethod": "Zahlungsmethode",
+      "plan": "Plan",
+      "actions": "Aktionen"
+    },
+    "empty": "Keine ausstehenden Auszahlungen — alle Künstler wurden bezahlt!",
+    "actions": {
+      "approve": "Genehmigen",
+      "markPaid": "Als bezahlt markieren",
+      "reject": "Ablehnen"
+    },
+    "toast": {
+      "actionSuccess": "Auszahlung {{action}} für @{{username}}"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Plattformkonfiguration und Präferenzen verwalten.",
+    "saveAll": "Alle Änderungen speichern",
+    "loading": "Einstellungen werden geladen…",
+    "sections": {
+      "general": "Allgemein",
+      "notifications": "Benachrichtigungen",
+      "security": "Sicherheit",
+      "marketplace": "Marktplatz",
+      "dangerZone": "Gefahrenzone"
+    },
+    "general": {
+      "platformName": "Plattformname",
+      "platformNameDesc": "Wird auf der Website und in E-Mails angezeigt.",
+      "maintenanceMode": "Wartungsmodus",
+      "maintenanceModeDesc": "Nur Admins können auf die Plattform zugreifen.",
+      "allowRegistrations": "Registrierungen erlauben",
+      "allowRegistrationsDesc": "Neuen Benutzern die Anmeldung erlauben."
+    },
+    "notifications": {
+      "emailNotifications": "E-Mail-Benachrichtigungen",
+      "emailNotificationsDesc": "System-E-Mails an Admins senden.",
+      "newListingAlert": "Neues Angebot — Alarm",
+      "newListingAlertDesc": "Benachrichtigen, wenn ein Angebot eingereicht wird.",
+      "newUserAlert": "Neuer Benutzer — Alarm",
+      "newUserAlertDesc": "Bei jeder neuen Registrierung benachrichtigen.",
+      "reportAlert": "Meldungs-Alarm",
+      "reportAlertDesc": "Benachrichtigen, wenn Inhalte gemeldet werden."
+    },
+    "security": {
+      "adminPassword": "Admin-Passwort",
+      "adminPasswordDesc": "Aktuelles Admin-Passwort ändern.",
+      "adminEmail": "Admin-E-Mail",
+      "adminEmailDesc": "E-Mail-Adresse des Admin-Kontos aktualisieren.",
+      "newEmailPlaceholder": "Neue E-Mail-Adresse",
+      "currentPasswordPlaceholder": "Aktuelles Passwort (Bestätigung)",
+      "confirmEmailChange": "E-Mail-Änderung bestätigen",
+      "passwordComingSoon": "Passwortänderung demnächst verfügbar"
+    },
+    "marketplace": {
+      "proCommission": "Pro-Künstler-Provision",
+      "proCommissionDesc": "Von jedem Pro-Verkauf abgezogene Gebühr.",
+      "freeCommission": "Free-Künstler-Provision",
+      "freeCommissionDesc": "Von jedem Free-Tier-Verkauf abgezogene Gebühr.",
+      "manageFeeTiers": "Gebührenstufen verwalten",
+      "openFeesPage": "Gebührenseite öffnen"
+    },
+    "dangerZone": {
+      "warning": "Diese Aktionen sind unwiderruflich. Mit Vorsicht fortfahren.",
+      "autoPublishInfo": "Über Auto-Publish-Moderation",
+      "resetSessions": "Alle Benutzersitzungen zurücksetzen",
+      "resetSessionsConfirm": "Wirklich ALLE Benutzersitzungen zurücksetzen? Alle werden abgemeldet.",
+      "sessionsReset": "Alle Sitzungen zurückgesetzt."
+    },
+    "toast": {
+      "loadFailed": "Einstellungen konnten nicht geladen werden",
+      "saved": "Einstellungen erfolgreich gespeichert!",
+      "saveFailed": "Speichern der Einstellungen fehlgeschlagen",
+      "fillBothFields": "Beide Felder ausfüllen.",
+      "emailUpdated": "E-Mail erfolgreich aktualisiert!",
+      "emailUpdateFailed": "E-Mail-Aktualisierung fehlgeschlagen."
+    }
+  },
+  "profile": {
+    "title": "Admin-Profil",
+    "subtitle": "Kontodetails, Statistiken und Sicherheitseinstellungen.",
+    "superAdmin": "Super-Admin",
+    "editProfile": "Profil bearbeiten",
+    "sections": {
+      "personalInfo": "Persönliche Informationen",
+      "adminStatistics": "Admin-Statistiken",
+      "accountSecurity": "Kontosicherheit"
+    },
+    "fields": {
+      "displayName": "Anzeigename",
+      "username": "Benutzername",
+      "location": "Standort",
+      "bio": "Bio",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "joined": "Beigetreten",
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Neues Passwort bestätigen"
+    },
+    "placeholders": {
+      "displayName": "Aya El Idrissi",
+      "username": "aya_admin",
+      "location": "Tanger, Marokko",
+      "bio": "Plattform-Administratorin…"
+    },
+    "stats": {
+      "usersManaged": "Verwaltete Benutzer",
+      "approvedSketchbooks": "Genehmigte Skizzenbücher",
+      "totalPurchases": "Käufe gesamt",
+      "revenueGenerated": "Generierter Umsatz",
+      "actionsThisWeek": "Aktionen diese Woche"
+    },
+    "security": {
+      "password": "Passwort",
+      "passwordHint": "Regelmäßig aktualisieren für beste Sicherheit.",
+      "status": "Status",
+      "protected": "Geschützt",
+      "changePassword": "Passwort ändern",
+      "logoutAllDevices": "Auf allen Geräten abmelden",
+      "logoutAllHint": "Zugriff von allen aktiven Sitzungen widerrufen.",
+      "yourSession": "Ihre Sitzung",
+      "activeNow": "Jetzt aktiv"
+    },
+    "modals": {
+      "editTitle": "Profil bearbeiten",
+      "passwordTitle": "Passwort ändern",
+      "saveChanges": "Änderungen speichern",
+      "updatePassword": "Passwort aktualisieren"
+    },
+    "toast": {
+      "displayNameRequired": "Anzeigename ist erforderlich",
+      "usernameRequired": "Benutzername ist erforderlich",
+      "profileUpdated": "Profil aktualisiert",
+      "profileUpdateFailed": "Profilaktualisierung fehlgeschlagen",
+      "passwordsMismatch": "Passwörter stimmen nicht überein",
+      "passwordMinLength": "Mindestens 8 Zeichen erforderlich",
+      "passwordChanged": "Passwort erfolgreich geändert",
+      "passwordIncorrect": "Aktuelles Passwort ist falsch",
+      "logoutFailed": "Abmeldung fehlgeschlagen"
+    },
+    "defaults": {
+      "location": "Marokko",
+      "joinedYear": "2025"
+    }
+  }
+}

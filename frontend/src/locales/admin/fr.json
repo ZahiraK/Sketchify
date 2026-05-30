@@ -1,0 +1,663 @@
+{
+  "brand": {
+    "appName": "Sketchfiy",
+    "dashboard": "Tableau de bord admin"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "users": "Utilisateurs",
+    "verifyArtists": "Vérifier les artistes",
+    "sketchbooks": "Carnets de croquis",
+    "comments": "Commentaires",
+    "aiQueue": "File IA",
+    "listings": "Annonces",
+    "sales": "Ventes",
+    "fees": "Frais",
+    "payouts": "Paiements",
+    "settings": "Paramètres",
+    "profile": "Profil",
+    "backToHome": "Retour à l'accueil"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "reset": "Réinitialiser",
+    "resetAll": "Tout réinitialiser",
+    "advanced": "Avancé",
+    "actions": "Actions",
+    "emptyDash": "—",
+    "viewAll": "Tout voir",
+    "total": "au total",
+    "currencyMad": "{{amount}} MAD",
+    "adminFallback": "Admin",
+    "min": "Min",
+    "max": "Max",
+    "priceMad": "Prix (MAD)",
+    "deleting": "Suppression…",
+    "exporting": "Export…",
+    "change": "Modifier",
+    "confirm": "Confirmer",
+    "required": "Obligatoire",
+    "since": "Depuis {{date}}",
+    "onSketchbook": "sur « {{title}} »",
+    "books": "{{count}} carnets",
+    "published": "{{count}} publiés",
+    "pages": "{{count}} pages",
+    "pagesTotal": "{{count}} pages au total",
+    "usersTotal": "{{count}} utilisateurs au total",
+    "artistsTotal": "{{count}} artistes",
+    "commentsTotal": "{{count}} commentaires",
+    "listingsTotal": "{{count}} annonces au total",
+    "purchasesTotal": "{{count}} achats",
+    "results": "{{count}} résultat affiché",
+    "results_plural": "{{count}} résultats affichés",
+    "forQuery": " pour « {{query}} »",
+    "priceRange": " · {{min}} – {{max}} MAD",
+    "feePct": "{{pct}} % de frais",
+    "actionFailed": "Action échouée"
+  },
+  "enums": {
+    "status": {
+      "all": "Tous",
+      "live": "En ligne",
+      "listed": "Listé",
+      "hidden": "Masqué",
+      "pending": "En attente",
+      "processing": "En cours",
+      "completed": "Terminé",
+      "failed": "Échoué",
+      "approved": "Approuvé",
+      "rejected": "Rejeté",
+      "refunded": "Remboursé"
+    },
+    "reviewStatus": {
+      "pending": "En attente",
+      "approved": "Approuvé",
+      "rejected": "Rejeté"
+    },
+    "role": {
+      "all": "Tous",
+      "artist": "Artiste",
+      "user": "Utilisateur",
+      "admin": "Admin"
+    },
+    "license": {
+      "personal": "Personnel",
+      "commercial": "Commercial"
+    },
+    "download": {
+      "ready": "Prêt",
+      "expired": "Expiré"
+    },
+    "comments": {
+      "enabled": "Activés",
+      "disabled": "Désactivés"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "Rechercher utilisateurs, carnets…",
+      "noResults": "Aucun résultat pour « {{query}} »",
+      "sections": {
+        "users": "Utilisateurs",
+        "sketchbooks": "Carnets de croquis"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "markAllRead": "Tout marquer comme lu",
+      "allCaughtUp": "Vous êtes à jour",
+      "empty": "Aucune activité récente",
+      "dismiss": "Ignorer",
+      "viewAiQueue": "Voir la file IA"
+    },
+    "profile": {
+      "administrator": "Administrateur",
+      "myProfile": "Mon profil",
+      "settings": "Paramètres",
+      "logout": "Déconnexion"
+    }
+  },
+  "footer": {
+    "copyright": "2026 Sketchify. Tous droits réservés.",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité",
+    "settings": "Paramètres"
+  },
+  "select": {
+    "placeholder": "Sélectionner…",
+    "filter": "Filtrer…"
+  },
+  "dashboard": {
+    "welcome": "Bon retour {{name}}",
+    "subtitle": "Le contenu est publié automatiquement après validation IA. Intervenez seulement si nécessaire.",
+    "openAiQueue": "Ouvrir la file IA",
+    "autoPublish": {
+      "title": "Modèle de publication automatique :",
+      "body": "L'IA valide les téléversements et étiquette les pages. Les artistes publient directement — l'admin utilise masquer, retirer de la liste ou supprimer une page uniquement en cas d'intervention."
+    },
+    "kpis": {
+      "totalUsers": "Utilisateurs totaux",
+      "liveListings": "Annonces actives",
+      "failedAiPages": "Pages IA échouées",
+      "monthlyPurchases": "Achats du mois"
+    },
+    "actionQueue": {
+      "title": "Nécessite une attention",
+      "subtitle": "Contenu masqué ou échecs de traitement IA",
+      "fullQueue": "File complète",
+      "failedAiPages": "Pages IA échouées",
+      "hiddenByAdmin": "Masqué par l'admin",
+      "unverifiedArtists": "Artistes non vérifiés",
+      "artistBalances": "Soldes artistes",
+      "allClear": "Tout est en ordre — rien à signaler"
+    },
+    "quickActions": {
+      "title": "Actions rapides",
+      "aiQueue": "File IA",
+      "aiQueueSub": "Corriger les tâches de pages échouées",
+      "hiddenContent": "Contenu masqué",
+      "hiddenContentSub": "Carnets masqués par l'admin",
+      "salesLedger": "Registre des ventes",
+      "salesLedgerSub": "Revenus marketplace",
+      "comments": "Commentaires",
+      "commentsSub": "Modération légère"
+    },
+    "recentPurchases": {
+      "title": "Achats récents",
+      "empty": "Aucun achat récent"
+    },
+    "internalTools": {
+      "title": "Outils internes",
+      "moderationRules": "Règles de modération",
+      "pricingConfig": "Configuration des prix",
+      "reportLogs": "Journaux de signalement",
+      "aiDebugger": "Débogueur IA"
+    },
+    "issues": {
+      "hidden": "Masqué par l'admin",
+      "aiFailed": "IA échouée",
+      "aiFailedCount": "{{count}} page(s) en échec"
+    },
+    "toast": {
+      "loadFailed": "Échec du chargement des statistiques du tableau de bord"
+    }
+  },
+  "sketchbooks": {
+    "title": "Carnets de croquis",
+    "subtitle": "Parcourir tout le contenu. Masquer ou retirer de la liste uniquement si nécessaire.",
+    "summary": {
+      "total": "Total",
+      "live": "En ligne",
+      "aiIssues": "Problèmes IA",
+      "hidden": "Masqués"
+    },
+    "searchPlaceholder": "Rechercher par titre ou nom d'artiste…",
+    "filters": {
+      "aiIssues": "Problèmes IA",
+      "allTechniques": "Toutes les techniques"
+    },
+    "table": {
+      "sketchbook": "Carnet",
+      "artist": "Artiste",
+      "status": "Statut",
+      "listed": "Listé",
+      "technique": "Technique",
+      "prices": "Prix",
+      "likes": "J'aime",
+      "date": "Date"
+    },
+    "forSale": "En vente",
+    "aiFailedCount": "{{count}} échec(s) IA",
+    "empty": "Aucun carnet trouvé.",
+    "actions": {
+      "hide": "Masquer",
+      "restore": "Restaurer",
+      "unlist": "Retirer",
+      "ai": "IA"
+    },
+    "confirm": {
+      "hide": "Masquer ce carnet du public ?",
+      "reasonOptional": "Motif (facultatif) :"
+    },
+    "toast": {
+      "loadFailed": "Échec du chargement des carnets",
+      "hidden": "Carnet masqué",
+      "unlisted": "Retiré de la liste",
+      "updated": "Mis à jour",
+      "hiddenReasonDefault": "Masqué par l'admin"
+    }
+  },
+  "sketchbookDetail": {
+    "back": "Retour aux carnets",
+    "viewReader": "Voir le lecteur",
+    "viewListing": "Voir l'annonce",
+    "artistProfile": "Profil de l'artiste",
+    "sections": {
+      "artist": "Artiste",
+      "marketplaceListing": "Annonce marketplace",
+      "stats": "Statistiques",
+      "aiTags": "Tags IA",
+      "adminActions": "Actions admin",
+      "aiPipeline": "Pipeline IA",
+      "pages": "Pages"
+    },
+    "adminActionsSubtitle": "Le contenu est en ligne après validation IA. Utilisez ces actions uniquement si nécessaire.",
+    "hiddenReason": "Motif du masquage :",
+    "actions": {
+      "hide": "Masquer",
+      "restore": "Restaurer",
+      "unlist": "Retirer",
+      "disableComments": "Désactiver les commentaires",
+      "enableComments": "Activer les commentaires",
+      "failedPages": "{{count}} page(s) échouée(s)"
+    },
+    "marketplace": {
+      "personal": "Personnel",
+      "commercial": "Commercial",
+      "purchases": "Achats"
+    },
+    "stats": {
+      "visibility": "Visibilité",
+      "comments": "Commentaires",
+      "likes": "J'aime",
+      "views": "Vues"
+    },
+    "aiPipelineNote": "Les pages sont étiquetées automatiquement après téléversement. Les tâches échouées apparaissent dans la file IA.",
+    "noPages": "Aucune page téléversée",
+    "confirm": {
+      "hide": "Masquer ce carnet du public et le retirer de la liste ?",
+      "reasonOptional": "Motif du masquage (facultatif) :"
+    },
+    "toast": {
+      "loadFailed": "Échec du chargement du carnet"
+    }
+  },
+  "aiQueue": {
+    "title": "File de traitement IA",
+    "subtitle": "Corriger les échecs de traitement ou relancer l'étiquetage IA. Le contenu se publie automatiquement une fois sain.",
+    "summary": {
+      "pending": "En attente",
+      "processing": "En cours",
+      "completed": "Terminé",
+      "failed": "Échoué"
+    },
+    "table": {
+      "page": "Page",
+      "sketchbook": "Carnet",
+      "artist": "Artiste",
+      "aiStatus": "Statut IA",
+      "added": "Ajouté"
+    },
+    "empty": "Aucune page trouvée.",
+    "actions": {
+      "retry": "Réessayer",
+      "removePage": "Supprimer la page"
+    },
+    "confirm": {
+      "remove": "Supprimer définitivement cette page ?"
+    },
+    "toast": {
+      "retryQueued": "Page mise en file pour nouvel essai",
+      "pageRemoved": "Page supprimée"
+    }
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "subtitle": "Gérer tous les utilisateurs et artistes inscrits.",
+    "summary": {
+      "totalUsers": "Utilisateurs totaux",
+      "artists": "Artistes",
+      "verified": "Vérifiés",
+      "premiumPlan": "Plan Premium"
+    },
+    "searchPlaceholder": "Rechercher par nom ou e-mail…",
+    "artStyle": "Style artistique :",
+    "allStyles": "Tous les styles",
+    "roles": {
+      "artists": "Artistes",
+      "users": "Utilisateurs"
+    },
+    "table": {
+      "user": "Utilisateur",
+      "email": "E-mail",
+      "role": "Rôle",
+      "verified": "Vérifié",
+      "plan": "Plan",
+      "sketchbooks": "Carnets",
+      "joined": "Inscrit"
+    },
+    "badges": {
+      "banned": "Banni",
+      "verified": "Vérifié"
+    },
+    "empty": "Aucun utilisateur trouvé.",
+    "actions": {
+      "verifyArtist": "Vérifier l'artiste",
+      "unverifyArtist": "Retirer la vérification",
+      "warn": "Avertir",
+      "ban": "Bannir",
+      "unban": "Débannir"
+    },
+    "toast": {
+      "verified": "✓ Vérifié",
+      "unverified": "Non vérifié",
+      "deleted": "Supprimé",
+      "banned": "Banni",
+      "unbanned": "Débanni",
+      "warned": "Averti"
+    }
+  },
+  "verifyArtists": {
+    "title": "Vérifier les artistes",
+    "subtitle": "Examiner et approuver les profils de créateurs vérifiés.",
+    "summary": {
+      "totalArtists": "Artistes totaux",
+      "verified": "Vérifiés",
+      "unverified": "Non vérifiés"
+    },
+    "searchPlaceholder": "Rechercher un artiste…",
+    "filters": {
+      "unverified": "Non vérifiés",
+      "verified": "Vérifiés",
+      "all": "Tous"
+    },
+    "badges": {
+      "verified": "✓ Vérifié",
+      "pending": "En attente"
+    },
+    "empty": "Aucun artiste trouvé.",
+    "actions": {
+      "verify": "Vérifier",
+      "unverify": "Retirer la vérification",
+      "verifyArtist": "Vérifier l'artiste",
+      "deleteArtist": "Supprimer l'artiste"
+    },
+    "detail": {
+      "title": "Détails de l'artiste",
+      "artStyle": "Style artistique :",
+      "email": "E-mail",
+      "joined": "Inscrit",
+      "location": "Localisation",
+      "sketchbooks": "Carnets",
+      "bio": "Bio"
+    },
+    "social": {
+      "twitter": "Twitter",
+      "instagram": "Instagram",
+      "website": "Site web"
+    },
+    "deleteModal": {
+      "title": "Supprimer l'artiste ?",
+      "body": "Vous êtes sur le point de supprimer définitivement @{{username}} et toutes ses données. Cette action est irréversible."
+    },
+    "toast": {
+      "verified": "✓ Vérifié",
+      "rejected": "Rejeté",
+      "deleted": "Supprimé"
+    }
+  },
+  "comments": {
+    "title": "Modérer les commentaires",
+    "subtitle": "Examiner et supprimer les commentaires inappropriés sur la plateforme.",
+    "summary": {
+      "totalComments": "Commentaires totaux",
+      "today": "Aujourd'hui",
+      "thisWeek": "Cette semaine"
+    },
+    "searchPlaceholder": "Rechercher dans le texte des commentaires…",
+    "empty": "Aucun commentaire trouvé.",
+    "actions": {
+      "delete": "Supprimer",
+      "warnUser": "Avertir l'utilisateur",
+      "banUser": "Bannir l'utilisateur"
+    },
+    "toast": {
+      "deleted": "Commentaire supprimé",
+      "deleteFailed": "Échec de la suppression",
+      "warningSent": "Avertissement envoyé",
+      "userBanned": "Utilisateur banni"
+    }
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "subtitle": "Annonces actives — les acheteurs reçoivent le téléchargement PDF/ZIP + licence ; la lecture reste gratuite.",
+    "summary": {
+      "totalListings": "Annonces totales",
+      "totalSales": "Ventes totales",
+      "totalRevenue": "Revenu total"
+    },
+    "searchPlaceholder": "Rechercher par titre ou nom d'artiste…",
+    "table": {
+      "sketchbook": "Carnet",
+      "artist": "Artiste",
+      "personal": "Personnel",
+      "commercial": "Commercial",
+      "sales": "Ventes",
+      "review": "Révision",
+      "visibility": "Visibilité",
+      "boosted": "Boosté",
+      "listed": "Listé"
+    },
+    "boosted": "Boosté",
+    "empty": "Aucune annonce trouvée."
+  },
+  "sales": {
+    "title": "Ventes",
+    "subtitle": "Achats marketplace — téléchargements et licences (MAD).",
+    "exportCsv": "Exporter CSV",
+    "summary": {
+      "totalRevenue": "Revenu total",
+      "thisMonth": "Ce mois-ci",
+      "totalSales": "Ventes totales",
+      "platformFees": "Frais plateforme"
+    },
+    "table": {
+      "buyer": "Acheteur",
+      "artist": "Artiste",
+      "sketchbook": "Carnet",
+      "license": "Licence",
+      "total": "Total",
+      "artistShare": "Artiste",
+      "platformShare": "Plateforme",
+      "download": "Téléchargement",
+      "status": "Statut",
+      "date": "Date"
+    },
+    "empty": "Aucun achat trouvé.",
+    "toast": {
+      "exported": "Rapport exporté !",
+      "exportFailed": "Échec de l'export"
+    }
+  },
+  "marketplaceFees": {
+    "title": "Frais marketplace",
+    "subtitle": "Commission plateforme sur les achats de téléchargement — artistes Pro {{proPct}} %, artistes gratuits {{freePct}} %.",
+    "summary": {
+      "totalRevenue": "Revenu total",
+      "platformEarned": "Gains plateforme",
+      "totalPurchases": "Achats totaux",
+      "artistPaidOut": "Versé aux artistes"
+    },
+    "monthlyRevenue": "Revenu mensuel (MAD)",
+    "revenueBreakdown": "Répartition des revenus",
+    "breakdownTable": {
+      "month": "Mois",
+      "revenue": "Revenu",
+      "platform": "Plateforme",
+      "artists": "Artistes",
+      "purchases": "Achats"
+    },
+    "feeStructure": {
+      "title": "Structure des frais",
+      "description": "Appliquée lors de l'exécution de l'achat via FulfillPurchase — les acheteurs paient le téléchargement + licence ; la lecture en ligne reste gratuite.",
+      "proTitle": "Artistes Pro (premium)",
+      "proSplit": "{{platform}} % plateforme · {{artist}} % artiste",
+      "proNote": "Frais réduits pour les abonnés Sketchify Pro",
+      "freeTitle": "Artistes plan gratuit",
+      "freeSplit": "{{platform}} % plateforme · {{artist}} % artiste",
+      "freeNote": "Commission marketplace standard"
+    }
+  },
+  "payouts": {
+    "title": "Traiter les paiements",
+    "subtitle": "Gérer et transférer les gains aux artistes.",
+    "summary": {
+      "totalPending": "Total en attente",
+      "paidThisMonth": "Payé ce mois-ci",
+      "artistsPending": "Artistes en attente"
+    },
+    "searchPlaceholder": "Rechercher un artiste…",
+    "table": {
+      "artist": "Artiste",
+      "balanceMad": "Solde (MAD)",
+      "paymentMethod": "Mode de paiement",
+      "plan": "Plan",
+      "actions": "Actions"
+    },
+    "empty": "Aucun paiement en attente — tous les artistes ont été payés !",
+    "actions": {
+      "approve": "Approuver",
+      "markPaid": "Marquer payé",
+      "reject": "Rejeter"
+    },
+    "toast": {
+      "actionSuccess": "Paiement {{action}} pour @{{username}}"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Gérer la configuration et les préférences de la plateforme.",
+    "saveAll": "Enregistrer toutes les modifications",
+    "loading": "Chargement des paramètres…",
+    "sections": {
+      "general": "Général",
+      "notifications": "Notifications",
+      "security": "Sécurité",
+      "marketplace": "Marketplace",
+      "dangerZone": "Zone dangereuse"
+    },
+    "general": {
+      "platformName": "Nom de la plateforme",
+      "platformNameDesc": "Affiché sur le site et dans les e-mails.",
+      "maintenanceMode": "Mode maintenance",
+      "maintenanceModeDesc": "Seuls les admins peuvent accéder à la plateforme.",
+      "allowRegistrations": "Autoriser les inscriptions",
+      "allowRegistrationsDesc": "Permettre aux nouveaux utilisateurs de s'inscrire."
+    },
+    "notifications": {
+      "emailNotifications": "Notifications par e-mail",
+      "emailNotificationsDesc": "Envoyer des e-mails système aux admins.",
+      "newListingAlert": "Alerte nouvelle annonce",
+      "newListingAlertDesc": "Notifier lors de la soumission d'une annonce.",
+      "newUserAlert": "Alerte nouvel utilisateur",
+      "newUserAlertDesc": "Notifier à chaque nouvelle inscription.",
+      "reportAlert": "Alerte signalement",
+      "reportAlertDesc": "Notifier lorsqu'un contenu est signalé."
+    },
+    "security": {
+      "adminPassword": "Mot de passe admin",
+      "adminPasswordDesc": "Modifier le mot de passe admin actuel.",
+      "adminEmail": "E-mail admin",
+      "adminEmailDesc": "Mettre à jour l'adresse e-mail du compte admin.",
+      "newEmailPlaceholder": "Nouvelle adresse e-mail",
+      "currentPasswordPlaceholder": "Mot de passe actuel (confirmation)",
+      "confirmEmailChange": "Confirmer le changement d'e-mail",
+      "passwordComingSoon": "Changement de mot de passe bientôt disponible"
+    },
+    "marketplace": {
+      "proCommission": "Commission artiste Pro",
+      "proCommissionDesc": "Frais déduits de chaque vente Pro.",
+      "freeCommission": "Commission artiste gratuit",
+      "freeCommissionDesc": "Frais déduits de chaque vente plan gratuit.",
+      "manageFeeTiers": "Gérer les paliers de frais",
+      "openFeesPage": "Ouvrir la page des frais"
+    },
+    "dangerZone": {
+      "warning": "Ces actions sont irréversibles. Procédez avec prudence.",
+      "autoPublishInfo": "À propos de la modération auto-publication",
+      "resetSessions": "Réinitialiser toutes les sessions utilisateur",
+      "resetSessionsConfirm": "Voulez-vous vraiment RÉINITIALISER TOUTES les sessions ? Tout le monde sera déconnecté.",
+      "sessionsReset": "Toutes les sessions ont été réinitialisées."
+    },
+    "toast": {
+      "loadFailed": "Échec du chargement des paramètres",
+      "saved": "Paramètres enregistrés avec succès !",
+      "saveFailed": "Échec de l'enregistrement des paramètres",
+      "fillBothFields": "Remplissez les deux champs.",
+      "emailUpdated": "E-mail mis à jour avec succès !",
+      "emailUpdateFailed": "Échec de la mise à jour de l'e-mail."
+    }
+  },
+  "profile": {
+    "title": "Profil admin",
+    "subtitle": "Détails du compte, statistiques et paramètres de sécurité.",
+    "superAdmin": "Super admin",
+    "editProfile": "Modifier le profil",
+    "sections": {
+      "personalInfo": "Informations personnelles",
+      "adminStatistics": "Statistiques admin",
+      "accountSecurity": "Sécurité du compte"
+    },
+    "fields": {
+      "displayName": "Nom affiché",
+      "username": "Nom d'utilisateur",
+      "location": "Localisation",
+      "bio": "Bio",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "joined": "Inscrit",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe"
+    },
+    "placeholders": {
+      "displayName": "Aya El Idrissi",
+      "username": "aya_admin",
+      "location": "Tanger, Maroc",
+      "bio": "Administratrice de la plateforme…"
+    },
+    "stats": {
+      "usersManaged": "Utilisateurs gérés",
+      "approvedSketchbooks": "Carnets approuvés",
+      "totalPurchases": "Achats totaux",
+      "revenueGenerated": "Revenu généré",
+      "actionsThisWeek": "Actions cette semaine"
+    },
+    "security": {
+      "password": "Mot de passe",
+      "passwordHint": "Mettez à jour régulièrement pour une meilleure sécurité.",
+      "status": "Statut",
+      "protected": "Protégé",
+      "changePassword": "Changer le mot de passe",
+      "logoutAllDevices": "Déconnexion de tous les appareils",
+      "logoutAllHint": "Révoquer l'accès de toutes les sessions actives.",
+      "yourSession": "Votre session",
+      "activeNow": "Active maintenant"
+    },
+    "modals": {
+      "editTitle": "Modifier le profil",
+      "passwordTitle": "Changer le mot de passe",
+      "saveChanges": "Enregistrer les modifications",
+      "updatePassword": "Mettre à jour le mot de passe"
+    },
+    "toast": {
+      "displayNameRequired": "Le nom affiché est obligatoire",
+      "usernameRequired": "Le nom d'utilisateur est obligatoire",
+      "profileUpdated": "Profil mis à jour",
+      "profileUpdateFailed": "Échec de la mise à jour du profil",
+      "passwordsMismatch": "Les mots de passe ne correspondent pas",
+      "passwordMinLength": "Minimum 8 caractères requis",
+      "passwordChanged": "Mot de passe modifié avec succès",
+      "passwordIncorrect": "Mot de passe actuel incorrect",
+      "logoutFailed": "Échec de la déconnexion"
+    },
+    "defaults": {
+      "location": "Maroc",
+      "joinedYear": "2025"
+    }
+  }
+}

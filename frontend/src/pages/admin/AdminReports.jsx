@@ -1,20 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import { useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import { TrendingUp, DollarSign, ShoppingCart, Percent, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import AdminAvatar from '../../components/admin/AdminAvatar';
+import { useAdminT } from '../../utils/adminI18n';
 
-const STATUS_FILTERS = [
-  { label: 'All',       value: '' },
-  { label: 'Completed', value: 'completed' },
-  { label: 'Pending',   value: 'pending' },
-  { label: 'Refunded',  value: 'refunded' },
-  { label: 'Failed',    value: 'failed' },
-];
+const STATUS_FILTER_VALUES = ['', 'completed', 'pending', 'refunded', 'failed'];
 
 const AdminReports = () => {
+  const { ta, tStatus, tLicense, tEnum } = useAdminT();
   const [searchParams] = useSearchParams();
 
   const [data, setData]         = useState([]);
@@ -25,6 +21,24 @@ const AdminReports = () => {
   const [page, setPage]         = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [total, setTotal]       = useState(0);
+
+  const statusFilters = useMemo(() => STATUS_FILTER_VALUES.map((value) => ({
+    value,
+    label: value === '' ? tStatus('all') : tStatus(value),
+  })), [tStatus]);
+
+  const tableHeaders = useMemo(() => [
+    ta('sales.table.buyer'),
+    ta('sales.table.artist'),
+    ta('sales.table.sketchbook'),
+    ta('sales.table.license'),
+    ta('sales.table.total'),
+    ta('sales.table.artistShare'),
+    ta('sales.table.platformShare'),
+    ta('sales.table.download'),
+    ta('sales.table.status'),
+    ta('sales.table.date'),
+  ], [ta]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -57,9 +71,9 @@ const AdminReports = () => {
       a.download = `sketchify_sales_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      toast.success('Report exported!');
+      toast.success(ta('sales.toast.exported'));
     } catch {
-      toast.error('Export failed');
+      toast.error(ta('sales.toast.exportFailed'));
     } finally {
       setExporting(false);
     }
@@ -69,30 +83,28 @@ const AdminReports = () => {
     <div className="">
       <div className="flex items-start justify-between mb-8">
         <div>
-          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Sales</h2>
-          <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Marketplace purchases — downloads and licenses (MAD).</p>
+          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('sales.title')}</h2>
+          <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">{ta('sales.subtitle')}</p>
         </div>
         <button
           onClick={handleExport} disabled={exporting}
           className="flex items-center gap-2 px-5 py-2.5 text-white rounded-xl font-bold text-sm transition-all active:scale-95 disabled:opacity-60"
           style={{ background: P, boxShadow: `0 6px 16px ${P}40` }}
         >
-          <Download size={16} /> {exporting ? 'Exporting…' : 'Export CSV'}
+          <Download size={16} /> {exporting ? ta('common.exporting') : ta('sales.exportCsv')}
         </button>
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
-        <SummaryCard icon={<TrendingUp size={20} />}   label="Total Revenue"  value={summary.total_revenue}  color={P} />
-        <SummaryCard icon={<DollarSign size={20} />}   label="This Month"     value={summary.month_revenue}  color="#8B5CF6" />
-        <SummaryCard icon={<ShoppingCart size={20} />} label="Total Sales"    value={summary.total_sales}    color="#10B981" />
-        <SummaryCard icon={<Percent size={20} />}      label="Platform Fees"  value={summary.platform_fees}  color="#F59E0B" />
+        <SummaryCard icon={<TrendingUp size={20} />} label={ta('sales.summary.totalRevenue')} value={summary.total_revenue} color={P} />
+        <SummaryCard icon={<DollarSign size={20} />} label={ta('sales.summary.thisMonth')} value={summary.month_revenue} color="#8B5CF6" />
+        <SummaryCard icon={<ShoppingCart size={20} />} label={ta('sales.summary.totalSales')} value={summary.total_sales} color="#10B981" />
+        <SummaryCard icon={<Percent size={20} />} label={ta('sales.summary.platformFees')} value={summary.platform_fees} color="#F59E0B" />
       </div>
 
-        {/* Status filter */}
         <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5 flex items-center gap-2 flex-wrap">
           <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
-            {STATUS_FILTERS.map((f) => (
+            {statusFilters.map((f) => (
               <button key={f.value} onClick={() => { setStatus(f.value); setPage(1); }}
                 className="px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap"
                 style={status === f.value ? { background: P, color: '#fff', boxShadow: `0 4px 12px ${P}40` } : { background: '#F3F4F6', color: '#6B7280' }}>
@@ -100,25 +112,24 @@ const AdminReports = () => {
               </button>
             ))}
           </div>
-          <span className="ml-auto text-xs text-gray-400">{total} purchases</span>
+          <span className="ml-auto text-xs text-gray-400">{ta('common.purchasesTotal', { count: total })}</span>
         </div>
 
-        {/* Table */}
         <div className="bg-white rounded-[22px] border border-gray-100 shadow-sm overflow-hidden">
           <div className="overflow-x-auto overflow-y-hidden">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-50">
-                  {['Buyer', 'Artist', 'Sketchbook', 'License', 'Total', 'Artist', 'Platform', 'Download', 'Status', 'Date'].map((h) => (
+                  {tableHeaders.map((h) => (
                     <th key={h} className="text-left text-[10px] font-black text-gray-400 uppercase tracking-widest px-5 py-4 whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={10} className="text-center py-16 text-gray-400 text-sm">Loading…</td></tr>
+                <tr><td colSpan={10} className="text-center py-16 text-gray-400 text-sm">{ta('common.loading')}</td></tr>
               ) : data.length === 0 ? (
-                <tr><td colSpan={10} className="text-center py-16 text-gray-400 text-sm">No purchases found.</td></tr>
+                <tr><td colSpan={10} className="text-center py-16 text-gray-400 text-sm">{ta('sales.empty')}</td></tr>
               ) : data.map((t) => (
                 <tr key={t.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
                   <td className="px-5 py-4"><UserCell user={t.buyer} /></td>
@@ -126,18 +137,18 @@ const AdminReports = () => {
                   <td className="px-5 py-4 text-sm text-gray-600 max-w-[120px] truncate">{t.sketchbook}</td>
                   <td className="px-5 py-4">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${t.license_type === 'commercial' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                      {t.license_type || 'personal'}
+                      {tLicense(t.license_type || 'personal')}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">{t.amount_total} MAD</td>
-                  <td className="px-5 py-4 text-sm text-gray-500 whitespace-nowrap">{t.amount_artist} MAD</td>
+                  <td className="px-5 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">{ta('common.currencyMad', { amount: t.amount_total })}</td>
+                  <td className="px-5 py-4 text-sm text-gray-500 whitespace-nowrap">{ta('common.currencyMad', { amount: t.amount_artist })}</td>
                   <td className="px-5 py-4 text-sm text-gray-500 whitespace-nowrap">
-                    {t.amount_platform} MAD
-                    {t.platform_fee_pct != null && <span className="block text-[10px] text-gray-400">{t.platform_fee_pct}% fee</span>}
+                    {ta('common.currencyMad', { amount: t.amount_platform })}
+                    {t.platform_fee_pct != null && <span className="block text-[10px] text-gray-400">{ta('common.feePct', { pct: t.platform_fee_pct })}</span>}
                   </td>
                   <td className="px-5 py-4">
                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${t.download_ready ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
-                      {t.download_ready ? 'Ready' : 'Expired'}
+                      {tEnum('download', t.download_ready ? 'ready' : 'expired')}
                     </span>
                   </td>
                   <td className="px-5 py-4"><TxBadge status={t.status} /></td>
@@ -150,7 +161,7 @@ const AdminReports = () => {
 
           {lastPage > 1 && (
             <div className="flex items-center justify-between px-6 py-4 border-t border-gray-50">
-              <p className="text-xs text-gray-400">{total} total</p>
+              <p className="text-xs text-gray-400">{total} {ta('common.total')}</p>
               <div className="flex items-center gap-2">
                 <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
                 <span className="text-xs font-bold text-gray-700">{page} / {lastPage}</span>
@@ -178,8 +189,9 @@ const UserCell = ({ user }) => (
 );
 
 const TxBadge = ({ status }) => {
+  const { tStatus } = useAdminT();
   const map = { completed: 'bg-emerald-50 text-emerald-600', pending: 'bg-amber-50 text-amber-600', refunded: 'bg-blue-50 text-blue-500', failed: 'bg-red-50 text-red-500' };
-  return <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold capitalize ${map[status] || 'bg-gray-100 text-gray-500'}`}>{status}</span>;
+  return <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${map[status] || 'bg-gray-100 text-gray-500'}`}>{tStatus(status)}</span>;
 };
 
 export default AdminReports;

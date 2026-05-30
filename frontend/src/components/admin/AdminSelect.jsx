@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 import { ADMIN_BRAND as P } from './adminTheme';
+import { useAdminT } from '../../utils/adminI18n';
 
 /**
  * Styled dropdown replacement for native <select>.
  * Props: value, onChange(val), options [{value, label}], placeholder
  */
-const AdminSelect = ({ value, onChange, options = [], placeholder = 'Select…', className = '' }) => {
+const AdminSelect = ({ value, onChange, options = [], placeholder, className = '' }) => {
+  const { ta } = useAdminT();
+  const resolvedPlaceholder = placeholder ?? ta('select.placeholder');
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -30,7 +33,7 @@ const AdminSelect = ({ value, onChange, options = [], placeholder = 'Select…',
         }
       >
         <span className={selected && selected.value !== '' ? 'text-gray-900' : 'text-gray-400'}>
-          {selected?.label || placeholder}
+          {selected?.label || resolvedPlaceholder}
         </span>
         <ChevronDown
           size={15}
@@ -40,7 +43,7 @@ const AdminSelect = ({ value, onChange, options = [], placeholder = 'Select…',
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-gray-100 z-40 overflow-hidden py-1.5"
+        <div className="absolute top-full start-0 mt-2 w-full bg-white rounded-2xl shadow-2xl border border-gray-100 z-40 overflow-hidden py-1.5"
           style={{ minWidth: 180 }}>
           {options.map((opt) => {
             const active = opt.value === value;

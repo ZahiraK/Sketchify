@@ -1,12 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import axiosInstance from '../../api/axios';
 import useDebounce from '../../hooks/useDebounce';
 import { ShoppingBag, TrendingUp, DollarSign, Search, ChevronLeft, ChevronRight, Zap, X } from 'lucide-react';
 import AdminAvatar from '../../components/admin/AdminAvatar';
-
+import { useAdminT } from '../../utils/adminI18n';
 
 const AdminMarketplace = () => {
+  const { ta, tReview } = useAdminT();
   const [data, setData]         = useState([]);
   const [summary, setSummary]   = useState({});
   const [loading, setLoading]   = useState(true);
@@ -18,6 +19,18 @@ const AdminMarketplace = () => {
   const [total, setTotal]       = useState(0);
 
   const debouncedSearch = useDebounce(search, 500);
+
+  const tableHeaders = useMemo(() => [
+    ta('marketplace.table.sketchbook'),
+    ta('marketplace.table.artist'),
+    ta('marketplace.table.personal'),
+    ta('marketplace.table.commercial'),
+    ta('marketplace.table.sales'),
+    ta('marketplace.table.review'),
+    ta('marketplace.table.visibility'),
+    ta('marketplace.table.boosted'),
+    ta('marketplace.table.listed'),
+  ], [ta]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -46,80 +59,75 @@ const AdminMarketplace = () => {
   return (
     <div className="">
       <div className="mb-8">
-        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Marketplace</h2>
-        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Active listings — buyers get PDF/ZIP download + license; reading stays free.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('marketplace.title')}</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">{ta('marketplace.subtitle')}</p>
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-7">
-        <SummaryCard icon={<ShoppingBag size={20} />} label="Total Listings" value={summary.total_listings} color={P} />
-        <SummaryCard icon={<TrendingUp size={20} />}  label="Total Sales"    value={summary.total_sales}    color="#8B5CF6" />
-        <SummaryCard icon={<DollarSign size={20} />}  label="Total Revenue"  value={summary.total_revenue}  color="#10B981" />
+        <SummaryCard icon={<ShoppingBag size={20} />} label={ta('marketplace.summary.totalListings')} value={summary.total_listings} color={P} />
+        <SummaryCard icon={<TrendingUp size={20} />} label={ta('marketplace.summary.totalSales')} value={summary.total_sales} color="#8B5CF6" />
+        <SummaryCard icon={<DollarSign size={20} />} label={ta('marketplace.summary.totalRevenue')} value={summary.total_revenue} color="#10B981" />
       </div>
 
-        {/* Filters */}
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5 space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Search: title OR artist name */}
             <div className="relative flex-1 min-w-[220px] max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text" value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                placeholder="Search by title or artist name…"
+                placeholder={ta('marketplace.searchPlaceholder')}
                 className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
               />
             </div>
 
-            {/* Price range */}
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-xs text-gray-400 font-medium whitespace-nowrap">Price (MAD)</span>
+              <span className="text-xs text-gray-400 font-medium whitespace-nowrap">{ta('common.priceMad')}</span>
               <input
                 type="number" value={priceMin} min="0"
                 onChange={(e) => { setPriceMin(e.target.value); setPage(1); }}
-                placeholder="Min"
+                placeholder={ta('common.min')}
                 className="w-20 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
               />
               <span className="text-gray-300 font-medium">—</span>
               <input
                 type="number" value={priceMax} min="0"
                 onChange={(e) => { setPriceMax(e.target.value); setPage(1); }}
-                placeholder="Max"
+                placeholder={ta('common.max')}
                 className="w-20 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
               />
             </div>
 
             {hasFilter && (
               <button onClick={reset} className="flex items-center gap-1.5 text-xs text-red-400 font-bold hover:text-red-600 transition-colors ml-auto">
-                <X size={13} /> Reset
+                <X size={13} /> {ta('common.reset')}
               </button>
             )}
           </div>
 
           {hasFilter && (
             <p className="text-xs text-gray-400">
-              Showing {total} result{total !== 1 ? 's' : ''}
-              {search ? ` for "${search}"` : ''}
-              {(priceMin || priceMax) ? ` · ${priceMin || '0'} – ${priceMax || '∞'} MAD` : ''}
+              {ta('common.results', { count: total })}
+              {search ? ta('common.forQuery', { query: search }) : ''}
+              {(priceMin || priceMax) ? ta('common.priceRange', { min: priceMin || '0', max: priceMax || '∞' }) : ''}
             </p>
           )}
         </div>
 
-        {/* Table */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100">
-                {['Sketchbook', 'Artist', 'Personal', 'Commercial', 'Sales', 'Review', 'Visibility', 'Boosted', 'Listed'].map((h) => (
+                {tableHeaders.map((h) => (
                   <th key={h} className="text-left text-xs font-bold text-gray-400 uppercase tracking-wider px-6 py-4">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={9} className="text-center py-16 text-gray-400 text-sm">Loading…</td></tr>
+                <tr><td colSpan={9} className="text-center py-16 text-gray-400 text-sm">{ta('common.loading')}</td></tr>
               ) : data.length === 0 ? (
-                <tr><td colSpan={9} className="text-center py-16 text-gray-400 text-sm">No listings found.</td></tr>
+                <tr><td colSpan={9} className="text-center py-16 text-gray-400 text-sm">{ta('marketplace.empty')}</td></tr>
               ) : data.map((sb) => (
                 <tr key={sb.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4">
@@ -139,19 +147,19 @@ const AdminMarketplace = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">
-                    {sb.price_personal != null ? `${Number(sb.price_personal).toFixed(0)} MAD` : '—'}
+                    {sb.price_personal != null ? ta('common.currencyMad', { amount: Number(sb.price_personal).toFixed(0) }) : ta('common.emptyDash')}
                   </td>
                   <td className="px-6 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">
-                    {sb.price_commercial != null ? `${Number(sb.price_commercial).toFixed(0)} MAD` : '—'}
+                    {sb.price_commercial != null ? ta('common.currencyMad', { amount: Number(sb.price_commercial).toFixed(0) }) : ta('common.emptyDash')}
                   </td>
                   <td className="px-6 py-4 text-sm font-semibold text-gray-700">{sb.total_sales ?? 0}</td>
                   <td className="px-6 py-4">
-                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold capitalize ${
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                       sb.review_status === 'approved' ? 'bg-emerald-50 text-emerald-600'
                       : sb.review_status === 'rejected' ? 'bg-red-50 text-red-500'
                       : 'bg-amber-50 text-amber-600'
                     }`}>
-                      {sb.review_status || 'pending'}
+                      {tReview(sb.review_status || 'pending')}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -161,8 +169,8 @@ const AdminMarketplace = () => {
                   </td>
                   <td className="px-6 py-4">
                     {sb.boosted
-                      ? <span className="flex items-center gap-1 text-amber-500 text-[11px] font-bold"><Zap size={13} />Boosted</span>
-                      : <span className="text-gray-300 text-[11px]">—</span>}
+                      ? <span className="flex items-center gap-1 text-amber-500 text-[11px] font-bold"><Zap size={13} />{ta('marketplace.boosted')}</span>
+                      : <span className="text-gray-300 text-[11px]">{ta('common.emptyDash')}</span>}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-400 whitespace-nowrap">{sb.created_at}</td>
                 </tr>
@@ -172,7 +180,7 @@ const AdminMarketplace = () => {
 
           {lastPage > 1 && (
             <div className="flex items-center justify-between px-6 py-4 border-t border-gray-50">
-              <p className="text-xs text-gray-400">{total} listings total</p>
+              <p className="text-xs text-gray-400">{ta('common.listingsTotal', { count: total })}</p>
               <div className="flex items-center gap-2">
                 <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30">
                   <ChevronLeft size={16} className="text-gray-500" />

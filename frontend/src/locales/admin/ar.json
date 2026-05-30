@@ -1,0 +1,663 @@
+{
+  "brand": {
+    "appName": "Sketchfiy",
+    "dashboard": "لوحة تحكم المشرف"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "users": "المستخدمون",
+    "verifyArtists": "التحقق من الفنانين",
+    "sketchbooks": "دفاتر الرسم",
+    "comments": "التعليقات",
+    "aiQueue": "قائمة الذكاء الاصطناعي",
+    "listings": "القوائم",
+    "sales": "المبيعات",
+    "fees": "الرسوم",
+    "payouts": "المدفوعات",
+    "settings": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "backToHome": "العودة إلى الرئيسية"
+  },
+  "common": {
+    "loading": "جارٍ التحميل…",
+    "saving": "جارٍ الحفظ…",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "delete": "حذف",
+    "reset": "إعادة تعيين",
+    "resetAll": "إعادة تعيين الكل",
+    "advanced": "متقدم",
+    "actions": "إجراءات",
+    "emptyDash": "—",
+    "viewAll": "عرض الكل",
+    "total": "الإجمالي",
+    "currencyMad": "{{amount}} درهم",
+    "adminFallback": "مشرف",
+    "min": "الحد الأدنى",
+    "max": "الحد الأقصى",
+    "priceMad": "السعر (درهم)",
+    "deleting": "جارٍ الحذف…",
+    "exporting": "جارٍ التصدير…",
+    "change": "تغيير",
+    "confirm": "تأكيد",
+    "required": "مطلوب",
+    "since": "منذ {{date}}",
+    "onSketchbook": "على «{{title}}»",
+    "books": "{{count}} دفتر",
+    "published": "{{count}} منشور",
+    "pages": "{{count}} صفحة",
+    "pagesTotal": "{{count}} صفحة إجمالاً",
+    "usersTotal": "{{count}} مستخدم إجمالاً",
+    "artistsTotal": "{{count}} فنان",
+    "commentsTotal": "{{count}} تعليق",
+    "listingsTotal": "{{count}} قائمة إجمالاً",
+    "purchasesTotal": "{{count}} عملية شراء",
+    "results": "عرض {{count}} نتيجة",
+    "results_plural": "عرض {{count}} نتائج",
+    "forQuery": " لـ «{{query}}»",
+    "priceRange": " · {{min}} – {{max}} درهم",
+    "feePct": "رسوم {{pct}}٪",
+    "actionFailed": "فشل الإجراء"
+  },
+  "enums": {
+    "status": {
+      "all": "الكل",
+      "live": "مباشر",
+      "listed": "مُدرَج",
+      "hidden": "مخفي",
+      "pending": "قيد الانتظار",
+      "processing": "قيد المعالجة",
+      "completed": "مكتمل",
+      "failed": "فشل",
+      "approved": "موافق عليه",
+      "rejected": "مرفوض",
+      "refunded": "مسترد"
+    },
+    "reviewStatus": {
+      "pending": "قيد الانتظار",
+      "approved": "موافق عليه",
+      "rejected": "مرفوض"
+    },
+    "role": {
+      "all": "الكل",
+      "artist": "فنان",
+      "user": "مستخدم",
+      "admin": "مشرف"
+    },
+    "license": {
+      "personal": "شخصي",
+      "commercial": "تجاري"
+    },
+    "download": {
+      "ready": "جاهز",
+      "expired": "منتهٍ"
+    },
+    "comments": {
+      "enabled": "مفعّل",
+      "disabled": "معطّل"
+    }
+  },
+  "topbar": {
+    "search": {
+      "placeholder": "البحث عن مستخدمين أو دفاتر…",
+      "noResults": "لا نتائج لـ «{{query}}»",
+      "sections": {
+        "users": "المستخدمون",
+        "sketchbooks": "دفاتر الرسم"
+      }
+    },
+    "notifications": {
+      "title": "الإشعارات",
+      "markAllRead": "تعليم الكل كمقروء",
+      "allCaughtUp": "لا جديد",
+      "empty": "لا نشاط حديث",
+      "dismiss": "تجاهل",
+      "viewAiQueue": "عرض قائمة الذكاء الاصطناعي"
+    },
+    "profile": {
+      "administrator": "مسؤول",
+      "myProfile": "ملفي الشخصي",
+      "settings": "الإعدادات",
+      "logout": "تسجيل الخروج"
+    }
+  },
+  "footer": {
+    "copyright": "2026 Sketchify. جميع الحقوق محفوظة.",
+    "terms": "شروط الخدمة",
+    "privacy": "سياسة الخصوصية",
+    "settings": "الإعدادات"
+  },
+  "select": {
+    "placeholder": "اختر…",
+    "filter": "تصفية…"
+  },
+  "dashboard": {
+    "welcome": "مرحباً بعودتك {{name}}",
+    "subtitle": "يُنشر المحتوى تلقائياً بعد التحقق بالذكاء الاصطناعي. تدخل فقط عند الحاجة.",
+    "openAiQueue": "فتح قائمة الذكاء الاصطناعي",
+    "autoPublish": {
+      "title": "نموذج النشر التلقائي:",
+      "body": "يتحقق الذكاء الاصطناعي من الرفع ويُوسِم الصفحات. ينشر الفنانون مباشرة — يستخدم المشرف الإخفاء أو إزالة القائمة أو حذف الصفحة فقط عند الحاجة."
+    },
+    "kpis": {
+      "totalUsers": "إجمالي المستخدمين",
+      "liveListings": "القوائم النشطة",
+      "failedAiPages": "صفحات الذكاء الاصطناعي الفاشلة",
+      "monthlyPurchases": "مشتريات الشهر"
+    },
+    "actionQueue": {
+      "title": "يتطلب انتباهاً",
+      "subtitle": "محتوى مخفي أو فشل في معالجة الذكاء الاصطناعي",
+      "fullQueue": "القائمة الكاملة",
+      "failedAiPages": "صفحات الذكاء الاصطناعي الفاشلة",
+      "hiddenByAdmin": "مخفي من المشرف",
+      "unverifiedArtists": "فنانون غير موثّقين",
+      "artistBalances": "أرصدة الفنانين",
+      "allClear": "كل شيء على ما يرام — لا يوجد ما يتطلب انتباهاً"
+    },
+    "quickActions": {
+      "title": "إجراءات سريعة",
+      "aiQueue": "قائمة الذكاء الاصطناعي",
+      "aiQueueSub": "إصلاح مهام الصفحات الفاشلة",
+      "hiddenContent": "محتوى مخفي",
+      "hiddenContentSub": "دفاتر مخفية من المشرف",
+      "salesLedger": "سجل المبيعات",
+      "salesLedgerSub": "إيرادات السوق",
+      "comments": "التعليقات",
+      "commentsSub": "إشراف خفيف"
+    },
+    "recentPurchases": {
+      "title": "المشتريات الأخيرة",
+      "empty": "لا مشتريات حديثة"
+    },
+    "internalTools": {
+      "title": "أدوات داخلية",
+      "moderationRules": "قواعد الإشراف",
+      "pricingConfig": "إعداد الأسعار",
+      "reportLogs": "سجلات البلاغات",
+      "aiDebugger": "مصحح الذكاء الاصطناعي"
+    },
+    "issues": {
+      "hidden": "مخفي من المشرف",
+      "aiFailed": "فشل الذكاء الاصطناعي",
+      "aiFailedCount": "{{count}} صفحة/صفحات فاشلة"
+    },
+    "toast": {
+      "loadFailed": "فشل تحميل إحصائيات لوحة التحكم"
+    }
+  },
+  "sketchbooks": {
+    "title": "دفاتر الرسم",
+    "subtitle": "تصفح كل المحتوى. أخفِ أو أزل من القائمة فقط عند الحاجة.",
+    "summary": {
+      "total": "الإجمالي",
+      "live": "مباشر",
+      "aiIssues": "مشاكل الذكاء الاصطناعي",
+      "hidden": "مخفي"
+    },
+    "searchPlaceholder": "البحث بالعنوان أو اسم الفنان…",
+    "filters": {
+      "aiIssues": "مشاكل الذكاء الاصطناعي",
+      "allTechniques": "كل التقنيات"
+    },
+    "table": {
+      "sketchbook": "دفتر الرسم",
+      "artist": "الفنان",
+      "status": "الحالة",
+      "listed": "مُدرَج",
+      "technique": "التقنية",
+      "prices": "الأسعار",
+      "likes": "إعجابات",
+      "date": "التاريخ"
+    },
+    "forSale": "للبيع",
+    "aiFailedCount": "{{count}} فشل في الذكاء الاصطناعي",
+    "empty": "لم يُعثر على دفاتر.",
+    "actions": {
+      "hide": "إخفاء",
+      "restore": "استعادة",
+      "unlist": "إزالة من القائمة",
+      "ai": "ذكاء اصطناعي"
+    },
+    "confirm": {
+      "hide": "إخفاء هذا الدفتر عن الجمهور؟",
+      "reasonOptional": "السبب (اختياري):"
+    },
+    "toast": {
+      "loadFailed": "فشل تحميل الدفاتر",
+      "hidden": "تم إخفاء الدفتر",
+      "unlisted": "تمت إزالته من القائمة",
+      "updated": "تم التحديث",
+      "hiddenReasonDefault": "مخفي من المشرف"
+    }
+  },
+  "sketchbookDetail": {
+    "back": "العودة إلى الدفاتر",
+    "viewReader": "عرض القارئ",
+    "viewListing": "عرض القائمة",
+    "artistProfile": "ملف الفنان",
+    "sections": {
+      "artist": "الفنان",
+      "marketplaceListing": "قائمة السوق",
+      "stats": "الإحصائيات",
+      "aiTags": "وسوم الذكاء الاصطناعي",
+      "adminActions": "إجراءات المشرف",
+      "aiPipeline": "مسار الذكاء الاصطناعي",
+      "pages": "الصفحات"
+    },
+    "adminActionsSubtitle": "المحتوى مباشر بعد التحقق بالذكاء الاصطناعي. استخدم هذه الإجراءات فقط عند الحاجة.",
+    "hiddenReason": "سبب الإخفاء:",
+    "actions": {
+      "hide": "إخفاء",
+      "restore": "استعادة",
+      "unlist": "إزالة من القائمة",
+      "disableComments": "تعطيل التعليقات",
+      "enableComments": "تفعيل التعليقات",
+      "failedPages": "{{count}} صفحة/صفحات فاشلة"
+    },
+    "marketplace": {
+      "personal": "شخصي",
+      "commercial": "تجاري",
+      "purchases": "المشتريات"
+    },
+    "stats": {
+      "visibility": "الظهور",
+      "comments": "التعليقات",
+      "likes": "الإعجابات",
+      "views": "المشاهدات"
+    },
+    "aiPipelineNote": "تُوسَم الصفحات تلقائياً بعد الرفع. تظهر المهام الفاشلة في قائمة الذكاء الاصطناعي.",
+    "noPages": "لم تُرفَع صفحات بعد",
+    "confirm": {
+      "hide": "إخفاء هذا الدفتر عن الجمهور وإزالته من القائمة؟",
+      "reasonOptional": "سبب الإخفاء (اختياري):"
+    },
+    "toast": {
+      "loadFailed": "فشل تحميل الدفتر"
+    }
+  },
+  "aiQueue": {
+    "title": "قائمة معالجة الذكاء الاصطناعي",
+    "subtitle": "إصلاح فشل المعالجة أو إعادة محاولة الوسم. يُنشر المحتوى تلقائياً عند سلامته.",
+    "summary": {
+      "pending": "قيد الانتظار",
+      "processing": "قيد المعالجة",
+      "completed": "مكتمل",
+      "failed": "فشل"
+    },
+    "table": {
+      "page": "صفحة",
+      "sketchbook": "دفتر الرسم",
+      "artist": "الفنان",
+      "aiStatus": "حالة الذكاء الاصطناعي",
+      "added": "أُضيف"
+    },
+    "empty": "لم تُعثر على صفحات.",
+    "actions": {
+      "retry": "إعادة المحاولة",
+      "removePage": "حذف الصفحة"
+    },
+    "confirm": {
+      "remove": "حذف هذه الصفحة نهائياً؟"
+    },
+    "toast": {
+      "retryQueued": "تمت إضافة الصفحة لإعادة المحاولة",
+      "pageRemoved": "تم حذف الصفحة"
+    }
+  },
+  "users": {
+    "title": "المستخدمون",
+    "subtitle": "إدارة جميع المستخدمين والفنانين المسجّلين.",
+    "summary": {
+      "totalUsers": "إجمالي المستخدمين",
+      "artists": "الفنانون",
+      "verified": "موثّقون",
+      "premiumPlan": "خطة Premium"
+    },
+    "searchPlaceholder": "البحث بالاسم أو البريد…",
+    "artStyle": "أسلوب فني:",
+    "allStyles": "كل الأساليب",
+    "roles": {
+      "artists": "الفنانون",
+      "users": "المستخدمون"
+    },
+    "table": {
+      "user": "المستخدم",
+      "email": "البريد",
+      "role": "الدور",
+      "verified": "موثّق",
+      "plan": "الخطة",
+      "sketchbooks": "الدفاتر",
+      "joined": "تاريخ الانضمام"
+    },
+    "badges": {
+      "banned": "محظور",
+      "verified": "موثّق"
+    },
+    "empty": "لم يُعثر على مستخدمين.",
+    "actions": {
+      "verifyArtist": "توثيق الفنان",
+      "unverifyArtist": "إلغاء التوثيق",
+      "warn": "تحذير",
+      "ban": "حظر",
+      "unban": "إلغاء الحظر"
+    },
+    "toast": {
+      "verified": "✓ موثّق",
+      "unverified": "غير موثّق",
+      "deleted": "محذوف",
+      "banned": "محظور",
+      "unbanned": "تم إلغاء الحظر",
+      "warned": "تم التحذير"
+    }
+  },
+  "verifyArtists": {
+    "title": "التحقق من الفنانين",
+    "subtitle": "مراجعة والموافقة على ملفات المبدعين الموثّقين.",
+    "summary": {
+      "totalArtists": "إجمالي الفنانين",
+      "verified": "موثّقون",
+      "unverified": "غير موثّقين"
+    },
+    "searchPlaceholder": "البحث عن فنان…",
+    "filters": {
+      "unverified": "غير موثّقين",
+      "verified": "موثّقون",
+      "all": "الكل"
+    },
+    "badges": {
+      "verified": "✓ موثّق",
+      "pending": "قيد الانتظار"
+    },
+    "empty": "لم يُعثر على فنانين.",
+    "actions": {
+      "verify": "توثيق",
+      "unverify": "إلغاء التوثيق",
+      "verifyArtist": "توثيق الفنان",
+      "deleteArtist": "حذف الفنان"
+    },
+    "detail": {
+      "title": "تفاصيل الفنان",
+      "artStyle": "الأسلوب الفني:",
+      "email": "البريد",
+      "joined": "تاريخ الانضمام",
+      "location": "الموقع",
+      "sketchbooks": "الدفاتر",
+      "bio": "نبذة"
+    },
+    "social": {
+      "twitter": "تويتر",
+      "instagram": "إنستغرام",
+      "website": "الموقع"
+    },
+    "deleteModal": {
+      "title": "حذف الفنان؟",
+      "body": "أنت على وشك حذف @{{username}} وجميع بياناته نهائياً. لا يمكن التراجع عن هذا الإجراء."
+    },
+    "toast": {
+      "verified": "✓ موثّق",
+      "rejected": "مرفوض",
+      "deleted": "محذوف"
+    }
+  },
+  "comments": {
+    "title": "إشراف التعليقات",
+    "subtitle": "مراجعة وإزالة التعليقات غير اللائقة من المنصة.",
+    "summary": {
+      "totalComments": "إجمالي التعليقات",
+      "today": "اليوم",
+      "thisWeek": "هذا الأسبوع"
+    },
+    "searchPlaceholder": "البحث في نص التعليق…",
+    "empty": "لم يُعثر على تعليقات.",
+    "actions": {
+      "delete": "حذف",
+      "warnUser": "تحذير المستخدم",
+      "banUser": "حظر المستخدم"
+    },
+    "toast": {
+      "deleted": "تم حذف التعليق",
+      "deleteFailed": "فشل الحذف",
+      "warningSent": "تم إرسال التحذير",
+      "userBanned": "تم حظر المستخدم"
+    }
+  },
+  "marketplace": {
+    "title": "السوق",
+    "subtitle": "القوائم النشطة — يحصل المشترون على تنزيل PDF/ZIP + ترخيص؛ القراءة تبقى مجانية.",
+    "summary": {
+      "totalListings": "إجمالي القوائم",
+      "totalSales": "إجمالي المبيعات",
+      "totalRevenue": "إجمالي الإيرادات"
+    },
+    "searchPlaceholder": "البحث بالعنوان أو اسم الفنان…",
+    "table": {
+      "sketchbook": "دفتر الرسم",
+      "artist": "الفنان",
+      "personal": "شخصي",
+      "commercial": "تجاري",
+      "sales": "المبيعات",
+      "review": "المراجعة",
+      "visibility": "الظهور",
+      "boosted": "مُعزَّز",
+      "listed": "مُدرَج"
+    },
+    "boosted": "مُعزَّز",
+    "empty": "لم تُعثر على قوائم."
+  },
+  "sales": {
+    "title": "المبيعات",
+    "subtitle": "مشتريات السوق — التنزيلات والتراخيص (درهم).",
+    "exportCsv": "تصدير CSV",
+    "summary": {
+      "totalRevenue": "إجمالي الإيرادات",
+      "thisMonth": "هذا الشهر",
+      "totalSales": "إجمالي المبيعات",
+      "platformFees": "رسوم المنصة"
+    },
+    "table": {
+      "buyer": "المشتري",
+      "artist": "الفنان",
+      "sketchbook": "دفتر الرسم",
+      "license": "الترخيص",
+      "total": "الإجمالي",
+      "artistShare": "الفنان",
+      "platformShare": "المنصة",
+      "download": "التنزيل",
+      "status": "الحالة",
+      "date": "التاريخ"
+    },
+    "empty": "لم تُعثر على مشتريات.",
+    "toast": {
+      "exported": "تم تصدير التقرير!",
+      "exportFailed": "فشل التصدير"
+    }
+  },
+  "marketplaceFees": {
+    "title": "رسوم السوق",
+    "subtitle": "عمولة المنصة على مشتريات التنزيل — فنانو Pro {{proPct}}٪، فنانو المجانية {{freePct}}٪.",
+    "summary": {
+      "totalRevenue": "إجمالي الإيرادات",
+      "platformEarned": "أرباح المنصة",
+      "totalPurchases": "إجمالي المشتريات",
+      "artistPaidOut": "مدفوع للفنانين"
+    },
+    "monthlyRevenue": "الإيرادات الشهرية (درهم)",
+    "revenueBreakdown": "تفصيل الإيرادات",
+    "breakdownTable": {
+      "month": "الشهر",
+      "revenue": "الإيرادات",
+      "platform": "المنصة",
+      "artists": "الفنانون",
+      "purchases": "المشتريات"
+    },
+    "feeStructure": {
+      "title": "هيكل الرسوم",
+      "description": "يُطبَّق عند إتمام الشراء عبر FulfillPurchase — يدفع المشترون مقابل التنزيل + الترخيص؛ القراءة عبر الإنترنت تبقى مجانية.",
+      "proTitle": "فنانو Pro (premium)",
+      "proSplit": "{{platform}}٪ للمنصة · {{artist}}٪ للفنان",
+      "proNote": "رسوم أقل لمشتركي Sketchify Pro",
+      "freeTitle": "فنانو الخطة المجانية",
+      "freeSplit": "{{platform}}٪ للمنصة · {{artist}}٪ للفنان",
+      "freeNote": "عمولة السوق القياسية"
+    }
+  },
+  "payouts": {
+    "title": "معالجة المدفوعات",
+    "subtitle": "إدارة وتحويل أرباح الفنانين.",
+    "summary": {
+      "totalPending": "إجمالي المعلق",
+      "paidThisMonth": "مدفوع هذا الشهر",
+      "artistsPending": "فنانون معلّقون"
+    },
+    "searchPlaceholder": "البحث عن فنان…",
+    "table": {
+      "artist": "الفنان",
+      "balanceMad": "الرصيد (درهم)",
+      "paymentMethod": "طريقة الدفع",
+      "plan": "الخطة",
+      "actions": "إجراءات"
+    },
+    "empty": "لا مدفوعات معلّقة — تم دفع جميع الفنانين!",
+    "actions": {
+      "approve": "موافقة",
+      "markPaid": "تعليم كمدفوع",
+      "reject": "رفض"
+    },
+    "toast": {
+      "actionSuccess": "مدفوعات {{action}} لـ @{{username}}"
+    }
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "إدارة إعدادات وتفضيلات المنصة.",
+    "saveAll": "حفظ جميع التغييرات",
+    "loading": "جارٍ تحميل الإعدادات…",
+    "sections": {
+      "general": "عام",
+      "notifications": "الإشعارات",
+      "security": "الأمان",
+      "marketplace": "السوق",
+      "dangerZone": "منطقة الخطر"
+    },
+    "general": {
+      "platformName": "اسم المنصة",
+      "platformNameDesc": "يُعرض في الموقع ورسائل البريد.",
+      "maintenanceMode": "وضع الصيانة",
+      "maintenanceModeDesc": "المشرفون فقط يمكنهم الوصول للمنصة.",
+      "allowRegistrations": "السماح بالتسجيل",
+      "allowRegistrationsDesc": "السماح للمستخدمين الجدد بالتسجيل."
+    },
+    "notifications": {
+      "emailNotifications": "إشعارات البريد",
+      "emailNotificationsDesc": "إرسال رسائل النظام للمشرفين.",
+      "newListingAlert": "تنبيه قائمة جديدة",
+      "newListingAlertDesc": "إشعار عند إرسال قائمة.",
+      "newUserAlert": "تنبيه مستخدم جديد",
+      "newUserAlertDesc": "إشعار عند كل تسجيل جديد.",
+      "reportAlert": "تنبيه البلاغ",
+      "reportAlertDesc": "إشعار عند الإبلاغ عن محتوى."
+    },
+    "security": {
+      "adminPassword": "كلمة مرور المشرف",
+      "adminPasswordDesc": "تغيير كلمة مرور المشرف الحالية.",
+      "adminEmail": "بريد المشرف",
+      "adminEmailDesc": "تحديث بريد حساب المشرف.",
+      "newEmailPlaceholder": "عنوان البريد الجديد",
+      "currentPasswordPlaceholder": "كلمة المرور الحالية (للتأكيد)",
+      "confirmEmailChange": "تأكيد تغيير البريد",
+      "passwordComingSoon": "تغيير كلمة المرور قريباً"
+    },
+    "marketplace": {
+      "proCommission": "عمولة فنان Pro",
+      "proCommissionDesc": "الرسوم المخصومة من كل بيع Pro.",
+      "freeCommission": "عمولة فنان المجانية",
+      "freeCommissionDesc": "الرسوم المخصومة من كل بيع الخطة المجانية.",
+      "manageFeeTiers": "إدارة مستويات الرسوم",
+      "openFeesPage": "فتح صفحة الرسوم"
+    },
+    "dangerZone": {
+      "warning": "هذه الإجراءات لا رجعة فيها. تابع بحذر.",
+      "autoPublishInfo": "حول إشراف النشر التلقائي",
+      "resetSessions": "إعادة تعيين جميع جلسات المستخدمين",
+      "resetSessionsConfirm": "هل أنت متأكد من إعادة تعيين جميع الجلسات؟ سيُسجَّل خروج الجميع.",
+      "sessionsReset": "تمت إعادة تعيين جميع الجلسات."
+    },
+    "toast": {
+      "loadFailed": "فشل تحميل الإعدادات",
+      "saved": "تم حفظ الإعدادات بنجاح!",
+      "saveFailed": "فشل حفظ الإعدادات",
+      "fillBothFields": "املأ الحقلين.",
+      "emailUpdated": "تم تحديث البريد بنجاح!",
+      "emailUpdateFailed": "فشل تحديث البريد."
+    }
+  },
+  "profile": {
+    "title": "ملف المشرف",
+    "subtitle": "تفاصيل حسابك وإحصائياتك وإعدادات الأمان.",
+    "superAdmin": "مشرف أعلى",
+    "editProfile": "تعديل الملف",
+    "sections": {
+      "personalInfo": "المعلومات الشخصية",
+      "adminStatistics": "إحصائيات المشرف",
+      "accountSecurity": "أمان الحساب"
+    },
+    "fields": {
+      "displayName": "الاسم المعروض",
+      "username": "اسم المستخدم",
+      "location": "الموقع",
+      "bio": "نبذة",
+      "email": "البريد",
+      "phone": "الهاتف",
+      "joined": "تاريخ الانضمام",
+      "currentPassword": "كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmPassword": "تأكيد كلمة المرور الجديدة"
+    },
+    "placeholders": {
+      "displayName": "آية الإدريسي",
+      "username": "aya_admin",
+      "location": "طنجة، المغرب",
+      "bio": "مسؤولة المنصة…"
+    },
+    "stats": {
+      "usersManaged": "المستخدمون المُدارون",
+      "approvedSketchbooks": "الدفاتر الموافق عليها",
+      "totalPurchases": "إجمالي المشتريات",
+      "revenueGenerated": "الإيرادات المُولَّدة",
+      "actionsThisWeek": "إجراءات هذا الأسبوع"
+    },
+    "security": {
+      "password": "كلمة المرور",
+      "passwordHint": "حدّثها بانتظام لأفضل أمان.",
+      "status": "الحالة",
+      "protected": "محمي",
+      "changePassword": "تغيير كلمة المرور",
+      "logoutAllDevices": "تسجيل الخروج من جميع الأجهزة",
+      "logoutAllHint": "إلغاء الوصول من كل الجلسات النشطة.",
+      "yourSession": "جلستك",
+      "activeNow": "نشطة الآن"
+    },
+    "modals": {
+      "editTitle": "تعديل الملف",
+      "passwordTitle": "تغيير كلمة المرور",
+      "saveChanges": "حفظ التغييرات",
+      "updatePassword": "تحديث كلمة المرور"
+    },
+    "toast": {
+      "displayNameRequired": "الاسم المعروض مطلوب",
+      "usernameRequired": "اسم المستخدم مطلوب",
+      "profileUpdated": "تم تحديث الملف",
+      "profileUpdateFailed": "فشل تحديث الملف",
+      "passwordsMismatch": "كلمتا المرور غير متطابقتين",
+      "passwordMinLength": "مطلوب 8 أحرف على الأقل",
+      "passwordChanged": "تم تغيير كلمة المرور بنجاح",
+      "passwordIncorrect": "كلمة المرور الحالية غير صحيحة",
+      "logoutFailed": "فشل تسجيل الخروج"
+    },
+    "defaults": {
+      "location": "المغرب",
+      "joinedYear": "2025"
+    }
+  }
+}

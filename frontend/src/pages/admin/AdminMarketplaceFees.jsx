@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import axiosInstance from '../../api/axios';
 import { DollarSign, Percent, TrendingUp, ShoppingCart, Crown } from 'lucide-react';
-
+import { useAdminT } from '../../utils/adminI18n';
 
 const AdminMarketplaceFees = () => {
+  const { ta } = useAdminT();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -29,31 +30,39 @@ const AdminMarketplaceFees = () => {
   const proPct = summary.fee_pro_pct ?? 15;
   const freePct = summary.fee_free_pct ?? 20;
 
+  const breakdownHeaders = [
+    ta('marketplaceFees.breakdownTable.month'),
+    ta('marketplaceFees.breakdownTable.revenue'),
+    ta('marketplaceFees.breakdownTable.platform'),
+    ta('marketplaceFees.breakdownTable.artists'),
+    ta('marketplaceFees.breakdownTable.purchases'),
+  ];
+
   return (
     <div className="">
       <div className="mb-8">
-        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Marketplace Fees</h2>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('marketplaceFees.title')}</h2>
         <p className="text-gray-400 text-sm">
-          Platform commission on download purchases — Pro artists {proPct}%, free artists {freePct}%.
+          {ta('marketplaceFees.subtitle', { proPct, freePct })}
         </p>
       </div>
 
         <div className="grid grid-cols-4 gap-5 mb-7">
-          <SCard icon={<TrendingUp size={20} />} label="Total Revenue" value={summary.total_revenue} color="#8B5CF6" />
-          <SCard icon={<DollarSign size={20} />} label="Platform Earned" value={summary.platform_earned} color="#10B981" />
-          <SCard icon={<ShoppingCart size={20} />} label="Total Purchases" value={summary.total_sales} color="#F59E0B" />
-          <SCard icon={<Percent size={20} />} label="Artist Paid Out" value={summary.artist_paid} color={P} />
+          <SCard icon={<TrendingUp size={20} />} label={ta('marketplaceFees.summary.totalRevenue')} value={summary.total_revenue} color="#8B5CF6" />
+          <SCard icon={<DollarSign size={20} />} label={ta('marketplaceFees.summary.platformEarned')} value={summary.platform_earned} color="#10B981" />
+          <SCard icon={<ShoppingCart size={20} />} label={ta('marketplaceFees.summary.totalPurchases')} value={summary.total_sales} color="#F59E0B" />
+          <SCard icon={<Percent size={20} />} label={ta('marketplaceFees.summary.artistPaidOut')} value={summary.artist_paid} color={P} />
         </div>
 
         <div className="grid grid-cols-2 gap-6 mb-6">
           <div className="bg-white rounded-2xl p-7 border border-gray-100 shadow-sm">
-            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-6">Monthly Revenue (MAD)</h3>
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-6">{ta('marketplaceFees.monthlyRevenue')}</h3>
             <div className="space-y-3">
               {monthly.map((m) => (
                 <div key={m.month}>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-xs font-bold text-gray-500">{m.month}</span>
-                    <span className="text-xs font-black text-gray-900">{m.revenue.toLocaleString()} MAD</span>
+                    <span className="text-xs font-black text-gray-900">{ta('common.currencyMad', { amount: m.revenue.toLocaleString() })}</span>
                   </div>
                   <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
                     <div
@@ -67,11 +76,11 @@ const AdminMarketplaceFees = () => {
           </div>
 
           <div className="bg-white rounded-2xl p-7 border border-gray-100 shadow-sm">
-            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-6">Revenue Breakdown</h3>
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-6">{ta('marketplaceFees.revenueBreakdown')}</h3>
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100">
-                  {['Month', 'Revenue', 'Platform', 'Artists', 'Purchases'].map((h) => (
+                  {breakdownHeaders.map((h) => (
                     <th key={h} className="text-left text-[10px] font-black text-gray-400 uppercase tracking-wider pb-3">{h}</th>
                   ))}
                 </tr>
@@ -92,26 +101,30 @@ const AdminMarketplaceFees = () => {
         </div>
 
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-          <h3 className="text-[14px] font-bold text-[#0F172A] mb-2">Fee Structure</h3>
+          <h3 className="text-[14px] font-bold text-[#0F172A] mb-2">{ta('marketplaceFees.feeStructure.title')}</h3>
           <p className="text-xs text-gray-400 mb-4">
-            Applied at purchase fulfillment via FulfillPurchase — buyers pay for download + license; reading online stays free.
+            {ta('marketplaceFees.feeStructure.description')}
           </p>
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-amber-50 rounded-2xl p-5 border border-amber-100">
               <div className="flex items-center gap-2 mb-2">
                 <Crown size={16} className="text-amber-600" />
-                <p className="text-sm font-bold text-gray-900">Pro artists (premium)</p>
+                <p className="text-sm font-bold text-gray-900">{ta('marketplaceFees.feeStructure.proTitle')}</p>
               </div>
-              <p className="text-3xl font-black text-amber-600 mb-1">{proPct}% platform · {100 - proPct}% artist</p>
-              <p className="text-xs text-gray-500">Lower fee for Sketchify Pro subscribers</p>
+              <p className="text-3xl font-black text-amber-600 mb-1">
+                {ta('marketplaceFees.feeStructure.proSplit', { platform: proPct, artist: 100 - proPct })}
+              </p>
+              <p className="text-xs text-gray-500">{ta('marketplaceFees.feeStructure.proNote')}</p>
             </div>
             <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
               <div className="flex items-center gap-2 mb-2">
                 <Percent size={16} className="text-gray-500" />
-                <p className="text-sm font-bold text-gray-900">Free plan artists</p>
+                <p className="text-sm font-bold text-gray-900">{ta('marketplaceFees.feeStructure.freeTitle')}</p>
               </div>
-              <p className="text-3xl font-black text-gray-800 mb-1">{freePct}% platform · {100 - freePct}% artist</p>
-              <p className="text-xs text-gray-500">Standard marketplace commission</p>
+              <p className="text-3xl font-black text-gray-800 mb-1">
+                {ta('marketplaceFees.feeStructure.freeSplit', { platform: freePct, artist: 100 - freePct })}
+              </p>
+              <p className="text-xs text-gray-500">{ta('marketplaceFees.feeStructure.freeNote')}</p>
             </div>
           </div>
         </div>

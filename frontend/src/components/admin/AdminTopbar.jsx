@@ -5,10 +5,13 @@ import { Search, Bell, X, LogOut, User as UserIcon, Clock, CheckCircle, Shopping
 import axiosInstance from "../../api/axios";
 import { logout } from "../../features/authSlice";
 import AdminAvatar from "./AdminAvatar";
+import LanguageSwitcher from "../UserLanding/LanguageSwitcher";
 import { ADMIN_BRAND, adminBrandLight } from "./adminTheme";
 import { getImageUrl } from "../../utils/imageUrl";
+import { useAdminT } from "../../utils/adminI18n";
 
 const GlobalSearch = ({ navigate, brand = ADMIN_BRAND }) => {
+  const { ta } = useAdminT();
   const [q, setQ] = useState("");
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -45,37 +48,37 @@ const GlobalSearch = ({ navigate, brand = ADMIN_BRAND }) => {
 
   return (
     <div className="relative w-full" ref={ref}>
-      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8895A6] pointer-events-none" size={16} />
+      <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-[#8895A6] pointer-events-none" size={16} />
       <input
         type="text"
         value={q}
         onChange={onChange}
         onFocus={() => { if (results) setOpen(true); }}
-        placeholder="Search users, sketchbooks…"
-        className="w-full pl-9 pr-8 py-2 bg-[#F6F7F9] border border-gray-100 rounded-xl text-[13px] text-[#0F172A] placeholder:text-[#8895A6] focus:outline-none focus:bg-white focus:border-indigo-200 transition-all"
+        placeholder={ta("topbar.search.placeholder")}
+        className="w-full ps-9 pe-8 py-2 bg-[#F6F7F9] border border-gray-100 rounded-xl text-[13px] text-[#0F172A] placeholder:text-[#8895A6] focus:outline-none focus:bg-white focus:border-indigo-200 transition-all"
       />
       {q && (
         <button
           onClick={() => { setQ(""); setResults(null); setOpen(false); }}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-[#CBD5E1] hover:text-[#8895A6]"
+          className="absolute end-2 top-1/2 -translate-y-1/2 text-[#CBD5E1] hover:text-[#8895A6]"
         >
           <X size={14} />
         </button>
       )}
 
       {open && (
-        <div className="absolute top-11 left-0 w-full min-w-[280px] bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden max-h-96 overflow-y-auto">
+        <div className="absolute top-11 start-0 w-full min-w-[280px] bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden max-h-96 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-8">
               <div className="animate-spin rounded-full h-5 w-5 border-2 border-t-transparent" style={{ borderColor: brand }} />
             </div>
           ) : !hasResults ? (
-            <p className="text-center text-[12px] text-[#8895A6] py-8">No results for &ldquo;{q}&rdquo;</p>
+            <p className="text-center text-[12px] text-[#8895A6] py-8">{ta("topbar.search.noResults", { query: q })}</p>
           ) : (
             <>
               {results.users?.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-bold text-[#8895A6] uppercase tracking-wide px-4 pt-4 pb-2">Users</p>
+                  <p className="text-[10px] font-bold text-[#8895A6] uppercase tracking-wide px-4 pt-4 pb-2">{ta("topbar.search.sections.users")}</p>
                   {results.users.map((u) => (
                     <button
                       key={u.id}
@@ -93,7 +96,7 @@ const GlobalSearch = ({ navigate, brand = ADMIN_BRAND }) => {
               )}
               {results.sketchbooks?.length > 0 && (
                 <div>
-                  <p className="text-[10px] font-bold text-[#8895A6] uppercase tracking-wide px-4 pt-4 pb-2">Sketchbooks</p>
+                  <p className="text-[10px] font-bold text-[#8895A6] uppercase tracking-wide px-4 pt-4 pb-2">{ta("topbar.search.sections.sketchbooks")}</p>
                   {results.sketchbooks.map((sb) => (
                     <button
                       key={sb.id}
@@ -124,6 +127,7 @@ const NOTIF_ICONS = {
 };
 
 const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
+  const { ta } = useAdminT();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
@@ -211,37 +215,39 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
 
   return (
     <header className="bg-white border-b border-gray-100 sticky top-0 z-20">
-      <div className="flex items-center justify-between py-3 px-4 md:py-4 md:px-0">
+      <div className="grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,210px)_1fr_auto] items-center gap-2 md:gap-4 py-3 px-4 md:py-4 md:ps-6 md:pe-6">
         <div className="flex items-center min-w-0">
           <button
             onClick={onMenuOpen}
-            className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors mr-2"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors me-2"
           >
             <Menu size={20} className="text-[#0F172A]" />
           </button>
 
-          <Link to="/admin" className="md:w-[210px] md:px-6 flex-shrink-0 group">
-            <h1 className="text-[17px] md:text-[18px] font-bold text-[#0F172A] tracking-tight group-hover:opacity-70 transition-opacity">
-              Sketchfiy
+          <Link to="/admin" className="md:w-full flex-shrink-0 group min-w-0">
+            <h1 className="text-[17px] md:text-[18px] font-bold text-[#0F172A] tracking-tight group-hover:opacity-70 transition-opacity truncate">
+              {ta("brand.appName")}
             </h1>
             <div className="hidden md:flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
-              <p className="text-[11px] text-[#8895A6] font-medium">Admin Console</p>
+              <p className="text-[11px] text-[#8895A6] font-medium">{ta("brand.dashboard")}</p>
             </div>
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 md:gap-4 md:pr-6">
-          <div className="hidden md:block w-52">
-            <GlobalSearch navigate={navigate} brand={brand} />
-          </div>
+        <div className="hidden md:block min-w-0 max-w-md w-full justify-self-center px-2">
+          <GlobalSearch navigate={navigate} brand={brand} />
+        </div>
 
+        <div className="flex items-center justify-end gap-2 md:gap-3 shrink-0">
           <button
             className="md:hidden w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
             onClick={() => setSearchOpen((p) => !p)}
           >
             <Search size={18} className="text-[#8895A6]" />
           </button>
+
+          <LanguageSwitcher />
 
           <div className="relative" ref={notifRef}>
             <button
@@ -252,7 +258,7 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
               <Bell size={16} className="text-[#8895A6]" />
               {unreadCount > 0 && (
                 <span
-                  className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white"
+                  className="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white"
                   style={{ backgroundColor: brand }}
                 >
                   {unreadCount > 9 ? "9+" : unreadCount}
@@ -261,20 +267,20 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 top-11 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
+              <div className="absolute end-0 top-11 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
                 <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-[#0F172A]">Notifications</span>
+                  <span className="text-[14px] font-bold text-[#0F172A]">{ta("topbar.notifications.title")}</span>
                   {unreadCount > 0 ? (
                     <button onClick={handleMarkAllRead} className="text-[11px] font-semibold hover:underline" style={{ color: brand }}>
-                      Mark all read
+                      {ta("topbar.notifications.markAllRead")}
                     </button>
                   ) : notifs.length > 0 ? (
-                    <span className="text-[10px] font-medium text-[#8895A6]">All caught up</span>
+                    <span className="text-[10px] font-medium text-[#8895A6]">{ta("topbar.notifications.allCaughtUp")}</span>
                   ) : null}
                 </div>
                 <div className="max-h-72 overflow-y-auto divide-y divide-gray-50">
                   {notifs.length === 0 ? (
-                    <p className="p-8 text-center text-[12px] text-[#8895A6]">No recent activity</p>
+                    <p className="p-8 text-center text-[12px] text-[#8895A6]">{ta("topbar.notifications.empty")}</p>
                   ) : notifs.map((n, i) => (
                     <div
                       key={i}
@@ -291,7 +297,7 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
                           </div>
                         )}
                         {!n.is_read && (
-                          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full border border-white" style={{ backgroundColor: brand }} />
+                          <span className="absolute -top-0.5 -end-0.5 w-2 h-2 rounded-full border border-white" style={{ backgroundColor: brand }} />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -301,7 +307,7 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
                         <p className="text-[10px] text-[#CBD5E1] mt-0.5">{n.sub || n.time}</p>
                       </div>
                       <button
-                        title="Dismiss"
+                        title={ta("topbar.notifications.dismiss")}
                         onClick={(e) => handleDelete(e, n)}
                         className="p-1 rounded-md text-[#CBD5E1] hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0"
                       >
@@ -316,7 +322,7 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
                   style={{ color: brand }}
                   onClick={() => setNotifOpen(false)}
                 >
-                  View AI Queue
+                  {ta("topbar.notifications.viewAiQueue")}
                 </Link>
               </div>
             )}
@@ -340,30 +346,30 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-11 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden py-2 px-2 z-50">
+              <div className="absolute end-0 top-11 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden py-2 px-2 z-50">
                 <div className="px-3 py-2 mb-1">
                   <p className="text-[13px] font-bold text-[#0F172A] truncate">{user?.display_name || user?.username}</p>
-                  <p className="text-[11px] text-[#8895A6]">Administrator</p>
+                  <p className="text-[11px] text-[#8895A6]">{ta("topbar.profile.administrator")}</p>
                 </div>
                 <div className="h-px bg-gray-100 mx-2 mb-1" />
                 <button
                   onClick={() => { navigate("/admin/profile"); setProfileOpen(false); }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-[#8895A6] hover:bg-gray-50 hover:text-[#0F172A] transition-all"
                 >
-                  <UserIcon size={16} /> My Profile
+                  <UserIcon size={16} /> {ta("topbar.profile.myProfile")}
                 </button>
                 <button
                   onClick={() => { navigate("/admin/settings"); setProfileOpen(false); }}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-[#8895A6] hover:bg-gray-50 hover:text-[#0F172A] transition-all"
                 >
-                  <Settings size={16} /> Settings
+                  <Settings size={16} /> {ta("topbar.profile.settings")}
                 </button>
                 <div className="h-px bg-gray-100 my-1 mx-2" />
                 <button
                   onClick={handleLogout}
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-semibold text-red-500 hover:bg-red-50 transition-all"
                 >
-                  <LogOut size={16} /> Logout
+                  <LogOut size={16} /> {ta("topbar.profile.logout")}
                 </button>
               </div>
             )}

@@ -5,9 +5,10 @@ import { Search, MessageSquare, Trash2, AlertTriangle, UserX, ChevronLeft, Chevr
 import { toast } from 'react-hot-toast';
 import useDebounce from '../../hooks/useDebounce';
 import AdminAvatar from '../../components/admin/AdminAvatar';
-
+import { useAdminT } from '../../utils/adminI18n';
 
 const AdminComments = () => {
+  const { ta } = useAdminT();
   const [data, setData]         = useState([]);
   const [summary, setSummary]   = useState({});
   const [loading, setLoading]   = useState(true);
@@ -39,10 +40,10 @@ const AdminComments = () => {
     setActing('del' + id);
     try {
       await axiosInstance.delete(`/admin/comments/${id}`);
-      toast.success('Comment deleted');
+      toast.success(ta('comments.toast.deleted'));
       setData((prev) => prev.filter((c) => c.id !== id));
       setTotal((t) => t - 1);
-    } catch { toast.error('Failed to delete'); }
+    } catch { toast.error(ta('comments.toast.deleteFailed')); }
     finally { setActing(null); }
   };
 
@@ -50,85 +51,80 @@ const AdminComments = () => {
     setActing(action + userId);
     try {
       await axiosInstance.patch(`/admin/users/${userId}/ban`, { action });
-      toast.success(`${action === 'warn' ? 'Warning sent' : 'User banned'} — @${username}`);
-    } catch { toast.error('Action failed'); }
+      toast.success(action === 'warn'
+        ? ta('comments.toast.warningSent')
+        : ta('comments.toast.userBanned'));
+    } catch { toast.error(ta('common.actionFailed')); }
     finally { setActing(null); }
   };
 
   return (
     <div className="">
       <div className="mb-8">
-        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Moderate Comments</h2>
-        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Review and remove inappropriate comments from the platform.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('comments.title')}</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">{ta('comments.subtitle')}</p>
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-7">
-        <SCard icon={<MessageSquare size={20} />} label="Total Comments" value={summary.total}     color={P} />
-        <SCard icon={<Calendar size={20} />}      label="Today"          value={summary.today}     color="#8B5CF6" />
-        <SCard icon={<Calendar size={20} />}      label="This Week"      value={summary.this_week} color="#10B981" />
+        <SCard icon={<MessageSquare size={20} />} label={ta('comments.summary.totalComments')} value={summary.total} color={P} />
+        <SCard icon={<Calendar size={20} />} label={ta('comments.summary.today')} value={summary.today} color="#8B5CF6" />
+        <SCard icon={<Calendar size={20} />} label={ta('comments.summary.thisWeek')} value={summary.this_week} color="#10B981" />
       </div>
 
-        {/* Search */}
         <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5 flex items-center gap-3">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Search in comment text…"
+              placeholder={ta('comments.searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100" />
           </div>
-          <span className="text-xs text-gray-400 ml-auto">{total} comments</span>
+          <span className="text-xs text-gray-400 ml-auto">{ta('common.commentsTotal', { count: total })}</span>
         </div>
 
-        {/* Comments list */}
         <div className="space-y-3">
           {loading ? (
-            <div className="bg-white rounded-2xl p-12 text-center text-gray-400 text-sm border border-gray-100 shadow-sm">Loading…</div>
+            <div className="bg-white rounded-2xl p-12 text-center text-gray-400 text-sm border border-gray-100 shadow-sm">{ta('common.loading')}</div>
           ) : data.length === 0 ? (
             <div className="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm">
               <MessageSquare size={36} className="mx-auto mb-2 text-gray-300" />
-              <p className="text-gray-400 text-sm">No comments found.</p>
+              <p className="text-gray-400 text-sm">{ta('comments.empty')}</p>
             </div>
           ) : data.map((c) => (
             <div key={c.id} className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
               <div className="flex items-start gap-4">
-                {/* User avatar */}
                 <AdminAvatar src={c.user?.avatar_url} name={c.user?.username} size={40} radius="rounded-xl" />
 
                 <div className="flex-1 min-w-0">
-                  {/* Header */}
                   <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                     <span className="text-[13px] font-semibold text-[#0F172A]">@{c.user?.username}</span>
                     <span className="text-gray-300">·</span>
                     <span className="text-xs text-gray-400">{c.created_at}</span>
                     <span className="text-gray-300">·</span>
                     <span className="text-xs text-[#6366F1] font-semibold truncate max-w-[200px]">
-                      on "{c.sketchbook?.title}"
+                      {ta('common.onSketchbook', { title: c.sketchbook?.title })}
                     </span>
                   </div>
 
-                  {/* Comment body */}
                   <p className="text-sm text-gray-700 leading-relaxed bg-gray-50 rounded-xl px-4 py-3 mb-3">{c.body}</p>
 
-                  {/* Actions */}
                   <div className="flex items-center gap-2">
                     <button
                       disabled={acting === 'del' + c.id}
                       onClick={() => deleteComment(c.id)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-red-500 hover:bg-red-600 transition-colors disabled:opacity-50">
-                      <Trash2 size={11} /> Delete
+                      <Trash2 size={11} /> {ta('comments.actions.delete')}
                     </button>
                     <button
                       disabled={acting === 'warn' + c.user?.id}
                       onClick={() => handleUser(c.user?.id, 'warn', c.user?.username)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors disabled:opacity-50">
-                      <AlertTriangle size={11} /> Warn User
+                      <AlertTriangle size={11} /> {ta('comments.actions.warnUser')}
                     </button>
                     <button
                       disabled={acting === 'ban' + c.user?.id}
                       onClick={() => handleUser(c.user?.id, 'ban', c.user?.username)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50">
-                      <UserX size={11} /> Ban User
+                      <UserX size={11} /> {ta('comments.actions.banUser')}
                     </button>
                   </div>
                 </div>
@@ -139,7 +135,7 @@ const AdminComments = () => {
 
         {lastPage > 1 && !loading && (
           <div className="flex items-center justify-between mt-5 bg-white rounded-2xl px-6 py-4 border border-gray-100 shadow-sm">
-            <p className="text-xs text-gray-400">{total} total</p>
+            <p className="text-xs text-gray-400">{total} {ta('common.total')}</p>
             <div className="flex items-center gap-2">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
               <span className="text-xs font-bold text-gray-700">{page} / {lastPage}</span>

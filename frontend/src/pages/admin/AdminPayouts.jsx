@@ -5,9 +5,16 @@ import { Search, DollarSign, Users, TrendingUp, ChevronLeft, ChevronRight, Check
 import AdminAvatar from '../../components/admin/AdminAvatar';
 import useDebounce from '../../hooks/useDebounce';
 import { toast } from 'react-hot-toast';
+import { useAdminT } from '../../utils/adminI18n';
 
+const PAYOUT_ACTION_KEYS = {
+  approve: 'payouts.actions.approve',
+  mark_paid: 'payouts.actions.markPaid',
+  reject: 'payouts.actions.reject',
+};
 
 const AdminPayouts = () => {
+  const { ta } = useAdminT();
   const [data, setData]         = useState([]);
   const [summary, setSummary]   = useState({});
   const [loading, setLoading]   = useState(true);
@@ -18,6 +25,14 @@ const AdminPayouts = () => {
   const [processing, setProcessing] = useState(null);
 
   const debouncedSearch = useDebounce(search, 500);
+
+  const tableHeaders = [
+    ta('payouts.table.artist'),
+    ta('payouts.table.balanceMad'),
+    ta('payouts.table.paymentMethod'),
+    ta('payouts.table.plan'),
+    ta('payouts.table.actions'),
+  ];
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -37,53 +52,51 @@ const AdminPayouts = () => {
     setProcessing(id + action);
     try {
       await axiosInstance.patch(`/admin/payouts/${id}`, { action });
-      toast.success(`Payout ${action.replace('_', ' ')} for @${username}`);
+      const actionLabel = ta(PAYOUT_ACTION_KEYS[action] ?? action);
+      toast.success(ta('payouts.toast.actionSuccess', { action: actionLabel, username }));
       fetchData();
-    } catch { toast.error('Action failed'); }
+    } catch { toast.error(ta('common.actionFailed')); }
     finally { setProcessing(null); }
   };
 
   return (
     <div className="">
       <div className="mb-8">
-        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Process Payouts</h2>
-        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Manage and transfer earnings to artists.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('payouts.title')}</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">{ta('payouts.subtitle')}</p>
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-7">
-        <SCard icon={<DollarSign size={20} />}  label="Total Pending"   value={summary.pending_total}   color={P} />
-        <SCard icon={<TrendingUp size={20} />}  label="Paid This Month" value={summary.paid_this_month} color="#10B981" />
-        <SCard icon={<Users size={20} />}        label="Artists Pending" value={summary.pending_artists} color="#F59E0B" />
+        <SCard icon={<DollarSign size={20} />} label={ta('payouts.summary.totalPending')} value={summary.pending_total} color={P} />
+        <SCard icon={<TrendingUp size={20} />} label={ta('payouts.summary.paidThisMonth')} value={summary.paid_this_month} color="#10B981" />
+        <SCard icon={<Users size={20} />} label={ta('payouts.summary.artistsPending')} value={summary.pending_artists} color="#F59E0B" />
       </div>
 
-        {/* Search */}
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5">
           <div className="relative max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Search artist…"
+              placeholder={ta('payouts.searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20" />
           </div>
         </div>
 
-        {/* Table */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100">
-                {['Artist', 'Balance (MAD)', 'Payment Method', 'Plan', 'Actions'].map((h) => (
+                {tableHeaders.map((h) => (
                   <th key={h} className="text-left text-xs font-bold text-gray-400 uppercase tracking-wider px-6 py-4">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={5} className="text-center py-16 text-gray-400 text-sm">Loading…</td></tr>
+                <tr><td colSpan={5} className="text-center py-16 text-gray-400 text-sm">{ta('common.loading')}</td></tr>
               ) : data.length === 0 ? (
                 <tr><td colSpan={5} className="text-center py-16">
                   <CheckCircle size={36} className="mx-auto mb-2 text-emerald-400" />
-                  <p className="text-gray-400 text-sm">No pending payouts — all artists have been paid!</p>
+                  <p className="text-gray-400 text-sm">{ta('payouts.empty')}</p>
                 </td></tr>
               ) : data.map((a) => (
                 <tr key={a.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
@@ -118,21 +131,21 @@ const AdminPayouts = () => {
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white transition-colors disabled:opacity-50"
                         style={{ background: P }}
                       >
-                        <CheckCircle size={12} /> Approve
+                        <CheckCircle size={12} /> {ta('payouts.actions.approve')}
                       </button>
                       <button
                         disabled={processing === a.id + 'mark_paid'}
                         onClick={() => handleAction(a.id, 'mark_paid', a.username)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition-colors disabled:opacity-50"
                       >
-                        <Clock size={12} /> Mark Paid
+                        <Clock size={12} /> {ta('payouts.actions.markPaid')}
                       </button>
                       <button
                         disabled={processing === a.id + 'reject'}
                         onClick={() => handleAction(a.id, 'reject', a.username)}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-red-500 hover:bg-red-600 transition-colors disabled:opacity-50"
                       >
-                        <X size={12} /> Reject
+                        <X size={12} /> {ta('payouts.actions.reject')}
                       </button>
                     </div>
                   </td>
@@ -140,7 +153,7 @@ const AdminPayouts = () => {
               ))}
             </tbody>
           </table>
-          {lastPage > 1 && <Pagination page={page} lastPage={lastPage} total={total} label="artists" setPage={setPage} />}
+          {lastPage > 1 && <Pagination page={page} lastPage={lastPage} total={total} setPage={setPage} />}
         </div>
     </div>
   );
@@ -153,15 +166,18 @@ const SCard = ({ icon, label, value, color }) => (
   </div>
 );
 
-const Pagination = ({ page, lastPage, total, label, setPage }) => (
-  <div className="flex items-center justify-between px-6 py-4 border-t border-gray-50">
-    <p className="text-xs text-gray-400">{total} {label}</p>
-    <div className="flex items-center gap-2">
-      <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
-      <span className="text-xs font-bold text-gray-700">{page} / {lastPage}</span>
-      <button onClick={() => setPage((p) => Math.min(lastPage, p + 1))} disabled={page === lastPage} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronRight size={16} className="text-gray-500" /></button>
+const Pagination = ({ page, lastPage, total, setPage }) => {
+  const { ta } = useAdminT();
+  return (
+    <div className="flex items-center justify-between px-6 py-4 border-t border-gray-50">
+      <p className="text-xs text-gray-400">{ta('common.artistsTotal', { count: total })}</p>
+      <div className="flex items-center gap-2">
+        <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
+        <span className="text-xs font-bold text-gray-700">{page} / {lastPage}</span>
+        <button onClick={() => setPage((p) => Math.min(lastPage, p + 1))} disabled={page === lastPage} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronRight size={16} className="text-gray-500" /></button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default AdminPayouts;

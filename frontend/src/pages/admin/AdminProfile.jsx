@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -11,22 +11,22 @@ import {
   Lock, LogOut, CheckCircle, Edit3,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useAdminT } from '../../utils/adminI18n';
 
 const SH = '0 8px 20px rgba(99,102,241,0.22)';
 
 const AdminProfile = () => {
+  const { ta } = useAdminT();
   const { user }  = useSelector((state) => state.auth);
   const dispatch  = useDispatch();
   const navigate  = useNavigate();
 
   const [stats, setStats]   = useState(null);
-  const [modal, setModal]   = useState(null); // 'edit' | 'password'
+  const [modal, setModal]   = useState(null);
 
-  // edit form
   const [editForm, setEditForm] = useState({ display_name: '', username: '', bio: '', location: '' });
   const [editSaving, setEditSaving] = useState(false);
 
-  // password form
   const [pwForm, setPwForm]   = useState({ current: '', next: '', confirm: '' });
   const [showPw, setShowPw]   = useState({ current: false, next: false, confirm: false });
   const [pwSaving, setPwSaving] = useState(false);
@@ -35,7 +35,6 @@ const AdminProfile = () => {
     axiosInstance.get('/admin/profile-stats').then((r) => setStats(r.data)).catch(() => {});
   }, []);
 
-  // Pre-fill edit form when user loads
   const openEdit = () => {
     setEditForm({
       display_name: user?.display_name || '',
@@ -47,22 +46,22 @@ const AdminProfile = () => {
   };
 
   const handleEditSave = async () => {
-    if (!editForm.display_name.trim()) { toast.error('Display name is required'); return; }
-    if (!editForm.username.trim())     { toast.error('Username is required'); return; }
+    if (!editForm.display_name.trim()) { toast.error(ta('profile.toast.displayNameRequired')); return; }
+    if (!editForm.username.trim())     { toast.error(ta('profile.toast.usernameRequired')); return; }
     setEditSaving(true);
     try {
       const res = await axiosInstance.put('/artist/settings/profile', editForm);
       dispatch(updateUser(res.data.user ?? editForm));
-      toast.success('Profile updated');
+      toast.success(ta('profile.toast.profileUpdated'));
       setModal(null);
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Failed to update profile');
+      toast.error(e.response?.data?.message || ta('profile.toast.profileUpdateFailed'));
     } finally { setEditSaving(false); }
   };
 
   const handlePasswordChange = async () => {
-    if (pwForm.next !== pwForm.confirm) { toast.error('Passwords do not match'); return; }
-    if (pwForm.next.length < 8)        { toast.error('Min 8 characters required'); return; }
+    if (pwForm.next !== pwForm.confirm) { toast.error(ta('profile.toast.passwordsMismatch')); return; }
+    if (pwForm.next.length < 8)        { toast.error(ta('profile.toast.passwordMinLength')); return; }
     setPwSaving(true);
     try {
       await axiosInstance.put('/artist/settings/password', {
@@ -70,11 +69,11 @@ const AdminProfile = () => {
         password:              pwForm.next,
         password_confirmation: pwForm.confirm,
       });
-      toast.success('Password changed successfully');
+      toast.success(ta('profile.toast.passwordChanged'));
       setModal(null);
       setPwForm({ current: '', next: '', confirm: '' });
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Current password is incorrect');
+      toast.error(e.response?.data?.message || ta('profile.toast.passwordIncorrect'));
     } finally { setPwSaving(false); }
   };
 
@@ -83,31 +82,36 @@ const AdminProfile = () => {
       await axiosInstance.post('/logout');
       dispatch(logout());
       navigate('/auth');
-    } catch { toast.error('Logout failed'); }
+    } catch { toast.error(ta('profile.toast.logoutFailed')); }
   };
 
-  const statCards = [
-    { icon: <Users size={22} />,       label: 'Users Managed',        value: stats?.users_managed,        color: P },
-    { icon: <BookOpen size={22} />,    label: 'Approved Sketchbooks', value: stats?.approved_sketchbooks, color: '#8B5CF6' },
-    { icon: <CheckCircle size={22} />, label: 'Total Purchases',      value: stats?.purchases_total,      color: '#10B981' },
-    { icon: <TrendingUp size={22} />,  label: 'Revenue Generated',    value: stats?.revenue_generated,    color: '#F59E0B' },
-    { icon: <Activity size={22} />,    label: 'Actions This Week',    value: stats?.actions_this_week,    color: '#EF4444' },
-  ];
+  const statCards = useMemo(() => [
+    { icon: <Users size={22} />,       label: ta('profile.stats.usersManaged'),        value: stats?.users_managed,        color: P },
+    { icon: <BookOpen size={22} />,    label: ta('profile.stats.approvedSketchbooks'), value: stats?.approved_sketchbooks, color: '#8B5CF6' },
+    { icon: <CheckCircle size={22} />, label: ta('profile.stats.totalPurchases'),      value: stats?.purchases_total,      color: '#10B981' },
+    { icon: <TrendingUp size={22} />,  label: ta('profile.stats.revenueGenerated'),    value: stats?.revenue_generated,    color: '#F59E0B' },
+    { icon: <Activity size={22} />,    label: ta('profile.stats.actionsThisWeek'),    value: stats?.actions_this_week,    color: '#EF4444' },
+  ], [stats, ta]);
 
   const joinedDate = user?.created_at
     ? new Date(user.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
-    : '2025';
+    : ta('profile.defaults.joinedYear');
+
+  const pwFields = useMemo(() => [
+    { key: 'current', label: ta('profile.fields.currentPassword') },
+    { key: 'next',    label: ta('profile.fields.newPassword') },
+    { key: 'confirm', label: ta('profile.fields.confirmPassword') },
+  ], [ta]);
 
   return (
     <div className="">
 
-      {/* ── Edit Profile Modal ────────────────────────────────────────────── */}
       {modal === 'edit' && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setModal(null)}>
           <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-                <Edit3 size={18} style={{ color: P }} /> Edit Profile
+                <Edit3 size={18} style={{ color: P }} /> {ta('profile.modals.editTitle')}
               </h3>
               <button onClick={() => setModal(null)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
                 <X size={18} className="text-gray-500" />
@@ -115,41 +119,41 @@ const AdminProfile = () => {
             </div>
 
             <div className="space-y-4">
-              <Field label="Display Name" required>
+              <Field label={ta('profile.fields.displayName')} required>
                 <input
                   type="text"
                   value={editForm.display_name}
                   onChange={(e) => setEditForm((f) => ({ ...f, display_name: e.target.value }))}
-                  placeholder="Aya El Idrissi"
+                  placeholder={ta('profile.placeholders.displayName')}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
                 />
               </Field>
-              <Field label="Username" required>
+              <Field label={ta('profile.fields.username')} required>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">@</span>
                   <input
                     type="text"
                     value={editForm.username}
                     onChange={(e) => setEditForm((f) => ({ ...f, username: e.target.value }))}
-                    placeholder="aya_admin"
+                    placeholder={ta('profile.placeholders.username')}
                     className="w-full border border-gray-200 rounded-xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
                   />
                 </div>
               </Field>
-              <Field label="Location">
+              <Field label={ta('profile.fields.location')}>
                 <input
                   type="text"
                   value={editForm.location}
                   onChange={(e) => setEditForm((f) => ({ ...f, location: e.target.value }))}
-                  placeholder="Tangier, Morocco"
+                  placeholder={ta('profile.placeholders.location')}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
                 />
               </Field>
-              <Field label="Bio">
+              <Field label={ta('profile.fields.bio')}>
                 <textarea
                   value={editForm.bio}
                   onChange={(e) => setEditForm((f) => ({ ...f, bio: e.target.value }))}
-                  placeholder="Platform administrator…"
+                  placeholder={ta('profile.placeholders.bio')}
                   rows={3}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20 resize-none"
                 />
@@ -159,25 +163,24 @@ const AdminProfile = () => {
             <div className="flex gap-3 mt-6">
               <button onClick={() => setModal(null)}
                 className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors">
-                Cancel
+                {ta('common.cancel')}
               </button>
               <button disabled={editSaving} onClick={handleEditSave}
                 className="flex-1 py-3 text-white rounded-xl text-sm font-bold disabled:opacity-60 transition-all"
                 style={{ background: P, boxShadow: SH }}>
-                {editSaving ? 'Saving…' : 'Save Changes'}
+                {editSaving ? ta('common.saving') : ta('profile.modals.saveChanges')}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* ── Change Password Modal ─────────────────────────────────────────── */}
       {modal === 'password' && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setModal(null)}>
           <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-                <Lock size={18} style={{ color: P }} /> Change Password
+                <Lock size={18} style={{ color: P }} /> {ta('profile.modals.passwordTitle')}
               </h3>
               <button onClick={() => setModal(null)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
                 <X size={18} className="text-gray-500" />
@@ -185,11 +188,7 @@ const AdminProfile = () => {
             </div>
 
             <div className="space-y-4">
-              {[
-                { key: 'current', label: 'Current Password' },
-                { key: 'next',    label: 'New Password' },
-                { key: 'confirm', label: 'Confirm New Password' },
-              ].map(({ key, label }) => (
+              {pwFields.map(({ key, label }) => (
                 <Field key={key} label={label} required>
                   <div className="relative">
                     <input
@@ -210,12 +209,12 @@ const AdminProfile = () => {
             <div className="flex gap-3 mt-6">
               <button onClick={() => setModal(null)}
                 className="flex-1 py-3 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors">
-                Cancel
+                {ta('common.cancel')}
               </button>
               <button disabled={pwSaving} onClick={handlePasswordChange}
                 className="flex-1 py-3 text-white rounded-xl text-sm font-bold disabled:opacity-60 transition-all"
                 style={{ background: P, boxShadow: SH }}>
-                {pwSaving ? 'Saving…' : 'Update Password'}
+                {pwSaving ? ta('common.saving') : ta('profile.modals.updatePassword')}
               </button>
             </div>
           </div>
@@ -223,12 +222,11 @@ const AdminProfile = () => {
       )}
 
         <div className="mb-8">
-          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Admin Profile</h2>
-          <p className="text-gray-400 text-sm">Your account details, statistics and security settings.</p>
+          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">{ta('profile.title')}</h2>
+          <p className="text-gray-400 text-sm">{ta('profile.subtitle')}</p>
         </div>
 
         <div className="space-y-6">
-          {/* ── Section 1: Personal info ──────────────────────────────────── */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="h-28 w-full" style={{ background: 'linear-gradient(135deg, #A1A3FE 0%, #6366F1 100%)' }} />
             <div className="px-8 pb-8">
@@ -248,7 +246,7 @@ const AdminProfile = () => {
                 <button
                   onClick={openEdit}
                   className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 hover:border-indigo-300 hover:text-[#6366F1] transition-all">
-                  <Edit3 size={14} /> Edit Profile
+                  <Edit3 size={14} /> {ta('profile.editProfile')}
                 </button>
               </div>
 
@@ -256,21 +254,20 @@ const AdminProfile = () => {
                 {user?.display_name || user?.username}
               </h3>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black text-white mb-5" style={{ background: P }}>
-                <Shield size={11} /> Super Admin
+                <Shield size={11} /> {ta('profile.superAdmin')}
               </span>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <InfoCard icon={<Mail size={15} />}     label="Email"    value={user?.email} />
-                <InfoCard icon={<Phone size={15} />}    label="Phone"    value={user?.phone || '—'} />
-                <InfoCard icon={<MapPin size={15} />}   label="Location" value={user?.location || 'Morocco'} />
-                <InfoCard icon={<Calendar size={15} />} label="Joined"   value={`Since ${joinedDate}`} />
+                <InfoCard icon={<Mail size={15} />} label={ta('profile.fields.email')} value={user?.email} />
+                <InfoCard icon={<Phone size={15} />} label={ta('profile.fields.phone')} value={user?.phone || ta('common.emptyDash')} />
+                <InfoCard icon={<MapPin size={15} />} label={ta('profile.fields.location')} value={user?.location || ta('profile.defaults.location')} />
+                <InfoCard icon={<Calendar size={15} />} label={ta('profile.fields.joined')} value={ta('common.since', { date: joinedDate })} />
               </div>
             </div>
           </div>
 
-          {/* ── Section 2: Admin statistics ──────────────────────────────── */}
           <div>
-            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-4">Admin Statistics</h3>
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-4">{ta('profile.sections.adminStatistics')}</h3>
             <div className="grid grid-cols-5 gap-4">
               {statCards.map((c) => (
                 <div key={c.label} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow">
@@ -279,18 +276,16 @@ const AdminProfile = () => {
                     {c.icon}
                   </div>
                   <p className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">{c.label}</p>
-                  <p className="text-2xl font-black text-gray-900">{c.value ?? '—'}</p>
+                  <p className="text-2xl font-black text-gray-900">{c.value ?? ta('common.emptyDash')}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* ── Section 3: Security ──────────────────────────────────────── */}
           <div>
-            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-4">Account Security</h3>
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-4">{ta('profile.sections.accountSecurity')}</h3>
             <div className="grid grid-cols-2 gap-5">
 
-              {/* Change Password */}
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white"
@@ -298,22 +293,21 @@ const AdminProfile = () => {
                     <Lock size={20} />
                   </div>
                   <div>
-                    <h4 className="text-base font-bold text-gray-900">Password</h4>
-                    <p className="text-xs text-gray-400">Update regularly for best security.</p>
+                    <h4 className="text-base font-bold text-gray-900">{ta('profile.security.password')}</h4>
+                    <p className="text-xs text-gray-400">{ta('profile.security.passwordHint')}</p>
                   </div>
                 </div>
                 <div className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3 mb-4">
-                  <span className="text-sm text-gray-500 font-medium">Status</span>
-                  <span className="text-sm font-bold text-emerald-600">Protected</span>
+                  <span className="text-sm text-gray-500 font-medium">{ta('profile.security.status')}</span>
+                  <span className="text-sm font-bold text-emerald-600">{ta('profile.security.protected')}</span>
                 </div>
                 <button onClick={() => setModal('password')}
                   className="w-full py-2.5 text-white rounded-xl text-sm font-bold transition-all active:scale-95"
                   style={{ background: P, boxShadow: SH }}>
-                  Change Password
+                  {ta('profile.security.changePassword')}
                 </button>
               </div>
 
-              {/* Logout All Devices */}
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white bg-red-500"
@@ -321,17 +315,17 @@ const AdminProfile = () => {
                     <LogOut size={20} />
                   </div>
                   <div>
-                    <h4 className="text-base font-bold text-gray-900">Logout All Devices</h4>
-                    <p className="text-xs text-gray-400">Revoke access from every active session.</p>
+                    <h4 className="text-base font-bold text-gray-900">{ta('profile.security.logoutAllDevices')}</h4>
+                    <p className="text-xs text-gray-400">{ta('profile.security.logoutAllHint')}</p>
                   </div>
                 </div>
                 <div className="flex items-center justify-between bg-red-50 rounded-xl px-4 py-3 mb-4">
-                  <span className="text-sm text-red-400 font-medium">Your session</span>
-                  <span className="text-sm font-bold text-red-600">Active now</span>
+                  <span className="text-sm text-red-400 font-medium">{ta('profile.security.yourSession')}</span>
+                  <span className="text-sm font-bold text-red-600">{ta('profile.security.activeNow')}</span>
                 </div>
                 <button onClick={handleLogoutAll}
                   className="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-red-500 hover:bg-red-600 transition-colors active:scale-95">
-                  <LogOut size={14} className="inline mr-2" />Logout All Devices
+                  <LogOut size={14} className="inline mr-2" />{ta('profile.security.logoutAllDevices')}
                 </button>
               </div>
 
