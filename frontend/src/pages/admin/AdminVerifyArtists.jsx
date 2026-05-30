@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 import AdminSelect from '../../components/admin/AdminSelect';
 import axiosInstance from '../../api/axios';
@@ -10,7 +11,6 @@ import {
 import useDebounce from '../../hooks/useDebounce';
 import { toast } from 'react-hot-toast';
 
-const P = '#6f63ff';
 
 const FILTER_OPTIONS = [
   { label: 'Unverified', value: 'unverified' },
@@ -62,16 +62,16 @@ const AdminVerifyArtists = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
 
       {/* ── Delete Confirm Modal ────────────────────────────────────────── */}
       {deleteTarget && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setDeleteTarget(null)}>
-          <div className="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl p-8 w-full max-w-sm shadow-2xl text-center" onClick={(e) => e.stopPropagation()}>
             <div className="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mx-auto mb-5">
               <Trash2 size={28} className="text-red-500" />
             </div>
-            <h3 className="text-xl font-extrabold text-gray-900 mb-2">Delete Artist?</h3>
+            <h3 className="text-lg font-bold text-[#0F172A] mb-2">Delete Artist?</h3>
             <p className="text-sm text-gray-400 mb-6">
               You are about to permanently delete <strong>@{deleteTarget.username}</strong> and all their data. This action cannot be undone.
             </p>
@@ -92,8 +92,8 @@ const AdminVerifyArtists = () => {
       )}
 
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Verify Artists</h2>
-        <p className="text-gray-400 text-sm font-medium">Review and approve verified creator profiles.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Verify Artists</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Review and approve verified creator profiles.</p>
       </div>
 
       {/* Summary */}
@@ -104,7 +104,7 @@ const AdminVerifyArtists = () => {
       </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 flex items-center gap-3 flex-wrap">
+        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5 flex items-center gap-3 flex-wrap">
           <AdminSelect
             value={filter}
             onChange={(v) => { setFilter(v); setPage(1); }}
@@ -127,7 +127,7 @@ const AdminVerifyArtists = () => {
             {loading ? (
               <div className="text-center py-16 text-gray-400 text-sm">Loading…</div>
             ) : data.length === 0 ? (
-              <div className="text-center py-16 bg-white rounded-3xl border border-gray-50 shadow-sm">
+              <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
                 <Shield size={36} className="mx-auto mb-2 text-emerald-400" />
                 <p className="text-gray-400 text-sm">No artists found.</p>
               </div>
@@ -137,7 +137,7 @@ const AdminVerifyArtists = () => {
                   <div
                     key={a.id}
                     onClick={() => setInfoArtist((prev) => prev?.id === a.id ? null : a)}
-                    className={`bg-white rounded-3xl p-6 border shadow-sm hover:shadow-md transition-all cursor-pointer ${infoArtist?.id === a.id ? 'border-[#6f63ff]/40 ring-2 ring-[#6f63ff]/20' : 'border-gray-50'}`}>
+                    className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all cursor-pointer ${infoArtist?.id === a.id ? 'border-[#6366F1]/40 ring-2 ring-[#6366F1]/20' : 'border-gray-50'}`}>
                     {/* Header */}
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
@@ -150,7 +150,7 @@ const AdminVerifyArtists = () => {
                           )}
                         </div>
                         <div>
-                          <p className="text-sm font-extrabold text-gray-900 truncate max-w-[120px]">{a.display_name || a.username}</p>
+                          <p className="text-[13px] font-semibold text-[#0F172A] truncate max-w-[120px]">{a.display_name || a.username}</p>
                           <p className="text-xs text-gray-400">@{a.username}</p>
                         </div>
                       </div>
@@ -200,7 +200,7 @@ const AdminVerifyArtists = () => {
             )}
 
             {lastPage > 1 && !loading && (
-              <div className="flex items-center justify-between mt-5 bg-white rounded-2xl px-6 py-4 border border-gray-50 shadow-sm">
+              <div className="flex items-center justify-between mt-5 bg-white rounded-2xl px-6 py-4 border border-gray-100 shadow-sm">
                 <p className="text-xs text-gray-400">{total} artists</p>
                 <div className="flex items-center gap-2">
                   <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
@@ -213,9 +213,9 @@ const AdminVerifyArtists = () => {
 
           {/* ── Detail panel (appears beside the grid) ───────────────────── */}
           {infoArtist && (
-            <div className="w-[340px] flex-shrink-0 bg-white rounded-3xl p-6 border border-gray-50 shadow-sm sticky top-5">
+            <div className="w-[340px] flex-shrink-0 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm sticky top-5">
               <div className="flex justify-between items-start mb-5">
-                <h3 className="text-base font-extrabold text-gray-900">Artist Details</h3>
+                <h3 className="text-[14px] font-bold text-[#0F172A]">Artist Details</h3>
                 <button onClick={() => setInfoArtist(null)} className="p-1.5 rounded-xl hover:bg-gray-100 transition-colors"><X size={16} className="text-gray-400" /></button>
               </div>
 
@@ -224,7 +224,7 @@ const AdminVerifyArtists = () => {
                 <AdminAvatar src={infoArtist.avatar_url} name={infoArtist.display_name || infoArtist.username} size={56} radius="rounded-2xl" />
                 <div>
                   <div className="flex items-center gap-2 mb-0.5">
-                    <h4 className="text-sm font-extrabold text-gray-900">{infoArtist.display_name || infoArtist.username}</h4>
+                    <h4 className="text-[13px] font-semibold text-[#0F172A]">{infoArtist.display_name || infoArtist.username}</h4>
                     {infoArtist.is_verified && <CheckCircle size={14} className="text-emerald-500" />}
                   </div>
                   <p className="text-xs text-gray-400 mb-1.5">@{infoArtist.username}</p>
@@ -307,7 +307,7 @@ const AdminVerifyArtists = () => {
 };
 
 const SCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div><p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>

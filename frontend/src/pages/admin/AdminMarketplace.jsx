@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import axiosInstance from '../../api/axios';
 import useDebounce from '../../hooks/useDebounce';
 import { ShoppingBag, TrendingUp, DollarSign, Search, ChevronLeft, ChevronRight, Zap, X } from 'lucide-react';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6f63ff';
 
 const AdminMarketplace = () => {
   const [data, setData]         = useState([]);
@@ -44,10 +44,10 @@ const AdminMarketplace = () => {
   const reset = () => { setSearch(''); setPriceMin(''); setPriceMax(''); setPage(1); };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Marketplace</h2>
-        <p className="text-gray-400 text-sm font-medium">Active listings — buyers get PDF/ZIP download + license; reading stays free.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Marketplace</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Active listings — buyers get PDF/ZIP download + license; reading stays free.</p>
       </div>
 
       {/* Summary */}
@@ -58,7 +58,7 @@ const AdminMarketplace = () => {
       </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-3xl p-5 border border-gray-50 shadow-sm mb-5 space-y-3">
+        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm mb-5 space-y-3">
           <div className="flex items-center gap-3 flex-wrap">
             {/* Search: title OR artist name */}
             <div className="relative flex-1 min-w-[220px] max-w-sm">
@@ -106,7 +106,7 @@ const AdminMarketplace = () => {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-100">
@@ -190,7 +190,7 @@ const AdminMarketplace = () => {
 };
 
 const SummaryCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0"
       style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>
       {icon}

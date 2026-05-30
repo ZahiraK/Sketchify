@@ -21,7 +21,9 @@ export function getNotificationMessage(notification) {
     reply: `${fromUser} replied to your comment`,
     live_start: `${fromUser} is live now`,
     live: `${fromUser} is live now`,
-    sale_success: "You made a new sale",
+    sale_success: data.sketchbook_title
+      ? `${data.buyer_name || "Someone"} bought "${data.sketchbook_title}"`
+      : "You made a new sale",
     system_alert: data.message || "You have a new notification",
   };
 

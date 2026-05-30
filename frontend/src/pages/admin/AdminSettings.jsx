@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import {
   Bell, Shield, Globe, Trash2,
   Save, AlertTriangle, Lock,
@@ -6,7 +7,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
-const P = '#6f63ff';
 
 /* ── Toggle ───────────────────────────────────────────────────────────────── */
 const Toggle = ({ value, onChange }) => (
@@ -24,7 +24,7 @@ const Toggle = ({ value, onChange }) => (
 
 /* ── Section Card ─────────────────────────────────────────────────────────── */
 const Card = ({ icon, iconColor, title, children }) => (
-  <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
+  <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
     <div className="flex items-center gap-3 mb-5">
       <div
         className="w-10 h-10 rounded-xl flex items-center justify-center text-white flex-shrink-0"
@@ -126,8 +126,8 @@ const AdminSettings = () => {
       {/* Header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Settings</h2>
-          <p className="text-gray-400 text-sm font-medium">Manage platform configuration and preferences.</p>
+          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Settings</h2>
+          <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Manage platform configuration and preferences.</p>
         </div>
         <button
           onClick={handleSave}
@@ -146,7 +146,7 @@ const AdminSettings = () => {
             <input
               value={cfg.site_name}
               onChange={(e) => set('site_name')(e.target.value)}
-              className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/30"
+              className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm w-32 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             />
           </Row>
           <Row label="Maintenance Mode" desc="Only admins can access the platform.">
@@ -283,15 +283,14 @@ const AdminSettings = () => {
           <div className="flex flex-col gap-3">
             <button
               onClick={async () => {
-                if (!window.confirm('Are you sure you want to REJECT ALL pending listings?')) return;
                 try {
-                  await axiosInstance.post('/admin/danger/clear-pending');
-                  toast.success('All pending listings rejected.');
+                  const r = await axiosInstance.post('/admin/danger/clear-pending');
+                  toast.success(r.data.message);
                 } catch { toast.error('Action failed'); }
               }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-red-500 border-2 border-red-100 hover:bg-red-50 transition"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-gray-500 border-2 border-gray-100 hover:bg-gray-50 transition"
             >
-              <Trash2 size={14} /> Clear All Pending Listings
+              <Trash2 size={14} /> About auto-publish moderation
             </button>
             <button
               onClick={async () => {

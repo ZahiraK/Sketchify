@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import { useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
 import { TrendingUp, DollarSign, ShoppingCart, Percent, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6f63ff';
 const STATUS_FILTERS = [
   { label: 'All',       value: '' },
   { label: 'Completed', value: 'completed' },
@@ -66,11 +66,11 @@ const AdminReports = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="flex items-start justify-between mb-8">
         <div>
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Sales</h2>
-          <p className="text-gray-400 text-sm font-medium">Marketplace purchases — downloads and licenses (MAD).</p>
+          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Sales</h2>
+          <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Marketplace purchases — downloads and licenses (MAD).</p>
         </div>
         <button
           onClick={handleExport} disabled={exporting}
@@ -164,7 +164,7 @@ const AdminReports = () => {
 };
 
 const SummaryCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-lg font-black text-gray-900 leading-tight">{value ?? '—'}</p></div>
   </div>

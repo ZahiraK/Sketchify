@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AdminAvatar from '../../components/admin/AdminAvatar';
@@ -11,7 +12,6 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
-const P = '#6f63ff';
 const SH = '0 8px 20px rgba(99,102,241,0.22)';
 
 const AdminProfile = () => {
@@ -99,14 +99,14 @@ const AdminProfile = () => {
     : '2025';
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
 
       {/* ── Edit Profile Modal ────────────────────────────────────────────── */}
       {modal === 'edit' && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setModal(null)}>
-          <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-extrabold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
                 <Edit3 size={18} style={{ color: P }} /> Edit Profile
               </h3>
               <button onClick={() => setModal(null)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
@@ -174,9 +174,9 @@ const AdminProfile = () => {
       {/* ── Change Password Modal ─────────────────────────────────────────── */}
       {modal === 'password' && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setModal(null)}>
-          <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-extrabold text-gray-900 flex items-center gap-2">
+              <h3 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
                 <Lock size={18} style={{ color: P }} /> Change Password
               </h3>
               <button onClick={() => setModal(null)} className="p-2 rounded-xl hover:bg-gray-100 transition-colors">
@@ -223,13 +223,13 @@ const AdminProfile = () => {
       )}
 
         <div className="mb-8">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Admin Profile</h2>
+          <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Admin Profile</h2>
           <p className="text-gray-400 text-sm">Your account details, statistics and security settings.</p>
         </div>
 
         <div className="space-y-6">
           {/* ── Section 1: Personal info ──────────────────────────────────── */}
-          <div className="bg-white rounded-3xl border border-gray-50 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
             <div className="h-28 w-full" style={{ background: 'linear-gradient(135deg, #A1A3FE 0%, #6366F1 100%)' }} />
             <div className="px-8 pb-8">
               <div className="flex items-end justify-between -mt-12 mb-6">
@@ -252,7 +252,7 @@ const AdminProfile = () => {
                 </button>
               </div>
 
-              <h3 className="text-2xl font-extrabold text-gray-900 mb-1">
+              <h3 className="text-[20px] md:text-[24px] font-bold text-[#0F172A] mb-1">
                 {user?.display_name || user?.username}
               </h3>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black text-white mb-5" style={{ background: P }}>
@@ -270,10 +270,10 @@ const AdminProfile = () => {
 
           {/* ── Section 2: Admin statistics ──────────────────────────────── */}
           <div>
-            <h3 className="text-lg font-extrabold text-gray-900 mb-4">Admin Statistics</h3>
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-4">Admin Statistics</h3>
             <div className="grid grid-cols-5 gap-4">
               {statCards.map((c) => (
-                <div key={c.label} className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm hover:shadow-lg transition-shadow">
+                <div key={c.label} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-lg transition-shadow">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white mb-4"
                     style={{ background: c.color, boxShadow: `0 6px 16px ${c.color}33` }}>
                     {c.icon}
@@ -287,11 +287,11 @@ const AdminProfile = () => {
 
           {/* ── Section 3: Security ──────────────────────────────────────── */}
           <div>
-            <h3 className="text-lg font-extrabold text-gray-900 mb-4">Account Security</h3>
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-4">Account Security</h3>
             <div className="grid grid-cols-2 gap-5">
 
               {/* Change Password */}
-              <div className="bg-white rounded-3xl p-6 border border-gray-50 shadow-sm">
+              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white"
                     style={{ background: P, boxShadow: `0 6px 16px ${P}33` }}>
@@ -314,7 +314,7 @@ const AdminProfile = () => {
               </div>
 
               {/* Logout All Devices */}
-              <div className="bg-white rounded-3xl p-6 border border-gray-50 shadow-sm">
+              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white bg-red-500"
                     style={{ boxShadow: '0 6px 16px #EF444433' }}>

@@ -13,6 +13,7 @@ import {
   resendVerificationCode,
   clearError,
 } from "../features/authSlice";
+import { Eye, EyeOff } from "lucide-react";
 import landingService from "../api/landingService";
 
 // Images
@@ -31,6 +32,8 @@ const InputField = ({
   maxLength,
   styleClass,
   errorMsg,
+  showPassword,
+  onTogglePassword,
 }) => (
   <div className="mb-4">
     <label className="block text-dark text-xs font-semibold mb-1.5 ml-1">
@@ -38,7 +41,7 @@ const InputField = ({
     </label>
     <div className="relative">
       <input
-        type={type}
+        type={onTogglePassword ? (showPassword ? "text" : "password") : type}
         name={name}
         value={value}
         onChange={onChange}
@@ -50,8 +53,19 @@ const InputField = ({
             ? "border-red-500 focus:ring-red-100"
             : "border-gray-200 focus:border-primary focus:ring-primary/10"
         } 
+        ${onTogglePassword ? "pr-12" : ""}
         ${styleClass || ""}`}
       />
+      {onTogglePassword && (
+        <button
+          type="button"
+          onClick={onTogglePassword}
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+          aria-label={showPassword ? "Hide password" : "Show password"}
+        >
+          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      )}
     </div>
     {errorMsg && (
       <p className="text-red-500 text-[10px] mt-1 ml-1 font-medium">
@@ -107,6 +121,7 @@ const Login = () => {
     password: "",
     code: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -193,6 +208,7 @@ const Login = () => {
 
   const switchView = (newView) => {
     dispatch(clearError());
+    setShowPassword(false);
     setView(newView);
   };
 
@@ -405,6 +421,8 @@ const Login = () => {
                 value={formData.password}
                 onChange={handleChange}
                 errorMsg={error?.password ? error.password[0] : null}
+                showPassword={showPassword}
+                onTogglePassword={() => setShowPassword((v) => !v)}
               />
             )}
             {view === "verify" && (

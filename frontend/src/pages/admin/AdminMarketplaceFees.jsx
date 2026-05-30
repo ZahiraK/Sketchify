@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import axiosInstance from '../../api/axios';
 import { DollarSign, Percent, TrendingUp, ShoppingCart, Crown } from 'lucide-react';
 
-const P = '#6f63ff';
 
 const AdminMarketplaceFees = () => {
   const [data, setData] = useState(null);
@@ -30,9 +30,9 @@ const AdminMarketplaceFees = () => {
   const freePct = summary.fee_free_pct ?? 20;
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Marketplace Fees</h2>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Marketplace Fees</h2>
         <p className="text-gray-400 text-sm">
           Platform commission on download purchases — Pro artists {proPct}%, free artists {freePct}%.
         </p>
@@ -46,8 +46,8 @@ const AdminMarketplaceFees = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-6 mb-6">
-          <div className="bg-white rounded-3xl p-7 border border-gray-50 shadow-sm">
-            <h3 className="text-lg font-extrabold text-gray-900 mb-6">Monthly Revenue (MAD)</h3>
+          <div className="bg-white rounded-2xl p-7 border border-gray-100 shadow-sm">
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-6">Monthly Revenue (MAD)</h3>
             <div className="space-y-3">
               {monthly.map((m) => (
                 <div key={m.month}>
@@ -66,8 +66,8 @@ const AdminMarketplaceFees = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-7 border border-gray-50 shadow-sm">
-            <h3 className="text-lg font-extrabold text-gray-900 mb-6">Revenue Breakdown</h3>
+          <div className="bg-white rounded-2xl p-7 border border-gray-100 shadow-sm">
+            <h3 className="text-[15px] md:text-[17px] font-bold text-[#0F172A] mb-6">Revenue Breakdown</h3>
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-100">
@@ -91,8 +91,8 @@ const AdminMarketplaceFees = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 border border-gray-50 shadow-sm">
-          <h3 className="text-base font-extrabold text-gray-900 mb-2">Fee Structure</h3>
+        <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+          <h3 className="text-[14px] font-bold text-[#0F172A] mb-2">Fee Structure</h3>
           <p className="text-xs text-gray-400 mb-4">
             Applied at purchase fulfillment via FulfillPurchase — buyers pay for download + license; reading online stays free.
           </p>
@@ -120,7 +120,7 @@ const AdminMarketplaceFees = () => {
 };
 
 const SCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-2xl p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div>
       <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{label}</p>

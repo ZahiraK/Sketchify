@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import axiosInstance from '../../api/axios';
 import { Search, MessageSquare, Trash2, AlertTriangle, UserX, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import useDebounce from '../../hooks/useDebounce';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6f63ff';
 
 const AdminComments = () => {
   const [data, setData]         = useState([]);
@@ -56,10 +56,10 @@ const AdminComments = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Moderate Comments</h2>
-        <p className="text-gray-400 text-sm font-medium">Review and remove inappropriate comments from the platform.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Moderate Comments</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Review and remove inappropriate comments from the platform.</p>
       </div>
 
       {/* Summary */}
@@ -75,7 +75,7 @@ const AdminComments = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search in comment text…"
-              className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100" />
           </div>
           <span className="text-xs text-gray-400 ml-auto">{total} comments</span>
         </div>
@@ -83,9 +83,9 @@ const AdminComments = () => {
         {/* Comments list */}
         <div className="space-y-3">
           {loading ? (
-            <div className="bg-white rounded-3xl p-12 text-center text-gray-400 text-sm border border-gray-50 shadow-sm">Loading…</div>
+            <div className="bg-white rounded-2xl p-12 text-center text-gray-400 text-sm border border-gray-100 shadow-sm">Loading…</div>
           ) : data.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 text-center border border-gray-50 shadow-sm">
+            <div className="bg-white rounded-2xl p-12 text-center border border-gray-100 shadow-sm">
               <MessageSquare size={36} className="mx-auto mb-2 text-gray-300" />
               <p className="text-gray-400 text-sm">No comments found.</p>
             </div>
@@ -98,11 +98,11 @@ const AdminComments = () => {
                 <div className="flex-1 min-w-0">
                   {/* Header */}
                   <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                    <span className="text-sm font-extrabold text-gray-900">@{c.user?.username}</span>
+                    <span className="text-[13px] font-semibold text-[#0F172A]">@{c.user?.username}</span>
                     <span className="text-gray-300">·</span>
                     <span className="text-xs text-gray-400">{c.created_at}</span>
                     <span className="text-gray-300">·</span>
-                    <span className="text-xs text-[#6f63ff] font-semibold truncate max-w-[200px]">
+                    <span className="text-xs text-[#6366F1] font-semibold truncate max-w-[200px]">
                       on "{c.sketchbook?.title}"
                     </span>
                   </div>
@@ -138,7 +138,7 @@ const AdminComments = () => {
         </div>
 
         {lastPage > 1 && !loading && (
-          <div className="flex items-center justify-between mt-5 bg-white rounded-2xl px-6 py-4 border border-gray-50 shadow-sm">
+          <div className="flex items-center justify-between mt-5 bg-white rounded-2xl px-6 py-4 border border-gray-100 shadow-sm">
             <p className="text-xs text-gray-400">{total} total</p>
             <div className="flex items-center gap-2">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30"><ChevronLeft size={16} className="text-gray-500" /></button>
@@ -152,7 +152,7 @@ const AdminComments = () => {
 };
 
 const SCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Sketchbook;
 use App\Models\User;
 use App\Services\Marketplace\FulfillPurchase;
+use App\Support\PlanConfig;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -75,7 +76,7 @@ class MockCheckoutController extends Controller
         ]);
 
         $user = User::findOrFail($request->user_id);
-        $user->update(['account_plan' => 'premium']);
+        PlanConfig::applyProPlan($user);
 
         $frontend = rtrim(config('app.frontend_url'), '/');
 

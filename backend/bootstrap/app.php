@@ -14,7 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
+            'artist' => \App\Http\Middleware\EnsureArtist::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'not_banned' => \App\Http\Middleware\EnsureNotBanned::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

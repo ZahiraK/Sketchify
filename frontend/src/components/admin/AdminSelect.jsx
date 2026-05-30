@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
-
-const P = '#6366F1';
+import { ADMIN_BRAND as P } from './adminTheme';
 
 /**
  * Styled dropdown replacement for native <select>.

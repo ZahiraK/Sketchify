@@ -16,6 +16,7 @@ import PressMedia from "./pages/footerpages/PressMedia";
 import AffiliateProgram from "./pages/footerpages/AffiliateProgram";
 import Sustainability from "./pages/footerpages/Sustainability";
 import HelpCenter from "./pages/footerpages/HelpCenter";
+import PlansPage from "./pages/PlansPage";
 import PrivacyPolicy from "./pages/footerpages/PrivacyPolicy";
 import TermsOfService from "./pages/footerpages/TermsOfService";
 import CookiePolicy from "./pages/footerpages/CookiePolicy";
@@ -53,6 +54,7 @@ import PurchaseSuccess from "./pages/Marketplace/PurchaseSuccess";
 
 import ResetPassword from "./pages/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ArtistRoute from "./components/ArtistRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import AdminLayout from "./components/admin/AdminLayout";
 
@@ -132,6 +134,7 @@ function App() {
         <Route path="/affiliate" element={<AffiliateProgram />} />
         <Route path="/sustainability" element={<Sustainability />} />
         <Route path="/help" element={<HelpCenter />} />
+        <Route path="/plans" element={<PlansPage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsOfService />} />
         <Route path="/cookies" element={<CookiePolicy />} />
@@ -182,7 +185,9 @@ function App() {
 
           <Route path="/become-artist" element={<ArtistOnboarding />} />
 
-          <Route path="/artist/*" element={<ArtistStudio />} />
+          <Route element={<ArtistRoute />}>
+            <Route path="/artist/*" element={<ArtistStudio />} />
+          </Route>
 
           <Route path="/library" element={<MyLibrary />} />
           <Route path="/library/lists/:id" element={<LibraryListView />} />

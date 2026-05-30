@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axiosInstance from '../../api/axios';
-import { Search, BookOpen, Clock, CheckCircle, XCircle, ChevronLeft, ChevronRight, Tag, SlidersHorizontal } from 'lucide-react';
+import { Search, BookOpen, Eye, EyeOff, Cpu, ChevronLeft, ChevronRight, Tag, SlidersHorizontal } from 'lucide-react';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 import useDebounce from '../../hooks/useDebounce';
 import { toast } from 'react-hot-toast';
 
-const P = '#6f63ff';
 
 // technique_tags can arrive as an array OR a JSON string — normalize to array
 const parseTags = (v) => {
@@ -16,10 +16,11 @@ const parseTags = (v) => {
 };
 
 const STATUS_FILTERS = [
-  { label: 'All',      value: '' },
-  { label: 'Pending',  value: 'pending' },
-  { label: 'Approved', value: 'approved' },
-  { label: 'Rejected', value: 'rejected' },
+  { label: 'All',       value: '' },
+  { label: 'Live',      value: 'live' },
+  { label: 'Listed',    value: 'listed' },
+  { label: 'AI Issues', value: 'ai_issues' },
+  { label: 'Hidden',    value: 'hidden' },
 ];
 
 const formatListingPrice = (sb) => {
@@ -83,14 +84,18 @@ const AdminSketchbooks = () => {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleReview = async (e, id, newStatus) => {
+  const handleModerate = async (e, id, action) => {
     e.stopPropagation();
+    if (action === 'hide' && !window.confirm('Hide this sketchbook from public view?')) return;
     try {
-      await axiosInstance.patch(`/admin/sketchbooks/${id}/review`, { status: newStatus });
-      toast.success(`Sketchbook ${newStatus}`);
+      const payload = action === 'hide'
+        ? { action, reason: window.prompt('Reason (optional):') || 'Hidden by admin' }
+        : { action };
+      await axiosInstance.patch(`/admin/sketchbooks/${id}/moderate`, payload);
+      toast.success(action === 'hide' ? 'Sketchbook hidden' : action === 'unlist' ? 'Unlisted' : 'Updated');
       fetchData();
     } catch {
-      toast.error('Failed to update status');
+      toast.error('Action failed');
     }
   };
 
@@ -101,18 +106,17 @@ const AdminSketchbooks = () => {
   const hasActiveFilter = status || search || technique || priceMin || priceMax;
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Sketchbooks</h2>
-        <p className="text-gray-400 text-sm font-medium">Review, approve and moderate all sketchbooks.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Sketchbooks</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Browse all content. Hide or unlist only when intervention is needed.</p>
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
-        <SummaryCard icon={<BookOpen size={20} />}    label="Total"    value={summary.total}    color={P} />
-        <SummaryCard icon={<Clock size={20} />}       label="Pending"  value={summary.pending}  color="#F59E0B" />
-        <SummaryCard icon={<CheckCircle size={20} />} label="Approved" value={summary.approved} color="#10B981" />
-        <SummaryCard icon={<XCircle size={20} />}     label="Rejected" value={summary.rejected} color="#EF4444" />
+        <SummaryCard icon={<BookOpen size={20} />} label="Total"     value={summary.total}     color={P} />
+        <SummaryCard icon={<Eye size={20} />}      label="Live"      value={summary.live}      color="#10B981" />
+        <SummaryCard icon={<Cpu size={20} />}      label="AI Issues" value={summary.ai_issues} color="#F59E0B" />
+        <SummaryCard icon={<EyeOff size={20} />}    label="Hidden"    value={summary.hidden}    color="#EF4444" />
       </div>
 
         {/* Filter bar */}
@@ -125,7 +129,7 @@ const AdminSketchbooks = () => {
                 type="text" value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Search by title or artist name…"
-                className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10"
+                className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100"
               />
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
@@ -151,7 +155,7 @@ const AdminSketchbooks = () => {
               <div className="flex items-center gap-2">
                 <Tag size={14} className="text-gray-400" />
                 <select value={technique} onChange={(e) => { setTechnique(e.target.value); setPage(1); }}
-                  className="border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10 bg-white">
+                  className="border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100 bg-white">
                   <option value="">All Techniques</option>
                   {tags.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -160,10 +164,10 @@ const AdminSketchbooks = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs text-gray-400 font-medium whitespace-nowrap">Price (MAD)</span>
                 <input type="number" value={priceMin} onChange={(e) => { setPriceMin(e.target.value); setPage(1); }}
-                  placeholder="Min" className="w-20 border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
+                  placeholder="Min" className="w-20 border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100" />
                 <span className="text-gray-300">—</span>
                 <input type="number" value={priceMax} onChange={(e) => { setPriceMax(e.target.value); setPage(1); }}
-                  placeholder="Max" className="w-20 border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
+                  placeholder="Max" className="w-20 border border-gray-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100" />
               </div>
               {hasActiveFilter && (
                 <button onClick={resetFilters} className="text-xs text-red-400 font-bold hover:text-red-600 transition-colors ml-auto">
@@ -209,7 +213,14 @@ const AdminSketchbooks = () => {
                       <span className="text-sm text-gray-600">@{sb.user?.username}</span>
                     </div>
                   </td>
-                  <td className="px-5 py-4"><StatusBadge status={sb.review_status} /></td>
+                  <td className="px-5 py-4">
+                    <div className="flex flex-col gap-1">
+                      <StatusBadge status={sb.review_status} />
+                      {sb.ai_failed > 0 && (
+                        <span className="text-[10px] font-bold text-amber-600">{sb.ai_failed} AI failed</span>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-5 py-4">
                     {sb.is_for_sale
                       ? <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600 whitespace-nowrap">For sale</span>
@@ -229,14 +240,23 @@ const AdminSketchbooks = () => {
                   <td className="px-5 py-4 text-sm text-gray-400 whitespace-nowrap">{sb.created_at}</td>
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                      {sb.review_status !== 'approved' && (
-                        <button onClick={(e) => handleReview(e, sb.id, 'approved')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-emerald-500 hover:bg-emerald-600 transition-colors whitespace-nowrap">
-                          Approve
+                      {sb.review_status !== 'rejected' ? (
+                        <button onClick={(e) => handleModerate(e, sb.id, 'hide')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors whitespace-nowrap">
+                          Hide
+                        </button>
+                      ) : (
+                        <button onClick={(e) => handleModerate(e, sb.id, 'restore')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-colors whitespace-nowrap">
+                          Restore
                         </button>
                       )}
-                      {sb.review_status !== 'rejected' && (
-                        <button onClick={(e) => handleReview(e, sb.id, 'rejected')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-white bg-red-500 hover:bg-red-600 transition-colors whitespace-nowrap">
-                          Reject
+                      {sb.is_for_sale && (
+                        <button onClick={(e) => handleModerate(e, sb.id, 'unlist')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors whitespace-nowrap">
+                          Unlist
+                        </button>
+                      )}
+                      {sb.ai_failed > 0 && (
+                        <button onClick={(e) => { e.stopPropagation(); navigate('/admin/ai-queue?status=failed'); }} className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 transition-colors whitespace-nowrap">
+                          AI
                         </button>
                       )}
                     </div>
@@ -263,7 +283,7 @@ const AdminSketchbooks = () => {
 };
 
 const SummaryCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>

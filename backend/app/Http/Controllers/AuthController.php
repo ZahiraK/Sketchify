@@ -144,6 +144,12 @@ class AuthController extends Controller
             ]);
         }
 
+        if ($user->is_banned) {
+            throw ValidationException::withMessages([
+                'email' => ['Your account has been suspended. Contact support for help.'],
+            ]);
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json(['user' => $user, 'token' => $token]);

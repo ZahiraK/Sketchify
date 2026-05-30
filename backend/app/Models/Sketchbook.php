@@ -38,6 +38,8 @@ class Sketchbook extends Model
         'license_type',
         'visibility',
         'review_status',
+        'admin_hidden_reason',
+        'admin_hidden_at',
         'views_count',
         'likes_count',
         'allow_comments',    // whether viewers can post comments
@@ -52,6 +54,7 @@ class Sketchbook extends Model
         'views_count' => 'integer',
         'likes_count' => 'integer',
         'last_opened_at' => 'datetime',
+        'admin_hidden_at'  => 'datetime',
     ];
 
     // ── Relationships ─────────────────────────────────────────────────────────

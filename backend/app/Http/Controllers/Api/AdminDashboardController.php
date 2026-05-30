@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Sketchbook;
 use App\Models\Purchase;
+use App\Models\Notification;
+use App\Jobs\ProcessSketchbookPageJob;
 use App\Services\Marketplace\FulfillPurchase;
+use App\Support\SketchbookAiPipeline;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -49,8 +52,12 @@ class AdminDashboardController extends Controller
 
     public function clearPendingSketchbooks()
     {
-        Sketchbook::where('review_status', 'pending')->update(['review_status' => 'rejected']);
-        return response()->json(['message' => 'All pending listings have been rejected.']);
+        $count = Sketchbook::where('review_status', 'rejected')->count();
+
+        return response()->json([
+            'message' => 'Content is auto-published after AI validation. Use Hide on individual sketchbooks when intervention is needed.',
+            'hidden_count' => $count,
+        ]);
     }
 
     public function resetAllSessions()
@@ -61,74 +68,107 @@ class AdminDashboardController extends Controller
 
     public function stats()
     {
+        return response()->json(
+            Cache::remember('admin:dashboard:stats', 45, fn () => $this->buildDashboardStats())
+        );
+    }
+
+    private function buildDashboardStats(): array
+    {
         $now  = now();
         $prev = now()->subMonth();
 
-        // ── Current values ────────────────────────────────────────────────────
-        $totalUsers       = User::count();
-        $totalSketchbooks = Sketchbook::count();
-        $pendingReviews   = Sketchbook::where('review_status', 'pending')->count();
-        
-        $completedPurchases = $this->completedPurchases();
-        $salesThisMonth   = (float) (clone $completedPurchases)
-            ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)
-            ->sum('amount_paid');
+        $monthStart     = $now->copy()->startOfMonth();
+        $monthEnd       = $now->copy()->endOfMonth();
+        $prevMonthStart = $prev->copy()->startOfMonth();
+        $prevMonthEnd   = $prev->copy()->endOfMonth();
+        $activeSince    = $now->copy()->subDays(30);
 
-        // ── Previous month values (for growth %) ──────────────────────────────
-        $usersLastMonth = User::whereMonth('created_at', $prev->month)
-            ->whereYear('created_at', $prev->year)->count();
-        $usersThisMonthNew = User::whereMonth('created_at', $now->month)
-            ->whereYear('created_at', $now->year)->count();
+        $userStats = User::query()->selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as created_this_month,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as created_last_month,
+            SUM(CASE WHEN updated_at >= ? THEN 1 ELSE 0 END) as active_users,
+            SUM(CASE WHEN is_artist = 1 AND is_verified = 0 THEN 1 ELSE 0 END) as unverified_artists,
+            SUM(CASE WHEN is_artist = 1 AND balance > 0 THEN 1 ELSE 0 END) as pending_payouts
+        ', [$monthStart, $monthEnd, $prevMonthStart, $prevMonthEnd, $activeSince])->first();
 
-        $sbLastMonth = Sketchbook::whereMonth('created_at', $prev->month)
-            ->whereYear('created_at', $prev->year)->count();
-        $sbThisMonth = Sketchbook::whereMonth('created_at', $now->month)
-            ->whereYear('created_at', $now->year)->count();
+        $sketchbookStats = Sketchbook::query()->selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as created_this_month,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as created_last_month,
+            SUM(CASE WHEN review_status = "rejected" THEN 1 ELSE 0 END) as hidden,
+            SUM(CASE WHEN review_status = "rejected" AND admin_hidden_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as hidden_this_month,
+            SUM(CASE WHEN review_status = "rejected" AND admin_hidden_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as hidden_last_month,
+            SUM(CASE WHEN is_for_sale = 1 THEN 1 ELSE 0 END) as listings_live
+        ', [
+            $monthStart, $monthEnd,
+            $prevMonthStart, $prevMonthEnd,
+            $monthStart, $monthEnd,
+            $prevMonthStart, $prevMonthEnd,
+        ])->first();
 
-        $pendingLastMonth = Sketchbook::where('review_status', 'pending')
-            ->whereMonth('created_at', $prev->month)->whereYear('created_at', $prev->year)->count();
-        $pendingThisMonth = Sketchbook::where('review_status', 'pending')
-            ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)->count();
+        $pageStats = \App\Models\Page::query()->selectRaw('
+            SUM(CASE WHEN ai_status = "failed" THEN 1 ELSE 0 END) as failed_pages,
+            COUNT(DISTINCT CASE WHEN ai_status = "failed" THEN sketchbook_id END) as ai_issue_books
+        ')->first();
 
-        $salesLastMonth = (float) (clone $completedPurchases)
-            ->whereMonth('created_at', $prev->month)->whereYear('created_at', $prev->year)
-            ->sum('amount_paid');
+        $purchaseStats = Purchase::where('status', 'completed')->selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN amount_paid ELSE 0 END) as sales_this_month,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN amount_paid ELSE 0 END) as sales_last_month,
+            SUM(CASE WHEN created_at BETWEEN ? AND ? THEN amount_paid - artist_share ELSE 0 END) as fees_this_month
+        ', [$monthStart, $monthEnd, $prevMonthStart, $prevMonthEnd, $monthStart, $monthEnd])->first();
 
-        // ── Recent sketchbooks (recently published/updated, public) ──────────
-        $recentSketchbooks = Sketchbook::with('user:id,username,avatar_url')
-            ->where('visibility', 'public')
-            ->orderBy('updated_at', 'desc')->take(5)->get()
-            ->map(fn($sb) => [
+        $totalUsers        = (int) ($userStats->total ?? 0);
+        $totalSketchbooks  = (int) ($sketchbookStats->total ?? 0);
+        $hiddenByAdmin     = (int) ($sketchbookStats->hidden ?? 0);
+        $failedAiPages     = (int) ($pageStats->failed_pages ?? 0);
+        $aiIssueBooks      = (int) ($pageStats->ai_issue_books ?? 0);
+        $salesThisMonth    = (float) ($purchaseStats->sales_this_month ?? 0);
+        $salesLastMonth    = (float) ($purchaseStats->sales_last_month ?? 0);
+        $usersThisMonthNew = (int) ($userStats->created_this_month ?? 0);
+        $usersLastMonth    = (int) ($userStats->created_last_month ?? 0);
+        $sbThisMonth       = (int) ($sketchbookStats->created_this_month ?? 0);
+        $sbLastMonth       = (int) ($sketchbookStats->created_last_month ?? 0);
+        $hiddenThisMonth   = (int) ($sketchbookStats->hidden_this_month ?? 0);
+        $hiddenLastMonth   = (int) ($sketchbookStats->hidden_last_month ?? 0);
+
+        $attentionRows = Sketchbook::with('user:id,username,avatar_url')
+            ->where(function ($q) {
+                $q->where('review_status', 'rejected')
+                    ->orWhereHas('pages', fn($pq) => $pq->where('ai_status', 'failed'));
+            })
+            ->orderByDesc('updated_at')
+            ->take(5)
+            ->get();
+
+        $aiByBook = SketchbookAiPipeline::pageSummariesFor($attentionRows->pluck('id')->all());
+
+        $needsAttention = $attentionRows->map(function ($sb) use ($aiByBook) {
+            $ai = $aiByBook[$sb->id] ?? SketchbookAiPipeline::emptyPageSummary();
+
+            return [
                 'id'            => $sb->id,
                 'title'         => $sb->title,
                 'username'      => $sb->user?->username ?? 'Unknown',
                 'avatar'        => $sb->user?->avatar_url,
-                'likes'         => $this->fmt($sb->likes_count),
                 'review_status' => $sb->review_status,
-                'time'          => $sb->updated_at->diffForHumans(),
-            ]);
+                'issue'         => $sb->review_status === 'rejected'
+                    ? 'hidden'
+                    : ($ai['failed'] > 0 ? 'ai_failed' : 'ai_pending'),
+                'issue_label'   => $sb->review_status === 'rejected'
+                    ? 'Hidden by admin'
+                    : "{$ai['failed']} failed page(s)",
+                'time'          => ($sb->admin_hidden_at ?? $sb->updated_at)?->diffForHumans(),
+            ];
+        });
 
-        // ── User state ────────────────────────────────────────────────────────
-        $activeUsersCount   = User::where('updated_at', '>=', now()->subDays(30))->count();
-        $purchasesTotal     = (clone $completedPurchases)->count();
-        $listingsLive       = Sketchbook::where('is_for_sale', true)->count();
-        
-        $platformFeesMonth  = (float) (clone $completedPurchases)
-            ->whereMonth('created_at', $now->month)->whereYear('created_at', $now->year)
-            ->selectRaw('SUM(amount_paid - artist_share) as total')->value('total') ?? 0;
-
-        // ── Action Queue ──────────────────────────────────────────────────────
-        $actionQueue = [
-            'pending_reviews'    => (int) $pendingReviews,
-            'failed_ai'          => \App\Models\Page::where('ai_status', 'failed')->count(),
-            'unverified_artists' => User::where('is_artist', true)->where('is_verified', false)->count(),
-            'pending_payouts'    => User::where('is_artist', true)->where('balance', '>', 0)->count(),
-        ];
-
-        // ── Recent Purchases ──────────────────────────────────────────────────
         $recentPurchases = Purchase::with(['buyer:id,display_name,username', 'sketchbook:id,title'])
             ->where('status', 'completed')
-            ->orderBy('created_at', 'desc')->take(5)->get()
+            ->orderByDesc('created_at')
+            ->take(5)
+            ->get()
             ->map(fn($p) => [
                 'id'               => $p->id,
                 'sketchbook_title' => $p->sketchbook->title ?? 'Deleted Sketchbook',
@@ -138,37 +178,58 @@ class AdminDashboardController extends Controller
                 'time'             => $p->created_at->diffForHumans(),
             ]);
 
+        $actionQueue = [
+            'failed_ai'          => $failedAiPages,
+            'ai_issue_books'     => $aiIssueBooks,
+            'hidden_by_admin'    => $hiddenByAdmin,
+            'unverified_artists' => (int) ($userStats->unverified_artists ?? 0),
+            'pending_payouts'    => (int) ($userStats->pending_payouts ?? 0),
+        ];
+
         return [
             'stat_cards' => [
-                'total_users'     => [
+                'total_users' => [
                     'value'  => $this->fmt($totalUsers),
                     'growth' => $this->growth($usersThisMonthNew, $usersLastMonth),
                 ],
-                'sketchbooks'     => [
+                'sketchbooks' => [
                     'value'  => $this->fmt($totalSketchbooks),
                     'growth' => $this->growth($sbThisMonth, $sbLastMonth),
                 ],
-                'pending_reviews' => [
-                    'value'  => $pendingReviews,
-                    'growth' => $this->growth($pendingThisMonth, $pendingLastMonth),
+                'failed_ai' => [
+                    'value'  => $failedAiPages,
+                    'growth' => null,
+                    'label'  => 'Failed AI pages',
                 ],
-                'sales'           => [
+                'hidden_by_admin' => [
+                    'value'  => $hiddenByAdmin,
+                    'growth' => $this->growth($hiddenThisMonth, $hiddenLastMonth),
+                    'label'  => 'Hidden by admin',
+                ],
+                'sales' => [
                     'value'  => number_format($salesThisMonth, 2) . ' MAD',
                     'growth' => $this->growth($salesThisMonth, $salesLastMonth),
                 ],
             ],
-            'recent_sketchbooks' => $recentSketchbooks,
+            'recent_sketchbooks' => $needsAttention,
+            'needs_attention'    => $needsAttention,
             'recent_purchases'   => $recentPurchases,
             'action_queue'       => $actionQueue,
             'user_state' => [
-                'active_users'     => number_format($activeUsersCount),
-                'pending_uploads'  => number_format($pendingThisMonth),
-                'purchases_total'  => number_format($purchasesTotal),
-                'listings_live'    => number_format($listingsLive),
-                'earnings_month'   => number_format($salesThisMonth, 2),
-                'platform_fees_month' => number_format($platformFeesMonth, 2),
+                'active_users'        => number_format((int) ($userStats->active_users ?? 0)),
+                'failed_ai_pages'     => number_format($failedAiPages),
+                'hidden_by_admin'     => number_format($hiddenByAdmin),
+                'purchases_total'     => number_format((int) ($purchaseStats->total ?? 0)),
+                'listings_live'       => number_format((int) ($sketchbookStats->listings_live ?? 0)),
+                'earnings_month'      => number_format($salesThisMonth, 2),
+                'platform_fees_month' => number_format((float) ($purchaseStats->fees_this_month ?? 0), 2),
             ],
         ];
+    }
+
+    private function flushAdminDashboardCache(): void
+    {
+        Cache::forget('admin:dashboard:stats');
     }
 
     // ── Server performance ────────────────────────────────────────────────────
@@ -202,6 +263,15 @@ class AdminDashboardController extends Controller
     }
 
     // ── Admin notifications ───────────────────────────────────────────────────
+
+    public function notificationUnreadCount(Request $request)
+    {
+        $count = Notification::where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->count();
+
+        return response()->json(['unread_count' => $count]);
+    }
 
     public function notifications(Request $request)
     {
@@ -321,9 +391,15 @@ class AdminDashboardController extends Controller
         $query = Sketchbook::with('user:id,username,avatar_url')->orderBy('created_at', 'desc');
 
         if ($status = $request->query('status')) {
-            if (in_array($status, ['pending', 'approved', 'rejected'])) {
-                $query->where('review_status', $status);
-            }
+            match ($status) {
+                'hidden' => $query->where('review_status', 'rejected'),
+                'live'   => $query->where('visibility', 'public')->where('review_status', '!=', 'rejected'),
+                'listed' => $query->where('is_for_sale', true),
+                'ai_issues' => $query->whereHas('pages', fn($q) => $q->whereIn('ai_status', ['failed', 'pending', 'processing'])),
+                default  => in_array($status, ['pending', 'approved', 'rejected'])
+                    ? $query->where('review_status', $status)
+                    : null,
+            };
         }
         if ($search = $request->query('search')) {
             $query->where(fn($q) => $q
@@ -352,13 +428,23 @@ class AdminDashboardController extends Controller
 
         $summary = Sketchbook::selectRaw('
             COUNT(*) as total,
-            SUM(CASE WHEN review_status = "pending" THEN 1 ELSE 0 END) as pending,
-            SUM(CASE WHEN review_status = "approved" THEN 1 ELSE 0 END) as approved,
-            SUM(CASE WHEN review_status = "rejected" THEN 1 ELSE 0 END) as rejected
+            SUM(CASE WHEN review_status = "rejected" THEN 1 ELSE 0 END) as hidden,
+            SUM(CASE WHEN visibility = "public" AND review_status != "rejected" THEN 1 ELSE 0 END) as live,
+            SUM(CASE WHEN is_for_sale = 1 THEN 1 ELSE 0 END) as listed
         ')->first()->toArray();
 
+        $summary['ai_issues'] = (int) \App\Models\Page::where('ai_status', 'failed')
+            ->distinct('sketchbook_id')
+            ->count('sketchbook_id');
+
+        $aiByBook = SketchbookAiPipeline::pageSummariesFor(
+            $sketchbooks->getCollection()->pluck('id')->all()
+        );
+
         return response()->json([
-            'data' => $sketchbooks->map(fn($sb) => [
+            'data' => $sketchbooks->map(function ($sb) use ($aiByBook) {
+                $ai = $aiByBook[$sb->id] ?? SketchbookAiPipeline::emptyPageSummary();
+                return [
                 'id'            => $sb->id,
                 'title'         => $sb->title,
                 'cover_image'   => $sb->cover_image_url,
@@ -366,6 +452,10 @@ class AdminDashboardController extends Controller
                 'review_status' => $sb->review_status,
                 'visibility'    => $sb->visibility,
                 'is_for_sale'   => $sb->is_for_sale,
+                'allow_comments'=> $sb->allow_comments,
+                'admin_hidden_reason' => $sb->admin_hidden_reason,
+                'ai_failed'     => $ai['failed'],
+                'ai_pending'    => $ai['pending'] + $ai['processing'],
                 'price'         => $sb->price,
                 'price_personal'    => $sb->price_personal,
                 'price_commercial'  => $sb->price_commercial,
@@ -375,7 +465,8 @@ class AdminDashboardController extends Controller
                 'views_count'   => $sb->views_count,
                 'created_at'    => $sb->created_at->format('d M Y'),
                 'user'          => ['username' => $sb->user->username, 'avatar_url' => $sb->user->avatar_url],
-            ]),
+            ];
+            }),
             'total'        => $sketchbooks->total(),
             'current_page' => $sketchbooks->currentPage(),
             'last_page'    => $sketchbooks->lastPage(),
@@ -386,6 +477,8 @@ class AdminDashboardController extends Controller
     public function sketchbookDetail(int $id)
     {
         $sb = Sketchbook::with(['user:id,username,display_name,avatar_url', 'pages'])->findOrFail($id);
+        $ai = SketchbookAiPipeline::pageSummary($sb->id);
+        $username = $sb->user?->username;
 
         return response()->json([
             'id'             => $sb->id,
@@ -396,6 +489,13 @@ class AdminDashboardController extends Controller
             'review_status'  => $sb->review_status,
             'visibility'     => $sb->visibility,
             'is_for_sale'    => $sb->is_for_sale,
+            'allow_comments' => $sb->allow_comments,
+            'admin_hidden_reason' => $sb->admin_hidden_reason,
+            'admin_hidden_at'=> $sb->admin_hidden_at?->diffForHumans(),
+            'ai_summary'     => $ai,
+            'reader_url'     => $username ? "/profile/{$username}/sketchbook/{$sb->id}/read" : null,
+            'listing_url'    => ($username && $sb->is_for_sale) ? "/marketplace/{$username}/{$sb->id}" : null,
+            'profile_url'    => $username ? "/profile/{$username}" : null,
             'price'          => $sb->price,
             'price_personal'   => $sb->price_personal,
             'price_commercial' => $sb->price_commercial,
@@ -421,6 +521,7 @@ class AdminDashboardController extends Controller
                 'image_url'   => $p->image_url_processed ?? $p->image_url_original,
                 'thumbnail'   => $p->image_url_thumbnail ?? $p->image_url_processed ?? $p->image_url_original,
                 'ai_status'   => $p->ai_status,
+                'ai_failure_reason' => $p->ai_failure_reason,
             ]),
         ]);
     }
@@ -428,8 +529,110 @@ class AdminDashboardController extends Controller
     public function reviewSketchbook(Request $request, int $id)
     {
         $request->validate(['status' => 'required|in:approved,rejected,pending']);
-        Sketchbook::findOrFail($id)->update(['review_status' => $request->status]);
-        return response()->json(['message' => 'Status updated.', 'status' => $request->status]);
+
+        if ($request->status === 'rejected') {
+            return $this->moderateSketchbook(
+                $request->merge(['action' => 'hide', 'reason' => $request->input('reason', 'Hidden by admin')]),
+                $id
+            );
+        }
+
+        if ($request->status === 'approved') {
+            return $this->moderateSketchbook($request->merge(['action' => 'restore']), $id);
+        }
+
+        Sketchbook::findOrFail($id)->update(['review_status' => 'pending']);
+        $this->flushAdminDashboardCache();
+        return response()->json(['message' => 'Status updated.', 'status' => 'pending']);
+    }
+
+    public function moderateSketchbook(Request $request, int $id)
+    {
+        $request->validate([
+            'action' => 'required|in:hide,restore,unlist,disable_comments,enable_comments',
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        $sb = Sketchbook::with('user')->findOrFail($id);
+
+        switch ($request->action) {
+            case 'hide':
+                $reason = $request->input('reason') ?: 'Hidden by admin';
+                $sb->update([
+                    'review_status'       => 'rejected',
+                    'visibility'          => 'private',
+                    'is_for_sale'         => false,
+                    'admin_hidden_reason' => $reason,
+                    'admin_hidden_at'     => now(),
+                ]);
+                if ($sb->user) {
+                    Notification::create([
+                        'user_id' => $sb->user_id,
+                        'type'    => 'system_alert',
+                        'data'    => [
+                            'title'    => 'Sketchbook hidden',
+                            'subtitle' => "\"{$sb->title}\" was hidden by moderation. Reason: {$reason}",
+                            'sketchbook_id' => $sb->id,
+                        ],
+                    ]);
+                }
+                $message = 'Sketchbook hidden from public view.';
+                break;
+
+            case 'restore':
+                $sb->update([
+                    'review_status'       => 'approved',
+                    'admin_hidden_reason' => null,
+                    'admin_hidden_at'     => null,
+                ]);
+                if ($sb->user) {
+                    Notification::create([
+                        'user_id' => $sb->user_id,
+                        'type'    => 'system_alert',
+                        'data'    => [
+                            'title'    => 'Sketchbook restored',
+                            'subtitle' => "\"{$sb->title}\" is cleared for publishing again. You can set visibility when ready.",
+                            'sketchbook_id' => $sb->id,
+                        ],
+                    ]);
+                }
+                $message = 'Sketchbook restored. Artist controls visibility.';
+                break;
+
+            case 'unlist':
+                $sb->update(['is_for_sale' => false]);
+                $message = 'Removed from marketplace listings.';
+                break;
+
+            case 'disable_comments':
+                $sb->update(['allow_comments' => false]);
+                $message = 'Comments disabled on this sketchbook.';
+                break;
+
+            case 'enable_comments':
+                $sb->update(['allow_comments' => true]);
+                $message = 'Comments enabled on this sketchbook.';
+                break;
+
+            default:
+                $message = 'Action applied.';
+        }
+
+        $sb->refresh();
+
+        $this->flushAdminDashboardCache();
+
+        return response()->json([
+            'message' => $message,
+            'sketchbook' => [
+                'id'             => $sb->id,
+                'review_status'  => $sb->review_status,
+                'visibility'     => $sb->visibility,
+                'is_for_sale'    => $sb->is_for_sale,
+                'allow_comments' => $sb->allow_comments,
+                'admin_hidden_reason' => $sb->admin_hidden_reason,
+            ],
+        ]);
     }
 
     // ── Global search ─────────────────────────────────────────────────────────
@@ -758,6 +961,8 @@ class AdminDashboardController extends Controller
             'data'    => $pages->map(fn($p) => [
                 'id'           => $p->id,
                 'ai_status'    => $p->ai_status,
+                'ai_failure_reason' => $p->ai_failure_reason,
+                'sketchbook_id' => $p->sketchbook_id,
                 'order_index'  => $p->order_index,
                 'thumbnail'    => $p->image_url_thumbnail ?? $p->image_url_processed ?? $p->image_url_original,
                 'created_at'   => $p->created_at?->diffForHumans() ?? 'Unknown',
@@ -778,11 +983,29 @@ class AdminDashboardController extends Controller
 
     public function processAiPage(Request $request, int $id)
     {
-        $request->validate(['action' => 'required|in:retry,cancel']);
+        $request->validate(['action' => 'required|in:retry,remove']);
+
         $page = \App\Models\Page::findOrFail($id);
-        if ($request->action === 'retry') $page->update(['ai_status' => 'pending']);
-        if ($request->action === 'cancel') $page->delete();
-        return response()->json(['message' => 'Action applied']);
+
+        if ($request->action === 'retry') {
+            $page->update(['ai_status' => 'pending', 'ai_failure_reason' => null]);
+
+            if (app()->environment('local', 'testing')) {
+                ProcessSketchbookPageJob::dispatchSync($page->fresh());
+            } else {
+                ProcessSketchbookPageJob::dispatch($page->fresh());
+            }
+
+            $this->flushAdminDashboardCache();
+
+            return response()->json(['message' => 'Page queued for AI reprocessing.']);
+        }
+
+        $page->delete();
+
+        $this->flushAdminDashboardCache();
+
+        return response()->json(['message' => 'Page removed.']);
     }
 
     // ── Verify Artists ────────────────────────────────────────────────────────
@@ -892,7 +1115,14 @@ class AdminDashboardController extends Controller
             $user->update(['is_banned' => false]);
             $msg = 'User @' . $user->username . ' has been unbanned.';
         } else {
-            // warn logic could be adding a notification for the user
+            Notification::create([
+                'user_id' => $user->id,
+                'type'    => 'system_alert',
+                'data'    => [
+                    'title'    => 'Community guidelines reminder',
+                    'subtitle' => 'An admin sent a warning about your activity on Sketchify. Please review our community guidelines.',
+                ],
+            ]);
             $msg = 'Warning issued to @' . $user->username;
         }
 

@@ -19,6 +19,7 @@ class Page extends Model
         'image_url_processed',
         'image_url_thumbnail',
         'ai_status',
+        'ai_failure_reason',
         'is_preview_ready',
         'is_visible',
     ];

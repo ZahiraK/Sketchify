@@ -1,14 +1,189 @@
-import React from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import AdminSidebar from './AdminSidebar';
-import AdminTopbar from './AdminTopbar';
+import React, { useEffect } from "react";
+import { Outlet, Navigate, Link, useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import {
+  LayoutDashboard, ShoppingBag, Users, BookOpen, FileText, Settings,
+  CreditCard, Cpu, MessageSquare, ShieldCheck, DollarSign, UserCircle, X,
+} from "lucide-react";
+import AdminHeader from "./AdminTopbar";
+import AdminFooter from "./AdminFooter";
+import { ADMIN_BRAND, adminBrandLight, adminBrandShadow } from "./adminTheme";
+import { getImageUrl } from "../../utils/imageUrl";
+
+const NAV = [
+  { label: "Dashboard", icon: LayoutDashboard, to: "/admin" },
+  { label: "Users", icon: Users, to: "/admin/users" },
+  { label: "Verify Artists", icon: ShieldCheck, to: "/admin/verify-artists" },
+  { label: "Sketchbooks", icon: BookOpen, to: "/admin/sketchbooks" },
+  { label: "Comments", icon: MessageSquare, to: "/admin/comments" },
+  { label: "AI Queue", icon: Cpu, to: "/admin/ai-queue" },
+  { label: "Listings", icon: ShoppingBag, to: "/admin/marketplace" },
+  { label: "Sales", icon: FileText, to: "/admin/sales" },
+  { label: "Fees", icon: DollarSign, to: "/admin/marketplace-fees" },
+  { label: "Payouts", icon: CreditCard, to: "/admin/payouts" },
+  { label: "Settings", icon: Settings, to: "/admin/settings" },
+  { label: "Profile", icon: UserCircle, to: "/admin/profile" },
+];
+
+const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
+  const location = useLocation();
+
+  useEffect(() => { onClose(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  const isActive = (path) =>
+    path === "/admin" ? location.pathname === "/admin" : location.pathname.startsWith(path);
+
+  return (
+    <>
+      <div
+        className={`fixed inset-0 bg-black/40 z-30 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        onClick={onClose}
+      />
+      <div
+        className={`fixed top-0 left-0 h-full w-[280px] bg-white z-40 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+          <div>
+            <h2 className="text-[17px] font-bold text-[#0F172A]">Sketchfiy</h2>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
+              <p className="text-[11px] text-[#8895A6] font-medium">Admin Console</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+          >
+            <X size={16} className="text-[#8895A6]" />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+          <div className="w-10 h-10 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+            {user?.avatar_url ? (
+              <img src={getImageUrl(user.avatar_url)} alt="avatar" className="w-full h-full object-cover" />
+            ) : (
+              <div
+                className="w-full h-full flex items-center justify-center text-white text-[13px] font-bold"
+                style={{ backgroundColor: brand }}
+              >
+                {user?.display_name?.[0]?.toUpperCase() || "A"}
+              </div>
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-[#0F172A] text-[14px] truncate">
+              {user?.display_name || user?.username || "Admin"}
+            </p>
+            <p className="text-[#8895A6] text-[11px] truncate">{user?.email}</p>
+          </div>
+        </div>
+
+        <nav className="flex flex-col gap-1 px-3 py-4 flex-1 overflow-y-auto">
+          {NAV.map(({ label, icon: Icon, to }) => {
+            const active = isActive(to);
+            return (
+              <Link
+                key={label}
+                to={to}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-[14px] font-semibold transition-all"
+                style={
+                  active
+                    ? { backgroundColor: brand, color: "#fff", boxShadow: adminBrandShadow(brand) }
+                    : { color: "#8895A6" }
+                }
+                onMouseEnter={(e) => {
+                  if (!active) {
+                    e.currentTarget.style.backgroundColor = adminBrandLight(brand);
+                    e.currentTarget.style.color = brand;
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!active) {
+                    e.currentTarget.style.backgroundColor = "";
+                    e.currentTarget.style.color = "#8895A6";
+                  }
+                }}
+              >
+                <Icon size={18} />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="px-6 py-4 border-t border-gray-100">
+          <Link
+            to="/user"
+            className="flex items-center gap-2 text-[13px] font-semibold text-[#8895A6] hover:text-[#0F172A] transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+};
+
+const AdminSidebar = ({ brand = ADMIN_BRAND }) => {
+  const location = useLocation();
+  const brandLight = adminBrandLight(brand);
+  const brandShadow = adminBrandShadow(brand);
+
+  const isActive = (path) =>
+    path === "/admin" ? location.pathname === "/admin" : location.pathname.startsWith(path);
+
+  return (
+    <aside className="hidden md:flex w-[210px] bg-white border-r border-gray-100 flex-col py-6 px-3 shrink-0 sticky top-[73px] h-[calc(100vh-73px)] overflow-y-auto">
+      <nav className="flex flex-col gap-1 flex-1">
+        {NAV.map(({ label, icon: Icon, to }) => {
+          const active = isActive(to);
+          return (
+            <Link
+              key={label}
+              to={to}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all"
+              style={
+                active
+                  ? { backgroundColor: brand, color: "#fff", boxShadow: brandShadow }
+                  : { color: "#8895A6" }
+              }
+              onMouseEnter={(e) => {
+                if (!active) {
+                  e.currentTarget.style.backgroundColor = brandLight;
+                  e.currentTarget.style.color = brand;
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!active) {
+                  e.currentTarget.style.backgroundColor = "";
+                  e.currentTarget.style.color = "#8895A6";
+                }
+              }}
+            >
+              <Icon size={16} />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+};
 
 const AdminLayout = () => {
   const { user, token } = useSelector((state) => state.auth);
-  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const brand = user?.brand_color || ADMIN_BRAND;
 
-  // Guard: Must be logged in AND be an admin
   if (!token) {
     return <Navigate to="/auth" replace />;
   }
@@ -18,22 +193,24 @@ const AdminLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FD] flex overflow-x-hidden">
-      {/* Sidebar - fixed width on desktop, drawer on mobile */}
-      <AdminSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+    <div className="min-h-screen bg-[#F6F7F9] font-poppins flex flex-col">
+      <AdminMobileDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        brand={brand}
+        user={user}
+      />
 
-      {/* Main Content Area */}
-      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${isSidebarOpen ? 'blur-sm md:blur-none' : ''} md:ml-64`}>
-        {/* Topbar */}
-        <AdminTopbar onMenuClick={() => setIsSidebarOpen(true)} />
+      <AdminHeader brand={brand} onMenuOpen={() => setDrawerOpen(true)} />
 
-        {/* Page Content */}
-        <main className="p-4 md:p-8 flex-1">
-          <div className="max-w-7xl mx-auto">
-            <Outlet />
-          </div>
+      <div className="flex flex-1 min-h-0">
+        <AdminSidebar brand={brand} />
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto min-w-0">
+          <Outlet />
         </main>
       </div>
+
+      <AdminFooter brand={brand} />
     </div>
   );
 };

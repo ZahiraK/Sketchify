@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import axiosInstance from '../../api/axios';
 import { Cpu, Clock, CheckCircle, XCircle, RefreshCw, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 
-const P = '#6f63ff';
 
 const STATUS_MAP = {
   pending:    { label: 'Pending',    bg: 'bg-amber-50',   text: 'text-amber-600',  icon: <Clock size={12} /> },
@@ -22,6 +23,7 @@ const FILTERS = [
 ];
 
 const AdminAIQueue = () => {
+  const navigate = useNavigate();
   const [data, setData]         = useState([]);
   const [summary, setSummary]   = useState({});
   const [loading, setLoading]   = useState(true);
@@ -44,19 +46,20 @@ const AdminAIQueue = () => {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  const handleAction = async (id, action) => {
+  const handleAction = async (id, action, sketchbookId) => {
+    if (action === 'remove' && !window.confirm('Remove this page permanently?')) return;
     try {
       await axiosInstance.patch(`/admin/ai-queue/${id}`, { action });
-      toast.success(action === 'retry' ? 'Page queued for retry' : 'Process cancelled');
+      toast.success(action === 'retry' ? 'Page queued for retry' : 'Page removed');
       fetchData();
     } catch { toast.error('Action failed'); }
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">AI Processing Queue</h2>
-        <p className="text-gray-400 text-sm font-medium">Monitor and manage AI-processed sketchbook pages.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">AI Processing Queue</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Fix failed page processing or retry AI tagging. Content publishes automatically when healthy.</p>
       </div>
 
       {/* Summary */}
@@ -110,7 +113,12 @@ const AdminAIQueue = () => {
                           : <div className="w-full h-full flex items-center justify-center text-gray-300"><Eye size={16} /></div>}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm font-semibold text-gray-800 max-w-[140px] truncate">{p.sketchbook?.title}</td>
+                    <td className="px-6 py-4 text-sm font-semibold text-gray-800 max-w-[140px]">
+                      <button type="button" onClick={() => p.sketchbook?.id && navigate(`/admin/sketchbooks/${p.sketchbook.id}`)}
+                        className="truncate hover:underline text-left w-full" style={{ color: P }}>
+                        {p.sketchbook?.title}
+                      </button>
+                    </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <AdminAvatar src={p.user?.avatar_url} name={p.user?.username} size={28} />
@@ -121,6 +129,9 @@ const AdminAIQueue = () => {
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${sc.bg} ${sc.text}`}>
                         {sc.icon}{sc.label}
                       </span>
+                      {p.ai_failure_reason && (
+                        <p className="text-[10px] text-red-500 mt-1 max-w-[140px] truncate" title={p.ai_failure_reason}>{p.ai_failure_reason}</p>
+                      )}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-400">{p.created_at}</td>
                     <td className="px-6 py-4">
@@ -132,9 +143,9 @@ const AdminAIQueue = () => {
                             <RefreshCw size={11} /> Retry
                           </button>
                         )}
-                        <button onClick={() => handleAction(p.id, 'cancel')}
+                        <button onClick={() => handleAction(p.id, 'remove', p.sketchbook?.id)}
                           className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-red-500 bg-red-50 hover:bg-red-100 transition-colors">
-                          Cancel
+                          Remove page
                         </button>
                       </div>
                     </td>
@@ -151,7 +162,7 @@ const AdminAIQueue = () => {
 };
 
 const SCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>

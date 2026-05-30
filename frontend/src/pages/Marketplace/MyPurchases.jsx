@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { DownloadCloud, ExternalLink, ShieldCheck, Download, Loader2, RefreshCw } from "lucide-react";
-import axiosInstance, { API_ROOT } from "../../api/axios";
+import { DownloadCloud, ExternalLink, ShieldCheck, Download, Loader2, RefreshCw, BookOpen } from "lucide-react";
+import axiosInstance from "../../api/axios";
+import { downloadPurchaseFile } from "../../utils/downloadPurchase";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Header from "../../components/Header";
@@ -27,12 +28,17 @@ export function PurchasesPanel({ embedded = false }) {
     fetchPurchases();
   }, []);
 
-  const handleDownload = (token, format) => {
+  const handleDownload = (token, format, title, licenseType) => {
     if (!token) {
       toast.error("Download link expired. Refresh your link below.");
       return;
     }
-    window.open(`${API_ROOT}/api/download/${token}?format=${format}`, "_blank");
+    const safeTitle = (title || "sketchbook").replace(/[^\w\-]+/g, "-").replace(/-+/g, "-");
+    const ext = format === "zip" ? "zip" : "pdf";
+    const filename = format === "license"
+      ? `${safeTitle}-license-${licenseType}.pdf`
+      : `${safeTitle}-${licenseType}.${ext}`;
+    downloadPurchaseFile(token, format, filename);
   };
 
   const handleRefreshToken = async (purchaseId) => {
@@ -103,6 +109,13 @@ export function PurchasesPanel({ embedded = false }) {
             const sb = purchase.sketchbook;
             const isCommercial = purchase.license_type === "commercial";
             const cover = sb?.cover;
+            const artistUsername = sb?.artist_username;
+            const listingUrl = sb?.id && artistUsername
+              ? `/marketplace/${artistUsername}/${sb.id}`
+              : null;
+            const readUrl = sb?.id && artistUsername
+              ? `/profile/${artistUsername}/sketchbook/${sb.id}/read`
+              : null;
 
             return (
               <div
@@ -143,10 +156,10 @@ export function PurchasesPanel({ embedded = false }) {
                     <span className="shrink-0">MAD {purchase.amount_paid}</span>
                   </p>
 
-                  <div className="grid grid-cols-2 gap-2 mt-4">
+                  <div className="grid grid-cols-3 gap-2 mt-4">
                     <button
                       type="button"
-                      onClick={() => handleDownload(purchase.download_token, "pdf")}
+                      onClick={() => handleDownload(purchase.download_token, "pdf", sb?.title, purchase.license_type)}
                       disabled={!purchase.token_valid}
                       className="flex items-center justify-center gap-1 py-2 bg-gray-50 hover:bg-indigo-50 border border-gray-100 rounded-lg text-[12px] font-bold disabled:opacity-50"
                     >
@@ -154,11 +167,19 @@ export function PurchasesPanel({ embedded = false }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDownload(purchase.download_token, "zip")}
+                      onClick={() => handleDownload(purchase.download_token, "zip", sb?.title, purchase.license_type)}
                       disabled={!purchase.token_valid}
                       className="flex items-center justify-center gap-1 py-2 bg-gray-50 hover:bg-indigo-50 border border-gray-100 rounded-lg text-[12px] font-bold disabled:opacity-50"
                     >
                       <Download size={13} /> ZIP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownload(purchase.download_token, "license", sb?.title, purchase.license_type)}
+                      disabled={!purchase.token_valid}
+                      className="flex items-center justify-center gap-1 py-2 bg-violet-50 hover:bg-violet-100 border border-violet-100 rounded-lg text-[12px] font-bold text-violet-700 disabled:opacity-50"
+                    >
+                      <ShieldCheck size={13} /> License
                     </button>
                   </div>
 
@@ -173,6 +194,27 @@ export function PurchasesPanel({ embedded = false }) {
                       Refresh link
                     </button>
                   )}
+
+                  <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100">
+                    {readUrl && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(readUrl)}
+                        className="flex items-center justify-center gap-1 py-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 rounded-lg text-[12px] font-bold text-indigo-700"
+                      >
+                        <BookOpen size={13} /> Read online
+                      </button>
+                    )}
+                    {listingUrl && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(listingUrl)}
+                        className="flex items-center justify-center gap-1 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-100 rounded-lg text-[12px] font-bold text-[#334155]"
+                      >
+                        <ExternalLink size={13} /> Listing
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );

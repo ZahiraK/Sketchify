@@ -10,12 +10,29 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import toast from "react-hot-toast";
 
+function normalizeTags(tags) {
+  if (Array.isArray(tags)) return tags;
+  if (typeof tags === "string" && tags.trim()) {
+    try {
+      const parsed = JSON.parse(tags);
+      return Array.isArray(parsed) ? parsed : [tags];
+    } catch {
+      return [tags];
+    }
+  }
+  return [];
+}
+
 /* ── Card ─────────────────────────────────────────────────────────────────── */
 function SketchCard({ listing, user }) {
   const navigate = useNavigate();
   const [liked, setLiked] = useState(listing.is_liked || false);
   const [likeCount, setLikeCount] = useState(listing.likes_count || 0);
   const [buying, setBuying] = useState(false);
+  const techniqueTags = normalizeTags(listing.technique_tags);
+  const ownedLicenses = Array.isArray(listing.owned_licenses) ? listing.owned_licenses : [];
+  const isOwned = ownedLicenses.length > 0;
+  const isOwnListing = listing.is_own_listing === true;
 
   const handleLike = async (e) => {
     e.stopPropagation();
@@ -27,9 +44,43 @@ function SketchCard({ listing, user }) {
     catch { setLiked(!next); setLikeCount(p => !next ? p + 1 : Math.max(0, p - 1)); }
   };
 
-  const handleBuy = (e) => {
+  const handleBuy = async (e) => {
     e.stopPropagation();
-    navigate(`/marketplace/${listing.artist?.username}/${listing.id}`);
+
+    if (isOwnListing) {
+      toast("This is your listing — manage it in Artist Studio.", { icon: "🎨" });
+      navigate("/artist/marketplace");
+      return;
+    }
+
+    if (ownedLicenses.includes("personal")) {
+      navigate("/library?tab=purchases");
+      return;
+    }
+
+    if (!user) {
+      navigate(`/marketplace/${listing.artist?.username}/${listing.id}`);
+      return;
+    }
+
+    setBuying(true);
+    try {
+      const res = await axiosInstance.post("/marketplace/checkout", {
+        sketchbook_id: listing.id,
+        license_type: "personal",
+      });
+      if (res.data.checkout_url) {
+        window.location.href = res.data.checkout_url;
+      }
+    } catch (err) {
+      if (err.response?.status === 409 && err.response?.data?.download_token) {
+        toast.success("You already own this sketchbook!");
+        navigate("/library?tab=purchases");
+      } else {
+        toast.error(err.response?.data?.message || "Checkout failed");
+      }
+      setBuying(false);
+    }
   };
 
   const goDetail = () => navigate(`/marketplace/${listing.artist?.username}/${listing.id}`);
@@ -41,9 +92,14 @@ function SketchCard({ listing, user }) {
     >
       {/* Image */}
       <div style={{position:"relative",overflow:"hidden",aspectRatio:"4/3",background:"#f0f0f5"}}>
-        {listing.is_boosted && (
+        {!!listing.is_boosted && (
           <div style={{position:"absolute",top:10,left:10,zIndex:2,background:"linear-gradient(135deg,#f59e0b,#ef4444)",color:"#fff",fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:20,display:"flex",alignItems:"center",gap:3}}>
             <Sparkles size={9}/> FEATURED
+          </div>
+        )}
+        {isOwned && (
+          <div style={{position:"absolute",top:10,left:listing.is_boosted?88:10,zIndex:2,background:"rgba(22,163,74,0.92)",color:"#fff",fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:20}}>
+            OWNED
           </div>
         )}
         <img src={listing.cover} alt={listing.title} style={{width:"100%",height:"100%",objectFit:"cover",transition:"transform .4s"}}
@@ -57,9 +113,9 @@ function SketchCard({ listing, user }) {
         >
           <Heart size={14} style={{fill: liked?"#ef4444":"none",color: liked?"#ef4444":"#999",transition:"color .2s,fill .2s"}}/>
         </button>
-        {listing.technique_tags?.length > 0 && (
+        {techniqueTags.length > 0 && (
           <div style={{position:"absolute",bottom:8,left:8,display:"flex",gap:4,flexWrap:"wrap"}}>
-            {listing.technique_tags.slice(0,2).map(t=>(
+            {techniqueTags.slice(0,2).map(t=>(
               <span key={t} style={{background:"rgba(0,0,0,0.55)",color:"#fff",fontSize:10,padding:"2px 7px",borderRadius:12,fontWeight:600,backdropFilter:"blur(4px)",textTransform:"capitalize"}}>{t}</span>
             ))}
           </div>
@@ -74,7 +130,7 @@ function SketchCard({ listing, user }) {
             <p style={{margin:"3px 0 0",fontSize:12,color:"#888"}}>by {listing.artist?.display_name||listing.artist?.username}</p>
           </div>
           <div style={{textAlign:"right",flexShrink:0}}>
-            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#635bff"}}>${listing.price_personal}</p>
+            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#635bff"}}>MAD {listing.price_personal}</p>
             {listing.likes_count > 0 && <p style={{margin:"2px 0 0",fontSize:10,color:"#bbb",display:"flex",alignItems:"center",gap:2,justifyContent:"flex-end"}}><Heart size={9} style={{fill:"#f87171",color:"#f87171"}}/>{likeCount > 999 ? `${(likeCount/1000).toFixed(1)}k` : likeCount}</p>}
           </div>
         </div>
@@ -84,7 +140,7 @@ function SketchCard({ listing, user }) {
           onMouseEnter={e=>{if(!buying){e.currentTarget.style.transform="scale(1.02)";e.currentTarget.style.opacity="0.93";}}}
           onMouseLeave={e=>{e.currentTarget.style.transform="scale(1)";e.currentTarget.style.opacity="1";}}
         >
-          {buying ? <Loader2 size={14} style={{animation:"spin 1s linear infinite"}}/> : <><ShoppingBag size={13}/> View & Buy</>}
+          {buying ? <Loader2 size={14} style={{animation:"spin 1s linear infinite"}}/> : isOwnListing ? <>Your Listing</> : isOwned ? <>Library</> : <><ShoppingBag size={13}/> Quick Buy</>}
         </button>
       </div>
     </article>
@@ -119,19 +175,19 @@ const MarketplaceBrowse = () => {
   const [priceMax, setPriceMax] = useState(init.max_price);
 
   const updateParams = useCallback((vals) => {
-    setParams(prev => {
-      const next = { ...prev, ...vals };
-      const sp = new URLSearchParams();
-      if (next.search) sp.set("search", next.search);
-      if (next.tag) sp.set("tag", next.tag);
-      if (next.sort !== "popular") sp.set("sort", next.sort);
-      if (next.page > 1) sp.set("page", next.page.toString());
-      if (next.min_price) sp.set("min_price", next.min_price);
-      if (next.max_price) sp.set("max_price", next.max_price);
-      setSearchParams(sp, { replace: true });
-      return next;
-    });
-  }, [setSearchParams]);
+    setParams((prev) => ({ ...prev, ...vals }));
+  }, []);
+
+  useEffect(() => {
+    const sp = new URLSearchParams();
+    if (params.search) sp.set("search", params.search);
+    if (params.tag) sp.set("tag", params.tag);
+    if (params.sort !== "popular") sp.set("sort", params.sort);
+    if (params.page > 1) sp.set("page", params.page.toString());
+    if (params.min_price) sp.set("min_price", params.min_price);
+    if (params.max_price) sp.set("max_price", params.max_price);
+    setSearchParams(sp, { replace: true });
+  }, [params, setSearchParams]);
 
   useEffect(() => {
     const t = setTimeout(() => { if (searchInput !== params.search) updateParams({ search: searchInput, page: 1 }); }, 500);
@@ -198,9 +254,9 @@ const MarketplaceBrowse = () => {
           <div style={{background:"#fff",borderRadius:14,padding:18,marginBottom:16,boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
             <h3 style={{margin:"0 0 12px",fontSize:13,fontWeight:700,color:"#1a1a2e",textTransform:"uppercase",letterSpacing:0.5}}>Price Range</h3>
             <div style={{display:"flex",gap:8,marginBottom:12}}>
-              <input type="number" min="0" placeholder="Min $" value={priceMin} onChange={e=>setPriceMin(e.target.value)}
+              <input type="number" min="0" placeholder="Min MAD" value={priceMin} onChange={e=>setPriceMin(e.target.value)}
                 style={{width:"50%",padding:"8px 10px",borderRadius:8,border:"1.5px solid #e8e8f0",fontSize:13,outline:"none",color:"#1a1a2e"}}/>
-              <input type="number" min="0" placeholder="Max $" value={priceMax} onChange={e=>setPriceMax(e.target.value)}
+              <input type="number" min="0" placeholder="Max MAD" value={priceMax} onChange={e=>setPriceMax(e.target.value)}
                 style={{width:"50%",padding:"8px 10px",borderRadius:8,border:"1.5px solid #e8e8f0",fontSize:13,outline:"none",color:"#1a1a2e"}}/>
             </div>
             <button onClick={applyPrice} style={{width:"100%",padding:"9px 0",borderRadius:8,border:"none",cursor:"pointer",background:"#1a1a2e",color:"#fff",fontSize:13,fontWeight:700}}>Apply</button>
@@ -238,7 +294,7 @@ const MarketplaceBrowse = () => {
             <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:16}}>
               {params.search && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600}}>Search: "{params.search}" <button onClick={()=>{setSearchInput("");updateParams({search:"",page:1});}} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
               {params.tag && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600,textTransform:"capitalize"}}>{params.tag} <button onClick={()=>setTag("")} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
-              {(params.min_price||params.max_price) && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600}}>Price: ${params.min_price||0} – ${params.max_price||"∞"} <button onClick={()=>{setPriceMin("");setPriceMax("");updateParams({min_price:"",max_price:"",page:1});}} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
+              {(params.min_price||params.max_price) && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600}}>Price: MAD {params.min_price||0} – {params.max_price ? `MAD ${params.max_price}` : "∞"} <button onClick={()=>{setPriceMin("");setPriceMax("");updateParams({min_price:"",max_price:"",page:1});}} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
             </div>
           )}
 

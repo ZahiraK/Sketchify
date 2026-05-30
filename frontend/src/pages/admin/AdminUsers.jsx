@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ADMIN_BRAND as P } from '../../components/admin/adminTheme';
 import { useSearchParams } from 'react-router-dom';
 import AdminAvatar from '../../components/admin/AdminAvatar';
 import AdminSelect from '../../components/admin/AdminSelect';
@@ -7,7 +8,6 @@ import useDebounce from '../../hooks/useDebounce';
 import { Search, Users, Palette, ShieldCheck, Crown, ChevronLeft, ChevronRight, Tag, Shield, XCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
-const P = '#6f63ff';
 
 const ROLES = [
   { label: 'All',     value: '' },
@@ -79,10 +79,10 @@ const AdminUsers = () => {
     : ['User', 'Email', 'Role', 'Plan', 'Sketchbooks', 'Joined'];
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       <div className="mb-8">
-        <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Users</h2>
-        <p className="text-gray-400 text-sm font-medium">Manage all registered users and artists.</p>
+        <h2 className="text-[20px] md:text-[26px] font-bold text-[#0F172A] tracking-tight">Users</h2>
+        <p className="text-[#8895A6] text-[12px] md:text-[13px] font-medium">Manage all registered users and artists.</p>
       </div>
 
       {/* Summary */}
@@ -94,13 +94,13 @@ const AdminUsers = () => {
       </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm mb-5">
+        <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm mb-5">
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
               <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 placeholder="Search by name or email…"
-                className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6f63ff]/10" />
+                className="w-full pl-9 pr-4 py-2.5 border border-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-100" />
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-hide">
               {ROLES.map((r) => (
@@ -277,7 +277,7 @@ const AdminUsers = () => {
 };
 
 const SummaryCard = ({ icon, label, value, color }) => (
-  <div className="bg-white rounded-[22px] p-5 border border-gray-50 shadow-sm flex items-center gap-4">
+  <div className="bg-white rounded-[22px] p-5 border border-gray-100 shadow-sm flex items-center gap-4">
     <div className="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style={{ background: color, boxShadow: `0 6px 16px ${color}33` }}>{icon}</div>
     <div><p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{label}</p><p className="text-2xl font-black text-gray-900">{value ?? '—'}</p></div>
   </div>

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { Check, DownloadCloud, AlertCircle, Loader2, ArrowRight } from "lucide-react";
-import axiosInstance, { API_ROOT } from "../../api/axios";
+import { Check, DownloadCloud, AlertCircle, Loader2, ArrowRight, ShieldCheck } from "lucide-react";
+import axiosInstance from "../../api/axios";
+import { downloadPurchaseFile } from "../../utils/downloadPurchase";
 
 const PurchaseSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -64,7 +65,14 @@ const PurchaseSuccess = () => {
 
   const handleDownload = (format) => {
     if (!purchase?.download_token) return;
-    window.open(`${API_ROOT}/api/download/${purchase.download_token}?format=${format}`, "_blank");
+    const title = purchase.sketchbook?.title || "sketchify-purchase";
+    const safeTitle = title.replace(/[^\w\-]+/g, "-").replace(/-+/g, "-");
+    const licenseType = purchase.license_type || "personal";
+    const ext = format === "zip" ? "zip" : "pdf";
+    const defaultName = format === "license"
+      ? `${safeTitle}-license-${licenseType}.pdf`
+      : `${safeTitle}-${licenseType}.${ext}`;
+    downloadPurchaseFile(purchase.download_token, format, defaultName);
   };
 
   if (loading) {
@@ -116,6 +124,19 @@ const PurchaseSuccess = () => {
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white border border-gray-100 flex items-center justify-center shadow-sm text-gray-500 group-hover:scale-110 group-hover:text-[#0F172A] transition-transform">
                   <DownloadCloud size={20} />
+                </div>
+              </button>
+
+              <button
+                onClick={() => handleDownload("license")}
+                className="w-full flex items-center justify-between p-4 rounded-2xl border-2 border-violet-100 bg-violet-50 hover:bg-violet-100 hover:border-violet-200 transition-colors group cursor-pointer text-left"
+              >
+                <div className="flex flex-col">
+                  <span className="text-[15px] font-bold text-violet-900 group-hover:text-violet-800">Download License Certificate</span>
+                  <span className="text-[12px] text-violet-600/80 mt-0.5">PDF proof of your purchase and usage rights</span>
+                </div>
+                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-violet-600 group-hover:scale-110 transition-transform">
+                  <ShieldCheck size={20} />
                 </div>
               </button>
             </div>

@@ -42,6 +42,8 @@ class User extends Authenticatable
         'stripe_account_id',
         'stripe_customer_id',
         'default_payment_method_id',
+        'payout_email',
+        'marketplace_listings_count',
         'is_banned',
     ];
 
@@ -71,12 +73,12 @@ class User extends Authenticatable
             'is_artist' => 'boolean',
             'is_admin' => 'boolean',
             'is_verified' => 'boolean',
+            'is_banned' => 'boolean',
             'social_links' => 'array',
             'mediums' => 'array',
             'balance' => 'decimal:2',
             'storage_limit_mb' => 'integer',
             'storage_used_mb' => 'integer',
-            'is_banned' => 'boolean',
         ];
     }
 
@@ -130,6 +132,11 @@ class User extends Authenticatable
         return $this->hasMany(Review::class);
     }
 
+    // Live sessions this user has hosted
+    public function liveSessions(): HasMany
+    {
+        return $this->hasMany(LiveSession::class);
+    }
 
     // Conversations this user is part of (as user_one)
     public function conversationsAsOne(): HasMany
