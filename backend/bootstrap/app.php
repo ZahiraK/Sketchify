@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'artist' => \App\Http\Middleware\EnsureArtist::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'not_banned' => \App\Http\Middleware\EnsureNotBanned::class,
+            'maintenance' => \App\Http\Middleware\CheckMaintenanceMode::class,
+        ]);
+
+        $middleware->api(prepend: [
+            \App\Http\Middleware\CheckMaintenanceMode::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

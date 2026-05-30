@@ -71,7 +71,11 @@
       "failed": "Échoué",
       "approved": "Approuvé",
       "rejected": "Rejeté",
-      "refunded": "Remboursé"
+      "refunded": "Remboursé",
+      "requested": "Demandé",
+      "paid": "Payé",
+      "dismissed": "Ignoré",
+      "reviewed": "Traité"
     },
     "reviewStatus": {
       "pending": "En attente",
@@ -409,6 +413,10 @@
       "thisWeek": "Cette semaine"
     },
     "searchPlaceholder": "Rechercher dans le texte des commentaires…",
+    "tabs": {
+      "all": "Tous les commentaires",
+      "reported": "Signalés"
+    },
     "empty": "Aucun commentaire trouvé.",
     "actions": {
       "delete": "Supprimer",
@@ -420,6 +428,22 @@
       "deleteFailed": "Échec de la suppression",
       "warningSent": "Avertissement envoyé",
       "userBanned": "Utilisateur banni"
+    }
+  },
+  "commentReports": {
+    "empty": "Aucun commentaire signalé en attente de revue.",
+    "reportedBy": "Signalé par @{{username}}",
+    "reason": "Motif : {{reason}}",
+    "summary": {
+      "pending": "Signalements en attente"
+    },
+    "actions": {
+      "dismiss": "Ignorer",
+      "markReviewed": "Marquer comme traité",
+      "deleteComment": "Supprimer le commentaire"
+    },
+    "toast": {
+      "updated": "Signalement mis à jour"
     }
   },
   "marketplace": {
@@ -511,11 +535,19 @@
       "artistsPending": "Artistes en attente"
     },
     "searchPlaceholder": "Rechercher un artiste…",
+    "tabs": {
+      "pending": "Demandes en attente",
+      "history": "Historique"
+    },
     "table": {
       "artist": "Artiste",
+      "amount": "Montant",
       "balanceMad": "Solde (MAD)",
       "paymentMethod": "Mode de paiement",
       "plan": "Plan",
+      "status": "Statut",
+      "requested": "Demandé le",
+      "paidAt": "Payé le",
       "actions": "Actions"
     },
     "empty": "Aucun paiement en attente — tous les artistes ont été payés !",
@@ -573,6 +605,8 @@
       "proCommissionDesc": "Frais déduits de chaque vente Pro.",
       "freeCommission": "Commission artiste gratuit",
       "freeCommissionDesc": "Frais déduits de chaque vente plan gratuit.",
+      "autoApproveListings": "Approuver les annonces automatiquement",
+      "autoApproveListingsDesc": "Publier les annonces marketplace immédiatement sans revue admin.",
       "manageFeeTiers": "Gérer les paliers de frais",
       "openFeesPage": "Ouvrir la page des frais"
     },

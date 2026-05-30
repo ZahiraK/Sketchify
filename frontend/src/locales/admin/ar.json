@@ -71,7 +71,11 @@
       "failed": "فشل",
       "approved": "موافق عليه",
       "rejected": "مرفوض",
-      "refunded": "مسترد"
+      "refunded": "مسترد",
+      "requested": "مطلوب",
+      "paid": "مدفوع",
+      "dismissed": "مرفوض",
+      "reviewed": "مراجع"
     },
     "reviewStatus": {
       "pending": "قيد الانتظار",
@@ -409,6 +413,10 @@
       "thisWeek": "هذا الأسبوع"
     },
     "searchPlaceholder": "البحث في نص التعليق…",
+    "tabs": {
+      "all": "كل التعليقات",
+      "reported": "المُبلَّغ عنها"
+    },
     "empty": "لم يُعثر على تعليقات.",
     "actions": {
       "delete": "حذف",
@@ -420,6 +428,22 @@
       "deleteFailed": "فشل الحذف",
       "warningSent": "تم إرسال التحذير",
       "userBanned": "تم حظر المستخدم"
+    }
+  },
+  "commentReports": {
+    "empty": "لا توجد تعليقات مُبلَّغ عنها بانتظار المراجعة.",
+    "reportedBy": "أبلغ عنها @{{username}}",
+    "reason": "السبب: {{reason}}",
+    "summary": {
+      "pending": "بلاغات قيد الانتظار"
+    },
+    "actions": {
+      "dismiss": "تجاهل",
+      "markReviewed": "تعليم كمراجع",
+      "deleteComment": "حذف التعليق"
+    },
+    "toast": {
+      "updated": "تم تحديث البلاغ"
     }
   },
   "marketplace": {
@@ -511,11 +535,19 @@
       "artistsPending": "فنانون معلّقون"
     },
     "searchPlaceholder": "البحث عن فنان…",
+    "tabs": {
+      "pending": "طلبات معلّقة",
+      "history": "السجل"
+    },
     "table": {
       "artist": "الفنان",
+      "amount": "المبلغ",
       "balanceMad": "الرصيد (درهم)",
       "paymentMethod": "طريقة الدفع",
       "plan": "الخطة",
+      "status": "الحالة",
+      "requested": "تاريخ الطلب",
+      "paidAt": "تاريخ الدفع",
       "actions": "إجراءات"
     },
     "empty": "لا مدفوعات معلّقة — تم دفع جميع الفنانين!",
@@ -573,6 +605,8 @@
       "proCommissionDesc": "الرسوم المخصومة من كل بيع Pro.",
       "freeCommission": "عمولة فنان المجانية",
       "freeCommissionDesc": "الرسوم المخصومة من كل بيع الخطة المجانية.",
+      "autoApproveListings": "الموافقة التلقائية على القوائم",
+      "autoApproveListingsDesc": "نشر قوائم السوق فوراً دون مراجعة المشرف.",
       "manageFeeTiers": "إدارة مستويات الرسوم",
       "openFeesPage": "فتح صفحة الرسوم"
     },

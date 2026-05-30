@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Notification;
 use App\Models\VerificationToken;
+use App\Support\PlatformSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -23,6 +24,10 @@ class AuthController extends Controller
     // -----------------------------------------------------
     public function register(Request $request)
     {
+        if (!PlatformSettings::isOn('allow_registrations')) {
+            return response()->json(['message' => 'New registrations are currently disabled.'], 403);
+        }
+
         $request->validate([
             'username' => 'required|string|max:50|unique:users',
             'email' => 'required|string|email|max:100|unique:users',
@@ -43,17 +48,19 @@ class AuthController extends Controller
         ]);
 
         // Notify admins about new user
-        $admins = User::where('is_admin', true)->get();
-        foreach ($admins as $admin) {
-            Notification::create([
-                'user_id' => $admin->id,
-                'type'    => 'new_user',
-                'data'    => [
-                    'username'   => $user->username,
-                    'avatar_url' => $user->avatar_url,
-                    'message'    => "@{$user->username} joined",
-                ],
-            ]);
+        if (PlatformSettings::isOn('new_user_alert')) {
+            $admins = User::where('is_admin', true)->get();
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'type'    => 'new_user',
+                    'data'    => [
+                        'username'   => $user->username,
+                        'avatar_url' => $user->avatar_url,
+                        'message'    => "@{$user->username} joined",
+                    ],
+                ]);
+            }
         }
 
         // GENERATE CODE
@@ -168,6 +175,10 @@ class AuthController extends Controller
         $user = User::where('email', $request->email)->first();
 
         if (!$user) {
+            if (!PlatformSettings::isOn('allow_registrations')) {
+                return response()->json(['message' => 'New registrations are currently disabled.'], 403);
+            }
+
             $user = User::create([
                 'email' => $request->email,
                 'username' => $request->username,
@@ -178,17 +189,19 @@ class AuthController extends Controller
             ]);
 
             // Notify admins about new social user
-            $admins = User::where('is_admin', true)->get();
-            foreach ($admins as $admin) {
-                Notification::create([
-                    'user_id' => $admin->id,
-                    'type'    => 'new_user',
-                    'data'    => [
-                        'username'   => $user->username,
-                        'avatar_url' => $user->avatar_url,
-                        'message'    => "@{$user->username} joined via Social",
-                    ],
-                ]);
+            if (PlatformSettings::isOn('new_user_alert')) {
+                $admins = User::where('is_admin', true)->get();
+                foreach ($admins as $admin) {
+                    Notification::create([
+                        'user_id' => $admin->id,
+                        'type'    => 'new_user',
+                        'data'    => [
+                            'username'   => $user->username,
+                            'avatar_url' => $user->avatar_url,
+                            'message'    => "@{$user->username} joined via Social",
+                        ],
+                    ]);
+                }
             }
         } else {
             // Force verification update for existing accounts

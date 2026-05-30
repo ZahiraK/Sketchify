@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use App\Models\CommentReport;
+use App\Models\Notification;
 use App\Models\Sketchbook;
 use App\Models\User;
+use App\Support\PlatformSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -160,5 +163,59 @@ class CommentController extends Controller
         $comment->delete();
 
         return response()->json(['message' => 'Comment deleted.']);
+    }
+
+    /**
+     * POST /api/profile/:username/sketchbooks/:id/comments/:commentId/report
+     */
+    public function report(Request $request, string $username, int $id, int $commentId)
+    {
+        $request->validate(['reason' => 'nullable|string|max:500']);
+
+        $artist = User::where('username', $username)->firstOrFail();
+        Sketchbook::where('user_id', $artist->id)->findOrFail($id);
+
+        $comment  = Comment::where('sketchbook_id', $id)->findOrFail($commentId);
+        $reporter = $request->user();
+
+        if ($comment->user_id === $reporter->id) {
+            return response()->json(['message' => 'You cannot report your own comment.'], 422);
+        }
+
+        $existing = CommentReport::where('comment_id', $comment->id)
+            ->where('reporter_id', $reporter->id)
+            ->first();
+
+        if ($existing) {
+            return response()->json(['message' => 'You already reported this comment.'], 422);
+        }
+
+        $report = CommentReport::create([
+            'comment_id'  => $comment->id,
+            'reporter_id' => $reporter->id,
+            'reason'      => $request->input('reason'),
+            'status'      => 'pending',
+        ]);
+
+        if (PlatformSettings::isOn('report_alert')) {
+            $admins = User::where('is_admin', true)->get();
+            foreach ($admins as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'type'    => 'comment_report',
+                    'data'    => [
+                        'report_id'  => $report->id,
+                        'comment_id' => $comment->id,
+                        'message'    => 'Comment reported for review',
+                        'sub'        => '@' . ($reporter->username ?? 'user'),
+                        'link_id'    => $comment->sketchbook_id,
+                    ],
+                ]);
+            }
+        }
+
+        \Illuminate\Support\Facades\Cache::forget('admin:dashboard:stats');
+
+        return response()->json(['message' => 'Comment reported. Our team will review it.']);
     }
 }

@@ -71,7 +71,11 @@
       "failed": "Fallido",
       "approved": "Aprobado",
       "rejected": "Rechazado",
-      "refunded": "Reembolsado"
+      "refunded": "Reembolsado",
+      "requested": "Solicitado",
+      "paid": "Pagado",
+      "dismissed": "Descartado",
+      "reviewed": "Revisado"
     },
     "reviewStatus": {
       "pending": "Pendiente",
@@ -409,6 +413,10 @@
       "thisWeek": "Esta semana"
     },
     "searchPlaceholder": "Buscar en el texto del comentario…",
+    "tabs": {
+      "all": "Todos los comentarios",
+      "reported": "Reportados"
+    },
     "empty": "No se encontraron comentarios.",
     "actions": {
       "delete": "Eliminar",
@@ -420,6 +428,22 @@
       "deleteFailed": "Error al eliminar",
       "warningSent": "Advertencia enviada",
       "userBanned": "Usuario baneado"
+    }
+  },
+  "commentReports": {
+    "empty": "No hay comentarios reportados pendientes de revisión.",
+    "reportedBy": "Reportado por @{{username}}",
+    "reason": "Motivo: {{reason}}",
+    "summary": {
+      "pending": "Reportes pendientes"
+    },
+    "actions": {
+      "dismiss": "Descartar",
+      "markReviewed": "Marcar revisado",
+      "deleteComment": "Eliminar comentario"
+    },
+    "toast": {
+      "updated": "Reporte actualizado"
     }
   },
   "marketplace": {
@@ -511,11 +535,19 @@
       "artistsPending": "Artistas pendientes"
     },
     "searchPlaceholder": "Buscar artista…",
+    "tabs": {
+      "pending": "Solicitudes pendientes",
+      "history": "Historial"
+    },
     "table": {
       "artist": "Artista",
+      "amount": "Monto",
       "balanceMad": "Saldo (MAD)",
       "paymentMethod": "Método de pago",
       "plan": "Plan",
+      "status": "Estado",
+      "requested": "Solicitado",
+      "paidAt": "Pagado el",
       "actions": "Acciones"
     },
     "empty": "Sin pagos pendientes — ¡todos los artistas han sido pagados!",
@@ -573,6 +605,8 @@
       "proCommissionDesc": "Comisión deducida de cada venta Pro.",
       "freeCommission": "Comisión artista gratuito",
       "freeCommissionDesc": "Comisión deducida de cada venta plan gratuito.",
+      "autoApproveListings": "Aprobar anuncios automáticamente",
+      "autoApproveListingsDesc": "Publicar anuncios del marketplace de inmediato sin revisión admin.",
       "manageFeeTiers": "Gestionar niveles de comisión",
       "openFeesPage": "Abrir página de comisiones"
     },

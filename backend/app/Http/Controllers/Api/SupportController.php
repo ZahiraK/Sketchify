@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\Support\PlatformSettings;
 
 class SupportController extends Controller
 {
@@ -35,7 +36,8 @@ class SupportController extends Controller
 
         $user = $request->user();
 
-        Mail::send([], [], function ($mail) use ($request, $user) {
+        if (PlatformSettings::adminEmailsEnabled()) {
+            Mail::send([], [], function ($mail) use ($request, $user) {
             $mail
                 ->to(config('mail.from.address'))
                 ->replyTo($user->email, $user->display_name ?? $user->username)
@@ -77,6 +79,7 @@ class SupportController extends Controller
                     </div>
                 ");
         });
+        }
 
         return response()->json([
             'message' => "Support request sent. We'll get back to you within 24 hours.",

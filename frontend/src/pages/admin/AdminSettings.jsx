@@ -254,6 +254,9 @@ const AdminSettings = () => {
               <span className="text-gray-400 text-sm">%</span>
             </div>
           </Row>
+          <Row label={ta('settings.marketplace.autoApproveListings')} desc={ta('settings.marketplace.autoApproveListingsDesc')}>
+            <Toggle value={cfg.auto_approve_listings} onChange={set('auto_approve_listings')} />
+          </Row>
           <Row label={ta('settings.marketplace.manageFeeTiers')}>
             <a
               href="/admin/marketplace-fees"

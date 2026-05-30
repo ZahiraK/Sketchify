@@ -57,6 +57,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import ArtistRoute from "./components/ArtistRoute";
 import ScrollToTop from "./components/ScrollToTop";
 import AdminLayout from "./components/admin/AdminLayout";
+import MaintenanceBanner from "./components/MaintenanceBanner";
 
 // UserLanding Subpages
 
@@ -96,6 +97,7 @@ function App() {
   }, [token, user?.id]);
   return (
     <div className="App">
+      <MaintenanceBanner />
       <Toaster
         position="top-center"
         toastOptions={{

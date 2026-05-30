@@ -7,11 +7,15 @@ use App\Models\User;
 use App\Models\Sketchbook;
 use App\Models\Purchase;
 use App\Models\Notification;
+use App\Models\Payout;
+use App\Models\CommentReport;
 use App\Jobs\ProcessSketchbookPageJob;
 use App\Services\Marketplace\FulfillPurchase;
 use App\Support\SketchbookAiPipeline;
+use App\Support\PlatformSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
@@ -23,12 +27,23 @@ class AdminDashboardController extends Controller
         ]);
     }
 
+    public function platformStatus()
+    {
+        return response()->json([
+            'maintenance_mode'    => PlatformSettings::isOn('maintenance_mode'),
+            'allow_registrations' => PlatformSettings::isOn('allow_registrations'),
+            'site_name'           => PlatformSettings::get('site_name', 'Sketchify'),
+        ]);
+    }
+
     public function updateSettings(Request $request)
     {
         $settings = $request->input('settings', []);
         foreach ($settings as $key => $value) {
             \App\Models\Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
+        \App\Support\PlatformSettings::clearCache();
+        $this->flushAdminDashboardCache();
         return response()->json(['message' => 'Settings updated successfully']);
     }
 
@@ -183,7 +198,8 @@ class AdminDashboardController extends Controller
             'ai_issue_books'     => $aiIssueBooks,
             'hidden_by_admin'    => $hiddenByAdmin,
             'unverified_artists' => (int) ($userStats->unverified_artists ?? 0),
-            'pending_payouts'    => (int) ($userStats->pending_payouts ?? 0),
+            'pending_payouts'    => (int) Payout::whereIn('status', ['requested', 'approved'])->count(),
+            'pending_reports'    => (int) CommentReport::where('status', 'pending')->count(),
         ];
 
         return [
@@ -549,7 +565,7 @@ class AdminDashboardController extends Controller
     public function moderateSketchbook(Request $request, int $id)
     {
         $request->validate([
-            'action' => 'required|in:hide,restore,unlist,disable_comments,enable_comments',
+            'action' => 'required|in:hide,restore,unlist,approve_listing,reject_listing,disable_comments,enable_comments',
             'reason' => 'nullable|string|max:500',
         ]);
 
@@ -600,8 +616,50 @@ class AdminDashboardController extends Controller
                 break;
 
             case 'unlist':
-                $sb->update(['is_for_sale' => false]);
+                $sb->update(['is_for_sale' => false, 'marketplace_pending' => false]);
                 $message = 'Removed from marketplace listings.';
+                break;
+
+            case 'approve_listing':
+                if (!$sb->price_personal) {
+                    return response()->json(['message' => 'Listing has no price set.'], 422);
+                }
+                $wasLive = $sb->is_for_sale;
+                $sb->update([
+                    'is_for_sale'         => true,
+                    'marketplace_pending' => false,
+                    'is_marketplace_boosted' => $sb->user?->isPro() ?? false,
+                ]);
+                if (!$wasLive && $sb->user) {
+                    $sb->user->increment('marketplace_listings_count');
+                    \App\Jobs\GenerateDownloadJob::dispatch($sb);
+                    Notification::create([
+                        'user_id' => $sb->user_id,
+                        'type'    => 'system_alert',
+                        'data'    => [
+                            'title'    => 'Listing approved',
+                            'subtitle' => "\"{$sb->title}\" is now live on the marketplace.",
+                            'sketchbook_id' => $sb->id,
+                        ],
+                    ]);
+                }
+                $message = 'Marketplace listing approved and live.';
+                break;
+
+            case 'reject_listing':
+                $sb->update(['is_for_sale' => false, 'marketplace_pending' => false]);
+                if ($sb->user) {
+                    Notification::create([
+                        'user_id' => $sb->user_id,
+                        'type'    => 'system_alert',
+                        'data'    => [
+                            'title'    => 'Listing not approved',
+                            'subtitle' => "\"{$sb->title}\" was not approved for the marketplace.",
+                            'sketchbook_id' => $sb->id,
+                        ],
+                    ]);
+                }
+                $message = 'Marketplace listing rejected.';
                 break;
 
             case 'disable_comments':
@@ -768,7 +826,8 @@ class AdminDashboardController extends Controller
     public function marketplace(Request $request)
     {
         $query = Sketchbook::with('user:id,username,avatar_url')
-            ->where('is_for_sale', true)
+            ->where(fn ($q) => $q->where('is_for_sale', true)->orWhere('marketplace_pending', true))
+            ->orderByDesc('marketplace_pending')
             ->orderBy('total_sales', 'desc');
 
         if ($search = $request->query('search')) {
@@ -794,14 +853,16 @@ class AdminDashboardController extends Controller
         $listings = $query->paginate(15);
 
         $totalListings = Sketchbook::where('is_for_sale', true)->count();
+        $pendingListings = Sketchbook::where('marketplace_pending', true)->count();
         $res = Purchase::where('status', 'completed')
             ->selectRaw('COUNT(*) as total_sales, SUM(amount_paid) as total_revenue')
             ->first();
 
         $summary = [
-            'total_listings' => $totalListings,
-            'total_revenue'  => number_format((float) ($res->total_revenue ?? 0), 2) . ' MAD',
-            'total_sales'    => $res->total_sales ?? 0,
+            'total_listings'   => $totalListings,
+            'pending_listings' => $pendingListings,
+            'total_revenue'    => number_format((float) ($res->total_revenue ?? 0), 2) . ' MAD',
+            'total_sales'      => $res->total_sales ?? 0,
         ];
 
         return response()->json([
@@ -816,6 +877,7 @@ class AdminDashboardController extends Controller
                 'price'       => $sb->price,
                 'total_sales' => $sb->total_sales,
                 'review_status' => $sb->review_status,
+                'marketplace_pending' => (bool) $sb->marketplace_pending,
                 'visibility'  => $sb->visibility,
                 'boosted'     => $sb->is_marketplace_boosted,
                 'created_at'  => $sb->created_at->format('d M Y'),
@@ -887,54 +949,123 @@ class AdminDashboardController extends Controller
 
     public function payouts(Request $request)
     {
-        $query = User::where('is_artist', true)->where('balance', '>', 0)->orderBy('balance', 'desc');
-        if ($search = $request->query('search')) {
-            $query->where(fn($q) => $q->where('username', 'like', "%{$search}%")->orWhere('display_name', 'like', "%{$search}%"));
-        }
-        $artists = $query->paginate(15);
+        $view = $request->query('view', 'pending');
+        $statuses = $view === 'history'
+            ? ['paid', 'rejected']
+            : ['requested', 'approved'];
 
-        $res = User::where('is_artist', true)
-            ->selectRaw('
-                SUM(balance) as pending_total,
-                COUNT(CASE WHEN balance > 0 THEN 1 END) as pending_artists
-            ')
+        $query = Payout::with('artist:id,username,display_name,avatar_url,account_plan,stripe_account_id')
+            ->whereIn('status', $statuses)
+            ->orderByDesc('created_at');
+
+        if ($search = $request->query('search')) {
+            $query->whereHas('artist', fn($q) => $q
+                ->where('username', 'like', "%{$search}%")
+                ->orWhere('display_name', 'like', "%{$search}%"));
+        }
+
+        $payouts = $query->paginate(15);
+
+        $pendingStats = Payout::whereIn('status', ['requested', 'approved'])
+            ->selectRaw('COUNT(*) as pending_count, COALESCE(SUM(amount), 0) as pending_total')
             ->first();
-        
-        $paidThisMonth = Purchase::where('status', 'completed')
-            ->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)
-            ->sum('artist_share');
+
+        $paidThisMonth = Payout::where('status', 'paid')
+            ->whereMonth('paid_at', now()->month)
+            ->whereYear('paid_at', now()->year)
+            ->sum('amount');
+
+        $pendingReports = CommentReport::where('status', 'pending')->count();
 
         $summary = [
-            'pending_total'  => number_format((float) ($res->pending_total ?? 0), 2) . ' MAD',
-            'paid_this_month'=> number_format((float) $paidThisMonth, 2) . ' MAD',
-            'pending_artists'=> $res->pending_artists ?? 0,
+            'pending_total'   => number_format((float) ($pendingStats->pending_total ?? 0), 2) . ' MAD',
+            'paid_this_month' => number_format((float) $paidThisMonth, 2) . ' MAD',
+            'pending_artists' => (int) ($pendingStats->pending_count ?? 0),
+            'pending_reports' => $pendingReports,
         ];
 
         return response()->json([
             'summary' => $summary,
-            'data' => $artists->map(fn($u) => [
-                'id'           => $u->id,
-                'username'     => $u->username,
-                'display_name' => $u->display_name,
-                'avatar_url'   => $u->avatar_url,
-                'balance'      => number_format($u->balance, 2),
-                'account_plan' => $u->account_plan,
-                'stripe_account_id' => $u->stripe_account_id ? 'Connected' : 'Not connected',
+            'view'    => $view,
+            'data' => $payouts->map(fn($p) => [
+                'id'           => $p->id,
+                'artist_id'    => $p->artist_id,
+                'username'     => $p->artist?->username,
+                'display_name' => $p->artist?->display_name,
+                'avatar_url'   => $p->artist?->avatar_url,
+                'amount'       => number_format((float) $p->amount, 2),
+                'status'       => $p->status,
+                'payout_email' => $p->payout_email,
+                'method'       => $p->method === 'stripe' ? 'Connected' : 'Manual',
+                'account_plan' => $p->artist?->account_plan,
+                'requested_at' => $p->created_at?->format('d M Y'),
+                'paid_at'      => $p->paid_at?->format('d M Y'),
             ]),
-            'total'        => $artists->total(),
-            'current_page' => $artists->currentPage(),
-            'last_page'    => $artists->lastPage(),
+            'total'        => $payouts->total(),
+            'current_page' => $payouts->currentPage(),
+            'last_page'    => $payouts->lastPage(),
         ]);
     }
 
     public function processPayout(Request $request, int $id)
     {
         $request->validate(['action' => 'required|in:approve,reject,mark_paid']);
-        $artist = User::findOrFail($id);
-        if ($request->action === 'mark_paid') {
-            $artist->update(['balance' => 0]);
+
+        $payout = Payout::with('artist')->findOrFail($id);
+        $admin  = $request->user();
+
+        if ($request->action === 'approve') {
+            if ($payout->status !== 'requested') {
+                return response()->json(['message' => 'Only requested payouts can be approved.'], 422);
+            }
+            $payout->update(['status' => 'approved']);
+            $this->flushAdminDashboardCache();
+            return response()->json(['message' => 'Payout approved for @' . ($payout->artist?->username ?? 'artist')]);
         }
-        return response()->json(['message' => 'Payout ' . $request->action . ' for @' . $artist->username]);
+
+        if ($request->action === 'reject') {
+            if ($payout->status === 'paid') {
+                return response()->json(['message' => 'Paid payouts cannot be rejected.'], 422);
+            }
+            $payout->update([
+                'status'   => 'rejected',
+                'admin_id' => $admin->id,
+                'notes'    => $request->input('notes'),
+            ]);
+            $this->flushAdminDashboardCache();
+            return response()->json(['message' => 'Payout rejected for @' . ($payout->artist?->username ?? 'artist')]);
+        }
+
+        if (!in_array($payout->status, ['requested', 'approved'], true)) {
+            return response()->json(['message' => 'This payout is already finalized.'], 422);
+        }
+
+        try {
+            DB::transaction(function () use ($payout, $admin) {
+                $artist = User::where('id', $payout->artist_id)->lockForUpdate()->firstOrFail();
+                $amount = (float) $payout->amount;
+
+                if ((float) $artist->balance < $amount) {
+                    throw new \RuntimeException('Artist balance is lower than the payout amount.');
+                }
+
+                $artist->update(['balance' => round((float) $artist->balance - $amount, 2)]);
+
+                $payout->update([
+                    'status'   => 'paid',
+                    'admin_id' => $admin->id,
+                    'paid_at'  => now(),
+                ]);
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        $this->flushAdminDashboardCache();
+
+        return response()->json([
+            'message' => 'Payout marked paid for @' . ($payout->artist?->username ?? 'artist'),
+        ]);
     }
 
     // ── AI Processing Queue ───────────────────────────────────────────────────
@@ -1082,6 +1213,8 @@ class AdminDashboardController extends Controller
         ', [today()->toDateTimeString(), now()->subWeek()->toDateTimeString()])
         ->first()->toArray();
 
+        $summary['pending'] = CommentReport::where('status', 'pending')->count();
+
         return response()->json([
             'summary' => $summary,
             'data' => $comments->map(fn($c) => [
@@ -1100,7 +1233,99 @@ class AdminDashboardController extends Controller
     public function deleteComment(int $id)
     {
         \App\Models\Comment::findOrFail($id)->delete();
+        CommentReport::where('comment_id', $id)->update([
+            'status'      => 'reviewed',
+            'reviewed_at' => now(),
+        ]);
+        $this->flushAdminDashboardCache();
         return response()->json(['message' => 'Comment deleted.']);
+    }
+
+    public function commentReports(Request $request)
+    {
+        $status = $request->query('status', 'pending');
+        $query  = CommentReport::with([
+            'comment.user:id,username,avatar_url',
+            'comment.sketchbook:id,title',
+            'reporter:id,username,avatar_url',
+        ])->orderByDesc('created_at');
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($search = $request->query('search')) {
+            $query->whereHas('comment', fn($q) => $q->where('body', 'like', "%{$search}%"));
+        }
+
+        $reports = $query->paginate(20);
+
+        $summary = CommentReport::selectRaw('
+            COUNT(*) as total,
+            SUM(CASE WHEN status = "pending" THEN 1 ELSE 0 END) as pending,
+            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as today
+        ', [today()->toDateTimeString()])->first()->toArray();
+
+        return response()->json([
+            'summary' => $summary,
+            'data' => $reports->map(fn($r) => [
+                'id'         => $r->id,
+                'status'     => $r->status,
+                'reason'     => $r->reason,
+                'created_at' => $r->created_at->diffForHumans(),
+                'comment'    => [
+                    'id'   => $r->comment?->id,
+                    'body' => $r->comment?->body,
+                    'user' => [
+                        'id'       => $r->comment?->user?->id,
+                        'username' => $r->comment?->user?->username,
+                        'avatar_url' => $r->comment?->user?->avatar_url,
+                    ],
+                    'sketchbook' => [
+                        'id'    => $r->comment?->sketchbook?->id,
+                        'title' => $r->comment?->sketchbook?->title,
+                    ],
+                ],
+                'reporter' => [
+                    'id'       => $r->reporter?->id,
+                    'username' => $r->reporter?->username,
+                    'avatar_url' => $r->reporter?->avatar_url,
+                ],
+            ]),
+            'total'        => $reports->total(),
+            'current_page' => $reports->currentPage(),
+            'last_page'    => $reports->lastPage(),
+        ]);
+    }
+
+    public function processCommentReport(Request $request, int $id)
+    {
+        $request->validate(['action' => 'required|in:dismiss,reviewed,delete_comment']);
+
+        $report = CommentReport::with('comment')->findOrFail($id);
+        $admin  = $request->user();
+
+        if ($request->action === 'delete_comment' && $report->comment) {
+            $report->comment->delete();
+        }
+
+        $report->update([
+            'status'      => $request->action === 'dismiss' ? 'dismissed' : 'reviewed',
+            'reviewed_by' => $admin->id,
+            'reviewed_at' => now(),
+        ]);
+
+        if ($request->action === 'delete_comment') {
+            CommentReport::where('comment_id', $report->comment_id)->update([
+                'status'      => 'reviewed',
+                'reviewed_by' => $admin->id,
+                'reviewed_at' => now(),
+            ]);
+        }
+
+        $this->flushAdminDashboardCache();
+
+        return response()->json(['message' => 'Report updated.']);
     }
 
     public function banUser(Request $request, int $id)

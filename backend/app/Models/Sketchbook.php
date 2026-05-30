@@ -29,6 +29,7 @@ class Sketchbook extends Model
         'is_archived',       // soft-remove from main list
         'last_opened_at',    // for "Sort by Recently Opened"
         'is_for_sale',
+        'marketplace_pending',
         'price',
         'price_personal',
         'price_commercial',
@@ -48,6 +49,7 @@ class Sketchbook extends Model
     protected $casts = [
         'technique_tags' => 'array',
         'is_for_sale' => 'boolean',
+        'marketplace_pending' => 'boolean',
         'is_archived' => 'boolean',
         'allow_comments' => 'boolean',
         'price' => 'decimal:2',

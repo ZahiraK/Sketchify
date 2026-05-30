@@ -214,10 +214,15 @@ export default function MarginComments({
     }
   };
 
-  const reportComment = (cid) => {
+  const reportComment = async (cid) => {
     if (reported.has(cid)) return;
-    setReported((prev) => new Set([...prev, cid]));
-    toast.success("Comment reported — our team will review it", { duration: 3000 });
+    try {
+      await axiosInstance.post(`/profile/${username}/sketchbooks/${sketchbookId}/comments/${cid}/report`);
+      setReported((prev) => new Set([...prev, cid]));
+      toast.success("Comment reported — our team will review it", { duration: 3000 });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not report comment");
+    }
   };
 
   if (!allowComments) return null;

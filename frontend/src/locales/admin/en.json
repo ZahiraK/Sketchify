@@ -71,7 +71,11 @@
       "failed": "Failed",
       "approved": "Approved",
       "rejected": "Rejected",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "requested": "Requested",
+      "paid": "Paid",
+      "dismissed": "Dismissed",
+      "reviewed": "Reviewed"
     },
     "reviewStatus": {
       "pending": "Pending",
@@ -409,6 +413,10 @@
       "thisWeek": "This Week"
     },
     "searchPlaceholder": "Search in comment text…",
+    "tabs": {
+      "all": "All comments",
+      "reported": "Reported"
+    },
     "empty": "No comments found.",
     "actions": {
       "delete": "Delete",
@@ -420,6 +428,22 @@
       "deleteFailed": "Failed to delete",
       "warningSent": "Warning sent",
       "userBanned": "User banned"
+    }
+  },
+  "commentReports": {
+    "empty": "No reported comments pending review.",
+    "reportedBy": "Reported by @{{username}}",
+    "reason": "Reason: {{reason}}",
+    "summary": {
+      "pending": "Pending reports"
+    },
+    "actions": {
+      "dismiss": "Dismiss",
+      "markReviewed": "Mark reviewed",
+      "deleteComment": "Delete comment"
+    },
+    "toast": {
+      "updated": "Report updated"
     }
   },
   "marketplace": {
@@ -511,11 +535,19 @@
       "artistsPending": "Artists Pending"
     },
     "searchPlaceholder": "Search artist…",
+    "tabs": {
+      "pending": "Pending requests",
+      "history": "History"
+    },
     "table": {
       "artist": "Artist",
+      "amount": "Amount",
       "balanceMad": "Balance (MAD)",
       "paymentMethod": "Payment Method",
       "plan": "Plan",
+      "status": "Status",
+      "requested": "Requested",
+      "paidAt": "Paid on",
       "actions": "Actions"
     },
     "empty": "No pending payouts — all artists have been paid!",
@@ -573,6 +605,8 @@
       "proCommissionDesc": "Fee deducted from each Pro sale.",
       "freeCommission": "Free Artist Commission",
       "freeCommissionDesc": "Fee deducted from each Free-tier sale.",
+      "autoApproveListings": "Auto-approve Listings",
+      "autoApproveListingsDesc": "Publish marketplace listings immediately without admin review.",
       "manageFeeTiers": "Manage Fee Tiers",
       "openFeesPage": "Open Fees Page"
     },

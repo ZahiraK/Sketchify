@@ -71,7 +71,11 @@
       "failed": "Fehlgeschlagen",
       "approved": "Genehmigt",
       "rejected": "Abgelehnt",
-      "refunded": "Erstattet"
+      "refunded": "Erstattet",
+      "requested": "Angefragt",
+      "paid": "Bezahlt",
+      "dismissed": "Verworfen",
+      "reviewed": "Geprüft"
     },
     "reviewStatus": {
       "pending": "Ausstehend",
@@ -409,6 +413,10 @@
       "thisWeek": "Diese Woche"
     },
     "searchPlaceholder": "Im Kommentartext suchen…",
+    "tabs": {
+      "all": "Alle Kommentare",
+      "reported": "Gemeldet"
+    },
     "empty": "Keine Kommentare gefunden.",
     "actions": {
       "delete": "Löschen",
@@ -420,6 +428,22 @@
       "deleteFailed": "Löschen fehlgeschlagen",
       "warningSent": "Verwarnung gesendet",
       "userBanned": "Benutzer gesperrt"
+    }
+  },
+  "commentReports": {
+    "empty": "Keine gemeldeten Kommentare zur Überprüfung.",
+    "reportedBy": "Gemeldet von @{{username}}",
+    "reason": "Grund: {{reason}}",
+    "summary": {
+      "pending": "Ausstehende Meldungen"
+    },
+    "actions": {
+      "dismiss": "Verwerfen",
+      "markReviewed": "Als geprüft markieren",
+      "deleteComment": "Kommentar löschen"
+    },
+    "toast": {
+      "updated": "Meldung aktualisiert"
     }
   },
   "marketplace": {
@@ -511,11 +535,19 @@
       "artistsPending": "Ausstehende Künstler"
     },
     "searchPlaceholder": "Künstler suchen…",
+    "tabs": {
+      "pending": "Ausstehende Anfragen",
+      "history": "Verlauf"
+    },
     "table": {
       "artist": "Künstler",
+      "amount": "Betrag",
       "balanceMad": "Guthaben (MAD)",
       "paymentMethod": "Zahlungsmethode",
       "plan": "Plan",
+      "status": "Status",
+      "requested": "Angefragt",
+      "paidAt": "Bezahlt am",
       "actions": "Aktionen"
     },
     "empty": "Keine ausstehenden Auszahlungen — alle Künstler wurden bezahlt!",
@@ -573,6 +605,8 @@
       "proCommissionDesc": "Von jedem Pro-Verkauf abgezogene Gebühr.",
       "freeCommission": "Free-Künstler-Provision",
       "freeCommissionDesc": "Von jedem Free-Tier-Verkauf abgezogene Gebühr.",
+      "autoApproveListings": "Angebote automatisch genehmigen",
+      "autoApproveListingsDesc": "Marktplatz-Angebote sofort ohne Admin-Prüfung veröffentlichen.",
       "manageFeeTiers": "Gebührenstufen verwalten",
       "openFeesPage": "Gebührenseite öffnen"
     },

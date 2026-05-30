@@ -8,9 +8,11 @@ use App\Models\Like;
 use App\Models\Purchase;
 use App\Models\Sketchbook;
 use App\Models\User;
+use App\Models\Notification;
 use Illuminate\Support\Str;
 use App\Services\Marketplace\FulfillPurchase;
 use App\Support\PlanConfig;
+use App\Support\PlatformSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -250,17 +252,56 @@ class MarketplaceController extends Controller
         }
 
         $wasListed = $sketchbook->is_for_sale;
+        $autoApprove = PlatformSettings::isOn('auto_approve_listings');
 
         $sketchbook->update([
-            'is_for_sale'             => true,
             'price_personal'          => $request->price_personal,
             'price_commercial'        => $request->price_commercial,
             'marketplace_description' => $request->marketplace_description,
-            'is_marketplace_boosted'  => $user->isPro(),
+            'is_marketplace_boosted'  => $autoApprove && $user->isPro(),
+            'is_for_sale'             => $autoApprove,
+            'marketplace_pending'     => !$autoApprove,
         ]);
 
-        if (!$wasListed) {
+        if ($autoApprove && !$wasListed) {
             $user->increment('marketplace_listings_count');
+            GenerateDownloadJob::dispatch($sketchbook);
+
+            return response()->json([
+                'message'    => 'Sketchbook listed on the marketplace.',
+                'sketchbook' => $this->formatListing($sketchbook->fresh(['user', 'pages'])),
+            ]);
+        }
+
+        if (!$autoApprove) {
+            if (PlatformSettings::isOn('new_listing_alert')) {
+                $admins = User::where('is_admin', true)->get();
+                foreach ($admins as $admin) {
+                    Notification::create([
+                        'user_id' => $admin->id,
+                        'type'    => 'pending_review',
+                        'data'    => [
+                            'sketchbook_id' => $sketchbook->id,
+                            'title'         => $sketchbook->title,
+                            'message'       => "New marketplace listing pending: \"{$sketchbook->title}\"",
+                            'sub'           => '@' . $user->username,
+                        ],
+                    ]);
+                }
+            }
+
+            if (PlatformSettings::adminEmailsEnabled() && PlatformSettings::isOn('new_listing_alert')) {
+                $this->emailAdmins(
+                    'New marketplace listing pending review',
+                    "<p>@{$user->username} submitted \"{$sketchbook->title}\" for marketplace review.</p>"
+                );
+            }
+
+            return response()->json([
+                'message'        => 'Listing submitted for admin review. You will be notified when it goes live.',
+                'pending_review' => true,
+                'sketchbook'     => $this->formatListing($sketchbook->fresh(['user', 'pages'])),
+            ]);
         }
 
         GenerateDownloadJob::dispatch($sketchbook);
@@ -271,15 +312,28 @@ class MarketplaceController extends Controller
         ]);
     }
 
+    private function emailAdmins(string $subject, string $html): void
+    {
+        $emails = User::where('is_admin', true)->whereNotNull('email')->pluck('email');
+        foreach ($emails as $email) {
+            try {
+                \Illuminate\Support\Facades\Mail::html($html, fn ($mail) => $mail->to($email)->subject($subject));
+            } catch (\Throwable $e) {
+                Log::warning('Admin alert email failed', ['email' => $email, 'error' => $e->getMessage()]);
+            }
+        }
+    }
+
     public function unlist(Request $request, Sketchbook $sketchbook)
     {
         if ($sketchbook->user_id !== $request->user()->id) {
             abort(403);
         }
 
-        if ($sketchbook->is_for_sale) {
+        if ($sketchbook->is_for_sale || $sketchbook->marketplace_pending) {
             $sketchbook->update([
-                'is_for_sale'            => false,
+                'is_for_sale'         => false,
+                'marketplace_pending' => false,
                 'is_marketplace_boosted' => false,
             ]);
             $user = $request->user();

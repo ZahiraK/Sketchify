@@ -48,6 +48,7 @@ Route::get('live-sessions/{id}', [LiveSessionController::class, 'show'])->whereN
 Route::get('marketplace/{username}/{sketchbook}', [MarketplaceController::class, 'show']);
 Route::get('download/{token}', [MarketplaceController::class, 'download']);
 Route::get('plans', [ProController::class, 'plans']);
+Route::get('platform/status', [AdminDashboardController::class, 'platformStatus']);
 
 // ── Public Profile Routes (no auth required) ──────────────────────────────────
 Route::get('profile/{username}', [ProfileController::class, 'show']);
@@ -131,6 +132,8 @@ Route::middleware(['auth:sanctum', 'not_banned'])->group(function () {
         Route::get('admin/verify-artists', [AdminDashboardController::class, 'verifyArtists']);
         Route::patch('admin/verify-artists/{id}', [AdminDashboardController::class, 'processVerification']);
         Route::get('admin/comments', [AdminDashboardController::class, 'comments']);
+        Route::get('admin/comment-reports', [AdminDashboardController::class, 'commentReports']);
+        Route::patch('admin/comment-reports/{id}', [AdminDashboardController::class, 'processCommentReport']);
         Route::delete('admin/comments/{id}', [AdminDashboardController::class, 'deleteComment']);
         Route::patch('admin/users/{id}/ban', [AdminDashboardController::class, 'banUser']);
         Route::get('admin/marketplace-fees', [AdminDashboardController::class, 'marketplaceFees']);
@@ -200,7 +203,8 @@ Route::middleware(['auth:sanctum', 'not_banned'])->group(function () {
     // ── Comments ──────────────────────────────────────────────
     Route::post('profile/{username}/sketchbooks/{id}/comments', [CommentController::class, 'store']);
     Route::delete('profile/{username}/sketchbooks/{id}/comments/{commentId}', [CommentController::class, 'destroy']);
-    Route::post('profile/{username}/sketchbooks/{id}/comments/{commentId}/like', [CommentController::class, 'toggleLike']);
+        Route::post('profile/{username}/sketchbooks/{id}/comments/{commentId}/like', [CommentController::class, 'toggleLike']);
+        Route::post('profile/{username}/sketchbooks/{id}/comments/{commentId}/report', [CommentController::class, 'report']);
 
     // ── Sketchbooks (public library — any authenticated user) ────────────────
     Route::get('library/recommendations', [SketchbookController::class, 'libraryRecommendations']);

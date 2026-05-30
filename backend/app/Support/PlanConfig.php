@@ -25,9 +25,12 @@ class PlanConfig
 
     public static function feePctFor(User $user): int
     {
+        $freeDefault = (int) (self::free()['platform_fee_pct'] ?? 20);
+        $proDefault  = (int) (self::pro()['platform_fee_pct'] ?? 15);
+
         return $user->isPro()
-            ? (int) self::pro()['platform_fee_pct']
-            : (int) self::free()['platform_fee_pct'];
+            ? PlatformSettings::int('commission_pro', $proDefault)
+            : PlatformSettings::int('commission_free', $freeDefault);
     }
 
     public static function listingLimitFor(User $user): ?int
