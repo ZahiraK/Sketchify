@@ -21,6 +21,10 @@ Thumbs.db
 # Build output
 frontend/dist/
 
-# PlantUML (download locally via render.bat)
+# PlantUML (not stored in docs/diagrams — PNG + MD only)
 **/plantuml.jar
-docs/diagrams/data/Sketchify_*.png
+docs/diagrams/**/*.puml
+docs/diagrams/**/*.svg
+docs/diagrams/**/*.uml
+docs/diagrams/**/*.bat
+docs/diagrams/**/*.jar
