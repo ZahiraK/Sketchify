@@ -47,7 +47,7 @@ Wizard de création de carnet, upload de pages, réorganisation, couverture, val
 
 ## 4. Artiste — vente & commercial
 
-Listing marketplace, tarification (licence personnelle / commerciale en MAD), plans Basic/Pro, payouts et dashboard studio.
+Listing marketplace, tarification (licence personnelle / commerciale en USD), plans Basic/Pro, payouts et dashboard studio.
 
 ![Cas d'utilisation Artiste — Vente](./Sketchify_Artiste_Vente.png)
 

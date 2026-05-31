@@ -62,7 +62,7 @@ const AdminMarketplaceFees = () => {
                 <div key={m.month}>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-xs font-bold text-gray-500">{m.month}</span>
-                    <span className="text-xs font-black text-gray-900">{ta('common.currencyMad', { amount: m.revenue.toLocaleString() })}</span>
+                    <span className="text-xs font-black text-gray-900">{ta('common.currencyAmount', { amount: m.revenue.toLocaleString() })}</span>
                   </div>
                   <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
                     <div

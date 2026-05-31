@@ -134,8 +134,8 @@ const AdminSketchbookDetail = () => {
             <div className={`${adminCard()} p-6`}>
               <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">{ta("sketchbookDetail.sections.marketplaceListing")}</h3>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between"><span className="text-gray-400">{ta("sketchbookDetail.marketplace.personal")}</span><span className="font-bold">{sb.price_personal != null ? ta("common.currencyMad", { amount: Number(sb.price_personal).toFixed(2) }) : ta("common.emptyDash")}</span></div>
-                <div className="flex justify-between"><span className="text-gray-400">{ta("sketchbookDetail.marketplace.commercial")}</span><span className="font-bold">{sb.price_commercial != null ? ta("common.currencyMad", { amount: Number(sb.price_commercial).toFixed(2) }) : ta("common.emptyDash")}</span></div>
+                <div className="flex justify-between"><span className="text-gray-400">{ta("sketchbookDetail.marketplace.personal")}</span><span className="font-bold">{sb.price_personal != null ? ta("common.currencyAmount", { amount: Number(sb.price_personal).toFixed(2) }) : ta("common.emptyDash")}</span></div>
+                <div className="flex justify-between"><span className="text-gray-400">{ta("sketchbookDetail.marketplace.commercial")}</span><span className="font-bold">{sb.price_commercial != null ? ta("common.currencyAmount", { amount: Number(sb.price_commercial).toFixed(2) }) : ta("common.emptyDash")}</span></div>
                 <div className="flex justify-between"><span className="text-gray-400">{ta("sketchbookDetail.marketplace.purchases")}</span><span className="font-bold">{sb.purchase_count ?? 0}</span></div>
               </div>
             </div>

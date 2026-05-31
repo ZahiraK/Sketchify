@@ -121,7 +121,7 @@ Migration `2026_05_24_161910_add_indexes_for_performance.php` :
 | Table | PK | Colonnes clés | Taille indicative |
 |-------|----|--------------|-------------------|
 | `users` | `id` | username(50), email(100), password(255), rôles, plan, balance | ~25 colonnes |
-| `sketchbooks` | `id` | user_id FK, title(100), visibility, review_status, prix MAD | ~22 colonnes |
+| `sketchbooks` | `id` | user_id FK, title(100), visibility, review_status, prix USD | ~22 colonnes |
 | `pages` | `id` | sketchbook_id FK, order_index, urls, ai_status | ~12 colonnes |
 | `verification_tokens` | `id` | user_id FK, code(6), expires_at | 4 colonnes |
 | `settings` | `id` | key UK, value TEXT | 3 colonnes |

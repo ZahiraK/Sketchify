@@ -1,6 +1,6 @@
 {
   "brand": {
-    "appName": "Sketchfiy",
+    "appName": "Sketchify",
     "dashboard": "Panel de administración"
   },
   "nav": {
@@ -31,7 +31,7 @@
     "emptyDash": "—",
     "viewAll": "Ver todo",
     "total": "en total",
-    "currencyMad": "${{amount}}",
+    "currencyAmount": "${{amount}}",
     "adminFallback": "Admin",
     "min": "Mín",
     "max": "Máx",

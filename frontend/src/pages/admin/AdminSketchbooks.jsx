@@ -28,7 +28,7 @@ const AdminSketchbooks = () => {
       if (sb.price_commercial != null) parts.push(`${tLicense('commercial')} $${Number(sb.price_commercial).toFixed(0)}`);
       return parts.join(' · ');
     }
-    if (sb.price) return ta('common.currencyMad', { amount: Number(sb.price).toFixed(0) });
+    if (sb.price) return ta('common.currencyAmount', { amount: Number(sb.price).toFixed(0) });
     return ta('common.emptyDash');
   }, [ta, tLicense]);
 

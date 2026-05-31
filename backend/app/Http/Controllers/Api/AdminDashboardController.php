@@ -190,7 +190,7 @@ class AdminDashboardController extends Controller
                 'sketchbook_title' => $p->sketchbook->title ?? 'Deleted Sketchbook',
                 'buyer_name'       => $p->buyer->display_name ?? $p->buyer->username ?? 'Unknown',
                 'license_type'     => $p->license_type,
-                'amount_mad'       => number_format($p->amount_paid, 2),
+                'amount'           => number_format($p->amount_paid, 2),
                 'time'             => $p->created_at->diffForHumans(),
             ]);
 

@@ -140,10 +140,10 @@ const AdminReports = () => {
                       {tLicense(t.license_type || 'personal')}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">{ta('common.currencyMad', { amount: t.amount_total })}</td>
-                  <td className="px-5 py-4 text-sm text-gray-500 whitespace-nowrap">{ta('common.currencyMad', { amount: t.amount_artist })}</td>
+                  <td className="px-5 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">{ta('common.currencyAmount', { amount: t.amount_total })}</td>
+                  <td className="px-5 py-4 text-sm text-gray-500 whitespace-nowrap">{ta('common.currencyAmount', { amount: t.amount_artist })}</td>
                   <td className="px-5 py-4 text-sm text-gray-500 whitespace-nowrap">
-                    {ta('common.currencyMad', { amount: t.amount_platform })}
+                    {ta('common.currencyAmount', { amount: t.amount_platform })}
                     {t.platform_fee_pct != null && <span className="block text-[10px] text-gray-400">{ta('common.feePct', { pct: t.platform_fee_pct })}</span>}
                   </td>
                   <td className="px-5 py-4">

@@ -147,10 +147,10 @@ const AdminMarketplace = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">
-                    {sb.price_personal != null ? ta('common.currencyMad', { amount: Number(sb.price_personal).toFixed(0) }) : ta('common.emptyDash')}
+                    {sb.price_personal != null ? ta('common.currencyAmount', { amount: Number(sb.price_personal).toFixed(0) }) : ta('common.emptyDash')}
                   </td>
                   <td className="px-6 py-4 text-sm font-bold text-gray-900 whitespace-nowrap">
-                    {sb.price_commercial != null ? ta('common.currencyMad', { amount: Number(sb.price_commercial).toFixed(0) }) : ta('common.emptyDash')}
+                    {sb.price_commercial != null ? ta('common.currencyAmount', { amount: Number(sb.price_commercial).toFixed(0) }) : ta('common.emptyDash')}
                   </td>
                   <td className="px-6 py-4 text-sm font-semibold text-gray-700">{sb.total_sales ?? 0}</td>
                   <td className="px-6 py-4">

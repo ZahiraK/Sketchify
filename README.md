@@ -13,7 +13,7 @@ Sketchify is a full-stack platform where artists **digitize** physical sketchboo
 |------|----------------|
 | **Artist Studio** | Create sketchbooks (4-step wizard), upload pages, reorder, set cover, archive |
 | **AI pipeline** | Gemini validates uploads as artwork; auto-generates technique tags |
-| **Marketplace** | List sketchbooks (MAD), Stripe checkout, PDF + license delivery |
+| **Marketplace** | List sketchbooks (USD), Stripe checkout, PDF + license delivery |
 | **Plans** | Free (500 MB, 2 listings, 20% fee) · Pro (10 GB, unlimited listings, 15% fee) |
 | **Social** | Follows, likes, comments, private messaging, notifications |
 | **Reader** | Flipbook viewer with page progress and screenshot-deterrent watermark |
@@ -40,7 +40,7 @@ Sketchify/
 | `backend/app/Http/Controllers/Api/` | REST controllers |
 | `backend/app/Services/Marketplace/` | Purchase fulfillment, PDF & license generation |
 | `backend/app/Support/` | `PlanConfig`, `StorageUsage`, `ArtAiValidator` |
-| `backend/config/sketchify.php` | Canonical plan limits & pricing (MAD) |
+| `backend/config/sketchify.php` | Canonical plan limits & pricing (USD) |
 | `ai_service/main.py` | `POST /analyze` (art check) · `POST /tags` (technique tags) |
 
 **Local URLs**
@@ -179,8 +179,8 @@ The React app fetches live prices through `frontend/src/api/plans.js` and `usePl
 
 | Plan | Price | Storage | Marketplace listings | Platform fee |
 |------|-------|---------|----------------------|--------------|
-| **Studio Basic** (free) | 0 MAD | 500 MB | 2 | 20% |
-| **Sketchify Pro** | 99 MAD/mo · 990 MAD/yr | 10 GB | Unlimited | 15% |
+| **Studio Basic** (free) | $0 | 500 MB | 2 | 20% |
+| **Sketchify Pro** | $9.99/mo · $99/yr | 10 GB | Unlimited | 15% |
 
 Public plans page: `/plans` (opens standalone, no site header/footer).
 

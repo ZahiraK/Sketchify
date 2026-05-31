@@ -96,7 +96,7 @@ const RecentPurchases = React.memo(({ purchases, navigate, brand }) => {
               </p>
               <p className="text-[#CBD5E1] text-[10px] mt-0.5">{p.time}</p>
             </div>
-            <p className="text-[13px] font-bold text-[#0F172A] flex-shrink-0">{ta("common.currencyMad", { amount: p.amount_mad })}</p>
+            <p className="text-[13px] font-bold text-[#0F172A] flex-shrink-0">{ta("common.currencyAmount", { amount: p.amount })}</p>
           </div>
         ))}
       </div>
@@ -159,7 +159,7 @@ const AdminDashboard = () => {
     },
     {
       label: ta("dashboard.kpis.monthlyPurchases"),
-      value: ta("common.currencyMad", { amount: stats?.user_state?.earnings_month ?? 0 }),
+      value: ta("common.currencyAmount", { amount: stats?.user_state?.earnings_month ?? 0 }),
       change: stats?.stat_cards?.sales?.growth != null ? `${stats.stat_cards.sales.growth}%` : null,
       icon: <ShoppingCart size={20} className="text-white" />,
       path: "/admin/sales",
