@@ -10,10 +10,10 @@ Ce dossier ne contient que des fichiers **`.md`** (documentation) et **`.png`** 
 | Séquences | [sequences/SEQUENCES.md](./sequences/SEQUENCES.md) | 4 diagrammes + PNG |
 | Activités | [activities/ACTIVITIES.md](./activities/ACTIVITIES.md) | 4 diagrammes + PNG |
 | Planning | [planning/GANTT.md](./planning/GANTT.md) | Gantt Sprints 0–7 + PNG |
-| MCD | [data/MCD.md](./data/MCD.md) | MERISE + Mermaid + PNG |
-| MLD | [data/MLD.md](./data/MLD.md) | Tables SQL + Mermaid + PNG |
+| MCD | [data/MCD.md](./data/MCD.md) | MERISE + Mermaid |
+| MLD | [data/MLD.md](./data/MLD.md) | Tables SQL + Mermaid |
 | MPD | [data/MPD.md](./data/MPD.md) | SGBD, index, FK + Mermaid + PNG |
-| Classes | [data/CLASSES.md](./data/CLASSES.md) | Eloquent + Mermaid + PNG |
+| Classes | [data/CLASSES.md](./data/CLASSES.md) | Eloquent + Mermaid |
 
 ## Structure
 
@@ -23,7 +23,7 @@ Ce dossier ne contient que des fichiers **`.md`** (documentation) et **`.png`** 
 | [sequences/](./sequences/) | README.md, **SEQUENCES.md** | 4 diagrammes |
 | [activities/](./activities/) | README.md, **ACTIVITIES.md** | 4 diagrammes |
 | [planning/](./planning/) | README.md, **GANTT.md** | Gantt Scrum |
-| [data/](./data/) | README.md, MCD.md, MLD.md, **MPD.md**, CLASSES.md | 4 diagrammes |
+| [data/](./data/) | README.md, MCD.md, MLD.md, **MPD.md**, CLASSES.md | MPD |
 
 ## Rapport PFE — figures recommandées
 

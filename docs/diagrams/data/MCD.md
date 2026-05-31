@@ -266,11 +266,3 @@ erDiagram
     UTILISATEUR ||--o{ SESSION_LIVE : live
     UTILISATEUR ||--o{ NOTIFICATION : notif
 ```
-
----
-
-## Figure export (PNG)
-
-> Aperçu GitHub / insertion rapport Word
-
-![MCD global Sketchify](./Sketchify_MCD.png)

@@ -328,11 +328,3 @@ classDiagram
 | 20 | BlockedUser | blocked_users |
 | 21 | VerificationToken | verification_tokens |
 | 22 | Setting | settings |
-
----
-
-## Figure export (PNG)
-
-> Aperçu GitHub / insertion rapport Word
-
-![Diagramme de classes Sketchify](./Sketchify_Classes.png)
