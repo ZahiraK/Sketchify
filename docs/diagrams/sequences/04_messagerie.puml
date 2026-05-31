@@ -1,0 +1,61 @@
+@startuml Sketchify_Sequence_Messagerie
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Flux de Messagerie Temps Réel — Sketchify
+
+actor "Acheteur (A)" as UserA
+participant "Frontend A\n(React)" as FEA
+participant "Backend API\n(Laravel)" as BE
+database "Base de Données" as DB
+participant "Reverb\n(WebSocket)" as WS
+participant "Frontend B\n(React)" as FEB
+actor "Artiste (B)" as UserB
+
+== Connexion ==
+
+UserA -> FEA : Ouvrir chat
+FEA -> BE : GET /api/conversations/{id}/messages
+UserB -> FEB : Ouvrir même conversation
+FEB -> BE : GET /api/conversations/{id}/messages
+
+opt WebSocket (Reverb configuré)
+  FEA -> WS : Subscribe private-conversation.{id}
+  FEB -> WS : Subscribe private-conversation.{id}
+end
+
+== Envoi message ==
+
+UserA -> FEA : Saisir « Bonjour »
+FEA -> BE : POST /api/conversations/{id}/messages\n{ content: "Bonjour" }
+BE -> BE : Vérifier blocage\n(BlockedUser)
+BE -> DB : INSERT Message\nis_read = false
+BE -> WS : broadcast MessageSent\n(toOthers)
+BE --> FEA : 201 Created (Ack)
+
+== Réception ==
+
+alt Temps réel — Reverb actif
+  WS -> FEB : Event NewMessage\n(payload message)
+  FEB -> UserB : Mise à jour UI\n(sans recharger)
+else Fallback MVP — Polling
+  FEB -> BE : GET /api/conversations/{id}/messages\n(intervalle polling)
+  BE -> DB : SELECT messages
+  BE --> FEB : Nouveau message
+  FEB -> UserB : Mise à jour UI
+end
+
+note over FEB
+  Le frontend utilise actuellement
+  du polling ; Reverb est prêt
+  côté backend (MessageSent event)
+end note
+
+== Indicateur de frappe ==
+
+UserB -> FEB : Saisie en cours
+FEB -> BE : POST /api/conversations/{id}/typing
+BE -> DB : Cache typing_{conv}_{user}
+FEA -> BE : GET messages (polling)
+BE --> FEA : is_other_typing: true
+
+@enduml

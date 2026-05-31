@@ -1,0 +1,58 @@
+@startuml Sketchify_MCD_Communication
+!include ../_style.puml
+top to bottom direction
+title MCD — Communication (Chat · Live · Bibliothèque)
+
+entity "UTILISATEUR" as USER {
+  * **id**
+}
+
+entity "CONVERSATION" as CONV {
+  * **id**
+}
+
+entity "MESSAGE" as MSG {
+  * **id**
+  --
+  content
+  image / audio
+}
+
+entity "REACTION" as REACT {
+  * **id** · reaction
+}
+
+entity "SESSION_LIVE" as LIVE {
+  * **id**
+  --
+  status · stream_url
+}
+
+entity "LISTE_BIBLIOTHEQUE" as LLIST {
+  * **id** · name
+}
+
+entity "ITEM_BIBLIOTHEQUE" as LITEM {
+  * **id**
+}
+
+entity "CARNET" as SKB {
+  * **id**
+}
+
+entity "BLOCAGE" as BLOCK {
+  * **id**
+}
+
+USER "0..*" -- "0..*" CONV : participe
+CONV ||--o{ MSG : contient
+USER ||--o{ MSG : envoie
+MSG ||--o{ REACT : a
+USER ||--o{ REACT : réagit
+USER ||--o{ LIVE : anime
+USER ||--o{ LLIST : crée
+LLIST ||--o{ LITEM : contient
+SKB ||--o{ LITEM : référence
+USER ||--o{ BLOCK : bloque / est bloqué
+
+@enduml

@@ -1,0 +1,98 @@
+@startuml Sketchify_Vue_Ensemble
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Sketchify - Vue d'Ensemble des Cas d'Utilisation
+
+actor "Administrateur" as Admin
+actor "Visiteur" as Visiteur
+actor "Utilisateur\nInscrit" as User
+actor "Artiste" as Artiste
+actor "Acheteur" as Acheteur
+
+rectangle "Administration" {
+  usecase "Modérer contenu" as UC_ModContenu
+  usecase "Gérer utilisateurs" as UC_GererUsers
+  usecase "Superviser transactions\n& payouts" as UC_SuperTrans
+}
+
+rectangle "Portail Public" {
+  usecase "Parcourir marketplace" as UC_Market
+  usecase "Feuilleter carnets\n(lecture publique)" as UC_ReadPublic
+  usecase "Consulter profil artiste" as UC_Profil
+  usecase "Explorer par technique" as UC_Explore
+}
+
+rectangle "Authentification" {
+  usecase "S'inscrire\n(email + vérification)" as UC_Signup
+  usecase "Se connecter\n(email / Google OAuth)" as UC_Login
+  usecase "Devenir artiste\n(onboarding 3 étapes)" as UC_Onboard
+}
+
+rectangle "Studio Créatif" {
+  usecase "Créer carnet\n(wizard 4 étapes)" as UC_CreateBook
+  usecase "Uploader & organiser pages" as UC_Upload
+  usecase "Validation IA\n(Gemini artwork + tags)" as UC_AI
+  usecase "Configurer visibilité\n& marketplace" as UC_Visibility
+}
+
+rectangle "Marketplace" {
+  usecase "Vendre carnets\n(listing MAD)" as UC_Sell
+  usecase "Acheter licence\n(Stripe Checkout)" as UC_Buy
+  usecase "Télécharger PDF\n& certificat" as UC_Download
+  usecase "Noter après achat\n(avis vérifiés)" as UC_Rate
+}
+
+rectangle "Communauté" {
+  usecase "Messagerie privée" as UC_Chat
+  usecase "Suivre artistes" as UC_Follow
+  usecase "Liker / Commenter" as UC_LikeComment
+  usecase "Sauvegarder en bibliothèque" as UC_Library
+  usecase "Sessions live YouTube" as UC_Live
+}
+
+Admin --> UC_ModContenu
+Admin --> UC_GererUsers
+Admin --> UC_SuperTrans
+
+Visiteur --> UC_Market
+Visiteur --> UC_ReadPublic
+Visiteur --> UC_Profil
+Visiteur --> UC_Explore
+Visiteur --> UC_Signup
+Visiteur --> UC_Login
+
+User --> UC_Follow
+User --> UC_LikeComment
+User --> UC_Library
+User --> UC_Onboard
+
+Artiste --> UC_CreateBook
+Artiste --> UC_Upload
+Artiste --> UC_Visibility
+Artiste --> UC_Sell
+Artiste --> UC_Chat
+Artiste --> UC_Live
+
+Acheteur --> UC_Buy
+Acheteur --> UC_Download
+Acheteur --> UC_Rate
+Acheteur --> UC_Library
+
+UC_Signup ..> User : <<devient>>
+UC_Onboard ..> Artiste : <<promouvoir>>
+UC_CreateBook ..> Artiste : <<promouvoir>>
+UC_Buy ..> Acheteur : <<devient>>
+UC_Buy ..> UC_Download : <<include>>
+UC_Upload ..> UC_AI : <<include>>
+
+note right of Artiste
+  **Transition automatique :**
+  L'utilisateur devient Artiste
+  après onboarding ou création
+  de son premier carnet
+end note
+
+@enduml

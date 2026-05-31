@@ -1,0 +1,59 @@
+@startuml Sketchify_Activite_Social
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Boucle d'Engagement Social — Sketchify
+
+|Système|
+start
+:Détecter un événement\n(nouveau carnet, live, vente, message);
+:Créer Notification\n(DB — type JSON);
+:Envoyer alerte\n(in-app + dashboard);
+
+|Utilisateur (Abonné)|
+:Recevoir la notification\n(/user ou cloche);
+:Cliquer sur l'alerte;
+:Arriver sur le contenu\n(carnet, live, profil);
+
+fork
+  :Liker le carnet\nPOST /api/.../like;
+  |Système|
+  :Incrémenter compteur likes;
+  :Notifier l'artiste\n(type: like);
+fork again
+  |Utilisateur (Abonné)|
+  :Écrire un commentaire;
+  |Système|
+  if (Contenu signalé\nou modéré ?) then (oui)
+    :Créer CommentReport\n(status pending);
+    :Alerter admin\n(si report_alert ON);
+    :Avertir utilisateur;
+  else (non)
+    :Publier commentaire;
+    :Notifier l'artiste\n(type: comment);
+  endif
+fork again
+  |Utilisateur (Abonné)|
+  :Envoyer message privé (DM);
+  |Système|
+  :POST /api/conversations/{id}/messages;
+  :Sauvegarder Message (DB);
+  if (Reverb actif ?) then (oui)
+    :Broadcast MessageSent\n(WebSocket);
+  else (polling MVP)
+    :Disponible au prochain\nGET messages;
+  endif
+  :Notifier destinataire\n(type: message);
+fork again
+  |Utilisateur (Abonné)|
+  :Suivre un artiste\nPOST follow;
+  |Système|
+  :Créer Follow;
+  :Notifier l'artiste\n(type: follower);
+end fork
+
+|Utilisateur (Abonné)|
+:Continuer navigation\n(feed, explore, library);
+
+stop
+
+@enduml

@@ -1,0 +1,63 @@
+@startuml Sketchify_Visiteur_Inscription
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+title Cas d'Utilisation : Visiteur & Inscription
+
+actor "Visiteur" as Visiteur
+
+rectangle "Découverte" {
+  usecase "Consulter page d'accueil" as UC_Home
+  usecase "Parcourir marketplace" as UC_Market
+  usecase "Feuilleter carnets publics" as UC_Browse
+  usecase "Consulter profils artistes" as UC_Profiles
+  usecase "Lire avis et notes" as UC_Reviews
+  usecase "Explorer par technique" as UC_Explore
+}
+
+rectangle "Mur d'Engagement" {
+  usecase "Tenter de liker" as UC_TryLike
+  usecase "Tenter de commenter" as UC_TryComment
+  usecase "Tenter d'acheter" as UC_TryBuy
+  usecase "Voir pop-up inscription" as UC_Popup
+}
+
+rectangle "Inscription & Connexion" {
+  usecase "Choisir type de compte" as UC_AccountType
+  usecase "Remplir formulaire\ninscription" as UC_Form
+  usecase "Valider email\n(code 6 chiffres)" as UC_Verify
+  usecase "Se connecter\n(email / Google)" as UC_Login
+  usecase "Réinitialiser mot de passe" as UC_Reset
+  usecase "Accéder au dashboard\nutilisateur" as UC_Dashboard
+}
+
+Visiteur --> UC_Home
+Visiteur --> UC_Market
+Visiteur --> UC_Browse
+Visiteur --> UC_Profiles
+Visiteur --> UC_Reviews
+Visiteur --> UC_Explore
+Visiteur --> UC_TryLike
+Visiteur --> UC_TryComment
+Visiteur --> UC_TryBuy
+Visiteur --> UC_Popup
+Visiteur --> UC_AccountType
+Visiteur --> UC_Login
+Visiteur --> UC_Reset
+
+UC_TryLike ..> UC_Popup : <<déclenche>>
+UC_TryComment ..> UC_Popup : <<déclenche>>
+UC_TryBuy ..> UC_Popup : <<déclenche>>
+
+UC_AccountType ..> UC_Form : <<include>>
+UC_Form ..> UC_Verify : <<include>>
+UC_Verify ..> UC_Dashboard : <<include>>
+
+note bottom of UC_Popup
+  **Mur d'Engagement :**
+  Toute action sociale ou d'achat
+  redirige vers l'inscription
+end note
+
+@enduml

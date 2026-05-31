@@ -1,0 +1,52 @@
+@startuml Sketchify_Activite_Admin
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Workflow Administration & Modération — Sketchify
+
+|Administrateur|
+start
+:Se connecter\n(/admin — is_admin);
+:Consulter dashboard\n(stats, alertes);
+
+fork
+  :Modérer carnets\n(/admin/sketchbooks);
+  |Système|
+  if (review_status ?) then (pending)
+    :Approuver ou rejeter\n(Pipeline IA);
+  else (signalement)
+    :Masquer carnet\n(review_status = rejected);
+    :Notifier artiste;
+  endif
+fork again
+  |Administrateur|
+  :Traiter signalements\n(/admin/comments);
+  |Système|
+  if (Action admin ?) then (delete_comment)
+    :Supprimer commentaire;
+    :Résoudre CommentReport;
+  else (dismiss)
+    :Ignorer signalement;
+  endif
+fork again
+  |Administrateur|
+  :Gérer utilisateurs\n(ban / verify artist);
+  |Système|
+  :Révoquer tokens Sanctum\nsi bannissement;
+fork again
+  |Administrateur|
+  :Traiter payouts\n(/admin/payouts);
+  |Système|
+  :Approuver retrait\n→ solde artiste;
+fork again
+  |Administrateur|
+  :Configurer plateforme\n(maintenance, commissions);
+  |Système|
+  :Mettre à jour Settings\n(PlatformSettings);
+end fork
+
+|Administrateur|
+:Exporter rapports CSV\n(/admin/sales);
+
+stop
+
+@enduml

@@ -1,0 +1,79 @@
+@startuml Sketchify_Activite_Acheteur
+skinparam shadowing false
+skinparam defaultFontName Arial
+title Parcours Acheteur : Découverte, Paiement et Téléchargement — Sketchify
+
+|Visiteur / Acheteur|
+start
+:Arriver sur la plateforme\n(/ ou /marketplace);
+
+if (Accès direct ?) then (profil / lien marketplace)
+  :Ouvrir fiche carnet\n/marketplace/:user/:slug;
+else (exploration)
+  :Parcourir marketplace\nou /explore (techniques);
+  :Filtrer par tags / prix;
+  :Sélectionner un carnet;
+endif
+
+:Consulter détail listing\n(prix, pages, artiste);
+:Consulter flipbook\n(/read — aperçu public);
+
+if (Décision d'achat ?) then (non)
+  :Continuer l'exploration;
+  stop
+else (oui)
+endif
+
+if (Est connecté ?) then (non)
+  :Mur d'engagement\n→ /auth (inscription);
+  :Valider email\n(code 6 chiffres);
+else (oui)
+endif
+
+:Choisir licence\n(personal / commercial);
+:Cliquer « Acheter »;
+
+|#LightBlue|Système|
+:POST /api/marketplace/checkout;
+:Vérifier disponibilité\n& doublon licence;
+
+|#LightYellow|Système (Stripe)|
+:Redirection Stripe Checkout\n(currency MAD);
+:Traitement paiement CB;
+
+if (Paiement validé ?) then (non)
+  |Visiteur / Acheteur|
+  :Afficher erreur\n→ réessayer;
+  stop
+else (oui)
+  |#LightYellow|Système (Stripe)|
+  :Webhook checkout.session.completed;
+endif
+
+|#LightBlue|Système|
+:FulfillPurchase\n(idempotent);
+:Débloquer droits d'achat (DB)\nPurchase + download_token;
+:GenerateDownloadJob\n(PDF + certificat licence);
+:Envoyer emails\n(acheteur + artiste);
+:Notifier artiste\n(sale_success);
+
+|Visiteur / Acheteur|
+:Redirection\n/marketplace/purchase/success;
+:GET /api/download/{token}\n(téléchargement ZIP/PDF);
+
+if (Token valide (< 72h) ?) then (non)
+  :Demander refresh token\nPOST refresh-token;
+else (oui)
+  :Télécharger fichiers HD;
+endif
+
+:Ajouter à Ma Bibliothèque\n(/library);
+
+if (Acheteur vérifié ?) then (oui)
+  :Laisser avis & note\n(1-5 étoiles);
+else (non)
+endif
+
+stop
+
+@enduml

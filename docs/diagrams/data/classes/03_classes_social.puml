@@ -1,0 +1,35 @@
+@startuml Sketchify_Classes_Social
+!include ../_style.puml
+left to right direction
+title Classes UML — Social & Modération
+
+class User <<Eloquent>> {
+  + following(), followers()
+  + isFollowing() : bool
+}
+
+class Sketchbook <<Eloquent>> {
+  + likes(), reviews()
+}
+
+class Follow <<Eloquent>>
+class Like <<Eloquent>>
+class Comment <<Eloquent>> {
+  + likedBy() : BelongsToMany
+}
+class CommentReport <<Eloquent>>
+class Notification <<Eloquent>> {
+  + markAsRead()
+}
+class SketchbookView <<Eloquent>>
+
+User "1" --> "0..*" Follow
+User "1" --> "0..*" Like
+Sketchbook "1" --> "0..*" Like
+User "1" --> "0..*" Comment
+Sketchbook "1" --> "0..*" Comment
+Comment "1" --> "0..*" CommentReport
+User "1" --> "0..*" Notification
+User "1" --> "0..*" SketchbookView
+
+@enduml

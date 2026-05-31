@@ -1,0 +1,58 @@
+@startuml Sketchify_MCD_Social
+!include ../_style.puml
+left to right direction
+title MCD — Social (Suivi · Like · Commentaire · Notification)
+
+entity "UTILISATEUR" as USER {
+  * **id**
+}
+
+entity "CARNET" as SKB {
+  * **id**
+}
+
+entity "SUIVI" as FOL {
+  * **id**
+}
+
+entity "LIKE" as LIK {
+  * **id**
+}
+
+entity "COMMENTAIRE" as COM {
+  * **id**
+  --
+  body
+}
+
+entity "SIGNALEMENT" as CREP {
+  * **id**
+  --
+  reason · status
+}
+
+entity "NOTIFICATION" as NOTIF {
+  * **id**
+  --
+  type · data
+}
+
+entity "VUE_LECTURE" as VIEW {
+  * **id**
+  --
+  progress_pct
+}
+
+USER ||--o{ FOL : "suit\n(0,n)—(0,n)"
+USER ||--o{ FOL : "est suivi"
+USER ||--o{ LIK : "aime"
+SKB ||--o{ LIK : "reçoit"
+USER ||--o{ COM : "écrit"
+SKB ||--o{ COM : "a"
+COM ||--o{ CREP : "signalé"
+USER ||--o{ CREP : "signale"
+USER ||--o{ NOTIF : "reçoit"
+USER ||--o{ VIEW : "consulte"
+SKB ||--o{ VIEW : "est vu"
+
+@enduml

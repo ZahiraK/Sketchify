@@ -1,0 +1,46 @@
+@startuml Sketchify_Classes_Communication
+!include ../_style.puml
+left to right direction
+title Classes UML — Messagerie & Live
+
+class User <<Eloquent>> {
+  + messages()
+  + blockedUsers()
+  + isBlocking() : bool
+}
+
+class Conversation <<Eloquent>> {
+  + messages() : HasMany
+  + getOtherUser() : User
+  + unreadCountFor() : int
+}
+
+class Message <<Eloquent>> {
+  + sender(), replyTo()
+  + reactions() : HasMany
+  + markAsRead()
+}
+
+class MessageReaction <<Eloquent>>
+class LiveSession <<Eloquent>>
+class LibraryList <<Eloquent>> {
+  + items(), sketchbooks()
+}
+class LibraryListItem <<Eloquent>>
+class BlockedUser <<Eloquent>>
+
+class MessageSent <<Event>> {
+  + broadcastOn()
+}
+
+User "1" --> "0..*" Conversation
+Conversation "1" *-- "0..*" Message
+User "1" --> "0..*" Message : sender
+Message "1" *-- "0..*" MessageReaction
+Message ..> MessageSent : <<broadcast>>
+User "1" --> "0..*" LiveSession
+User "1" --> "0..*" LibraryList
+LibraryList "1" *-- "0..*" LibraryListItem
+User "1" --> "0..*" BlockedUser
+
+@enduml

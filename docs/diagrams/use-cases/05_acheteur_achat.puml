@@ -1,0 +1,73 @@
+@startuml Sketchify_Acheteur_Achat
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+title Acheteur : Découverte & Processus d'Achat
+
+actor "Acheteur" as Acheteur
+
+rectangle "Exploration" {
+  usecase "Parcourir marketplace" as UC_Gallery
+  usecase "Utiliser l'annuaire artistes" as UC_Directory
+  usecase "Filtrer par technique\n/ tags / prix" as UC_Filter
+  usecase "Rechercher globalement" as UC_Search
+  usecase "Voir carnets tendances" as UC_Trending
+}
+
+rectangle "Interaction Sociale" {
+  usecase "Suivre un artiste" as UC_Follow
+  usecase "Liker un carnet" as UC_Like
+  usecase "Sauvegarder en bibliothèque" as UC_Save
+  usecase "Envoyer message à l'artiste" as UC_Message
+}
+
+rectangle "Processus Achat" {
+  usecase "Consulter fiche carnet" as UC_Detail
+  usecase "Choisir licence\n(personal / commercial)" as UC_License
+  usecase "Payer via Stripe Checkout" as UC_Pay
+  usecase "Lire en flipbook\n(viewer)" as UC_Read
+  usecase "Télécharger PDF HD\n(token 72h)" as UC_Download
+}
+
+rectangle "Post-Achat" {
+  usecase "Consulter sa bibliothèque" as UC_Library
+  usecase "Créer listes personnalisées" as UC_Lists
+  usecase "Noter l'artiste\n(1-5 étoiles)" as UC_Rate
+  usecase "Laisser un avis écrit\n(acheteur vérifié)" as UC_Review
+  usecase "Recevoir certificat\nde licence PDF" as UC_Cert
+}
+
+Acheteur --> UC_Gallery
+Acheteur --> UC_Directory
+Acheteur --> UC_Filter
+Acheteur --> UC_Search
+Acheteur --> UC_Trending
+Acheteur --> UC_Follow
+Acheteur --> UC_Like
+Acheteur --> UC_Save
+Acheteur --> UC_Message
+Acheteur --> UC_Detail
+Acheteur --> UC_Pay
+Acheteur --> UC_Read
+Acheteur --> UC_Download
+Acheteur --> UC_Library
+Acheteur --> UC_Lists
+Acheteur --> UC_Rate
+Acheteur --> UC_Review
+Acheteur --> UC_Cert
+
+UC_Detail ..> UC_License : <<include>>
+UC_Pay ..> UC_License : <<include>>
+UC_Pay ..> UC_Download : <<débloque>>
+UC_Download ..> UC_Cert : <<include>>
+UC_Download ..> UC_Rate : <<permet>>
+
+note bottom of UC_Rate
+  **Système de notation :**
+  • Réservé aux acheteurs vérifiés
+  • Moyenne visible publiquement
+  • Avis modérés par l'admin
+end note
+
+@enduml

@@ -1,0 +1,73 @@
+@startuml Sketchify_Administration
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+title Administration & Modération
+
+actor "Administrateur" as Admin
+
+rectangle "Gestion Utilisateurs" {
+  usecase "Voir tous les utilisateurs" as UC_ListUsers
+  usecase "Rechercher utilisateur" as UC_SearchUser
+  usecase "Suspendre / bannir un compte" as UC_Ban
+  usecase "Vérifier identité artiste\n(badge is_verified)" as UC_VerifyArtist
+}
+
+rectangle "Modération Contenu" {
+  usecase "Voir carnets en attente" as UC_Pending
+  usecase "Examiner contenu signalé" as UC_Examine
+  usecase "Approuver / rejeter carnet" as UC_Approve
+  usecase "Masquer carnet\n(avec motif)" as UC_Hide
+  usecase "File d'attente IA\n(retraitement pages)" as UC_AIQueue
+}
+
+rectangle "Modération Sociale" {
+  usecase "Modérer commentaires" as UC_ModComments
+  usecase "Traiter signalements\n(comment_reports)" as UC_Reports
+  usecase "Examiner avis suspects" as UC_SuspReviews
+  usecase "Appliquer sanctions" as UC_Sanctions
+}
+
+rectangle "Supervision" {
+  usecase "Voir statistiques plateforme" as UC_Stats
+  usecase "Suivre transactions\n& ventes" as UC_Trans
+  usecase "Générer rapports CSV" as UC_ReportsCSV
+  usecase "Traiter payouts artistes" as UC_Payouts
+  usecase "Configurer paramètres\n(maintenance, commissions)" as UC_Settings
+  usecase "Gérer frais marketplace" as UC_Fees
+}
+
+Admin --> UC_ListUsers
+Admin --> UC_SearchUser
+Admin --> UC_Ban
+Admin --> UC_VerifyArtist
+Admin --> UC_Pending
+Admin --> UC_Examine
+Admin --> UC_Approve
+Admin --> UC_Hide
+Admin --> UC_AIQueue
+Admin --> UC_ModComments
+Admin --> UC_Reports
+Admin --> UC_SuspReviews
+Admin --> UC_Sanctions
+Admin --> UC_Stats
+Admin --> UC_Trans
+Admin --> UC_ReportsCSV
+Admin --> UC_Payouts
+Admin --> UC_Settings
+Admin --> UC_Fees
+
+UC_Pending ..> UC_Examine : <<include>>
+UC_Reports ..> UC_Examine : <<include>>
+UC_SuspReviews ..> UC_Sanctions : <<peut mener à>>
+
+note bottom of UC_SuspReviews
+  **Détection avis suspects :**
+  • Notation extrême (1 ou 5)
+  • Avis génériques
+  • Patterns suspects
+  • Vérification achat associé
+end note
+
+@enduml

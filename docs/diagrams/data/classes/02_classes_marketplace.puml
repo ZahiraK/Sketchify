@@ -1,0 +1,55 @@
+@startuml Sketchify_Classes_Marketplace
+!include ../_style.puml
+left to right direction
+title Classes UML — Marketplace
+
+class User <<Eloquent>> {
+  - balance : decimal
+  + purchases() : HasMany
+  + marketplaceSales() : HasMany
+}
+
+class Sketchbook <<Eloquent>> {
+  - is_for_sale : bool
+  + reviews() : HasMany
+}
+
+class Purchase <<Eloquent>> {
+  - license_type : enum
+  - download_token : string
+  - status : enum
+  + buyer(), artist(), sketchbook()
+  + isTokenValid() : bool
+  + {static} buyerOwnsLicense()
+}
+
+class Payout <<Eloquent>> {
+  + artist(), admin()
+  + isPending() : bool
+}
+
+class Review <<Eloquent>> {
+  - rating : int
+  + {static} buyerCanReview()
+}
+
+class FulfillPurchase <<Service>> {
+  + fulfill(data) : Purchase
+  + ensureSaleNotification()
+}
+
+class GenerateDownloadJob <<Job>> {
+  + handle()
+}
+
+Purchase ..> FulfillPurchase : <<create>>
+FulfillPurchase ..> GenerateDownloadJob : <<dispatch>>
+
+User "1" --> "0..*" Purchase : buyer
+User "1" --> "0..*" Purchase : artist
+Sketchbook "1" --> "0..*" Purchase
+User "1" --> "0..*" Payout
+Sketchbook "1" --> "0..*" Review
+User "1" --> "0..*" Review
+
+@enduml

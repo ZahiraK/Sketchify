@@ -1,0 +1,63 @@
+@startuml Sketchify_MLD_Core
+!include ../_style.puml
+left to right direction
+title MLD — Noyau
+
+entity "users" as users {
+  **id** : BIGINT <<PK>>
+  --
+  username : VARCHAR(50) <<UK>>
+  email : VARCHAR(100) <<UK>>
+  password : VARCHAR(255)
+  is_artist / is_admin / is_banned : BOOLEAN
+  account_plan : ENUM(free,premium)
+  balance : DECIMAL(10,2)
+  storage_limit_mb / storage_used_mb : INT
+  ..
+  created_at · updated_at : TIMESTAMP
+}
+
+entity "sketchbooks" as sketchbooks {
+  **id** : BIGINT <<PK>>
+  **user_id** : BIGINT <<FK users.id>>
+  --
+  title : VARCHAR(100)
+  visibility : ENUM(public,private,unlisted)
+  review_status : ENUM(pending,approved,rejected)
+  is_for_sale : BOOLEAN
+  price_personal / price_commercial : DECIMAL(10,2)
+  technique_tags : JSON
+  ..
+  created_at · updated_at : TIMESTAMP
+}
+
+entity "pages" as pages {
+  **id** : BIGINT <<PK>>
+  **sketchbook_id** : BIGINT <<FK>>
+  --
+  order_index : INT
+  image_url_original / processed / thumbnail : VARCHAR(255)
+  ai_status : VARCHAR(50)
+  is_visible : BOOLEAN
+  created_at : TIMESTAMP
+}
+
+entity "verification_tokens" as vt {
+  **id** : BIGINT <<PK>>
+  **user_id** : BIGINT <<FK>>
+  --
+  code : VARCHAR(6)
+  expires_at : TIMESTAMP
+}
+
+entity "settings" as settings {
+  **id** : BIGINT <<PK>>
+  key : VARCHAR(255) <<UK>>
+  value : TEXT
+}
+
+users ||--o{ sketchbooks
+sketchbooks ||--o{ pages
+users ||--o{ vt
+
+@enduml

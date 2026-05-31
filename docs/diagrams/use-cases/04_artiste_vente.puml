@@ -1,0 +1,67 @@
+@startuml Sketchify_Artiste_Vente
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam shadowing false
+title Artiste : Vente & Gestion Commerciale
+
+actor "Artiste" as Artiste
+
+rectangle "Configuration Vente" {
+  usecase "Choisir type de licence\n(personal / commercial)" as UC_License
+  usecase "Activer vente sur un carnet" as UC_Activate
+  usecase "Définir prix en MAD" as UC_Price
+  usecase "Gérer listings marketplace\n(list / unlist)" as UC_Listings
+  usecase "Consulter plans\n(Basic / Pro)" as UC_Plans
+  usecase "Souscrire Sketchify Pro\n(Stripe)" as UC_Pro
+}
+
+rectangle "Gestion Commandes" {
+  usecase "Recevoir notification d'achat" as UC_NotifyBuy
+  usecase "Consulter historique des ventes" as UC_SalesHistory
+  usecase "Suivre revenus\n(commission plateforme)" as UC_Revenue
+  usecase "Demander payout\n(retrait fonds)" as UC_Payout
+}
+
+rectangle "Relation Client" {
+  usecase "Répondre aux messages\n(Studio Inbox)" as UC_Inbox
+  usecase "Consulter profil public" as UC_PublicProfile
+  usecase "Contacter le support" as UC_Support
+}
+
+rectangle "Réputation" {
+  usecase "Consulter notes\n& avis clients" as UC_Ratings
+  usecase "Répondre aux avis" as UC_ReplyReview
+  usecase "Obtenir badge vérifié\n(admin)" as UC_Verified
+}
+
+Artiste --> UC_License
+Artiste --> UC_Activate
+Artiste --> UC_Price
+Artiste --> UC_Listings
+Artiste --> UC_Plans
+Artiste --> UC_Pro
+Artiste --> UC_NotifyBuy
+Artiste --> UC_SalesHistory
+Artiste --> UC_Revenue
+Artiste --> UC_Payout
+Artiste --> UC_Inbox
+Artiste --> UC_PublicProfile
+Artiste --> UC_Support
+Artiste --> UC_Ratings
+Artiste --> UC_ReplyReview
+Artiste --> UC_Verified
+
+UC_Activate ..> UC_Price : <<include>>
+UC_NotifyBuy ..> UC_SalesHistory : <<include>>
+UC_Ratings ..> UC_ReplyReview : <<peut déclencher>>
+
+note right of UC_License
+  **Types de licence :**
+  • Personal — usage privé
+  • Commercial — usage pro
+  Prix en dirhams (MAD)
+  Commission : 20% Basic / 15% Pro
+end note
+
+@enduml

@@ -20,3 +20,7 @@ Thumbs.db
 
 # Build output
 frontend/dist/
+
+# PlantUML (download locally via render.bat)
+**/plantuml.jar
+docs/diagrams/data/Sketchify_*.png

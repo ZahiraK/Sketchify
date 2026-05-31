@@ -1,0 +1,60 @@
+@startuml Sketchify_MCD_Marketplace
+!include ../_style.puml
+left to right direction
+title MCD — Marketplace (Achat · Retrait · Avis)
+
+entity "UTILISATEUR" as USER_A {
+  * **id** <<acheteur>>
+}
+entity "UTILISATEUR" as USER_V {
+  * **id** <<artiste>>
+}
+entity "UTILISATEUR" as USER_AD {
+  * **id** <<admin>>
+}
+entity "CARNET" as SKB {
+  * **id**
+  --
+  price_personal
+  price_commercial
+  is_for_sale
+}
+
+entity "ACHAT" as PUR {
+  * **id**
+  --
+  license_type
+  amount_paid
+  download_token
+  status
+}
+
+entity "RETRAIT" as PAY {
+  * **id**
+  --
+  amount
+  status
+  payout_email
+}
+
+entity "AVIS" as REV {
+  * **id**
+  --
+  rating
+  comment
+}
+
+USER_A ||--o{ PUR : "achète\n(1,1)—(0,n)"
+USER_V ||--o{ PUR : "vend\n(1,1)—(0,n)"
+SKB ||--o{ PUR : "objet\n(1,1)—(0,n)"
+USER_V ||--o{ PAY : "demande\n(1,1)—(0,n)"
+USER_AD ||--o{ PAY : "traite\n(1,1)—(0,n)"
+USER_A ||--o{ REV : "évalue\n(1,1)—(0,n)"
+SKB ||--o{ REV : "reçoit\n(1,1)—(0,n)"
+
+note bottom of PUR
+  UK (acheteur, carnet, licence)
+  token expire 72h
+end note
+
+@enduml
