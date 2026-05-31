@@ -233,28 +233,8 @@
 }
 
 .logo{
-  display:flex;
-  align-items:center;
-  line-height:0;
-}
-
-.sketchify-logo-img{
-  display:block;
-  width:auto;
-  max-width:none;
-  object-fit:contain;
-}
-
-.sketchify-logo-img--header{
-  height:56px;
-  min-height:56px;
-}
-
-@media (min-width: 768px){
-  .sketchify-logo-img--header{
-    height:64px;
-    min-height:64px;
-  }
+  font-weight:400;
+  font-size:18px;
 }
 
 .nav-desktop{

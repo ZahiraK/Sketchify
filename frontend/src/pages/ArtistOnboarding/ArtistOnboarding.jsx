@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import HelpModal from "../../components/ArtistOnboarding/HelpModal";
-import SketchifyLogo from "../../components/SketchifyLogo";
+import SketchifyWordmark from "../../components/SketchifyWordmark";
 import Step1Profile from "./Step1Profile";
 import Step2Studio from "./Step2Studio";
 import Step3Socials from "./Step3Socials";
@@ -94,9 +94,11 @@ const ArtistOnboarding = () => {
 
       {/* HEADER */}
       <header className="bg-white py-4 px-10 flex justify-between items-center border-b border-gray-100">
-        <SketchifyLogo
-          className="h-8 w-auto hover:opacity-70 transition-opacity"
+        <SketchifyWordmark
+          as="h2"
           onClick={() => navigate("/user")}
+          className="text-xl font-bold italic tracking-tight text-[#0F172A] cursor-pointer hover:opacity-70 transition-opacity"
+          accentClassName="text-[#6f63ff]"
         />
         <button
           onClick={() => setIsHelpOpen(true)}

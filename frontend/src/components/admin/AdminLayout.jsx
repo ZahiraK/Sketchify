@@ -10,7 +10,7 @@ import AdminFooter from "./AdminFooter";
 import { ADMIN_BRAND, adminBrandLight, adminBrandShadow } from "./adminTheme";
 import { getImageUrl } from "../../utils/imageUrl";
 import { useAdminT } from "../../utils/adminI18n";
-import SketchifyLogo from "../SketchifyLogo";
+import SketchifyWordmark from "../SketchifyWordmark";
 
 const NAV = [
   { labelKey: "nav.dashboard", icon: LayoutDashboard, to: "/admin" },
@@ -54,7 +54,11 @@ const AdminMobileDrawer = ({ open, onClose, brand, user }) => {
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
           <div>
-            <SketchifyLogo className="h-7 w-auto" />
+            <SketchifyWordmark
+              as="h2"
+              className="text-[17px] font-bold text-[#0F172A]"
+              accentClassName="text-[#6f63ff]"
+            />
             <div className="flex items-center gap-1.5 mt-1">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
               <p className="text-[11px] text-[#8895A6] font-medium">{ta("brand.dashboard")}</p>
