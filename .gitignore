@@ -21,6 +21,9 @@ Thumbs.db
 # Build output
 frontend/dist/
 
+# Local doc/report generators (not published on remote)
+scripts/
+
 # PlantUML (not stored in docs/diagrams — PNG + MD only)
 **/plantuml.jar
 docs/diagrams/**/*.puml
