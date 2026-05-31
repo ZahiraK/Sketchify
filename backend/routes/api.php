@@ -83,7 +83,6 @@ Route::middleware(['auth:sanctum', 'not_banned'])->group(function () {
     Route::post('/sketchbooks/{id}/reading-progress', [SketchbookViewController::class, 'recordProgress'])->whereNumber('id');
     Route::get('/live-sessions', [LiveSessionController::class, 'index']);
     Route::post('/live-sessions/{id}/notify', [LiveSessionController::class, 'notify']);
-    Route::post('/live-sessions/{id}/mock-start', [LiveSessionController::class, 'mockStart']);
 
     // ── Chat / Conversations ──────────────────────────────────────────────────
     Route::get('conversations/unread-count', [ConversationController::class, 'unreadCount']);
@@ -181,6 +180,13 @@ Route::middleware(['auth:sanctum', 'not_banned'])->group(function () {
 
         Route::post('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'list']);
         Route::delete('artist/sketchbooks/{sketchbook}/list', [MarketplaceController::class, 'unlist']);
+
+        Route::get('artist/live-sessions', [LiveSessionController::class, 'artistIndex']);
+        Route::post('artist/live-sessions', [LiveSessionController::class, 'store']);
+        Route::put('artist/live-sessions/{id}', [LiveSessionController::class, 'update'])->whereNumber('id');
+        Route::delete('artist/live-sessions/{id}', [LiveSessionController::class, 'destroy'])->whereNumber('id');
+        Route::post('artist/live-sessions/{id}/start', [LiveSessionController::class, 'start'])->whereNumber('id');
+        Route::post('artist/live-sessions/{id}/end', [LiveSessionController::class, 'end'])->whereNumber('id');
 
         Route::post('pro/subscribe', [ProController::class, 'subscribe']);
         Route::post('pro/portal', [ProController::class, 'portal']);

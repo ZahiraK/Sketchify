@@ -11,6 +11,8 @@ const CustomDropdown = ({
   align = "left",
   variant = "inline",  // "inline" = sort trigger | "field" = form input style
   className = "",
+  placeholder = "Select",
+  hasError = false,
 }) => {
   const [open, setOpen]     = useState(false);
   const containerRef        = useRef(null);
@@ -46,11 +48,11 @@ const CustomDropdown = ({
           onClick={() => setOpen((p) => !p)}
           className="w-full flex items-center justify-between gap-2 border-2 rounded-xl px-3 md:px-4 py-2.5 md:py-3 text-[13px] font-semibold transition-all bg-white select-none"
           style={{
-            borderColor: open ? brand : "#E2E8F0",
+            borderColor: hasError ? "#F87171" : open ? brand : "#E2E8F0",
             color: selected?.value ? "#0F172A" : "#9DAABB",
           }}
         >
-          <span>{selected?.label ?? "Select"}</span>
+          <span>{selected?.label ?? placeholder}</span>
           <ChevronDown
             size={14}
             className="text-[#8895A6] transition-transform duration-200 flex-shrink-0"

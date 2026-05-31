@@ -4,7 +4,8 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\LiveSession;
-use App\Models\Notification;
+use App\Http\Controllers\Api\LiveSessionController;
+use App\Support\YoutubeUrl;
 use Illuminate\Support\Facades\DB;
 
 class CheckLiveSessions extends Command
@@ -39,33 +40,17 @@ class CheckLiveSessions extends Command
         }
 
         foreach ($sessions as $session) {
-            // Activer la session
-            $session->update(['status' => 'live']);
-
-            // Récupérer les abonnés
-            $reminders = DB::table('live_session_reminders')
-                ->where('live_session_id', $session->id)
-                ->get();
-
-            // Créer les notifications
-            foreach ($reminders as $reminder) {
-                Notification::create([
-                    'user_id' => $reminder->user_id,
-                    'type' => 'live_start',
-                    'data' => [
-                        'live_session_id' => $session->id,
-                        'message' => "The session '{$session->title}' has just started LIVE!",
-                        'artist_name' => $session->user->display_name ?? $session->user->username ?? 'Artist',
-                        'link' => "/live/{$session->id}",
-                        'icon' => 'bell',
-                    ],
-                ]);
+            if (!YoutubeUrl::isValid($session->stream_url)) {
+                $this->warn("Session [{$session->title}] is due but has no YouTube URL — waiting for artist to go live manually.");
+                continue;
             }
 
-            // Nettoyer les rappels obsolètes
-            DB::table('live_session_reminders')->where('live_session_id', $session->id)->delete();
-            
-            $this->info("Session [{$session->title}] started! Sent {$reminders->count()} notifications.");
+            $reminderCount = DB::table('live_session_reminders')->where('live_session_id', $session->id)->count();
+
+            $session->update(['status' => 'live']);
+            LiveSessionController::dispatchLiveStartNotifications($session);
+
+            $this->info("Session [{$session->title}] started! Notified {$reminderCount} subscribers.");
         }
     }
 }

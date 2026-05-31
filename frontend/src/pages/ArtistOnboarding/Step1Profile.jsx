@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
-import { Camera, Plus, Loader2, ChevronDown } from "lucide-react";
+import { Camera, Plus, Loader2 } from "lucide-react";
+import CustomDropdown from "../../components/ArtistStudio/CustomDropdown";
 
 // ─── Spam Detection ───────────────────────────────────────────────────────────
 
@@ -88,6 +89,8 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
     "Minimalism", "Pop Art", "Concept Art", "Illustration",
     "Photography", "Mixed Media",
   ];
+
+  const artStyleOptions = artStyles.map((s) => ({ value: s, label: s }));
 
   const handleBlur = async (e) => {
     const { name, value } = e.target;
@@ -239,19 +242,18 @@ const Step1Profile = ({ formData, setFormData, onNext }) => {
         <label className="text-[12px] font-semibold text-[#0F172A] ml-1 uppercase tracking-wide">
           Primary Art Style
         </label>
-        <div className="relative">
-          <select
-            name="style"
-            value={formData.style}
-            onChange={handleChange}
-            className={`border-2 rounded-xl px-4 py-2 text-[13px] outline-none transition-all bg-white appearance-none w-full
-              ${errors.style ? "border-red-400" : "border-[#E2E8F0] focus:border-[#6366F1] hover:border-[#A1A3FE]"}`}
-          >
-            <option value="" disabled>Select a style...</option>
-            {artStyles.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-          <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8895A6] pointer-events-none" />
-        </div>
+        <CustomDropdown
+          options={artStyleOptions}
+          value={formData.style || ""}
+          onChange={(val) => {
+            setFormData({ ...formData, style: val });
+            if (errors.style) setErrors({ ...errors, style: null });
+          }}
+          variant="field"
+          brand="#6366F1"
+          placeholder="Select a style..."
+          hasError={!!errors.style}
+        />
         {errors.style && (
           <span className="text-[10px] text-red-500 font-bold ml-1">{errors.style}</span>
         )}

@@ -69,19 +69,6 @@ const LiveSessionsPage = () => {
         }
     };
 
-    const handleMockStart = async (e, sessionId) => {
-        e.stopPropagation();
-        try {
-            toast.loading(t("live.starting", "Starting Session..."), { id: 'mockStart' });
-            await axiosInstance.post(`/live-sessions/${sessionId}/mock-start`);
-            toast.success(t("live.started", "Session Live! Notifications dispatched."), { id: 'mockStart' });
-            // Refresh sessions list silently
-            fetchSessions(page, search, status, activeTag);
-        } catch (error) {
-            toast.error("Failed to mock start session", { id: 'mockStart' });
-        }
-    };
-
     const handleShareSession = (e, sessionId) => {
         e.stopPropagation();
         const url = `${window.location.origin}/live/${sessionId}`;
@@ -287,10 +274,7 @@ const LiveSessionsPage = () => {
                                     className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.10)] hover:-translate-y-1 transition-all duration-300 border border-transparent hover:border-[#6f63ff]/10 flex flex-col sm:flex-row p-4 gap-5"
                                 >
                                     {/* Left - Thumbnail */}
-                                    <div 
-                                        onDoubleClick={(e) => handleMockStart(e, session.id)}
-                                        className="w-full sm:w-64 aspect-video relative rounded-2xl overflow-hidden shrink-0 shadow-sm group/thumb"
-                                    >
+                                    <div className="w-full sm:w-64 aspect-video relative rounded-2xl overflow-hidden shrink-0 shadow-sm">
                                         <img
                                             src={getImageUrl(session.image) || "https://images.unsplash.com/photo-1545641203-7d072a14e3b2?auto=format&fit=crop&q=80&w=400"}
                                             alt={session.title}
@@ -300,10 +284,6 @@ const LiveSessionsPage = () => {
                                         <div className="absolute top-3 left-3 bg-[#f4f2ff] text-[#6f63ff] text-[10px] font-bold tracking-wider px-2.5 py-1 rounded-full uppercase flex items-center gap-1.5">
                                             <span className="w-1.5 h-1.5 bg-[#6f63ff] rounded-full"></span>
                                             {t("live.scheduled", "Scheduled")}
-                                        </div>
-                                        {/* Easter Egg Note */}
-                                        <div className="absolute bottom-2 right-2 opacity-0 group-hover/thumb:opacity-100 transition-opacity bg-black/60 text-white text-[8px] px-2 py-1 rounded backdrop-blur-sm pointer-events-none">
-                                            Double-click to simul-start
                                         </div>
                                     </div>
 

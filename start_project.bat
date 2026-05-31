@@ -19,4 +19,7 @@ echo - Frontend: http://localhost:5173
 echo - Backend:  http://localhost:8000
 echo - AI API:   http://localhost:8001
 echo.
+echo Optional — auto-start scheduled live sessions:
+echo   cd backend ^&^& php artisan schedule:work
+echo.
 pause

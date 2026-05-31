@@ -28,6 +28,7 @@
     "loading": "Chargement...",
     "save": "Enregistrer",
     "cancel": "Annuler",
+    "saving": "Enregistrement…",
     "search": "Rechercher",
     "sketchbooks": "Carnets de croquis",
     "back_to_login": "Retour à la Connexion",
@@ -169,7 +170,10 @@
     "this_month": "Ce mois-ci",
     "techniques": "Techniques",
     "continue_sketching": "Continuer le croquis",
-    "view_older": "Voir l'historique plus ancien"
+    "view_older": "Voir l'historique plus ancien",
+    "nav": {
+      "home": "Accueil"
+    }
   },
   "techniques": {
     "sketchbooks_desc": "Explorez les carnets de croquis créés avec la technique {{technique}}.",
@@ -300,9 +304,11 @@
     "join": "Rejoindre la Session",
     "watch": "Regarder",
     "upcoming": "À venir",
+    "upcoming_schedule": "Programme à venir",
+    "report_sent": "Signalement envoyé aux modérateurs.",
     "live_now": "En Direct",
     "interactive": "Sessions Interactives",
-    "subtitle": "Rejoignez des sessions en direct avec des artistes du monde entier",
+    "subtitle": "Rejoignez des sessions d'art en direct avec des artistes professionnels et apprenez de nouvelles techniques en temps réel.",
     "all": "Tous",
     "scheduled": "Programmé",
     "search_placeholder": "Rechercher une session...",
@@ -312,7 +318,61 @@
     "syncing": "Synchronisation en cours...",
     "no_sessions_found": "Aucune session trouvée",
     "no_sessions_sub": "Essayez de modifier votre recherche ou vos filtres.",
-    "explore_more": "Explorer plus"
+    "explore_more": "Explorer plus",
+    "back_to_sessions": "Retour aux sessions en direct",
+    "host": "Hôte de la session",
+    "scheduled_message": "Rejoignez-nous pour découvrir de nouvelles techniques et poser vos questions en direct.",
+    "remind_me": "Me rappeler",
+    "reminder_set": "Rappel activé",
+    "notify_success": "Rappel enregistré avec succès !",
+    "notify_removed": "Rappel supprimé.",
+    "notify_failed": "Impossible de traiter le rappel",
+    "share_success": "Lien copié dans le presse-papiers !",
+    "share_failed": "Impossible de copier le lien",
+    "loading": "Chargement de la session...",
+    "view_all": "Voir toutes les sessions",
+    "waiting_stream": "L'artiste prépare le stream. Revenez dans un instant.",
+    "open_youtube": "Ouvrir sur YouTube",
+    "artist": {
+      "title": "Sessions en direct",
+      "subtitle": "Planifiez des sessions de dessin en direct sur YouTube et partagez-les avec votre audience.",
+      "schedule_new": "Planifier une session",
+      "schedule_first": "Planifier votre première session",
+      "empty": "Aucune session en direct pour le moment.",
+      "how_title": "Comment ça marche",
+      "step1": "Lancez un live sur YouTube (ou planifiez-en un d'abord).",
+      "step2": "Planifiez une session ici et collez votre lien YouTube live.",
+      "step3": "Cliquez sur Passer en direct — vos fans regardent l'intégration sur Sketchify.",
+      "go_live": "Passer en direct",
+      "end_live": "Terminer le live",
+      "edit": "Modifier",
+      "copy_link": "Copier le lien",
+      "new_session": "Planifier une session live",
+      "edit_session": "Modifier la session",
+      "field_title": "Titre",
+      "field_message": "Description",
+      "field_schedule": "Date et heure",
+      "field_youtube": "URL YouTube",
+      "optional": "facultatif pour l'instant, requis pour passer en direct",
+      "title_placeholder": "ex. Démo aquarelle paysage",
+      "message_placeholder": "Que allez-vous couvrir dans cette session ?",
+      "title_required": "Le titre est requis",
+      "schedule_required": "Choisissez une date et une heure",
+      "invalid_youtube": "Entrez une URL YouTube valide",
+      "youtube_prompt": "Collez votre URL YouTube live :",
+      "scheduled": "Session planifiée",
+      "updated": "Session mise à jour",
+      "now_live": "Vous êtes en direct !",
+      "ended": "Session terminée",
+      "cancelled": "Session annulée",
+      "end_confirm": "Terminer cette session en direct ?",
+      "cancel_confirm": "Annuler cette session planifiée ?",
+      "load_failed": "Impossible de charger vos sessions live",
+      "save_failed": "Impossible d'enregistrer la session",
+      "start_failed": "Impossible de passer en direct",
+      "end_failed": "Impossible de terminer la session",
+      "cancel_failed": "Impossible d'annuler"
+    }
   },
   "public_landing": {
     "hero": {
@@ -392,7 +452,23 @@
         "feat_2": "Vendez vos carnets numériques",
         "feat_3": "Traitement de croquis par IA",
         "feat_4": "Promotion exclusive"
-      }
+      },
+      "back": "Retour",
+      "badge": "Plans artiste",
+      "choose_plan": "Choisir un plan",
+      "close": "Fermer",
+      "faq_1_a": "Oui. Studio Basic est gratuit et inclut 500 Mo de stockage plus jusqu'à 2 annonces marketplace.",
+      "faq_1_q": "Puis-je commencer gratuitement ?",
+      "faq_2_a": "Sketchify Pro ajoute des annonces illimitées, 10 Go de stockage, des frais plateforme réduits à 15 % et une visibilité marketplace renforcée.",
+      "faq_2_q": "Que débloque Pro ?",
+      "faq_3_a": "Oui. Pro est facturé mensuellement ou annuellement et vous pouvez gérer ou annuler votre abonnement depuis l'Artist Studio.",
+      "faq_3_q": "Puis-je annuler à tout moment ?",
+      "faq_title": "Questions fréquentes",
+      "page_subtitle": "Commencez gratuitement avec Studio Basic, puis passez à Sketchify Pro lorsque vous êtes prêt à vendre davantage sur la marketplace.",
+      "page_title": "Plans pour les",
+      "page_title_accent": "Artistes",
+      "start_free_cta": "Commencer gratuitement",
+      "upgrade_cta": "Obtenir Sketchify Pro"
     },
     "our_story": {
       "hero_title": "Notre Parcours",
@@ -464,7 +540,11 @@
           "sale": "Nouvelle Vente",
           "ai": "Traitement IA Terminé",
           "follower": "Nouvel Abonné",
-          "update": "Mise à jour du Carnet"
+          "update": "Mise à jour du Carnet",
+          "ai_subtitle": "12 croquis • il y a 24 h",
+          "follower_subtitle": "15+ abonnés",
+          "sale_subtitle": "Carnet d'illustration",
+          "update_subtitle": "Carnet au stylo • il y a 2 jours"
         },
         "nav": {
           "dashboard": "Tableau de Bord",
@@ -1032,7 +1112,9 @@
       "refund_item4": "Les remboursements d'abonnement sont calculés au prorata en fonction de l'utilisation",
       "contact_support": "Contacter le Support",
       "contact_support_desc": "Pour les questions sur la livraison et l'expédition :",
-      "contact_email": "sketchify.plateforme@gmail.com"
+      "contact_email": "sketchify.plateforme@gmail.com",
+      "policy_updates": "Mises à jour de la politique",
+      "policy_updates_desc": "Nous pouvons mettre à jour cette politique d'expédition. Les modifications seront publiées sur cette page avec une date de mise à jour révisée."
     },
     "shipping_delivery": {
       "title": "Livraison et Expédition",
@@ -1098,7 +1180,85 @@
       "support_help": "Besoin d'aide avec votre livraison ?",
       "support_help_text": "Notre équipe de support est disponible pour vous aider avec les problèmes de téléchargement, les questions de licence ou les difficultés techniques.",
       "support_email": "sketchify.plateforme@gmail.com",
-      "response_time": "Temps de réponse typique : 24-48 heures"
+      "response_time": "Temps de réponse typique : 24-48 heures",
+      "instant_delivery": "Livraison instantanée",
+      "instant_delivery_text": "Les fichiers numériques sont disponibles immédiatement après l'achat via votre bibliothèque ou le lien de téléchargement."
+    },
+    "privacy_policy": {
+      "analytics_cookies": "Cookies analytiques",
+      "analytics_cookies_text": "Nous aident à comprendre comment notre plateforme est utilisée.",
+      "auto_collected": "Informations collectées automatiquement",
+      "auto_collected_items": {
+        "browser": "Type et version du navigateur",
+        "cookies": "Cookies et technologies de suivi similaires",
+        "crash_reports": "Rapports de plantage et données de diagnostic",
+        "ip_device": "Adresse IP et informations sur l'appareil",
+        "pages": "Pages visitées et temps passé sur la plateforme"
+      },
+      "contact_email": "sketchify.plateforme@gmail.com",
+      "contact_us": "Nous contacter",
+      "contact_us_text": "Si vous avez des questions sur cette politique de confidentialité ou vos droits, contactez-nous à :",
+      "cookies_tracking": "Cookies et suivi",
+      "cookies_tracking_text": "Nous utilisons des cookies et des technologies de suivi similaires pour améliorer votre expérience et analyser les habitudes d'utilisation. Vous pouvez contrôler les cookies via les paramètres de votre navigateur.",
+      "data_security": "Sécurité des données",
+      "data_security_intro": "Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger vos informations personnelles contre l'accès, la modification, la divulgation ou la destruction non autorisés. Celles-ci incluent :",
+      "essential_cookies": "Cookies essentiels",
+      "essential_cookies_text": "Requis pour les fonctionnalités de base et la sécurité.",
+      "how_we_use": "Comment nous utilisons vos informations",
+      "how_we_use_intro": "Nous utilisons vos informations pour :",
+      "how_we_use_items": {
+        "analyze": "Analyser et améliorer les performances de la plateforme",
+        "communicate": "Communiquer avec vous au sujet de nos services",
+        "comply": "Respecter les obligations légales",
+        "personalize": "Personnaliser votre expérience et votre contenu",
+        "prevent_fraud": "Prévenir la fraude et assurer la sécurité",
+        "process_transactions": "Traiter les transactions et gérer votre compte",
+        "provide_services": "Fournir et maintenir nos services"
+      },
+      "intro": "Chez Sketchify, nous prenons votre vie privée au sérieux. Cette politique décrit comment nous collectons, utilisons et traitons vos informations lorsque vous utilisez notre site et nos services.",
+      "last_updated": "Dernière mise à jour : mars 2024",
+      "marketing_cookies": "Cookies marketing",
+      "marketing_cookies_text": "Utilisés pour diffuser des publicités personnalisées.",
+      "personal_info": "Informations personnelles",
+      "personal_info_items": {
+        "credentials": "Identifiants de compte (nom d'utilisateur, mot de passe)",
+        "name_contact": "Nom et coordonnées (e-mail, téléphone)",
+        "payment": "Informations de paiement (détails de carte bancaire)",
+        "profile": "Informations de profil (bio, avatar, liens sociaux)",
+        "usage": "Données d'utilisation et préférences"
+      },
+      "policy_updates": "Mises à jour de la politique",
+      "policy_updates_text": "Nous pouvons mettre à jour cette politique de confidentialité. Nous vous informerons de tout changement en publiant la politique mise à jour sur notre site et en actualisant la date de « Dernière mise à jour ».",
+      "rights_items": {
+        "access_update": "Accéder et mettre à jour vos informations personnelles",
+        "delete_account": "Supprimer votre compte et les données associées",
+        "object": "Vous opposer au traitement dans certaines conditions",
+        "opt_out": "Refuser les communications marketing",
+        "request_copy": "Demander une copie de vos données",
+        "withdraw_consent": "Retirer votre consentement à tout moment"
+      },
+      "section_1_content": "Nous collectons les informations que vous nous fournissez directement, par exemple lorsque vous créez un compte, téléversez des œuvres ou communiquez avec nous. Cela inclut votre nom, adresse e-mail et informations de paiement.",
+      "section_1_title": "1. Informations que nous collectons",
+      "section_2_content": "Nous utilisons vos informations pour fournir et améliorer nos services, communiquer avec vous et protéger notre plateforme et nos utilisateurs.",
+      "section_2_title": "2. Comment nous utilisons les informations",
+      "security_items": {
+        "access_controls": "Contrôles d'accès et formation des employés",
+        "audits": "Audits et mises à jour de sécurité réguliers",
+        "backup": "Systèmes de sauvegarde et de reprise des données",
+        "password_storage": "Stockage sécurisé des mots de passe et authentification",
+        "ssl": "Chiffrement SSL pour la transmission des données"
+      },
+      "third_party": "Services tiers",
+      "third_party_intro": "Nous pouvons partager vos informations avec des tiers de confiance pour :",
+      "third_party_items": {
+        "analytics": "Services d'analyse et de publicité",
+        "communication": "Plateformes d'e-mail et de communication",
+        "hosting": "Hébergeurs cloud et fournisseurs d'infrastructure",
+        "payment": "Services de traitement des paiements"
+      },
+      "title": "Politique de confidentialité",
+      "your_rights": "Vos droits",
+      "your_rights_intro": "Vous disposez des droits suivants concernant vos informations personnelles :"
     }
   }
 }

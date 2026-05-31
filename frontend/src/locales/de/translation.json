@@ -28,12 +28,17 @@
     "loading": "Wird geladen...",
     "save": "Speichern",
     "cancel": "Abbrechen",
+    "saving": "Wird gespeichert…",
     "search": "Suchen",
     "back_to_login": "Zurück zur Anmeldung",
     "or_continue_with": "Oder weiter mit",
     "popular": "Beliebt:",
     "uploading": "Wird geladen...",
-    "processing": "Wird verarbeitet..."
+    "processing": "Wird verarbeitet...",
+    "by": "Von",
+    "mad": "MAD",
+    "sessions": "Sitzungen",
+    "sketchbooks": "Skizzenbücher"
   },
   "login": {
     "welcome": "Willkommen",
@@ -59,7 +64,11 @@
     "hero_title": "Dein Skizzenbuch wird digital",
     "hero_sub": "Schließ dich über 100.000 Künstlern an, die ihre physischen Skizzen in ein digitales Erbe verwandeln.",
     "verification_code": "Verifizierungscode",
-    "we_sent_code": "Wir haben einen Code gesendet an"
+    "we_sent_code": "Wir haben einen Code gesendet an",
+    "email_placeholder": "E-Mail eingeben",
+    "password_placeholder": "Passwort eingeben",
+    "username_placeholder": "Benutzernamen wählen",
+    "verification_placeholder": "6-stelliger Code"
   },
   "header": {
     "login": "Anmelden",
@@ -131,7 +140,31 @@
     "content_error": "Personalisierte Inhalte konnten nicht geladen werden.",
     "saved_library": "In Ihrer Bibliothek gespeichert!",
     "removed_library": "Aus der Bibliothek entfernt.",
-    "save_error": "Skizzenbuch konnte nicht gespeichert werden."
+    "save_error": "Skizzenbuch konnte nicht gespeichert werden.",
+    "all_time": "Gesamt",
+    "continue_sketching": "Weiter skizzieren",
+    "discover_browse": "Skizzenbücher durchsuchen",
+    "discover_count": "{{count}} Skizzenbücher",
+    "history_sub": "Machen Sie dort weiter, wo Sie aufgehört haben. Besuchen Sie die Skizzenbücher und Techniken, die Sie erkundet haben.",
+    "left_off": "aufgehört",
+    "library_history": "Bibliotheksverlauf",
+    "nav": {
+      "home": "Startseite"
+    },
+    "recommended_accent": "für Sie",
+    "recommended_breadcrumb": "Empfohlen",
+    "recommended_default_artist": "Sketchify-Künstler",
+    "recommended_desc": "Entdecken Sie talentierte Kreative, deren Stil zu Ihren künstlerischen Interessen passt. Folgen Sie ihnen, um ihre neuesten Updates in Ihrem Feed zu sehen.",
+    "recommended_explore_more": "Weitere Künstler entdecken",
+    "recommended_loading": "Suche nach Ihrer nächsten Inspiration...",
+    "recommended_no_results": "Keine Künstler mit diesem Tag gefunden. Versuchen Sie einen anderen!",
+    "recommended_title": "Empfohlene Künstler",
+    "searching_inspiration": "Suche nach Ihrer nächsten Inspiration...",
+    "techniques": "Techniken",
+    "this_month": "Diesen Monat",
+    "this_week": "Diese Woche",
+    "today": "Heute",
+    "view_older": "Älteren Verlauf anzeigen"
   },
   "artists": {
     "all": "Alle",
@@ -144,7 +177,11 @@
     "more_filters": "Mehr Filter",
     "no_work": "Keine Arbeit",
     "show_more": "Mehr anzeigen",
-    "loading": "Künstler werden geladen..."
+    "loading": "Künstler werden geladen...",
+    "acrylic": "Acryl",
+    "mediums": "Medien",
+    "pen": "Stift",
+    "style": "Stil"
   },
   "artist": {
     "become_artist": "Werde ein Künstler",
@@ -213,13 +250,40 @@
     "no_results_sub": "Wir konnten nichts finden, was Ihrer Suche oder Ihren Filtern entspricht.",
     "clear_filters": "Alle Filter löschen",
     "page": "Seite",
-    "of": "von"
+    "of": "von",
+    "back_to_library": "Zurück zur Bibliothek",
+    "create_list": "Liste erstellen",
+    "delete_list": "Liste löschen",
+    "delete_list_confirm": "Liste löschen",
+    "delete_list_message": "\"{{name}}\" wird dauerhaft entfernt. Die Skizzenbücher darin werden nicht aus Ihren Likes gelöscht.",
+    "delete_list_title": "Diese Liste löschen?",
+    "explore_cta": "Skizzenbücher entdecken",
+    "filter_status": "Status",
+    "items_count": "{{count}} Elemente",
+    "list_delete_error": "Liste konnte nicht gelöscht werden",
+    "list_deleted": "Liste gelöscht",
+    "list_empty_sub": "Durchsuchen Sie Explore und tippen Sie auf das Lesezeichen-Symbol, um Skizzenbücher hier zu speichern.",
+    "list_empty_title": "Diese Liste ist leer",
+    "list_load_error": "Liste konnte nicht geladen werden",
+    "one_item": "1 Element",
+    "remove_from_list": "Aus Liste entfernen",
+    "remove_from_list_error": "Element konnte nicht entfernt werden",
+    "removed_from_list": "Aus Liste entfernt",
+    "search_sketchbook_hint": "Suche nach Name, Künstler oder Tags",
+    "search_sketchbook_placeholder": "Skizzenbuch suchen...",
+    "subtitle_likes": "Durchsuchen Sie die Skizzenbücher, die Ihnen gefallen haben.",
+    "subtitle_lists": "Organisieren Sie Ihre Lieblings-Skizzenbücher in benutzerdefinierten Listen.",
+    "tab_in_progress": "In Bearbeitung",
+    "tab_likes": "Likes",
+    "tab_lists": "Listen"
   },
   "live": {
     "title": "Live-Sitzungen",
     "join": "Sitzung beitreten",
     "watch": "Anschauen",
     "upcoming": "Kommend",
+    "upcoming_schedule": "Kommender Zeitplan",
+    "report_sent": "Meldung an Moderatoren gesendet.",
     "live_now": "Jetzt Live",
     "interactive": "Interaktiv",
     "subtitle": "Nehmen Sie an Live-Kunstsitzungen mit professionellen Künstlern teil und lernen Sie neue Techniken in Echtzeit.",
@@ -232,7 +296,61 @@
     "syncing": "Sitzungen werden synchronisiert...",
     "no_sessions_found": "Keine Sitzungen gefunden",
     "no_sessions_sub": "Versuchen Sie, Ihre Suche oder Filter anzupassen, um das Gesuchte zu finden.",
-    "explore_more": "Mehr entdecken"
+    "explore_more": "Mehr entdecken",
+    "back_to_sessions": "Zurück zu Live-Sitzungen",
+    "host": "Session-Host",
+    "scheduled_message": "Entdecken Sie neue Techniken und stellen Sie Ihre Fragen live.",
+    "remind_me": "Erinnern",
+    "reminder_set": "Erinnerung gesetzt",
+    "notify_success": "Erinnerung erfolgreich gesetzt!",
+    "notify_removed": "Erinnerung entfernt.",
+    "notify_failed": "Erinnerung konnte nicht verarbeitet werden",
+    "share_success": "Link in die Zwischenablage kopiert!",
+    "share_failed": "Link konnte nicht kopiert werden",
+    "loading": "Session wird geladen...",
+    "view_all": "Alle Sitzungen anzeigen",
+    "waiting_stream": "Der Künstler richtet den Stream ein. Schauen Sie gleich wieder vorbei.",
+    "open_youtube": "Auf YouTube öffnen",
+    "artist": {
+      "title": "Live-Sitzungen",
+      "subtitle": "Planen Sie YouTube-Live-Zeichen-Sessions und teilen Sie sie mit Ihrem Publikum.",
+      "schedule_new": "Session planen",
+      "schedule_first": "Erste Session planen",
+      "empty": "Noch keine Live-Sitzungen.",
+      "how_title": "So funktioniert's",
+      "step1": "Starten Sie einen Live-Stream auf YouTube (oder planen Sie einen dort).",
+      "step2": "Planen Sie hier eine Session und fügen Sie Ihren YouTube-Live-Link ein.",
+      "step3": "Klicken Sie auf Live gehen — Fans schauen das Embed auf Sketchify.",
+      "go_live": "Live gehen",
+      "end_live": "Live beenden",
+      "edit": "Bearbeiten",
+      "copy_link": "Link kopieren",
+      "new_session": "Live-Session planen",
+      "edit_session": "Session bearbeiten",
+      "field_title": "Titel",
+      "field_message": "Beschreibung",
+      "field_schedule": "Datum & Uhrzeit",
+      "field_youtube": "YouTube-URL",
+      "optional": "jetzt optional, zum Live-Gehen erforderlich",
+      "title_placeholder": "z. B. Aquarell-Landschaft Demo",
+      "message_placeholder": "Was behandeln Sie in dieser Session?",
+      "title_required": "Titel ist erforderlich",
+      "schedule_required": "Datum und Uhrzeit wählen",
+      "invalid_youtube": "Geben Sie eine gültige YouTube-URL ein",
+      "youtube_prompt": "YouTube-Live-URL einfügen:",
+      "scheduled": "Session geplant",
+      "updated": "Session aktualisiert",
+      "now_live": "Sie sind live!",
+      "ended": "Session beendet",
+      "cancelled": "Session abgesagt",
+      "end_confirm": "Diese Live-Session beenden?",
+      "cancel_confirm": "Diese geplante Session absagen?",
+      "load_failed": "Live-Sitzungen konnten nicht geladen werden",
+      "save_failed": "Session konnte nicht gespeichert werden",
+      "start_failed": "Live-Start fehlgeschlagen",
+      "end_failed": "Session konnte nicht beendet werden",
+      "cancel_failed": "Absage fehlgeschlagen"
+    }
   },
   "public_landing": {
     "hero": {
@@ -312,7 +430,23 @@
         "feat_2": "Digitale Skizzenbücher verkaufen",
         "feat_3": "KI-Skizzenverarbeitung",
         "feat_4": "Exklusive Promotion"
-      }
+      },
+      "back": "Zurück",
+      "badge": "Künstler-Pläne",
+      "choose_plan": "Plan wählen",
+      "close": "Schließen",
+      "faq_1_a": "Ja. Studio Basic ist kostenlos und umfasst 500 MB Speicher plus bis zu 2 Marktplatz-Angebote.",
+      "faq_1_q": "Kann ich kostenlos starten?",
+      "faq_2_a": "Sketchify Pro bietet unbegrenzte Angebote, 10 GB Speicher, 15 % Plattformgebühr und bessere Marktplatz-Sichtbarkeit.",
+      "faq_2_q": "Was schaltet Pro frei?",
+      "faq_3_a": "Ja. Pro wird monatlich oder jährlich abgerechnet und Sie können Ihr Abonnement im Artist Studio verwalten oder kündigen.",
+      "faq_3_q": "Kann ich jederzeit kündigen?",
+      "faq_title": "Häufige Fragen",
+      "page_subtitle": "Starten Sie kostenlos mit Studio Basic und upgraden Sie auf Sketchify Pro, wenn Sie bereit sind, mehr auf dem Marktplatz zu verkaufen.",
+      "page_title": "Pläne für",
+      "page_title_accent": "Künstler",
+      "start_free_cta": "Kostenlos starten",
+      "upgrade_cta": "Sketchify Pro holen"
     },
     "our_story": {
       "hero_title": "Unser Weg",
@@ -384,7 +518,11 @@
           "sale": "Neuer Verkauf",
           "ai": "KI-Verarbeitung Abgeschlossen",
           "follower": "Neuer Follower",
-          "update": "Skizzenbuch-Update"
+          "update": "Skizzenbuch-Update",
+          "ai_subtitle": "12 Skizzen • vor 24 Std.",
+          "follower_subtitle": "15+ Follower",
+          "sale_subtitle": "Illustrations-Skizzenbuch",
+          "update_subtitle": "Stift-Skizzenbuch • vor 2 Tagen"
         },
         "nav": {
           "dashboard": "Dashboard",
@@ -1096,5 +1234,21 @@
       "policy_updates": "Richtlinien-Updates",
       "policy_updates_desc": "Diese Versandrichtlinie wurde zuletzt am 5. März 2026 aktualisiert. Wir können sie aktualisieren, wenn sich unsere Dienste weiterentwickeln."
     }
+  },
+  "explore": {
+    "sort_popular": "Beliebt"
+  },
+  "search": {
+    "all": "Alle",
+    "artists": "Künstler",
+    "by": "Von",
+    "no_query": "Suchbegriff eingeben",
+    "no_results": "Keine Ergebnisse gefunden",
+    "results_for": "Suchergebnisse",
+    "sketchbooks": "Skizzenbücher"
+  },
+  "techniques": {
+    "no_sketchbooks": "Keine Skizzenbücher mit dieser Technik gefunden.",
+    "sketchbooks_desc": "Entdecken Sie Skizzenbücher mit der Technik {{technique}}."
   }
 }

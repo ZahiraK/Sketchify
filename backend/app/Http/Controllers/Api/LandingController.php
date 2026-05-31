@@ -11,6 +11,7 @@ use App\Models\Like;
 use App\Models\LiveSession;
 use App\Models\SketchbookView;
 use App\Support\LandingCache;
+use App\Support\YoutubeUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -427,12 +428,9 @@ class LandingController extends Controller
 
     private function resolveSessionImage(LiveSession $session): ?string
     {
-        $streamUrl = $session->stream_url;
-        if ($streamUrl && $this->looksLikeImageUrl($streamUrl)) {
-            return $streamUrl;
-        }
-
-        return $session->user->avatar_url ?? null;
+        return YoutubeUrl::thumbnailUrl($session->stream_url)
+            ?? ($session->stream_url && $this->looksLikeImageUrl($session->stream_url) ? $session->stream_url : null)
+            ?? $session->user->avatar_url ?? null;
     }
 
     private function looksLikeImageUrl(?string $url): bool

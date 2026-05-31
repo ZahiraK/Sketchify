@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Routes, Route, Navigate, Link, useLocation, Outlet, useNavigate } from "react-router-dom";
-import { Search, Menu, X, BookOpen, LayoutDashboard, ShoppingBag, Cpu, Settings, LifeBuoy, TrendingUp } from "lucide-react";
+import { Search, Menu, X, BookOpen, LayoutDashboard, ShoppingBag, Cpu, Settings, LifeBuoy, TrendingUp, Radio } from "lucide-react";
 import { useSelector } from "react-redux";
 import { useNotifications } from "../../contexts/NotificationContext";
 import MySketchbooks from "./MySketchbooks";
@@ -14,6 +14,7 @@ import SupportPage from "./SupportPage";
 import AIToolsPage from "./AIToolsPage";
 import ProUpgradePage from "./ProUpgradePage";
 import ArtistMarketplacePage from "./ArtistMarketplacePage";
+import ArtistLivePage from "./ArtistLivePage";
 import PublicProfileContent from "../Profile/PublicProfileContent";
 import StorefrontSketchbook from "../Viewer/StorefrontSketchbook";
 import SketchbookViewer from "../Viewer/SketchbookViewer";
@@ -43,6 +44,7 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
     { label: "My Sketchbooks", to: "/artist/sketchbooks", icon: <BookOpen size={18} /> },
     { label: "Dashboard", to: "/artist/dashboard", icon: <LayoutDashboard size={18} /> },
     { label: "My Listings", to: "/artist/marketplace", icon: <ShoppingBag size={18} /> },
+    { label: "Live", to: "/artist/live", icon: <Radio size={18} /> },
     { label: "Sales", to: "/artist/sales", icon: <TrendingUp size={18} /> },
     { label: "AI Tools", to: "/artist/ai-tools", icon: <Cpu size={18} /> },
     { label: "Settings", to: "/artist/settings", icon: <Settings size={18} /> },
@@ -300,6 +302,7 @@ const DashboardLayout = ({ brand = "#6366F1" }) => {
     { label: "Dashboard", icon: <LayoutDashboard size={16} />, to: "/artist/dashboard" },
     { label: "Sketchbook", icon: <BookOpen size={16} />, to: "/artist/sketchbooks" },
     { label: "My Listings", icon: <ShoppingBag size={16} />, to: "/artist/marketplace" },
+    { label: "Live", icon: <Radio size={16} />, to: "/artist/live" },
     { label: "Sales", icon: <TrendingUp size={16} />, to: "/artist/sales" },
     { label: "AI Tools", icon: <Cpu size={16} />, to: "/artist/ai-tools" },
     { label: "Settings", icon: <Settings size={16} />, to: "/artist/settings" },
@@ -419,6 +422,7 @@ const ArtistStudio = () => {
             <Route element={<DashboardLayout brand={brand} />}>
               <Route path="dashboard" element={<ArtistDashboard brand={brand} />} />
               <Route path="marketplace" element={<ArtistMarketplacePage brand={brand} />} />
+              <Route path="live" element={<ArtistLivePage brand={brand} />} />
               <Route path="ai-tools" element={<AIToolsPage brand={brand} />} />
               <Route path="sales" element={<SalesPage brand={brand} />} />
               <Route path="pro" element={<ProUpgradePage />} />
