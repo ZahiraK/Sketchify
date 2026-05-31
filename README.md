@@ -18,7 +18,7 @@ Sketchify is a full-stack platform where artists **digitize** physical sketchboo
 | **Social** | Follows, likes, comments, private messaging, notifications |
 | **Reader** | Flipbook viewer with page progress and screenshot-deterrent watermark |
 | **Admin** | Dashboard for users, sketchbooks, marketplace, reports |
-| **i18n** | English, French, German |
+| **i18n** | English, French, German, Spanish, Arabic (app + admin) |
 
 ---
 
