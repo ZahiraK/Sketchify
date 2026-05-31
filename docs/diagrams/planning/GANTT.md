@@ -124,9 +124,3 @@ gantt
 | 2026-04-16 | Marketplace + IA Gemini |
 | 2026-05-24 | Admin dashboard production |
 | 2026-05-31 | Live YouTube livré |
-
----
-
-```bash
-python scripts/generate_gantt.py
-```

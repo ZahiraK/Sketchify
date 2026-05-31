@@ -16,9 +16,3 @@ Les blocs Mermaid s'affichent directement sur GitHub (MCD, MLD, Classes) ; MPD c
 | Fichier | Contenu |
 |---------|---------|
 | `Sketchify_MPD.png` | MPD global |
-
-## Régénérer le PNG MPD
-
-```bash
-python scripts/generate_mpd_png.py
-```

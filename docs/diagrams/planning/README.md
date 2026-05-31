@@ -3,5 +3,4 @@
 | Fichier | Contenu |
 |---------|---------|
 | [GANTT.md](./GANTT.md) | Gantt tâches × durée + PNG |
-
-Régénérer : `python scripts/generate_gantt.py`
+| `Sketchify_Gantt.png` | Figure Gantt pour le rapport |
