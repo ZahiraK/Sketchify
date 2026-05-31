@@ -1,5 +1,7 @@
 # Diagrammes d'activité — Sketchify
 
+**Fichier principal (GitHub) :** [ACTIVITIES.md](./ACTIVITIES.md) — sommaire + figures PNG intégrées
+
 | # | Diagramme | PNG |
 |---|-----------|-----|
 | 1 | De la photo à la vente (Studio) | `Sketchify_Activite_Artiste.png` |

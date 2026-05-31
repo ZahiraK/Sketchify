@@ -1,14 +1,15 @@
 # Diagrammes de données — Sketchify
 
-## Markdown (documentation)
+## Markdown (documentation + aperçu GitHub)
 
 | Fichier | Contenu |
 |---------|---------|
-| [MCD.md](./MCD.md) | Modèle Conceptuel MERISE |
-| [MLD.md](./MLD.md) | Modèle Logique (tables SQL) |
-| [CLASSES.md](./CLASSES.md) | Diagramme de classes UML |
+| [MCD.md](./MCD.md) | Modèle Conceptuel MERISE · Mermaid · PNG |
+| [MLD.md](./MLD.md) | Modèle Logique (tables SQL) · Mermaid · PNG |
+| [MPD.md](./MPD.md) | Modèle Physique (SGBD, index, FK) · Mermaid · PNG |
+| [CLASSES.md](./CLASSES.md) | Diagramme de classes UML · Mermaid · PNG |
 
-Les blocs Mermaid dans les `.md` s'affichent en preview Markdown (`Ctrl+Shift+V`).
+Les blocs Mermaid s'affichent sur GitHub ; les PNG en fin de fichier garantissent un rendu identique au rapport Word.
 
 ## PNG (figures pour Word)
 
@@ -16,8 +17,11 @@ Les blocs Mermaid dans les `.md` s'affichent en preview Markdown (`Ctrl+Shift+V`
 |---------|---------|
 | `Sketchify_MCD.png` | MCD global |
 | `Sketchify_MLD.png` | MLD global |
+| `Sketchify_MPD.png` | MPD global |
 | `Sketchify_Classes.png` | Classes global |
 
-## MPD
+## Régénérer le PNG MPD
 
-Schéma physique : `backend/database/migrations/`
+```bash
+python scripts/generate_mpd_png.py
+```

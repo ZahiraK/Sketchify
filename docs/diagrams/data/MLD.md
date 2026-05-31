@@ -359,3 +359,11 @@ erDiagram
 | BLOCAGE | blocked_users |
 | JETON_EMAIL | verification_tokens |
 | PARAMETRE | settings |
+
+---
+
+## Figure export (PNG)
+
+> Aperçu GitHub / insertion rapport Word
+
+![MLD global Sketchify](./Sketchify_MLD.png)

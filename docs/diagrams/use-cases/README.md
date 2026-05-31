@@ -1,5 +1,7 @@
 # Diagrammes de cas d'utilisation — Sketchify
 
+**Fichier principal (GitHub) :** [USE_CASES.md](./USE_CASES.md) — sommaire + figures PNG intégrées
+
 | # | Diagramme | PNG |
 |---|-----------|-----|
 | 1 | Vue d'ensemble | `Sketchify_Vue_Ensemble.png` |

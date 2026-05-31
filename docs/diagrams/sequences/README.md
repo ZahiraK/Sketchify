@@ -1,5 +1,7 @@
 # Diagrammes de séquence — Sketchify
 
+**Fichier principal (GitHub) :** [SEQUENCES.md](./SEQUENCES.md) — sommaire + figures PNG intégrées
+
 | # | Diagramme | PNG |
 |---|-----------|-----|
 | 1 | Achat & téléchargement sécurisé | `Sketchify_Sequence_Achat.png` |
