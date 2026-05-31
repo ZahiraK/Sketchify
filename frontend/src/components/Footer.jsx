@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import SketchifyLogo from "./SketchifyLogo";
 
 export default function Footer() {
   const { t } = useTranslation();
@@ -7,7 +8,9 @@ export default function Footer() {
   return (
     <footer className="bg-white pb-12 pt-24">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="mb-14 text-3xl font-bold tracking-tight">Sketchify</div>
+        <div className="mb-14">
+          <SketchifyLogo className="h-10 w-auto" />
+        </div>
         <div className="mb-16 grid gap-10 sm:grid-cols-2 md:grid-cols-5">
           <div>
             <h5 className="mb-6 text-sm font-bold uppercase tracking-widest text-gray-900">{t("footer.product")}</h5>

@@ -141,7 +141,7 @@ const AdminPayouts = () => {
                 </td>
                 <td className="px-6 py-4">
                   <span className="text-lg font-black text-gray-900">{row.amount}</span>
-                  <span className="text-xs text-gray-400 ml-1">MAD</span>
+                  <span className="text-xs text-gray-400 ml-1">USD</span>
                 </td>
                 {view === 'pending' && (
                   <>

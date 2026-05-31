@@ -3,6 +3,7 @@
 namespace App\Services\Marketplace;
 
 use App\Models\Purchase;
+use App\Support\Currency;
 
 class LicensePdfBuilder
 {
@@ -44,7 +45,7 @@ class LicensePdfBuilder
             'license_label' => $commercial ? 'Commercial Use License' : 'Personal Use License',
             'license_short' => $commercial ? 'COMMERCIAL' : 'PERSONAL',
             'purchase_date' => $purchase->created_at?->format('F j, Y') ?? now()->format('F j, Y'),
-            'amount'        => number_format((float) $purchase->amount_paid, 2) . ' ' . strtoupper($purchase->currency ?: 'MAD'),
+            'amount'        => Currency::format((float) $purchase->amount_paid),
             'commercial'    => $commercial,
             'permitted'     => $commercial
                 ? [

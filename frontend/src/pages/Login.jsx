@@ -15,6 +15,7 @@ import {
 } from "../features/authSlice";
 import { Eye, EyeOff } from "lucide-react";
 import landingService from "../api/landingService";
+import SketchifyLogo from "../components/SketchifyLogo";
 
 // Images
 import artistPainting from "../assets/images/auth/painting.png";
@@ -294,7 +295,7 @@ const Login = () => {
       </>
     ) : view === "register" ? (
       <>
-        Join <span className="text-primary">Sketchfiy</span>
+        Join <span className="text-primary">Sketchify</span>
       </>
     ) : view === "verify" ? (
       <>
@@ -332,9 +333,9 @@ const Login = () => {
       <div className="w-full md:w-1/2 p-8 md:p-10 flex flex-col items-center justify-center relative shrink-0">
         <div className="w-full max-w-[400px] flex flex-col gap-9 mt-12 md:-mt-32">
           <div className="text-center md:text-left">
-            <h3 className="text-primary text-xl font-bold mb-3 tracking-wide">
-              Sketchfiy
-            </h3>
+            <div className="mb-3">
+              <SketchifyLogo className="h-9 w-auto" />
+            </div>
             <h1 className="text-4xl font-bold mb-4 leading-tight text-white">
               Your Sketchbook <br className="hidden md:block" /> Digitizes
             </h1>

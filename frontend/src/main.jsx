@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
 import "./styles/sketchbook.css";
+import "./styles/theme.css";
 
 import "./i18n";
 import { Provider } from "react-redux";

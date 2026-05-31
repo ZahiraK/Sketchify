@@ -33,7 +33,7 @@
     "uploading": "Uploading...",
     "processing": "Processing...",
     "by": "By",
-    "mad": "MAD",
+    "mad": "$",
     "sessions": "Sessions"
   },
   "login": {
@@ -431,7 +431,7 @@
       "faq_3_a": "Yes. Pro is billed monthly or yearly and you can manage or cancel your subscription from the artist studio.",
       "monthly": "Monthly",
       "yearly": "Yearly",
-      "mad": "MAD",
+      "mad": "$",
       "most_popular": "Most popular",
       "choose_plan": "Choose a plan",
       "upgrade_cta": "Get Sketchify Pro",

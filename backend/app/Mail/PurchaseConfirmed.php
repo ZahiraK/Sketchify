@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Purchase;
 use App\Models\Sketchbook;
+use App\Support\Currency;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -34,7 +35,7 @@ class PurchaseConfirmed extends Mailable
         $licenseUrl   = $downloadBase . '?format=license';
         $expiresAt    = $this->purchase->token_expires_at?->format('F j, Y \a\t g:i A');
         $licenseLabel = ucfirst($this->purchase->license_type) . ' License';
-        $amountPaid   = number_format((float) $this->purchase->amount_paid, 2) . ' ' . strtoupper($this->purchase->currency ?: 'MAD');
+        $amountPaid   = Currency::format((float) $this->purchase->amount_paid);
 
         return new Content(
             htmlString: <<<HTML

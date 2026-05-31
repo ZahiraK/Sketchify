@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Star, X } from "lucide-react";
 import ForArtistsPlans from "../components/ForArtistsPlans";
+import SketchifyLogo from "../components/SketchifyLogo";
 import "../styles/theme.css";
 
 export default function PlansPage() {
@@ -45,13 +46,10 @@ export default function PlansPage() {
     <div className="min-h-screen w-full bg-white font-[family-name:var(--font-family)] text-[#0F172A]">
       <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-6 py-8 md:px-10 md:py-12">
         <div className="mb-10 flex items-center justify-between">
-          <button
-            type="button"
+          <SketchifyLogo
+            className="h-8 w-auto transition hover:opacity-80"
             onClick={() => navigate("/")}
-            className="text-xl font-bold tracking-tight text-[#0F172A] transition hover:text-indigo-600"
-          >
-            Sketchify
-          </button>
+          />
           <button
             type="button"
             onClick={handleClose}

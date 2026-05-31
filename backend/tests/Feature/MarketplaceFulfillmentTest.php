@@ -107,7 +107,7 @@ class MarketplaceFulfillmentTest extends TestCase
             'artist_id'        => $artist->id,
             'license_type'     => 'personal',
             'amount_paid'      => 15,
-            'currency'         => 'mad',
+            'currency'         => 'usd',
             'platform_fee_pct' => 20,
             'artist_share'     => 12,
             'status'           => 'completed',

@@ -12,6 +12,7 @@ use App\Models\Notification;
 use Illuminate\Support\Str;
 use App\Services\Marketplace\FulfillPurchase;
 use App\Support\PlanConfig;
+use App\Support\Currency;
 use App\Support\PlatformSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -411,10 +412,10 @@ class MarketplaceController extends Controller
         $session = \Stripe\Checkout\Session::create([
             'payment_method_types' => ['card'],
             'mode'                 => 'payment',
-            'currency'             => 'mad',
+            'currency'             => Currency::stripeCode(),
             'line_items'           => [[
                 'price_data' => [
-                    'currency'     => 'mad',
+                    'currency'     => Currency::stripeCode(),
                     'unit_amount'  => $amountCents,
                     'product_data' => [
                         'name'        => $sketchbook->title . ' — ' . ucfirst($request->license_type) . ' License',

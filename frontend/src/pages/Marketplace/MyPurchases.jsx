@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
+import { formatCurrency } from "../../utils/currency";
 
 export function PurchasesPanel({ embedded = false }) {
   const [purchases, setPurchases] = useState([]);
@@ -153,7 +154,7 @@ export function PurchasesPanel({ embedded = false }) {
                   </h3>
                   <p className="text-[12px] text-[#8895A6] mt-0.5 flex justify-between gap-2">
                     <span className="truncate">by {sb?.artist || "Unknown"}</span>
-                    <span className="shrink-0">MAD {purchase.amount_paid}</span>
+                    <span className="shrink-0">{formatCurrency(purchase.amount_paid)}</span>
                   </p>
 
                   <div className="grid grid-cols-3 gap-2 mt-4">

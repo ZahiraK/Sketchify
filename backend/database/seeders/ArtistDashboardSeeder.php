@@ -228,7 +228,7 @@ class ArtistDashboardSeeder extends Seeder
         $this->command->info('  Sketchbooks : 24');
         $this->command->info('  Followers   : 10 (real records)');
         $this->command->info('  Sales       : 6 completed transactions this month');
-        $this->command->info('  Balance     : 500.00 MAD');
+        $this->command->info('  Balance     : $500.00');
         $this->command->info('  Storage     : 6.5 GB of 10 GB');
     }
 }

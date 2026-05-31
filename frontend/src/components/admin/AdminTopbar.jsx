@@ -9,6 +9,7 @@ import LanguageSwitcher from "../UserLanding/LanguageSwitcher";
 import { ADMIN_BRAND, adminBrandLight } from "./adminTheme";
 import { getImageUrl } from "../../utils/imageUrl";
 import { useAdminT } from "../../utils/adminI18n";
+import SketchifyLogo from "../SketchifyLogo";
 
 const GlobalSearch = ({ navigate, brand = ADMIN_BRAND }) => {
   const { ta } = useAdminT();
@@ -225,10 +226,8 @@ const AdminHeader = ({ brand = ADMIN_BRAND, onMenuOpen }) => {
           </button>
 
           <Link to="/admin" className="md:w-full flex-shrink-0 group min-w-0">
-            <h1 className="text-[17px] md:text-[18px] font-bold text-[#0F172A] tracking-tight group-hover:opacity-70 transition-opacity truncate">
-              {ta("brand.appName")}
-            </h1>
-            <div className="hidden md:flex items-center gap-1.5">
+            <SketchifyLogo className="h-8 w-auto group-hover:opacity-70 transition-opacity" />
+            <div className="hidden md:flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
               <p className="text-[11px] text-[#8895A6] font-medium">{ta("brand.dashboard")}</p>
             </div>

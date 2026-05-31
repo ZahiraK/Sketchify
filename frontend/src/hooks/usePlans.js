@@ -35,7 +35,7 @@ export function usePlans() {
   return {
     loading,
     error,
-    currency: normalized?.currency ?? "MAD",
+    currency: normalized?.currency ?? "USD",
     plans: normalized?.plans ?? [],
     freePlan: normalized?.free ?? null,
     proPlan: normalized?.pro ?? null,

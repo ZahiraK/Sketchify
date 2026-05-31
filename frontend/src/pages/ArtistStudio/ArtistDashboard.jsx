@@ -28,6 +28,7 @@ import { useStudio } from "./ArtistStudio";
 import axiosInstance from "../../api/axios";
 import { useSelector } from "react-redux";
 import DashboardStatCard from "../../components/ArtistStudio/DashboardStatCard";
+import { formatCurrency } from "../../utils/currency";
 
 // ── Activity icon config ──────────────────────────────────────────────────────
 const ACTIVITY_CONFIG = {
@@ -211,7 +212,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
             <DashboardStatCard
               icon={<ShoppingBag size={20} className="text-white" />}
               label="Monthly Earnings"
-              value={statsLoading ? "—" : `${stats?.monthly_sales ?? "0.00"} MAD`}
+              value={statsLoading ? "—" : formatCurrency(stats?.monthly_sales ?? 0)}
               brand={brand}
             />
           </button>
@@ -224,7 +225,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
               icon={<Wallet size={20} className="text-white" />}
               label="Wallet Balance"
               value={
-                statsLoading ? "—" : `${stats?.wallet_balance ?? "0.00"} MAD`
+                statsLoading ? "—" : formatCurrency(stats?.wallet_balance ?? 0)
               }
               brand={brand}
             />
@@ -402,7 +403,7 @@ const ArtistDashboard = ({ brand = "#6366F1" }) => {
                       fontSize: "11px",
                     }}
                     cursor={{ fill: "#F8FAFC" }}
-                    formatter={(val) => [`${val} MAD`, "Earnings"]}
+                    formatter={(val) => [formatCurrency(val), "Earnings"]}
                   />
                   <Legend
                     wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }}

@@ -36,7 +36,7 @@
     "uploading": "Wird geladen...",
     "processing": "Wird verarbeitet...",
     "by": "Von",
-    "mad": "MAD",
+    "mad": "$",
     "sessions": "Sitzungen",
     "sketchbooks": "Skizzenbücher"
   },
@@ -406,7 +406,7 @@
       "view_plans": "Pläne anzeigen",
       "monthly": "Monatlich",
       "yearly": "Jährlich",
-      "mad": "MAD",
+      "mad": "$",
       "most_popular": "Am beliebtesten",
       "basic": {
         "name": "Basis-Plan",

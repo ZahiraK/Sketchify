@@ -55,7 +55,7 @@ export function normalizePlansPayload(payload) {
   });
 
   return {
-    currency: payload.currency || "MAD",
+    currency: payload.currency || "USD",
     plans,
     free: plans.find((p) => p.id === "basic") ?? plans[0],
     pro: plans.find((p) => p.id === "pro") ?? plans[1],

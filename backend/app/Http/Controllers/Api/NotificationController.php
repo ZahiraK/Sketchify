@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Support\Currency;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -165,7 +165,7 @@ class NotificationController extends Controller
                 isset($data['sketchbook_title'])
                     ? ($data['buyer_name'] ?? 'Someone') . ' bought "' . $data['sketchbook_title'] . '"'
                       . (isset($data['license_type']) ? ' · ' . ucfirst($data['license_type']) : '')
-                      . (isset($data['amount']) ? ' · ' . number_format((float) $data['amount'], 2) . ' MAD' : '')
+                      . (isset($data['amount']) ? ' · ' . Currency::format((float) $data['amount']) : '')
                     : 'You made a sale',
                 '/artist/sales',
             ],

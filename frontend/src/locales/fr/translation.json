@@ -37,7 +37,7 @@
     "uploading": "Chargement...",
     "processing": "Traitement...",
     "by": "Par",
-    "mad": "MAD",
+    "mad": "$",
     "sessions": "Sessions"
   },
   "login": {
@@ -428,7 +428,7 @@
       "view_plans": "Voir les Plans",
       "monthly": "Mensuel",
       "yearly": "Annuel",
-      "mad": "MAD",
+      "mad": "$",
       "most_popular": "Le plus populaire",
       "basic": {
         "name": "Plan Basique",

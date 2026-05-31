@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Edit2, Trash2, Archive, BookOpen, Heart, MoreVertical, LockKeyhole } from "lucide-react";
 import { getImageUrl } from "../../utils/imageUrl";
+import { formatCurrency } from "../../utils/currency";
 
 // ── Visibility badge ──────────────────────────────────────────────────────────
 const VisibilityBadge = ({ visibility }) => {
@@ -194,7 +195,7 @@ const SketchbookCard = ({
           {sketchbook.is_for_sale && (sketchbook.price_personal ?? sketchbook.price) && (
             <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-lg shadow-sm" style={{ zIndex: 10 }}>
               <p className="text-[10px] font-bold text-[#0F172A]">
-                {sketchbook.price_personal ?? sketchbook.price} MAD
+                {formatCurrency(sketchbook.price_personal ?? sketchbook.price)}
               </p>
             </div>
           )}

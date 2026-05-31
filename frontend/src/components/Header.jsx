@@ -23,12 +23,11 @@ import {
 } from "lucide-react";
 
 import LanguageSwitcher from "./UserLanding/LanguageSwitcher";
+import SketchifyLogo from "./SketchifyLogo";
 
 import NotificationBell from "./UserLanding/NotificationBell";
 
 import ChatIcon from "./UserLanding/ChatIcon";
-
-import "../styles/theme.css";
 
 function isNavActive(pathname, item) {
   const targets = item.match ?? [item.to];
@@ -241,13 +240,10 @@ export default function Header() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-gray-100 p-4">
-          <button
-            type="button"
+          <SketchifyLogo
+            variant="header"
             onClick={() => navigate(isAuthenticated ? "/user" : "/")}
-            className="text-lg font-bold text-[#6f63ff]"
-          >
-            Sketchify
-          </button>
+          />
 
           <button
             type="button"
@@ -333,14 +329,11 @@ export default function Header() {
             <Menu size={22} />
           </button>
 
-          <div className="logo min-w-0 flex-1 lg:flex-none">
-            <button
-              type="button"
+          <div className="logo shrink-0 lg:flex-none">
+            <SketchifyLogo
+              variant="header"
               onClick={() => (isAuthenticated ? navigate("/user") : navigate("/"))}
-              className="truncate border-none bg-transparent text-lg font-bold text-inherit cursor-pointer"
-            >
-              Sketchify
-            </button>
+            />
           </div>
         </div>
 

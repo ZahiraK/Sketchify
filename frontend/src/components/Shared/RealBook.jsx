@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
 import { Lock, DollarSign } from "lucide-react";
 import "../../styles/reader.css";
+import { formatCurrency } from "../../utils/currency";
 
 const fmt = (url) => {
   if (!url) return url;
@@ -417,7 +418,7 @@ const RealBook = forwardRef(({
                 style={{ background: brand, color: "#fff", border: "none", borderRadius: 12, padding: "10px 18px",
                   fontWeight: 700, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 6,
                   boxShadow: `0 6px 20px ${brand}50` }}>
-                <DollarSign size={14} /> MAD {price}
+                <DollarSign size={14} /> {formatCurrency(price)}
               </button>
             </div>
           )}

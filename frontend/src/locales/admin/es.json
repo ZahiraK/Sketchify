@@ -31,11 +31,11 @@
     "emptyDash": "—",
     "viewAll": "Ver todo",
     "total": "en total",
-    "currencyMad": "{{amount}} MAD",
+    "currencyMad": "${{amount}}",
     "adminFallback": "Admin",
     "min": "Mín",
     "max": "Máx",
-    "priceMad": "Precio (MAD)",
+    "priceMad": "Precio ($)",
     "deleting": "Eliminando…",
     "exporting": "Exportando…",
     "change": "Cambiar",
@@ -55,7 +55,7 @@
     "results": "Mostrando {{count}} resultado",
     "results_plural": "Mostrando {{count}} resultados",
     "forQuery": " para \"{{query}}\"",
-    "priceRange": " · {{min}} – {{max}} MAD",
+    "priceRange": " · ${{min}} – ${{max}}",
     "feePct": "{{pct}}% de comisión",
     "actionFailed": "Acción fallida"
   },
@@ -471,7 +471,7 @@
   },
   "sales": {
     "title": "Ventas",
-    "subtitle": "Compras del marketplace — descargas y licencias (MAD).",
+    "subtitle": "Compras del marketplace — descargas y licencias (USD).",
     "exportCsv": "Exportar CSV",
     "summary": {
       "totalRevenue": "Ingresos totales",
@@ -506,7 +506,7 @@
       "totalPurchases": "Compras totales",
       "artistPaidOut": "Pagado a artistas"
     },
-    "monthlyRevenue": "Ingresos mensuales (MAD)",
+    "monthlyRevenue": "Ingresos mensuales ($)",
     "revenueBreakdown": "Desglose de ingresos",
     "breakdownTable": {
       "month": "Mes",
@@ -542,7 +542,7 @@
     "table": {
       "artist": "Artista",
       "amount": "Monto",
-      "balanceMad": "Saldo (MAD)",
+      "balanceMad": "Saldo ($)",
       "paymentMethod": "Método de pago",
       "plan": "Plan",
       "status": "Estado",

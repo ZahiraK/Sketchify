@@ -25,7 +25,7 @@ class ConversationSeeder extends Seeder
                     [0, 'Hey! I love your sketchbooks. The watercolor series is amazing 🎨'],
                     [1, 'Thank you so much! That means a lot 😊'],
                     [0, 'How can I know the price of your premium collection?'],
-                    [1, 'The premium bundle is 120 MAD. I\'ll send you the details!'],
+                    [1, 'The premium bundle is $120. I\'ll send you the details!'],
                     [0, 'Perfect, when is your next live session?'],
                     [1, 'This Friday at 18:00! Set a reminder 🔔'],
                 ],

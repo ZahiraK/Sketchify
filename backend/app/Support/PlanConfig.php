@@ -8,7 +8,7 @@ class PlanConfig
 {
     public static function currency(): string
     {
-        return (string) config('sketchify.currency', 'MAD');
+        return (string) config('sketchify.currency', 'USD');
     }
 
     /** @return array<string, mixed> */
@@ -74,8 +74,9 @@ class PlanConfig
         $free = self::free();
         $pro = self::pro();
 
-        $monthlyFullYear = (int) $pro['monthly_price'] * 12;
-        $yearlyPrice = (int) $pro['yearly_price'];
+        $monthlyPrice = (float) $pro['monthly_price'];
+        $yearlyPrice = (float) $pro['yearly_price'];
+        $monthlyFullYear = $monthlyPrice * 12;
         $yearlySavingsPct = $monthlyFullYear > 0
             ? (int) round((1 - ($yearlyPrice / $monthlyFullYear)) * 100)
             : 0;
@@ -87,8 +88,8 @@ class PlanConfig
                     'id'                        => $free['id'],
                     'account_plan'              => $free['account_plan'],
                     'label'                     => $free['label'],
-                    'monthly_price'             => (int) $free['monthly_price'],
-                    'yearly_price'              => (int) $free['yearly_price'],
+                    'monthly_price'             => (float) $free['monthly_price'],
+                    'yearly_price'              => (float) $free['yearly_price'],
                     'storage_limit_mb'          => (int) $free['storage_limit_mb'],
                     'marketplace_listing_limit' => $free['marketplace_listing_limit'],
                     'platform_fee_pct'          => (int) $free['platform_fee_pct'],
@@ -97,8 +98,8 @@ class PlanConfig
                     'id'                        => $pro['id'],
                     'account_plan'              => $pro['account_plan'],
                     'label'                     => $pro['label'],
-                    'monthly_price'             => (int) $pro['monthly_price'],
-                    'yearly_price'              => (int) $pro['yearly_price'],
+                    'monthly_price'             => $monthlyPrice,
+                    'yearly_price'              => $yearlyPrice,
                     'yearly_monthly_equivalent' => round($yearlyPrice / 12, 2),
                     'yearly_savings_pct'        => $yearlySavingsPct,
                     'storage_limit_mb'          => (int) $pro['storage_limit_mb'],

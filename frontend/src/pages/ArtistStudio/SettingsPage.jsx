@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
+import { formatCurrency } from "../../utils/currency";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED VALIDATION UTILITIES (mirrored from onboarding steps)
@@ -970,7 +971,7 @@ const AccountTab = ({ data, brand, storage, payout, onPayoutSaved }) => {
         <div>
           <h4 className="font-bold text-[#0F172A] text-[14px]">Payout settings</h4>
           <p className="text-[12px] text-[#8895A6] mt-1 leading-relaxed">
-            Wallet balance: <span className="font-bold text-[#0F172A]">{payout?.balance ?? "0.00"} MAD</span>.
+            Wallet balance: <span className="font-bold text-[#0F172A]">{formatCurrency(payout?.balance ?? 0)}</span>.
             We send withdrawals to this email after you request a payout from Sales.
           </p>
         </div>

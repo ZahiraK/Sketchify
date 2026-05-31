@@ -12,14 +12,12 @@ import { useSelector } from "react-redux";
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { usePlans } from "../../hooks/usePlans";
-import {
-  formatMadAmount,
-  yearlyMonthlyEquivalent,
-} from "../../utils/planHelpers";
+import { yearlyMonthlyEquivalent } from "../../utils/planHelpers";
+import { formatCurrency } from "../../utils/currency";
 
 const ProUpgradePage = () => {
   const { user } = useSelector((state) => state.auth);
-  const { proPlan, currency, loading: plansLoading } = usePlans();
+  const { proPlan, loading: plansLoading } = usePlans();
   const [billing, setBilling] = useState("yearly");
   const [loading, setLoading] = useState(false);
 
@@ -27,10 +25,10 @@ const ProUpgradePage = () => {
   const savingsPct = proPlan?.yearlySavingsPct ?? 0;
   const monthlyDisplay = proPlan
     ? billing === "yearly"
-      ? formatMadAmount(yearlyMonthlyEquivalent(proPlan))
-      : formatMadAmount(proPlan.monthly)
+      ? formatCurrency(yearlyMonthlyEquivalent(proPlan))
+      : formatCurrency(proPlan.monthly)
     : "—";
-  const yearlyBill = proPlan ? formatMadAmount(proPlan.yearly) : "—";
+  const yearlyBill = proPlan ? formatCurrency(proPlan.yearly) : "—";
 
   const listingsCount = user?.marketplace_listings_count ?? 0;
   const storageUsedGb = user?.storage_used_mb
@@ -204,7 +202,7 @@ const ProUpgradePage = () => {
                 <h4 className="font-bold text-[13px] mb-1">Pays for itself as you grow</h4>
                 <p className="text-[12px] opacity-90 leading-relaxed">
                   Unlock unlimited listings and keep an extra 5% on every sale. Most active
-                  artists cover the {proPlan?.monthly ?? 99} {currency}/mo plan with just a few sales.
+                  artists cover the {formatCurrency(proPlan?.monthly ?? 9.99)}/mo plan with just a few sales.
                 </p>
               </div>
             </div>
@@ -238,11 +236,11 @@ const ProUpgradePage = () => {
                 <p className="text-[12px] font-bold mb-2 uppercase tracking-wider text-[#8895A6]">Pricing</p>
                 <div className="flex items-baseline gap-2">
                   <span className="text-[48px] font-extrabold leading-none text-[#0F172A]">{monthlyDisplay}</span>
-                  <span className="text-[15px] font-medium text-[#8895A6]">{currency} / mo</span>
+                  <span className="text-[15px] font-medium text-[#8895A6]">/ mo</span>
                 </div>
                 {billing === "yearly" && proPlan && (
                   <p className="text-emerald-600 text-[13px] font-semibold mt-2">
-                    Billed {yearlyBill} {currency} once per year.
+                    Billed {yearlyBill} once per year.
                   </p>
                 )}
               </div>

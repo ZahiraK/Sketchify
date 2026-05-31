@@ -4,6 +4,7 @@ import { BookOpen, Heart, Eye, ChevronLeft, ArrowRight, Tag, DollarSign, Shoppin
 import axiosInstance from "../../api/axios";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
+import { formatCurrency } from "../../utils/currency";
 
 const StorefrontSketchbook = ({ backToPrefix = "" }) => {
   const { username, id } = useParams();
@@ -158,7 +159,7 @@ const StorefrontSketchbook = ({ backToPrefix = "" }) => {
                 <>
                   <p className="text-[13px] font-bold text-[#8895A6] uppercase tracking-wider mb-1">Read free online · Buy for download</p>
                   <p className="text-[28px] font-extrabold text-[#0F172A] leading-none">
-                    MAD {sketchbook.price_personal}
+                    {formatCurrency(sketchbook.price_personal)}
                     {sketchbook.price_commercial ? ` – ${sketchbook.price_commercial}` : ""}
                   </p>
                   {owned_licenses.length > 0 && (

@@ -21,6 +21,7 @@ import SketchbookViewer from "../Viewer/SketchbookViewer";
 import NotificationPanel, { NotificationBell } from "../../components/ArtistStudio/NotificationPanel";
 import SearchBar from "../../components/ArtistStudio/SearchBar";
 import { getImageUrl } from "../../utils/imageUrl";
+import SketchifyLogo from "../../components/SketchifyLogo";
 
 // ── Utility ───────────────────────────────────────────────────────────────────
 const hexToRgba = (hex, alpha = 1) => {
@@ -76,8 +77,8 @@ const MobileDrawer = ({ open, onClose, brand, user }) => {
         {/* Drawer header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
           <div>
-            <h2 className="text-[17px] font-bold text-[#0F172A]">Sketchfiy</h2>
-            <div className="flex items-center gap-1.5 mt-0.5">
+            <SketchifyLogo className="h-7 w-auto" />
+            <div className="flex items-center gap-1.5 mt-1">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
               <p className="text-[11px] text-[#8895A6] font-medium">Artist Studio</p>
             </div>
@@ -175,10 +176,8 @@ const StudioHeader = ({ showSidebar = false, brand = "#6366F1", onMenuOpen, onNo
 
           {/* Logo — clicking returns to user landing page */}
           <Link to="/user" className="md:w-[210px] md:px-6 flex-shrink-0 group">
-            <h1 className="text-[17px] md:text-[18px] font-bold text-[#0F172A] tracking-tight font-poppins group-hover:opacity-70 transition-opacity">
-              Sketchfiy
-            </h1>
-            <div className="hidden md:flex items-center gap-1.5">
+            <SketchifyLogo className="h-8 w-auto group-hover:opacity-70 transition-opacity" />
+            <div className="hidden md:flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: brand }} />
               <p className="text-[11px] text-[#8895A6] font-medium">Artist Studio</p>
             </div>

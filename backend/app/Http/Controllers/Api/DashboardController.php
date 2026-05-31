@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\Currency;
 use App\Models\Sketchbook;
 use App\Models\Purchase;
 use App\Models\Notification;
@@ -125,7 +126,7 @@ class DashboardController extends Controller
                 'New Sale',
                 ($data['buyer_name'] ?? 'Someone') . ' bought "' . ($data['sketchbook_title'] ?? 'Sketchbook') . '"'
                     . (isset($data['license_type']) ? ' · ' . ucfirst($data['license_type']) : '')
-                    . (isset($data['amount']) ? ' · ' . number_format((float) $data['amount'], 2) . ' MAD' : ''),
+                    . (isset($data['amount']) ? ' · ' . Currency::format((float) $data['amount']) : ''),
             ],
             'new_follower' => [
                 'New Follower',
@@ -163,7 +164,7 @@ class DashboardController extends Controller
             'title'    => 'New Sale',
             'subtitle' => $buyerName . ' bought "' . $title . '" · '
                 . ucfirst($purchase->license_type) . ' · '
-                . number_format((float) $purchase->amount_paid, 2) . ' MAD',
+                . Currency::format((float) $purchase->amount_paid),
             'time'     => $purchase->created_at?->diffForHumans() ?? '',
             'read'     => true,
             'sort_at'  => $purchase->created_at?->timestamp ?? 0,

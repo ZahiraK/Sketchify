@@ -1,6 +1,7 @@
 import React from "react";
 import { Star, ShoppingBag, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { formatCurrency } from "../../../utils/currency";
 
 export default function MarketplaceListingPanel({
   sketchbook,
@@ -40,7 +41,7 @@ export default function MarketplaceListingPanel({
             </h3>
             <p className="text-[12px] text-[#8895A6]">
               {sketchbook?.is_for_sale
-                ? `MAD ${sketchbook.price_personal} (Personal)${sketchbook.price_commercial ? ` · MAD ${sketchbook.price_commercial} (Commercial)` : ""}`
+                ? `${formatCurrency(sketchbook.price_personal)} (Personal)${sketchbook.price_commercial ? ` · ${formatCurrency(sketchbook.price_commercial)} (Commercial)` : ""}`
                 : "Fans read free online — set prices for PDF/ZIP download + license."}
             </p>
           </div>
@@ -94,10 +95,10 @@ export default function MarketplaceListingPanel({
             <div className="space-y-4">
               <div>
                 <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
-                  Personal License Price (MAD)
+                  Personal License Price (USD)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-[11px]">MAD</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-[11px]">$</span>
                   <input
                     type="number"
                     step="0.01"
@@ -114,10 +115,10 @@ export default function MarketplaceListingPanel({
               </div>
               <div>
                 <label className="block text-[12px] font-bold text-[#0F172A] mb-1.5">
-                  Commercial License Price (MAD)
+                  Commercial License Price (USD)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-[11px]">MAD</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-[11px]">$</span>
                   <input
                     type="number"
                     step="0.01"

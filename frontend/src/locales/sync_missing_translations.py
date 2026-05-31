@@ -165,7 +165,7 @@ T = {
     },
     "de": {
         "common.by": "Von",
-        "common.mad": "MAD",
+        "common.mad": "$",
         "common.sessions": "Sitzungen",
         "common.sketchbooks": "Skizzenbücher",
         "explore.sort_popular": "Beliebt",

@@ -6,6 +6,7 @@ import Header from "../components/Header";
 
 import Footer from "../components/Footer";
 import ForArtistsPlans from "../components/ForArtistsPlans";
+import { formatCurrency } from "../utils/currency";
 
 import "../styles/theme.css";
 
@@ -4601,7 +4602,7 @@ function FeaturedSketchbooksSection() {
                     {t("public_landing.featured.by") || "By"} {book.artist}
                   </p>
                   <p className="text-md font-bold text-gray-900 mt-2">
-                    {book.price} MAD
+                    {formatCurrency(book.price)}
                   </p>
                 </div>
                 <button

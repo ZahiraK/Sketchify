@@ -19,6 +19,7 @@ import axiosInstance from "../../api/axios";
 import { getImageUrl } from "../../utils/imageUrl";
 import { updateUser } from "../../features/authSlice";
 import ListOnMarketplaceModal from "../../components/ArtistStudio/ListOnMarketplaceModal";
+import { formatCurrency } from "../../utils/currency";
 
 const MIN_PAGES = 5;
 const TABS = [
@@ -99,12 +100,12 @@ function ListedCard({ book, username, brand, onEdit, onUnlist, onManage }) {
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="min-w-0">
             <p className="text-[13px] font-bold text-[#0F172A]">
-              MAD {book.price_personal}
+              {formatCurrency(book.price_personal)}
               <span className="text-[#8895A6] font-medium"> personal</span>
             </p>
             {book.price_commercial && (
               <p className="text-[12px] text-[#64748B] mt-0.5">
-                MAD {book.price_commercial} commercial
+                {formatCurrency(book.price_commercial)} commercial
               </p>
             )}
           </div>
@@ -589,7 +590,7 @@ const ArtistMarketplacePage = ({ brand = "#6366F1" }) => {
         <p className="text-[13px] font-bold text-[#0F172A] mb-1">How the marketplace works</p>
         <ol className="text-[12px] text-[#64748B] space-y-1 list-decimal list-inside leading-relaxed">
           <li>Choose an existing sketchbook or create a new one (public, 5+ pages).</li>
-          <li>Set personal and optional commercial license prices in MAD.</li>
+          <li>Set personal and optional commercial license prices in USD.</li>
           <li>Buyers read all pages free online — purchase unlocks PDF/ZIP + license.</li>
           <li>Edit prices anytime or remove a listing without deleting the sketchbook.</li>
         </ol>

@@ -4,6 +4,7 @@ import { AlertTriangle, BookOpen, Loader2, Plus, Tag, Trash2, X } from "lucide-r
 import toast from "react-hot-toast";
 import axiosInstance from "../../api/axios";
 import { getImageUrl } from "../../utils/imageUrl";
+import { formatCurrency } from "../../utils/currency";
 
 function CoverThumb({ sketchbook, brand, size = "sm" }) {
   const cover = sketchbook.cover?.image ? getImageUrl(sketchbook.cover.image) : null;
@@ -268,7 +269,7 @@ export default function ListOnMarketplaceModal({
 
               <div>
                 <label className="block text-[12px] font-bold text-[#475569] mb-1.5">
-                  Personal license price (MAD) *
+                  Personal license price (USD) *
                 </label>
                 <input
                   type="number"
@@ -284,7 +285,7 @@ export default function ListOnMarketplaceModal({
 
               <div>
                 <label className="block text-[12px] font-bold text-[#475569] mb-1.5">
-                  Commercial license (MAD, optional)
+                  Commercial license (USD, optional)
                 </label>
                 <input
                   type="number"
@@ -340,8 +341,8 @@ export default function ListOnMarketplaceModal({
                 <div className="min-w-0">
                   <p className="font-bold text-[13px] text-[#0F172A] truncate">{selected.title}</p>
                   <p className="text-[12px] text-[#8895A6]">
-                    MAD {selected.price_personal} personal
-                    {selected.price_commercial ? ` · MAD ${selected.price_commercial} commercial` : ""}
+                    {formatCurrency(selected.price_personal)} personal
+                    {selected.price_commercial ? ` · ${formatCurrency(selected.price_commercial)} commercial` : ""}
                   </p>
                 </div>
               </div>

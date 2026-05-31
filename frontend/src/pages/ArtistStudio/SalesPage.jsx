@@ -10,6 +10,7 @@ import axiosInstance from "../../api/axios";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import CustomDropdown from "../../components/ArtistStudio/CustomDropdown";
+import { formatCurrency } from "../../utils/currency";
 
 const StatusBadge = ({ status }) => {
   const config = {
@@ -212,7 +213,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
             <div>
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#8895A6]">Wallet balance</p>
               <p className="text-[28px] md:text-[32px] font-bold text-[#0F172A] tracking-tight mt-0.5">
-                {loading ? "—" : `${wallet?.balance ?? "0.00"} MAD`}
+                {loading ? "—" : formatCurrency(wallet?.balance ?? 0)}
               </p>
               <p className="text-[12px] text-[#64748B] mt-1 flex items-center gap-1.5">
                 <Mail size={13} className="shrink-0" />
@@ -255,17 +256,17 @@ const SalesPage = ({ brand = "#6366F1" }) => {
         <KpiCard
           icon={<DollarSign size={20} className="text-white" />}
           label="Total Earnings"
-          value={loading ? "—" : `${kpis?.total_revenue ?? "0.00"} MAD`}
+          value={loading ? "—" : formatCurrency(kpis?.total_revenue ?? 0)}
           sub="Your share after fees"
           brand={brand}
         />
         <KpiCard
           icon={<TrendingUp size={20} className="text-white" />}
           label="Earnings This Month"
-          value={loading ? "—" : `${kpis?.this_month ?? "0.00"} MAD`}
+          value={loading ? "—" : formatCurrency(kpis?.this_month ?? 0)}
           change={kpis?.month_change}
           positive={kpis?.month_change >= 0}
-          sub={`vs ${kpis?.last_month ?? "0.00"} MAD last month`}
+          sub={`vs ${formatCurrency(kpis?.last_month ?? 0)} last month`}
           brand={brand}
         />
         <KpiCard
@@ -278,7 +279,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
         <KpiCard
           icon={<RefreshCw size={20} className="text-white" />}
           label="Platform Fees Paid"
-          value={loading ? "—" : `${kpis?.total_commission ?? "0.00"} MAD`}
+          value={loading ? "—" : formatCurrency(kpis?.total_commission ?? 0)}
           sub={`${feePct}% per purchase`}
           brand={brand}
         />
@@ -289,7 +290,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-[15px] font-bold text-[#0F172A]">Monthly Earnings</h3>
-              <p className="text-[11px] text-[#8895A6] mt-0.5">{year} vs {year - 1} · MAD</p>
+              <p className="text-[11px] text-[#8895A6] mt-0.5">{year} vs {year - 1} · USD</p>
             </div>
             <div className="flex items-center border-2 border-gray-200 rounded-lg overflow-hidden">
               <button
@@ -329,7 +330,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: "1px solid #E2E8F0", fontSize: "11px" }}
                   cursor={{ fill: "#F8FAFC" }}
-                  formatter={(val) => [`${val} MAD`, "Earnings"]}
+                  formatter={(val) => [formatCurrency(val), "Earnings"]}
                 />
                 <Bar dataKey="current_year" name={String(year)} fill={`${brand}CC`} radius={[4, 4, 0, 0]} />
                 <Bar dataKey="previous_year" name={String(year - 1)} fill="#E2E8F0" radius={[4, 4, 0, 0]} />
@@ -341,7 +342,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
                 <YAxis tick={{ fontSize: 10, fill: "#8895A6" }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: "1px solid #E2E8F0", fontSize: "11px" }}
-                  formatter={(val) => [`${val} MAD`, "Earnings"]}
+                  formatter={(val) => [formatCurrency(val), "Earnings"]}
                 />
                 <Line dataKey="current_year" name={String(year)} stroke={brand} strokeWidth={2.5} dot={{ fill: brand, r: 3 }} />
                 <Line dataKey="previous_year" name={String(year - 1)} stroke="#CBD5E1" strokeWidth={2} dot={{ fill: "#CBD5E1", r: 3 }} />
@@ -387,7 +388,7 @@ const SalesPage = ({ brand = "#6366F1" }) => {
                     <p className="text-[10px] text-[#8895A6]">{book.sales_count} purchase{book.sales_count !== 1 ? "s" : ""}</p>
                   </div>
                   <span className="text-[12px] font-bold flex-shrink-0" style={{ color: brand }}>
-                    {book.revenue} MAD
+                    {formatCurrency(book.revenue)}
                   </span>
                 </div>
               ))}
@@ -479,13 +480,13 @@ const SalesPage = ({ brand = "#6366F1" }) => {
                       <LicenseBadge type={tx.license_type} />
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="text-[12px] font-semibold text-[#0F172A]">{tx.amount_total} MAD</span>
+                      <span className="text-[12px] font-semibold text-[#0F172A]">{formatCurrency(tx.amount_total)}</span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="text-[12px] font-bold" style={{ color: brand }}>{tx.amount_artist} MAD</span>
+                      <span className="text-[12px] font-bold" style={{ color: brand }}>{formatCurrency(tx.amount_artist)}</span>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="text-[12px] text-gray-500">{tx.amount_platform} MAD</span>
+                      <span className="text-[12px] text-gray-500">{formatCurrency(tx.amount_platform)}</span>
                       {tx.platform_fee_pct != null && (
                         <span className="block text-[10px] text-[#8895A6]">{tx.platform_fee_pct}%</span>
                       )}

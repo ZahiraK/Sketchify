@@ -24,9 +24,9 @@ const AdminSketchbooks = () => {
   const formatListingPrice = useCallback((sb) => {
     if (sb.price_personal != null || sb.price_commercial != null) {
       const parts = [];
-      if (sb.price_personal != null) parts.push(`${tLicense('personal')} ${Number(sb.price_personal).toFixed(0)}`);
-      if (sb.price_commercial != null) parts.push(`${tLicense('commercial')} ${Number(sb.price_commercial).toFixed(0)}`);
-      return parts.join(' · ') + ' MAD';
+      if (sb.price_personal != null) parts.push(`${tLicense('personal')} $${Number(sb.price_personal).toFixed(0)}`);
+      if (sb.price_commercial != null) parts.push(`${tLicense('commercial')} $${Number(sb.price_commercial).toFixed(0)}`);
+      return parts.join(' · ');
     }
     if (sb.price) return ta('common.currencyMad', { amount: Number(sb.price).toFixed(0) });
     return ta('common.emptyDash');

@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import axiosInstance from "../../api/axios";
+import { formatCurrency } from "../../utils/currency";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import toast from "react-hot-toast";
@@ -130,7 +131,7 @@ function SketchCard({ listing, user }) {
             <p style={{margin:"3px 0 0",fontSize:12,color:"#888"}}>by {listing.artist?.display_name||listing.artist?.username}</p>
           </div>
           <div style={{textAlign:"right",flexShrink:0}}>
-            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#635bff"}}>MAD {listing.price_personal}</p>
+            <p style={{margin:0,fontSize:16,fontWeight:800,color:"#635bff"}}>{formatCurrency(listing.price_personal)}</p>
             {listing.likes_count > 0 && <p style={{margin:"2px 0 0",fontSize:10,color:"#bbb",display:"flex",alignItems:"center",gap:2,justifyContent:"flex-end"}}><Heart size={9} style={{fill:"#f87171",color:"#f87171"}}/>{likeCount > 999 ? `${(likeCount/1000).toFixed(1)}k` : likeCount}</p>}
           </div>
         </div>
@@ -254,9 +255,9 @@ const MarketplaceBrowse = () => {
           <div style={{background:"#fff",borderRadius:14,padding:18,marginBottom:16,boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
             <h3 style={{margin:"0 0 12px",fontSize:13,fontWeight:700,color:"#1a1a2e",textTransform:"uppercase",letterSpacing:0.5}}>Price Range</h3>
             <div style={{display:"flex",gap:8,marginBottom:12}}>
-              <input type="number" min="0" placeholder="Min MAD" value={priceMin} onChange={e=>setPriceMin(e.target.value)}
+              <input type="number" min="0" placeholder="Min $" value={priceMin} onChange={e=>setPriceMin(e.target.value)}
                 style={{width:"50%",padding:"8px 10px",borderRadius:8,border:"1.5px solid #e8e8f0",fontSize:13,outline:"none",color:"#1a1a2e"}}/>
-              <input type="number" min="0" placeholder="Max MAD" value={priceMax} onChange={e=>setPriceMax(e.target.value)}
+              <input type="number" min="0" placeholder="Max $" value={priceMax} onChange={e=>setPriceMax(e.target.value)}
                 style={{width:"50%",padding:"8px 10px",borderRadius:8,border:"1.5px solid #e8e8f0",fontSize:13,outline:"none",color:"#1a1a2e"}}/>
             </div>
             <button onClick={applyPrice} style={{width:"100%",padding:"9px 0",borderRadius:8,border:"none",cursor:"pointer",background:"#1a1a2e",color:"#fff",fontSize:13,fontWeight:700}}>Apply</button>
@@ -294,7 +295,7 @@ const MarketplaceBrowse = () => {
             <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:16}}>
               {params.search && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600}}>Search: "{params.search}" <button onClick={()=>{setSearchInput("");updateParams({search:"",page:1});}} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
               {params.tag && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600,textTransform:"capitalize"}}>{params.tag} <button onClick={()=>setTag("")} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
-              {(params.min_price||params.max_price) && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600}}>Price: MAD {params.min_price||0} – {params.max_price ? `MAD ${params.max_price}` : "∞"} <button onClick={()=>{setPriceMin("");setPriceMax("");updateParams({min_price:"",max_price:"",page:1});}} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
+              {(params.min_price||params.max_price) && <span style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",background:"#eeeeff",color:"#635bff",borderRadius:20,fontSize:12,fontWeight:600}}>Price: {formatCurrency(params.min_price||0)} – {params.max_price ? formatCurrency(params.max_price) : "∞"} <button onClick={()=>{setPriceMin("");setPriceMax("");updateParams({min_price:"",max_price:"",page:1});}} style={{background:"none",border:"none",cursor:"pointer",color:"#635bff",padding:0,lineHeight:1}}><X size={11}/></button></span>}
             </div>
           )}
 

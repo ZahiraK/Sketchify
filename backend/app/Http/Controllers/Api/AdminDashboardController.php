@@ -13,6 +13,7 @@ use App\Jobs\ProcessSketchbookPageJob;
 use App\Services\Marketplace\FulfillPurchase;
 use App\Support\SketchbookAiPipeline;
 use App\Support\PlatformSettings;
+use App\Support\Currency;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -223,7 +224,7 @@ class AdminDashboardController extends Controller
                     'label'  => 'Hidden by admin',
                 ],
                 'sales' => [
-                    'value'  => number_format($salesThisMonth, 2) . ' MAD',
+                    'value'  => Currency::format($salesThisMonth),
                     'growth' => $this->growth($salesThisMonth, $salesLastMonth),
                 ],
             ],
@@ -521,7 +522,7 @@ class AdminDashboardController extends Controller
             'purchase_revenue' => number_format(
                 (float) Purchase::where('sketchbook_id', $sb->id)->where('status', 'completed')->sum('amount_paid'),
                 2
-            ) . ' MAD',
+            ) . ' USD',
             'technique_tags' => $sb->technique_tags ?? [],
             'likes_count'    => $sb->likes_count,
             'views_count'    => $sb->views_count,
@@ -773,9 +774,9 @@ class AdminDashboardController extends Controller
             ->first();
 
         $summary = [
-            'total_revenue' => number_format((float) ($res->total_revenue ?? 0), 2) . ' MAD',
-            'month_revenue' => number_format((float) ($res->month_revenue ?? 0), 2) . ' MAD',
-            'platform_fees' => number_format((float) ($res->platform_fees ?? 0), 2) . ' MAD',
+            'total_revenue' => number_format((float) ($res->total_revenue ?? 0), 2) . ' USD',
+            'month_revenue' => number_format((float) ($res->month_revenue ?? 0), 2) . ' USD',
+            'platform_fees' => number_format((float) ($res->platform_fees ?? 0), 2) . ' USD',
             'total_sales'   => $res->total_sales ?? 0,
         ];
 
@@ -808,7 +809,7 @@ class AdminDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $csv = "ID,Buyer,Artist,Sketchbook,License,Amount Paid (MAD),Artist Share (MAD),Platform Fee (MAD),Fee %,Status,Date\n";
+        $csv = "ID,Buyer,Artist,Sketchbook,License,Amount Paid (USD),Artist Share (USD),Platform Fee (USD),Fee %,Status,Date\n";
         foreach ($rows as $p) {
             $title = str_replace('"', '""', $p->sketchbook->title ?? '');
             $platform = round((float) $p->amount_paid - (float) $p->artist_share, 2);
@@ -861,7 +862,7 @@ class AdminDashboardController extends Controller
         $summary = [
             'total_listings'   => $totalListings,
             'pending_listings' => $pendingListings,
-            'total_revenue'    => number_format((float) ($res->total_revenue ?? 0), 2) . ' MAD',
+            'total_revenue'    => number_format((float) ($res->total_revenue ?? 0), 2) . ' USD',
             'total_sales'      => $res->total_sales ?? 0,
         ];
 
@@ -904,7 +905,7 @@ class AdminDashboardController extends Controller
             'users_managed'        => User::count(),
             'approved_sketchbooks' => $approved,
             'purchases_total'      => $this->completedPurchases()->count(),
-            'revenue_generated'    => number_format($revenue, 2) . ' MAD',
+            'revenue_generated'    => number_format($revenue, 2) . ' USD',
             'actions_this_week'    => $actionsWk,
         ]);
     }
@@ -978,8 +979,8 @@ class AdminDashboardController extends Controller
         $pendingReports = CommentReport::where('status', 'pending')->count();
 
         $summary = [
-            'pending_total'   => number_format((float) ($pendingStats->pending_total ?? 0), 2) . ' MAD',
-            'paid_this_month' => number_format((float) $paidThisMonth, 2) . ' MAD',
+            'pending_total'   => number_format((float) ($pendingStats->pending_total ?? 0), 2) . ' USD',
+            'paid_this_month' => number_format((float) $paidThisMonth, 2) . ' USD',
             'pending_artists' => (int) ($pendingStats->pending_count ?? 0),
             'pending_reports' => $pendingReports,
         ];
@@ -1394,9 +1395,9 @@ class AdminDashboardController extends Controller
             'summary' => [
                 'fee_pro_pct'     => FulfillPurchase::feePctFor(new User(['account_plan' => 'premium'])),
                 'fee_free_pct'    => FulfillPurchase::feePctFor(new User(['account_plan' => 'free'])),
-                'total_revenue'   => number_format($totalRevenue, 2) . ' MAD',
-                'platform_earned' => number_format($totalPlatform, 2) . ' MAD',
-                'artist_paid'     => number_format($totalArtist, 2) . ' MAD',
+                'total_revenue'   => number_format($totalRevenue, 2) . ' USD',
+                'platform_earned' => number_format($totalPlatform, 2) . ' USD',
+                'artist_paid'     => number_format($totalArtist, 2) . ' USD',
                 'total_sales'     => (int) ($totals->total_sales ?? 0),
             ],
             'monthly' => $monthly,

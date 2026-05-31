@@ -8,6 +8,7 @@ use App\Models\Purchase;
 use App\Models\Sketchbook;
 use App\Models\User;
 use App\Support\PlanConfig;
+use App\Support\Currency;
 use Illuminate\Support\Str;
 
 class FulfillPurchase
@@ -59,7 +60,7 @@ class FulfillPurchase
             'artist_id'         => $data['artist_id'],
             'license_type'      => $data['license_type'],
             'amount_paid'       => $price,
-            'currency'          => 'mad',
+            'currency'          => Currency::stripeCode(),
             'platform_fee_pct'  => $feePct,
             'artist_share'      => $artistShare,
             'stripe_payment_id' => $data['stripe_payment_id'] ?? null,

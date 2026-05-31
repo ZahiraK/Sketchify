@@ -7,6 +7,7 @@ import {
   yearlyMonthlyEquivalent,
 } from "../utils/planHelpers";
 import { usePlans } from "../hooks/usePlans";
+import { formatCurrency } from "../utils/currency";
 
 function Feature({ text }) {
   return (
@@ -21,14 +22,14 @@ function Feature({ text }) {
 
 export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
   const { t } = useTranslation();
-  const { currency, proPlan, freePlan, loading } = usePlans();
+  const { proPlan, freePlan, loading } = usePlans();
   const [billing, setBilling] = useState("monthly");
   const [selectedPlanId, setSelectedPlanId] = useState("pro");
 
   const isPage = variant === "page";
   const plans = useMemo(
-    () => buildMarketingPlans(t, freePlan && proPlan ? { free: freePlan, pro: proPlan, currency, plans: [freePlan, proPlan] } : null),
-    [t, freePlan, proPlan, currency]
+    () => buildMarketingPlans(t, freePlan && proPlan ? { free: freePlan, pro: proPlan, currency: "USD", plans: [freePlan, proPlan] } : null),
+    [t, freePlan, proPlan]
   );
   const proSavingsPct = proPlan?.yearlySavingsPct ?? 0;
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId);
@@ -110,10 +111,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
               </div>
               <div className="shrink-0 sm:text-right">
                 <p className="text-[36px] font-extrabold leading-none text-[#0F172A]">
-                  {selectedPlan ? planPrice(selectedPlan, billing) : 0}
-                  <span className="ml-1 text-base font-bold text-[#8895A6]">
-                    {currency}
-                  </span>
+                  {selectedPlan ? formatCurrency(planPrice(selectedPlan, billing)) : formatCurrency(0)}
                 </p>
                 <p className="mt-1 text-[12px] font-medium text-[#8895A6]">
                   {billing === "monthly"
@@ -122,7 +120,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                 </p>
                 {billing === "yearly" && selectedPlan?.id === "pro" ? (
                   <p className="mt-1 text-[12px] font-semibold text-emerald-600">
-                    {yearlyMonthlyEquivalent(proPlan)} {currency}/mo
+                    {formatCurrency(yearlyMonthlyEquivalent(proPlan))}/mo
                   </p>
                 ) : null}
               </div>
@@ -193,7 +191,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-[14px] font-bold text-[#0F172A]">
-                        {planPrice(plan, billing)} {currency}
+                        {formatCurrency(planPrice(plan, billing))}
                       </p>
                       <p className="text-[10px] text-[#8895A6]">
                         {billing === "monthly"
@@ -284,8 +282,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-extrabold text-slate-900">
-                      {selectedPlan ? planPrice(selectedPlan, billing) : ""}{" "}
-                      {currency}
+                      {selectedPlan ? formatCurrency(planPrice(selectedPlan, billing)) : ""}
                     </p>
                     <p className="text-[10px] text-slate-400">
                       {billing === "monthly"
@@ -344,7 +341,7 @@ export default function ForArtistsPlans({ variant = "embed", onPlanAction }) {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-bold text-slate-900">
-                          {planPrice(plan, billing)} {currency}
+                          {formatCurrency(planPrice(plan, billing))}
                         </p>
                         <p className="text-[10px] text-slate-400">
                           {billing === "monthly"

@@ -37,7 +37,7 @@
     "uploading": "Cargando...",
     "processing": "Procesando...",
     "by": "Por",
-    "mad": "MAD",
+    "mad": "$",
     "sessions": "Sesiones"
   },
   "login": {
@@ -419,7 +419,7 @@
       "view_plans": "Ver Planes",
       "monthly": "Mensual",
       "yearly": "Anual",
-      "mad": "MAD",
+      "mad": "$",
       "most_popular": "Más popular",
       "basic": {
         "name": "Plan Básico",

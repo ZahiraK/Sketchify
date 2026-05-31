@@ -5,6 +5,7 @@ import axiosInstance from "../../api/axios";
 import { downloadPurchaseFile } from "../../utils/downloadPurchase";
 import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
+import { formatCurrency } from "../../utils/currency";
 
 function normalizeTags(tags) {
   if (Array.isArray(tags)) return tags;
@@ -258,7 +259,7 @@ const SketchbookListingDetail = () => {
                         <p className="text-[13px] text-[#8895A6] mt-1">For study & inspiration</p>
                       </div>
                       <div className="text-right">
-                        <span className="text-[24px] font-extrabold text-[#0F172A]">MAD {sketchbook.price_personal}</span>
+                        <span className="text-[24px] font-extrabold text-[#0F172A]">{formatCurrency(sketchbook.price_personal)}</span>
                         <span className="text-[12px] text-[#8895A6] font-medium block">Personal license</span>
                       </div>
                     </div>
@@ -335,7 +336,7 @@ const SketchbookListingDetail = () => {
                         <p className="text-[13px] text-[#8895A6] mt-1">For client & paid projects</p>
                       </div>
                       <div className="text-right">
-                        <span className="text-[20px] font-extrabold text-[#0F172A]">MAD {sketchbook.price_commercial}</span>
+                        <span className="text-[20px] font-extrabold text-[#0F172A]">{formatCurrency(sketchbook.price_commercial)}</span>
                         <span className="text-[12px] text-[#8895A6] font-medium block">Commercial license</span>
                       </div>
                     </div>
@@ -423,7 +424,7 @@ const SketchbookListingDetail = () => {
                 <div className="p-4">
                   <p className="font-bold text-[14px] text-[#0F172A] truncate">{item.title}</p>
                   <p className="text-[12px] text-[#8895A6] mt-1">by {item.artist?.display_name}</p>
-                  <p className="text-[13px] font-bold text-indigo-600 mt-2">MAD {item.price_personal}</p>
+                  <p className="text-[13px] font-bold text-indigo-600 mt-2">{formatCurrency(item.price_personal)}</p>
                 </div>
               </button>
             ))}
