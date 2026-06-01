@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Support\Currency;
 use App\Models\Notification;
 use App\Models\User;
