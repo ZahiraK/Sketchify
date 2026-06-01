@@ -1,0 +1,93 @@
+---
+title: MPD — Sketchify (MySQL 8 / InnoDB, utf8mb4)
+---
+erDiagram
+    users {
+        BIGINT id PK "AUTO_INCREMENT"
+        VARCHAR_50 username UK "NOT NULL"
+        VARCHAR_100 email UK "NOT NULL"
+        TINYINT_1 is_artist "DEFAULT 0"
+        ENUM account_plan "free|premium"
+        DECIMAL_10_2 balance "DEFAULT 0"
+    }
+
+    sketchbooks {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT user_id FK "NOT NULL"
+        VARCHAR_100 title "NOT NULL"
+        ENUM visibility "public|private|unlisted"
+        ENUM review_status "pending|approved|rejected"
+        DECIMAL_8_2 price_personal "NULL"
+        BOOLEAN is_for_sale "DEFAULT 0"
+    }
+
+    pages {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT sketchbook_id FK "NOT NULL"
+        INT order_index "NOT NULL"
+        VARCHAR_255 image_url_original "NOT NULL"
+        ENUM ai_status "pending|processing|completed|failed"
+    }
+
+    purchases {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT buyer_id FK "NOT NULL"
+        BIGINT artist_id FK "NOT NULL"
+        BIGINT sketchbook_id FK "NOT NULL"
+        ENUM license_type "personal|commercial"
+        VARCHAR_64 download_token UK "NULL"
+        ENUM status "pending|completed|refunded"
+    }
+
+    payouts {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT artist_id FK "NOT NULL"
+        DECIMAL_12_2 amount "NOT NULL"
+        VARCHAR_20 status "DEFAULT requested"
+        BIGINT admin_id FK "NULL SET NULL"
+    }
+
+    comments {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT user_id FK "NOT NULL"
+        BIGINT sketchbook_id FK "NOT NULL"
+        TEXT body "NOT NULL"
+    }
+
+    conversations {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT user_one_id FK "NOT NULL"
+        BIGINT user_two_id FK "NOT NULL"
+        JSON hidden_for_ids "NULL"
+    }
+
+    messages {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT conversation_id FK "NOT NULL"
+        BIGINT sender_id FK "NOT NULL"
+        BIGINT reply_to_id FK "NULL SET NULL"
+        TEXT content "NULL"
+    }
+
+    live_sessions {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT user_id FK "NOT NULL"
+        ENUM status "scheduled|live|ended"
+        VARCHAR_255 stream_url "NULL"
+    }
+
+    users ||--o{ sketchbooks : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ pages : "FK sketchbook_id ON DELETE CASCADE"
+    users ||--o{ purchases : "FK buyer_id ON DELETE CASCADE"
+    users ||--o{ purchases : "FK artist_id ON DELETE CASCADE"
+    sketchbooks ||--o{ purchases : "FK sketchbook_id ON DELETE CASCADE"
+    users ||--o{ payouts : "FK artist_id ON DELETE CASCADE"
+    users ||--o{ payouts : "FK admin_id ON DELETE SET NULL"
+    users ||--o{ comments : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ comments : "FK sketchbook_id ON DELETE CASCADE"
+    users ||--o{ conversations : "FK user_one_id ON DELETE CASCADE"
+    users ||--o{ conversations : "FK user_two_id ON DELETE CASCADE"
+    conversations ||--o{ messages : "FK conversation_id ON DELETE CASCADE"
+    users ||--o{ messages : "FK sender_id ON DELETE CASCADE"
+    messages ||--o{ messages : "FK reply_to_id ON DELETE SET NULL"
+    users ||--o{ live_sessions : "FK user_id ON DELETE CASCADE"

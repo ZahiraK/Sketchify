@@ -19,7 +19,7 @@ Interactions temporelles entre acteurs, frontend React, backend Laravel, microse
 
 ## 1. Achat & téléchargement sécurisé
 
-Flux complet : sélection d'une licence → Stripe Checkout → webhook `FulfillPurchase` → génération PDF/c certificat → token de téléchargement expirant après 72 h.
+Flux complet : sélection d'une licence → Stripe Checkout → webhook `FulfillPurchase` → génération PDF + certificat → token de téléchargement expirant après 72 h.
 
 **Composants :** Acheteur · React · Laravel · Stripe · Jobs queue
 

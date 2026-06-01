@@ -160,13 +160,32 @@ This opens three terminals — backend (:8000), frontend (:5173), and AI service
 
 ## Dev seed data (optional)
 
-`DatabaseSeeder` creates a minimal test user. Additional seeders can be run manually:
+For a **full demo** before your soutenance (artists, profile photos, sketchbook pages, marketplace listings, live sessions, chat):
 
 ```bash
 cd backend
-php artisan db:seed --class=UserLandingSeeder
-php artisan db:seed --class=ArtistSeeder
+php artisan storage:link
+php artisan migrate:fresh --seed
+# or without wiping:
+php artisan db:seed --class=SoutenanceSeeder
+```
+
+**Demo logins** (password: `password` unless noted):
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@sketchify.com | admin123 |
+| Presenter | zahira@sketchify.demo | password |
+| Collector | collector@sketchify.demo | password |
+| Demo artists | yasmine@sketchify.demo, karim@sketchify.demo, … | password |
+
+Images are downloaded once into `storage/app/public/demo/` (Unsplash). Re-run is safe — existing files are reused.
+
+Additional seeders (run manually if needed):
+
+```bash
 php artisan db:seed --class=AdminDashboardSeeder
+php artisan db:seed --class=UserLandingSeeder
 ```
 
 ---

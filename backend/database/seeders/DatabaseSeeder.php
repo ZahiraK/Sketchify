@@ -15,11 +15,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'username' => 'testuser',
-            'email' => 'test@example.com',
+        // Full demo dataset for soutenance / presentation (see SoutenanceSeeder).
+        $this->call([
+            SoutenanceSeeder::class,
         ]);
     }
 }

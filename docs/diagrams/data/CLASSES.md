@@ -113,7 +113,7 @@ classDiagram
 
     class Review {
         -int rating
-        +buyerCanReview()$ bool
+        +buyerCanReview() bool
     }
 
     class FulfillPurchase {
