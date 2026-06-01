@@ -1,0 +1,84 @@
+@startuml Sketchify_Vue_Ensemble
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Sketchify — Vue d'Ensemble des Cas d'Utilisation
+
+actor "Visiteur" as V
+actor "Utilisateur\nInscrit" as UI
+actor "Artiste" as A
+actor "Acheteur" as AC
+actor "Administrateur" as AD
+
+rectangle "Portail Public" {
+  (Consulter landing & marketplace) as UC_pub1
+  (Feuilleter carnets publics) as UC_pub2
+  (Consulter profils artistes) as UC_pub3
+}
+
+rectangle "Authentification" {
+  usecase "S'inscrire (email + vérification)" as UC_auth1
+  usecase "Se connecter (email / Google)" as UC_auth2
+  usecase "Devenir artiste (onboarding 3 étapes)" as UC_auth3
+}
+
+rectangle "Communauté" {
+  (Suivre un artiste) as UC_com1
+  (Liker & commenter) as UC_com2
+  (Messagerie privée) as UC_com3
+  (Sauvegarder en bibliothèque) as UC_com4
+}
+
+rectangle "Studio Créatif" {
+  usecase "Créer carnet (wizard 4 étapes)" as UC_stu1
+  (Uploader pages & validation IA) as UC_stu2
+  (Configurer visibilité & marketplace) as UC_stu3
+}
+
+rectangle "Marketplace" {
+  usecase "Acheter licence (Stripe)" as UC_mkt1
+  (Télécharger PDF & certificat) as UC_mkt2
+  usecase "Noter après achat (avis vérifiés)" as UC_mkt3
+}
+
+rectangle "Administration" {
+  (Modérer contenu) as UC_adm1
+  (Gérer utilisateurs) as UC_adm2
+  (Traiter payouts & rapports) as UC_adm3
+}
+
+V --> UC_pub1
+V --> UC_pub2
+V --> UC_pub3
+V --> UC_auth1
+V --> UC_auth2
+
+UI --> UC_com1
+UI --> UC_com2
+UI --> UC_com3
+UI --> UC_com4
+UI --> UC_auth3
+
+A --> UC_stu1
+A --> UC_stu2
+A --> UC_stu3
+A --> UC_mkt1
+
+AC --> UC_mkt1
+AC --> UC_mkt2
+AC --> UC_mkt3
+
+AD --> UC_adm1
+AD --> UC_adm2
+AD --> UC_adm3
+
+UI ..> A : devient
+note as N1
+  L'utilisateur devient Artiste après
+  onboarding ou création de son
+  premier carnet
+end note
+N1 .. UC_auth3
+
+@enduml

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate diagram PNGs — use cases (PlantUML), MCD (PlantUML MERISE), MLD/MPD (Mermaid)."""
+"""Regenerate all diagram PNGs from sources in docs/diagrams/."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 USE_CASE_SOURCES = ROOT / "use-cases" / "sources"
 USE_CASE_OUTPUT = ROOT / "use-cases"
+MCD_SOURCES = DATA / "sources" / "mcd"
+MPD_SOURCES = DATA / "sources" / "mpd"
 PLANTUML_JAR = ROOT / "plantuml.jar"
 
 USE_CASE_MAP = {
@@ -25,6 +27,10 @@ USE_CASE_MAP = {
 
 MCD_MAP = {
     "Sketchify_MCD.puml": "Sketchify_MCD.png",
+    "Sketchify_MCD_01_Noyau.puml": "Sketchify_MCD_01_Noyau.png",
+    "Sketchify_MCD_02_Marketplace.puml": "Sketchify_MCD_02_Marketplace.png",
+    "Sketchify_MCD_03_Social.puml": "Sketchify_MCD_03_Social.png",
+    "Sketchify_MCD_04_Communication.puml": "Sketchify_MCD_04_Communication.png",
 }
 
 MLD_BLOCKS = [
@@ -34,6 +40,14 @@ MLD_BLOCKS = [
     (3, "Sketchify_MLD_04_Communication.png"),
     (4, "Sketchify_MLD.png"),
 ]
+
+MPD_MAP = {
+    "Sketchify_MPD.mmd": "Sketchify_MPD.png",
+    "Sketchify_MPD_01_Noyau.mmd": "Sketchify_MPD_01_Noyau.png",
+    "Sketchify_MPD_02_Marketplace.mmd": "Sketchify_MPD_02_Marketplace.png",
+    "Sketchify_MPD_03_Social.mmd": "Sketchify_MPD_03_Social.png",
+    "Sketchify_MPD_04_Communication.mmd": "Sketchify_MPD_04_Communication.png",
+}
 
 
 def render_plantuml(puml_path: Path, png_path: Path) -> None:
@@ -103,7 +117,7 @@ def extract_mermaid_block(md_path: Path, block_index: int = 0) -> str:
 
 
 def render_use_cases() -> None:
-    print("=== Cas d'utilisation (PlantUML) ===")
+    print("=== Cas d'utilisation (PlantUML, UTF-8) ===")
     for puml_name, png_name in USE_CASE_MAP.items():
         puml_path = USE_CASE_SOURCES / puml_name
         if puml_path.exists():
@@ -111,16 +125,15 @@ def render_use_cases() -> None:
 
 
 def render_mcd() -> None:
-    print("\n=== MCD MERISE (PlantUML — entités FR, sans clés SQL) ===")
-    mcd_dir = DATA / "sources" / "mcd"
+    print("\n=== MCD MERISE (PlantUML, entites FR) ===")
     for puml_name, png_name in MCD_MAP.items():
-        puml_path = mcd_dir / puml_name
+        puml_path = MCD_SOURCES / puml_name
         if puml_path.exists():
             render_plantuml(puml_path, DATA / png_name)
 
 
 def render_mld() -> None:
-    print("\n=== MLD (Mermaid — tables SQL + FK) ===")
+    print("\n=== MLD (Mermaid, tables SQL + FK) ===")
     mld_md = DATA / "MLD.md"
     tmp = DATA / "_tmp.mmd"
     for block_index, png_name in MLD_BLOCKS:
@@ -133,9 +146,11 @@ def render_mld() -> None:
 
 
 def render_mpd() -> None:
-    print("\n=== MPD (Mermaid — types physiques + ON DELETE) ===")
-    mpd_src = DATA / "sources" / "mpd" / "Sketchify_MPD.mmd"
-    render_mermaid_mmd(mpd_src, DATA / "Sketchify_MPD.png")
+    print("\n=== MPD (Mermaid, types MySQL + ON DELETE) ===")
+    for mmd_name, png_name in MPD_MAP.items():
+        mmd_path = MPD_SOURCES / mmd_name
+        if mmd_path.exists():
+            render_mermaid_mmd(mmd_path, DATA / png_name)
 
 
 def main() -> int:
@@ -143,10 +158,7 @@ def main() -> int:
     render_mcd()
     render_mld()
     render_mpd()
-    print("\nDone.")
-    print("  Figure 24 rapport -> data/Sketchify_MCD.png")
-    print("  Figure 25 rapport -> data/Sketchify_MLD_01..04_*.png (+ global Sketchify_MLD.png)")
-    print("  Figure 26 rapport -> data/Sketchify_MPD.png")
+    print("\nDone. See docs/diagrams/README.md for figure mapping.")
     return 0
 
 

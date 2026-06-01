@@ -1,13 +1,15 @@
 # MLD MERISE — Sketchify
 
-Modèle Logique de Données — tables SQL, clés primaires (PK), étrangères (FK) et unicité (UK).
+Modèle Logique de Données — **tables SQL**, clés primaires (PK), étrangères (FK) et unicité (UK).
 
-> Implémentation : `backend/database/migrations/` · **24 tables métier** (+ tables framework Laravel)  
-> SQLite (dev) / MySQL (prod)
+> **Niveau logique MERISE** — distinct du [MCD](./MCD.md) (entités FR sans SQL) et du [MPD](./MPD.md) (types MySQL + `ON DELETE`).  
+> Implémentation : `backend/database/migrations/` · **24 tables métier** (+ framework Laravel)  
+> SGBD : SQLite (dev) / MySQL (prod) · **Devise : USD**
 
-Le MLD est découpé en **4 vues modulaires** (Noyau · Marketplace · Social · Communication), alignées sur le [MCD](./MCD.md).
+Le MLD est découpé en **4 vues modulaires** alignées sur le MCD.
 
-> **Figures rapport (Fig. 25) :** `Sketchify_MLD_01_Noyau.png` … `Sketchify_MLD_04_Communication.png` · global : [`Sketchify_MLD.png`](./Sketchify_MLD.png)
+> **Figures rapport (Fig. 25) :**  
+> `Sketchify_MLD_01_Noyau.png` · `02_Marketplace` · `03_Social` · `04_Communication` · global [`Sketchify_MLD.png`](./Sketchify_MLD.png)
 
 ---
 
@@ -164,6 +166,8 @@ erDiagram
     }
 ```
 
+![MLD Module 1 — Noyau](./Sketchify_MLD_01_Noyau.png)
+
 ---
 
 ## 2. Marketplace — Achat · Retrait · Transaction · Avis
@@ -282,6 +286,8 @@ erDiagram
         tinyint rating
     }
 ```
+
+![MLD Module 2 — Marketplace](./Sketchify_MLD_02_Marketplace.png)
 
 ---
 
@@ -421,6 +427,8 @@ erDiagram
         bigint last_page_id FK
     }
 ```
+
+![MLD Module 3 — Social](./Sketchify_MLD_03_Social.png)
 
 ---
 
@@ -582,6 +590,8 @@ erDiagram
     }
 ```
 
+![MLD Module 4 — Communication](./Sketchify_MLD_04_Communication.png)
+
 ---
 
 ## 5. Infrastructure Laravel (hors modèle métier)
@@ -626,6 +636,8 @@ erDiagram
     library_lists ||--o{ library_list_items : contains
     users ||--o{ blocked_users : blocks
 ```
+
+![MLD global — Sketchify](./Sketchify_MLD.png)
 
 ---
 

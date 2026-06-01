@@ -1,0 +1,72 @@
+@startuml Sketchify_Social_Communaute
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Interactions Sociales & Communauté
+
+actor "Utilisateur\nConnecté" as U
+
+rectangle "Suivi & Réseau" {
+  (Suivre un artiste) as UC1
+  (Voir ses abonnements) as UC2
+  (Consulter followers) as UC3
+  (Recevoir notifications) as UC4
+}
+
+rectangle "Engagement" {
+  (Liker un carnet) as UC5
+  (Commenter un carnet) as UC6
+  (Répondre aux commentaires) as UC7
+  (Signaler un commentaire) as UC8
+}
+
+rectangle "Messagerie" {
+  usecase "Envoyer message privé (texte / image / audio)" as UC9
+  usecase "Réagir aux messages (emoji)" as UC10
+  (Bloquer un utilisateur) as UC11
+  (Archiver conversation) as UC12
+  usecase "Recevoir messages (Inbox)" as UC13
+}
+
+rectangle "Collections & Live" {
+  usecase "Créer collection (bibliothèque)" as UC14
+  (Ajouter carnets favoris) as UC15
+  (Organiser listes personnalisées) as UC16
+  usecase "Participer sessions live (YouTube)" as UC17
+}
+
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC7
+U --> UC8
+U --> UC9
+U --> UC10
+U --> UC11
+U --> UC12
+U --> UC13
+U --> UC14
+U --> UC15
+U --> UC16
+U --> UC17
+
+UC1 ..> UC4 : génère
+UC5 ..> UC4 : génère
+UC6 ..> UC4 : génère
+UC9 ..> UC13 : génère
+
+note right of UC4
+  Types de notifications :
+  • Nouveau follower
+  • Like sur votre carnet
+  • Nouveau commentaire
+  • Message privé
+  • Vente réalisée
+  • Session live planifiée
+end note
+
+@enduml

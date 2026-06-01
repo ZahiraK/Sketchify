@@ -1,9 +1,12 @@
 # MCD MERISE — Sketchify
 
-Modèle Conceptuel de Données du projet Sketchify (22 entités métier).
+Modèle Conceptuel de Données — **22 entités métier** en français, associations nommées, cardinalités.
 
+> **Niveau conceptuel MERISE** — pas de tables SQL, pas de PK/FK techniques, pas de types SGBD.  
+> Voir [MLD](./MLD.md) (tables) et [MPD](./MPD.md) (MySQL + contraintes).  
 > Source : modèles Eloquent `backend/app/Models/` · migrations Laravel  
-> **Figure rapport (Fig. 24) :** [`Sketchify_MCD.png`](./Sketchify_MCD.png) · source PlantUML [`sources/mcd/`](./sources/mcd/)
+> **Figure rapport (Fig. 24) :** [`Sketchify_MCD.png`](./Sketchify_MCD.png) · modules `Sketchify_MCD_01..04_*.png`  
+> Sources PlantUML : [`sources/mcd/`](./sources/mcd/)
 
 ---
 
@@ -13,11 +16,11 @@ Modèle Conceptuel de Données du projet Sketchify (22 entités métier).
 
 | Entité | Identifiant | Attributs principaux |
 |--------|-------------|----------------------|
-| **UTILISATEUR** | id | username, email, mot_de_passe, is_artist, is_admin, is_banned, is_verified, account_plan, balance, storage_* |
-| **CARNET** | id | titre, description, visibility, review_status, is_for_sale, price_personal, price_commercial, technique_tags |
-| **PAGE** | id | order_index, image_url_original, image_url_processed, ai_status, is_starred, is_visible |
-| **JETON_EMAIL** | id | code, expires_at |
-| **PARAMETRE** | id | key, value |
+| **UTILISATEUR** | id | nom_utilisateur, email, mot_de_passe, est_artiste, est_admin, est_banni, est_verifie, plan_compte, solde |
+| **CARNET** | id | titre, description, visibilite, statut_moderation, en_vente, prix_personnel, prix_commercial, tags_techniques |
+| **PAGE** | id | ordre, url_image_originale, url_image_traitee, statut_ia, est_favori, est_visible |
+| **JETON_EMAIL** | id | code, date_expiration |
+| **PARAMETRE** | id | cle, valeur |
 
 ### Associations
 
@@ -76,6 +79,8 @@ erDiagram
     }
 ```
 
+![MCD Module 1 — Noyau](./Sketchify_MCD_01_Noyau.png)
+
 **Contraintes :**
 - `visibility` : public · private · unlisted
 - `review_status` : pending · approved · rejected
@@ -88,9 +93,9 @@ erDiagram
 
 | Entité | Attributs principaux |
 |--------|----------------------|
-| **ACHAT** | license_type, amount_paid, currency, platform_fee_pct, artist_share, download_token, token_expires_at, status |
-| **RETRAIT** | amount, status, payout_email, method, paid_at |
-| **AVIS** | rating, comment, created_at |
+| **ACHAT** | type_licence, montant_paye, devise (USD), commission_plateforme, part_artiste, jeton_telechargement, statut |
+| **RETRAIT** | montant, statut, email_payout, methode, date_paiement |
+| **AVIS** | note, commentaire, date_creation |
 
 ### Associations
 
@@ -104,6 +109,8 @@ erDiagram
 
 ### Diagramme
 
+> **Niveau conceptuel** — pas de clés SQL. Figure : [`Sketchify_MCD_02_Marketplace.png`](./Sketchify_MCD_02_Marketplace.png)
+
 ```mermaid
 erDiagram
     UTILISATEUR ||--o{ ACHAT : achete
@@ -115,34 +122,35 @@ erDiagram
     CARNET ||--o{ AVIS : recoit
 
     ACHAT {
-        bigint id PK
-        bigint buyer_id FK
-        bigint artist_id FK
-        bigint sketchbook_id FK
-        enum license_type
-        decimal amount_paid
-        string download_token UK
-        enum status
+        identifiant
+        type_licence
+        montant_paye
+        devise
+        commission_plateforme
+        part_artiste
+        jeton_telechargement
+        statut
     }
 
     RETRAIT {
-        bigint id PK
-        bigint artist_id FK
-        bigint admin_id FK
-        decimal amount
-        string status
+        identifiant
+        montant
+        statut
+        email_payout
+        date_paiement
     }
 
     AVIS {
-        bigint id PK
-        bigint user_id FK
-        bigint sketchbook_id FK
-        int rating
-        text comment
+        identifiant
+        note
+        commentaire
+        date_creation
     }
 ```
 
-**Contrainte :** un seul achat par triplet (acheteur, carnet, type de licence).
+![MCD Module 2 — Marketplace](./Sketchify_MCD_02_Marketplace.png)
+
+**Contrainte :** un seul achat par triplet (acheteur, carnet, type de licence). **Devise : USD** (Stripe Checkout).
 
 ---
 
@@ -152,14 +160,16 @@ erDiagram
 
 | Entité | Attributs |
 |--------|-----------|
-| **SUIVI** | follower_id, followed_id, created_at |
-| **LIKE** | user_id, sketchbook_id |
-| **COMMENTAIRE** | body, likes |
-| **SIGNALEMENT** | reason, status, reviewed_at |
-| **NOTIFICATION** | type, data (JSON), read_at |
-| **VUE_LECTURE** | progress_pct, last_read_at |
+| **SUIVI** | date_creation |
+| **LIKE** | date_creation |
+| **COMMENTAIRE** | contenu, nombre_likes |
+| **SIGNALEMENT** | motif, statut, date_revue |
+| **NOTIFICATION** | type, donnees, date_lecture |
+| **VUE_LECTURE** | progression, date_derniere_lecture |
 
 ### Diagramme
+
+> Figure : [`Sketchify_MCD_03_Social.png`](./Sketchify_MCD_03_Social.png)
 
 ```mermaid
 erDiagram
@@ -176,25 +186,24 @@ erDiagram
     CARNET ||--o{ VUE_LECTURE : est_vu
 
     SUIVI {
-        bigint id PK
-        bigint follower_id FK
-        bigint followed_id FK
+        identifiant
+        date_creation
     }
 
     COMMENTAIRE {
-        bigint id PK
-        bigint user_id FK
-        bigint sketchbook_id FK
-        text body
+        identifiant
+        contenu
+        nombre_likes
     }
 
     SIGNALEMENT {
-        bigint id PK
-        bigint comment_id FK
-        bigint reporter_id FK
-        string status
+        identifiant
+        motif
+        statut
     }
 ```
+
+![MCD Module 3 — Social](./Sketchify_MCD_03_Social.png)
 
 ---
 
@@ -204,15 +213,17 @@ erDiagram
 
 | Entité | Attributs |
 |--------|-----------|
-| **CONVERSATION** | user_one_id, user_two_id, hidden_for_ids |
-| **MESSAGE** | content, image_path, audio_path, is_read, reply_to_id |
-| **REACTION** | reaction (emoji) |
-| **SESSION_LIVE** | title, status, stream_url, started_at, ended_at |
-| **LISTE_BIBLIOTHEQUE** | name, is_private |
-| **ITEM_BIBLIOTHEQUE** | library_list_id, sketchbook_id |
-| **BLOCAGE** | user_id, blocked_id |
+| **CONVERSATION** | participants_masques |
+| **MESSAGE** | contenu, chemin_image, chemin_audio, est_lu, reponse_a |
+| **REACTION** | emoji |
+| **SESSION_LIVE** | titre, statut, url_stream, date_debut, date_fin |
+| **LISTE_BIBLIOTHEQUE** | nom, est_privee |
+| **ITEM_BIBLIOTHEQUE** | reference_carnet |
+| **BLOCAGE** | date_creation |
 
 ### Diagramme
+
+> Figure : [`Sketchify_MCD_04_Communication.png`](./Sketchify_MCD_04_Communication.png)
 
 ```mermaid
 erDiagram
@@ -228,31 +239,33 @@ erDiagram
     UTILISATEUR ||--o{ BLOCAGE : bloque
 
     CONVERSATION {
-        bigint id PK
-        bigint user_one_id FK
-        bigint user_two_id FK
-        json hidden_for_ids
+        identifiant
+        participants_masques
     }
 
     MESSAGE {
-        bigint id PK
-        bigint conversation_id FK
-        bigint sender_id FK
-        text content
-        boolean is_read
+        identifiant
+        contenu
+        chemin_image
+        chemin_audio
+        est_lu
     }
 
     SESSION_LIVE {
-        bigint id PK
-        bigint user_id FK
-        enum status
-        string stream_url
+        identifiant
+        titre
+        statut
+        url_stream
     }
 ```
+
+![MCD Module 4 — Communication](./Sketchify_MCD_04_Communication.png)
 
 ---
 
 ## Vue d'ensemble (MCD global)
+
+> Figure rapport **Fig. 24** : [`Sketchify_MCD.png`](./Sketchify_MCD.png)
 
 ```mermaid
 erDiagram
@@ -267,3 +280,5 @@ erDiagram
     UTILISATEUR ||--o{ SESSION_LIVE : live
     UTILISATEUR ||--o{ NOTIFICATION : notif
 ```
+
+![MCD global — Sketchify](./Sketchify_MCD.png)

@@ -1,0 +1,70 @@
+@startuml Sketchify_Acheteur_Achat
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Acheteur : Découverte & Processus d'Achat
+
+actor "Acheteur" as AC
+
+rectangle "Exploration" {
+  (Parcourir marketplace) as UC1
+  (Utiliser l'annuaire artistes) as UC2
+  (Filtrer par technique / tags / prix) as UC3
+  (Rechercher globalement) as UC4
+  (Voir carnets tendances) as UC5
+}
+
+rectangle "Interaction Sociale" {
+  (Suivre un artiste) as UC6
+  (Liker un carnet) as UC7
+  (Sauvegarder en bibliothèque) as UC8
+  (Envoyer message à l'artiste) as UC9
+}
+
+rectangle "Processus Achat" {
+  (Consulter fiche carnet) as UC10
+  usecase "Choisir licence (personal / commercial)" as UC11
+  (Payer via Stripe Checkout) as UC12
+  usecase "Télécharger PDF HD (token 72h)" as UC13
+  usecase "Lire en flipbook (viewer)" as UC14
+}
+
+rectangle "Post-Achat" {
+  usecase "Noter l'artiste (1-5 étoiles)" as UC15
+  (Recevoir certificat de licence PDF) as UC16
+  (Consulter sa bibliothèque) as UC17
+  (Créer listes personnalisées) as UC18
+  usecase "Laisser un avis écrit (acheteur vérifié)" as UC19
+}
+
+AC --> UC1
+AC --> UC2
+AC --> UC3
+AC --> UC4
+AC --> UC5
+AC --> UC6
+AC --> UC7
+AC --> UC8
+AC --> UC9
+AC --> UC10
+AC --> UC12
+AC --> UC14
+AC --> UC17
+AC --> UC18
+AC --> UC19
+
+UC10 ..> UC11 : <<include>>
+UC12 ..> UC11 : <<include>>
+UC12 ..> UC13 : débloque
+UC13 ..> UC15 : permet
+UC13 ..> UC16 : <<include>>
+
+note right of UC15
+  Système de notation :
+  • Réservé aux acheteurs vérifiés
+  • Moyenne visible publiquement
+  • Avis modérés par l'admin
+end note
+
+@enduml

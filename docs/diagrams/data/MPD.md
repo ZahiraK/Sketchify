@@ -1,9 +1,10 @@
 # MPD — Sketchify
 
-Modèle Physique de Données — implémentation réelle dans Laravel (migrations, index, contraintes d'intégrité).
+Modèle Physique de Données — **types MySQL**, index, contraintes `ON DELETE`, implémentation Laravel.
 
-> **Source :** `backend/database/migrations/` (45 migrations)  
-> **ORM :** Eloquent · **22 modèles métier** + tables framework Laravel
+> **Niveau physique MERISE** — distinct du [MCD](./MCD.md) (conceptuel) et du [MLD](./MLD.md) (logique).  
+> **Source :** `backend/database/migrations/` (45 migrations) · **ORM :** Eloquent · **22 modèles métier**  
+> **Figures rapport (Fig. 26) :** `Sketchify_MPD_01..04_*.png` + global [`Sketchify_MPD.png`](./Sketchify_MPD.png)
 
 ---
 
@@ -127,6 +128,8 @@ Migration `2026_05_24_161910_add_indexes_for_performance.php` :
 | `settings` | `id` | key UK, value TEXT | 3 colonnes |
 | `sketchbook_views` | `id` | user_id, sketchbook_id, last_page_id, progress_pct | 6 colonnes |
 
+![MPD Module 1 — Noyau](./Sketchify_MPD_01_Noyau.png)
+
 ### 5.2 Marketplace
 
 | Table | PK | Colonnes clés |
@@ -135,6 +138,8 @@ Migration `2026_05_24_161910_add_indexes_for_performance.php` :
 | `payouts` | `id` | artist_id, amount DECIMAL(12,2), status, admin_id |
 | `transactions` | `id` | journal comptable interne |
 | `reviews` | `id` | user_id, sketchbook_id, rating, comment |
+
+![MPD Module 2 — Marketplace](./Sketchify_MPD_02_Marketplace.png)
 
 ### 5.3 Social
 
@@ -149,6 +154,8 @@ Migration `2026_05_24_161910_add_indexes_for_performance.php` :
 | `library_list_items` | `id` | library_list_id, sketchbook_id |
 | `blocked_users` | `id` | user_id, blocked_id |
 
+![MPD Module 3 — Social](./Sketchify_MPD_03_Social.png)
+
 ### 5.4 Communication & live
 
 | Table | PK | Colonnes clés |
@@ -158,6 +165,8 @@ Migration `2026_05_24_161910_add_indexes_for_performance.php` :
 | `message_reactions` | `id` | message_id, user_id, reaction(50) |
 | `live_sessions` | `id` | user_id, title, status ENUM, stream_url |
 | `live_session_reminders` | `id` | rappels sessions planifiées |
+
+![MPD Module 4 — Communication](./Sketchify_MPD_04_Communication.png)
 
 ### 5.5 Infrastructure Laravel (hors modèle métier)
 

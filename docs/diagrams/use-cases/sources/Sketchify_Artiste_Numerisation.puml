@@ -1,0 +1,59 @@
+@startuml Sketchify_Artiste_Numerisation
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Artiste : Numérisation & Gestion des Carnets
+
+actor "Artiste" as A
+
+rectangle "Pipeline IA" {
+  (Sélectionner type de papier & métadonnées) as UC1
+  (Photographier / uploader pages) as UC2
+  usecase "Lancer validation IA (Gemini Vision)" as UC3
+  usecase "Vérifier statut IA (approved / rejected)" as UC4
+  (Générer tags techniques automatiques) as UC5
+}
+
+rectangle "Organisation" {
+  (Nommer et décrire le carnet) as UC6
+  usecase "Réorganiser pages (drag & drop)" as UC7
+  (Choisir couverture) as UC8
+  (Configurer tags & catégorie) as UC9
+  (Archiver un carnet) as UC10
+}
+
+rectangle "Publication" {
+  usecase "Choisir visibilité (public / privé)" as UC11
+  (Publier version finale) as UC12
+  (Lister sur marketplace) as UC13
+  usecase "Définir prix (personal / commercial USD)" as UC14
+}
+
+A --> UC1
+A --> UC2
+A --> UC3
+A --> UC4
+A --> UC6
+A --> UC7
+A --> UC8
+A --> UC9
+A --> UC10
+A --> UC11
+A --> UC13
+
+UC2 ..> UC3 : <<include>>
+UC3 ..> UC5 : <<include>>
+UC11 ..> UC12 : <<include>>
+UC13 ..> UC14 : <<include>>
+UC12 ..> UC14 : <<include>>
+
+note right of UC3
+  Pipeline IA Sketchify :
+  1. Validation artwork (/analyze)
+  2. Rejet si non-artistique
+  3. Tags techniques (/tags)
+  4. Modération admin si besoin
+end note
+
+@enduml

@@ -1,0 +1,71 @@
+@startuml Sketchify_MCD_03_Social
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+title MCD MERISE — Module 3 : Social
+
+entity "UTILISATEUR" as UTIL {
+  * identifiant
+  --
+  nom_utilisateur
+}
+
+entity "CARNET" as CARNET {
+  * identifiant
+  --
+  titre
+}
+
+entity "SUIVI" as SUIVI {
+  * identifiant
+  --
+  date_creation
+}
+
+entity "LIKE" as LIKE {
+  * identifiant
+  --
+  date_creation
+}
+
+entity "COMMENTAIRE" as COMMENT {
+  * identifiant
+  --
+  contenu
+  nombre_likes
+}
+
+entity "SIGNALEMENT" as SIGNAL {
+  * identifiant
+  --
+  motif
+  statut
+}
+
+entity "NOTIFICATION" as NOTIF {
+  * identifiant
+  --
+  type
+  donnees
+  date_lecture
+}
+
+entity "VUE_LECTURE" as VUE {
+  * identifiant
+  --
+  progression
+  date_derniere_lecture
+}
+
+UTIL ||--o{ SUIVI : "suit\n(1,1)-(0,n)"
+UTIL ||--o{ SUIVI : "est_suivi\n(1,1)-(0,n)"
+UTIL ||--o{ LIKE : "aime\n(1,1)-(0,n)"
+CARNET ||--o{ LIKE : "reçoit\n(1,1)-(0,n)"
+UTIL ||--o{ COMMENT : "écrit\n(1,1)-(0,n)"
+CARNET ||--o{ COMMENT : "a\n(1,1)-(0,n)"
+COMMENT ||--o{ SIGNAL : "signale\n(1,1)-(0,n)"
+UTIL ||--o{ NOTIF : "reçoit\n(1,1)-(0,n)"
+UTIL ||--o{ VUE : "consulte\n(1,1)-(0,n)"
+CARNET ||--o{ VUE : "est_vu\n(1,1)-(0,n)"
+
+@enduml

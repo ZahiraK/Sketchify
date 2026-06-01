@@ -1,0 +1,55 @@
+---
+title: MPD Module 4 — Communication (MySQL 8 / InnoDB)
+---
+erDiagram
+    users {
+        BIGINT id PK
+    }
+    conversations {
+        BIGINT id PK
+        BIGINT user_one_id FK "NOT NULL"
+        BIGINT user_two_id FK "NOT NULL"
+        JSON hidden_for_ids
+    }
+    messages {
+        BIGINT id PK
+        BIGINT conversation_id FK "NOT NULL"
+        BIGINT sender_id FK "NOT NULL"
+        BIGINT reply_to_id FK "SET NULL"
+        TEXT content
+        VARCHAR_255 image_path
+    }
+    message_reactions {
+        BIGINT id PK
+        BIGINT message_id FK "NOT NULL"
+        BIGINT user_id FK "NOT NULL"
+        VARCHAR_50 reaction
+    }
+    live_sessions {
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        ENUM status "scheduled|live|ended"
+        VARCHAR_255 stream_url
+    }
+    library_lists {
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        VARCHAR_255 name "NOT NULL"
+        BOOLEAN is_private "DEFAULT 0"
+    }
+    blocked_users {
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        BIGINT blocked_id FK "NOT NULL"
+    }
+    users ||--o{ conversations : "FK user_one_id ON DELETE CASCADE"
+    users ||--o{ conversations : "FK user_two_id ON DELETE CASCADE"
+    conversations ||--o{ messages : "FK conversation_id ON DELETE CASCADE"
+    users ||--o{ messages : "FK sender_id ON DELETE CASCADE"
+    messages ||--o{ messages : "FK reply_to_id ON DELETE SET NULL"
+    messages ||--o{ message_reactions : "FK message_id ON DELETE CASCADE"
+    users ||--o{ message_reactions : "FK user_id ON DELETE CASCADE"
+    users ||--o{ live_sessions : "FK user_id ON DELETE CASCADE"
+    users ||--o{ library_lists : "FK user_id ON DELETE CASCADE"
+    users ||--o{ blocked_users : "FK user_id ON DELETE CASCADE"
+    users ||--o{ blocked_users : "FK blocked_id ON DELETE CASCADE"

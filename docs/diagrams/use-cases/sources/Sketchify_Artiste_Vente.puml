@@ -1,0 +1,64 @@
+@startuml Sketchify_Artiste_Vente
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Artiste : Vente & Gestion Commerciale
+
+actor "Artiste" as A
+
+rectangle "Configuration Vente" {
+  usecase "Choisir type de licence (personal / commercial)" as UC1
+  (Activer vente sur un carnet) as UC2
+  (Définir prix en USD) as UC3
+  usecase "Gérer listings marketplace (list / unlist)" as UC4
+  usecase "Consulter plans (Basic / Pro)" as UC5
+  usecase "Souscrire Sketchify Pro (Stripe)" as UC6
+}
+
+rectangle "Gestion Commandes" {
+  (Recevoir notification d'achat) as UC7
+  (Consulter historique des ventes) as UC8
+  usecase "Suivre revenus (commission plateforme)" as UC9
+  usecase "Demander payout (retrait fonds)" as UC10
+}
+
+rectangle "Relation Client" {
+  usecase "Répondre aux messages (Studio Inbox)" as UC11
+  (Consulter profil public) as UC12
+  (Contacter le support) as UC13
+}
+
+rectangle "Réputation" {
+  (Consulter notes & avis clients) as UC14
+  (Répondre aux avis) as UC15
+  usecase "Obtenir badge vérifié (admin)" as UC16
+}
+
+A --> UC1
+A --> UC2
+A --> UC4
+A --> UC5
+A --> UC6
+A --> UC7
+A --> UC9
+A --> UC10
+A --> UC11
+A --> UC12
+A --> UC13
+A --> UC14
+A --> UC16
+
+UC2 ..> UC3 : <<include>>
+UC7 ..> UC8 : <<include>>
+UC14 ..> UC15 : peut déclencher
+
+note right of UC1
+  Types de licence :
+  • Personal — usage privé
+  • Commercial — usage pro
+  • Prix en USD
+  • Commission Basic / Pro
+end note
+
+@enduml

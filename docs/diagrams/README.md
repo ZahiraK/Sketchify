@@ -1,47 +1,45 @@
 # Diagrammes — Sketchify
 
-Ce dossier ne contient que des fichiers **`.md`** (documentation) et **`.png`** (figures UML).
+Documentation UML/MERISE complète : cas d'utilisation, MCD, MLD, MPD.
 
-## Régénérer les PNG (accents UTF-8)
+## Régénérer toutes les figures
 
 ```bash
+# Prérequis : Java 17+, Node.js (npx), plantuml.jar dans docs/diagrams/
 python docs/diagrams/generate_diagrams.py
 ```
 
-- **MCD** = PlantUML, entités françaises (Figure 24)
-- **MLD** = Mermaid, tables SQL + FK (Figure 25, 4 vues)
-- **MPD** = Mermaid, types MySQL + `ON DELETE` (Figure 26)
-- Cas d'utilisation = PlantUML dans `use-cases/sources/`
+## Trois niveaux MERISE (ne pas confondre)
 
-## Ouvrir sur GitHub
+| Niveau | Fichier | Contenu diagramme | Langue / notation |
+|--------|---------|-------------------|-------------------|
+| **MCD** | [data/MCD.md](./data/MCD.md) | Entités métier, associations, cardinalités | Français · sans SQL |
+| **MLD** | [data/MLD.md](./data/MLD.md) | Tables, PK, FK, UK | Anglais (noms tables) |
+| **MPD** | [data/MPD.md](./data/MPD.md) | Types MySQL, `ON DELETE`, index | Physique SGBD |
 
-| Type | Fichier Markdown | Contenu |
-|------|------------------|---------|
-| Cas d'utilisation | [use-cases/USE_CASES.md](./use-cases/USE_CASES.md) | 7 diagrammes + PNG |
-| Séquences | [sequences/SEQUENCES.md](./sequences/SEQUENCES.md) | 4 diagrammes + PNG |
-| Activités | [activities/ACTIVITIES.md](./activities/ACTIVITIES.md) | 4 diagrammes + PNG |
-| Planning | [planning/GANTT.md](./planning/GANTT.md) | Gantt Sprints 0–7 + PNG |
-| MCD | [data/MCD.md](./data/MCD.md) | MERISE + Mermaid |
-| MLD | [data/MLD.md](./data/MLD.md) | Tables SQL + Mermaid |
-| MPD | [data/MPD.md](./data/MPD.md) | SGBD, index, FK + Mermaid + PNG |
-| Classes | [data/CLASSES.md](./data/CLASSES.md) | Eloquent + Mermaid |
+## Cas d'utilisation
 
-## Structure
+| Fichier | Contenu |
+|---------|---------|
+| [use-cases/USE_CASES.md](./use-cases/USE_CASES.md) | **Documentation complète** + 7 PNG |
+| [use-cases/sources/](./use-cases/sources/) | Sources PlantUML (UTF-8) |
 
-| Dossier | Markdown | PNG |
-|---------|----------|-----|
-| [use-cases/](./use-cases/) | README.md, **USE_CASES.md** | 7 diagrammes |
-| [sequences/](./sequences/) | README.md, **SEQUENCES.md** | 4 diagrammes |
-| [activities/](./activities/) | README.md, **ACTIVITIES.md** | 4 diagrammes |
-| [planning/](./planning/) | README.md, **GANTT.md** | Gantt Scrum |
-| [data/](./data/) | README.md, MCD.md, MLD.md, **MPD.md**, CLASSES.md | MPD |
+**Monnaie : USD** (pas MAD) — aligné Stripe et `config/sketchify.php`.
 
-## Rapport PFE — figures recommandées
+## Figures rapport PFE
 
-| Chapitre | Fichiers |
-|----------|----------|
-| Cas d'utilisation | [USE_CASES.md](./use-cases/USE_CASES.md) |
-| Séquences | [SEQUENCES.md](./sequences/SEQUENCES.md) |
-| Activités | [ACTIVITIES.md](./activities/ACTIVITIES.md) |
-| Planning Gantt | [GANTT.md](./planning/GANTT.md) |
-| MCD / MLD / MPD / Classes | [MCD.md](./data/MCD.md), [MLD.md](./data/MLD.md), [MPD.md](./data/MPD.md), [CLASSES.md](./data/CLASSES.md) |
+| Figure | Fichiers |
+|--------|----------|
+| 11–14 | `use-cases/Sketchify_*.png` |
+| 24 — MCD | `data/Sketchify_MCD.png` + `Sketchify_MCD_01..04_*.png` |
+| 25 — MLD | `data/Sketchify_MLD_01..04_*.png` + `Sketchify_MLD.png` |
+| 26 — MPD | `data/Sketchify_MPD_01..04_*.png` + `Sketchify_MPD.png` |
+
+## Autres diagrammes
+
+| Type | Markdown |
+|------|----------|
+| Séquences | [sequences/SEQUENCES.md](./sequences/SEQUENCES.md) |
+| Activités | [activities/ACTIVITIES.md](./activities/ACTIVITIES.md) |
+| Gantt | [planning/GANTT.md](./planning/GANTT.md) |
+| Classes UML | [data/CLASSES.md](./data/CLASSES.md) |

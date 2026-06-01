@@ -1,0 +1,61 @@
+@startuml Sketchify_Visiteur_Inscription
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Cas d'Utilisation : Visiteur & Inscription
+
+actor "Visiteur" as V
+
+rectangle "Découverte" {
+  (Consulter page d'accueil) as UC1
+  (Parcourir marketplace) as UC2
+  (Feuilleter carnets publics) as UC3
+  (Consulter profils artistes) as UC4
+  (Lire avis et notes) as UC5
+  (Explorer par technique) as UC6
+}
+
+rectangle "Mur d'Engagement" {
+  (Tenter de liker) as UC7
+  (Tenter de commenter) as UC8
+  (Tenter d'acheter) as UC9
+  (Voir pop-up inscription) as UC10
+}
+
+rectangle "Inscription & Connexion" {
+  (Choisir type de compte) as UC11
+  (Remplir formulaire inscription) as UC12
+  usecase "Valider email (code 6 chiffres)" as UC13
+  usecase "Accéder au dashboard utilisateur" as UC14
+  usecase "Se connecter (email / Google)" as UC15
+  (Réinitialiser mot de passe) as UC16
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC5
+V --> UC6
+V --> UC7
+V --> UC8
+V --> UC9
+V --> UC15
+V --> UC16
+
+UC7 ..> UC10 : déclenche
+UC8 ..> UC10 : déclenche
+UC9 ..> UC10 : déclenche
+
+UC11 ..> UC12 : <<include>>
+UC12 ..> UC13 : <<include>>
+UC13 ..> UC14 : <<include>>
+
+note right of UC10
+  Mur d'Engagement :
+  Toute action sociale ou d'achat
+  redirige vers l'inscription
+end note
+
+@enduml

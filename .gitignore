@@ -21,10 +21,10 @@ Thumbs.db
 # Build output
 frontend/dist/
 
-# PlantUML (not stored in docs/diagrams — PNG + MD only)
+# PlantUML runtime (sources .puml are versioned; JAR is local only)
 **/plantuml.jar
-docs/diagrams/**/*.puml
 docs/diagrams/**/*.svg
-docs/diagrams/**/*.uml
 docs/diagrams/**/*.bat
 docs/diagrams/**/*.jar
+docs/diagrams/_extracted_from_rapport/
+docs/diagrams/**/_tmp.mmd

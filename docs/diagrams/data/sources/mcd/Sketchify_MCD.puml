@@ -1,0 +1,187 @@
+@startuml Sketchify_MCD
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam linetype ortho
+title MCD MERISE — Sketchify (vue conceptuelle)
+
+' ── Noyau ──────────────────────────────────────────────────────────
+entity "UTILISATEUR" as UTIL {
+  * identifiant
+  --
+  nom_utilisateur
+  email
+  mot_de_passe
+  est_artiste
+  est_admin
+  plan_compte
+  solde
+}
+
+entity "CARNET" as CARNET {
+  * identifiant
+  --
+  titre
+  description
+  visibilite
+  statut_moderation
+  en_vente
+  prix_personnel
+  prix_commercial
+  tags_techniques
+}
+
+entity "PAGE" as PAGE {
+  * identifiant
+  --
+  ordre
+  url_image
+  statut_ia
+  est_visible
+}
+
+entity "JETON_EMAIL" as JETON {
+  * identifiant
+  --
+  code
+  date_expiration
+}
+
+entity "PARAMETRE" as PARAM {
+  * identifiant
+  --
+  cle
+  valeur
+}
+
+' ── Marketplace ────────────────────────────────────────────────────
+entity "ACHAT" as ACHAT {
+  * identifiant
+  --
+  type_licence
+  montant_paye
+  commission_plateforme
+  part_artiste
+  jeton_telechargement
+  statut
+}
+
+entity "RETRAIT" as RETRAIT {
+  * identifiant
+  --
+  montant
+  statut
+  email_payout
+  date_paiement
+}
+
+entity "AVIS" as AVIS {
+  * identifiant
+  --
+  note
+  commentaire
+  date_creation
+}
+
+' ── Social ─────────────────────────────────────────────────────────
+entity "SUIVI" as SUIVI {
+  * identifiant
+  --
+  date_creation
+}
+
+entity "LIKE" as LIKE {
+  * identifiant
+  --
+  date_creation
+}
+
+entity "COMMENTAIRE" as COMMENT {
+  * identifiant
+  --
+  contenu
+  nombre_likes
+}
+
+entity "SIGNALEMENT" as SIGNAL {
+  * identifiant
+  --
+  motif
+  statut
+}
+
+entity "NOTIFICATION" as NOTIF {
+  * identifiant
+  --
+  type
+  donnees
+  date_lecture
+}
+
+' ── Communication ──────────────────────────────────────────────────
+entity "CONVERSATION" as CONV {
+  * identifiant
+  --
+  participants_masques
+}
+
+entity "MESSAGE" as MSG {
+  * identifiant
+  --
+  contenu
+  chemin_image
+  chemin_audio
+  est_lu
+}
+
+entity "SESSION_LIVE" as LIVE {
+  * identifiant
+  --
+  titre
+  statut
+  url_stream
+}
+
+entity "LISTE_BIBLIOTHEQUE" as LISTE {
+  * identifiant
+  --
+  nom
+  est_privee
+}
+
+' ── Associations (niveau métier, sans clés techniques) ─────────────
+UTIL ||--o{ CARNET : "possède\n(1,1)-(0,n)"
+CARNET ||--|{ PAGE : "contient\n(1,1)-(1,n)"
+UTIL ||--o{ JETON : "vérifie\n(1,1)-(0,n)"
+
+UTIL ||--o{ ACHAT : "achète\n(1,1)-(0,n)"
+UTIL ||--o{ ACHAT : "vend\n(1,1)-(0,n)"
+CARNET ||--o{ ACHAT : "est_vendu\n(1,1)-(0,n)"
+UTIL ||--o{ RETRAIT : "demande\n(1,1)-(0,n)"
+UTIL ||--o{ RETRAIT : "traite\n(1,1)-(0,n)"
+UTIL ||--o{ AVIS : "évalue\n(1,1)-(0,n)"
+CARNET ||--o{ AVIS : "reçoit\n(1,1)-(0,n)"
+
+UTIL ||--o{ SUIVI : "suit\n(1,1)-(0,n)"
+UTIL ||--o{ SUIVI : "est_suivi\n(1,1)-(0,n)"
+UTIL ||--o{ LIKE : "aime\n(1,1)-(0,n)"
+CARNET ||--o{ LIKE : "reçoit\n(1,1)-(0,n)"
+UTIL ||--o{ COMMENT : "écrit\n(1,1)-(0,n)"
+CARNET ||--o{ COMMENT : "a\n(1,1)-(0,n)"
+COMMENT ||--o{ SIGNAL : "signale\n(1,1)-(0,n)"
+UTIL ||--o{ NOTIF : "reçoit\n(1,1)-(0,n)"
+
+UTIL }o--o{ CONV : "participe\n(0,n)-(0,n)"
+CONV ||--|{ MSG : "contient\n(1,1)-(1,n)"
+UTIL ||--o{ MSG : "envoie\n(1,1)-(0,n)"
+UTIL ||--o{ LIVE : "anime\n(1,1)-(0,n)"
+UTIL ||--o{ LISTE : "crée\n(1,1)-(0,n)"
+CARNET ||--o{ LISTE : "référencé\n(0,n)-(0,n)"
+
+note bottom of CARNET
+  Contraintes métier :
+  visibilité = public | privé | non listé
+  statut_moderation = en attente | approuvé | rejeté
+end note
+
+@enduml

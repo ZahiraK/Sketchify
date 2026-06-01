@@ -1,0 +1,40 @@
+---
+title: MPD Module 1 — Noyau (MySQL 8 / InnoDB)
+---
+erDiagram
+    users {
+        BIGINT id PK "AUTO_INCREMENT"
+        VARCHAR_50 username UK "NOT NULL"
+        VARCHAR_100 email UK "NOT NULL"
+        TINYINT_1 is_artist "DEFAULT 0"
+        ENUM account_plan "free|premium"
+        DECIMAL_10_2 balance "DEFAULT 0"
+    }
+    sketchbooks {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT user_id FK "NOT NULL"
+        VARCHAR_100 title "NOT NULL"
+        ENUM visibility "public|private|unlisted"
+        ENUM review_status "pending|approved|rejected"
+        BOOLEAN is_for_sale "DEFAULT 0"
+    }
+    pages {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT sketchbook_id FK "NOT NULL"
+        INT order_index "NOT NULL"
+        VARCHAR_255 image_url_original "NOT NULL"
+        ENUM ai_status "pending|processing|completed|failed"
+    }
+    verification_tokens {
+        BIGINT id PK "AUTO_INCREMENT"
+        VARCHAR_255 email "NOT NULL"
+        VARCHAR_255 code "NOT NULL"
+        TIMESTAMP expires_at "NOT NULL"
+    }
+    settings {
+        BIGINT id PK "AUTO_INCREMENT"
+        VARCHAR_255 key UK "NOT NULL"
+        TEXT value "NULL"
+    }
+    users ||--o{ sketchbooks : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ pages : "FK sketchbook_id ON DELETE CASCADE"

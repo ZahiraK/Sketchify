@@ -1,0 +1,71 @@
+@startuml Sketchify_MCD_04_Communication
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+title MCD MERISE — Module 4 : Communication
+
+entity "UTILISATEUR" as UTIL {
+  * identifiant
+  --
+  nom_utilisateur
+}
+
+entity "CARNET" as CARNET {
+  * identifiant
+  --
+  titre
+}
+
+entity "CONVERSATION" as CONV {
+  * identifiant
+  --
+  participants_masques
+}
+
+entity "MESSAGE" as MSG {
+  * identifiant
+  --
+  contenu
+  chemin_image
+  chemin_audio
+  est_lu
+}
+
+entity "REACTION" as REACT {
+  * identifiant
+  --
+  emoji
+}
+
+entity "SESSION_LIVE" as LIVE {
+  * identifiant
+  --
+  titre
+  statut
+  url_stream
+}
+
+entity "LISTE_BIBLIOTHEQUE" as LISTE {
+  * identifiant
+  --
+  nom
+  est_privee
+}
+
+entity "BLOCAGE" as BLOC {
+  * identifiant
+  --
+  date_creation
+}
+
+UTIL }o--o{ CONV : "participe\n(0,n)-(0,n)"
+CONV ||--|{ MSG : "contient\n(1,1)-(1,n)"
+UTIL ||--o{ MSG : "envoie\n(1,1)-(0,n)"
+MSG ||--o{ REACT : "a\n(1,1)-(0,n)"
+UTIL ||--o{ REACT : "réagit\n(1,1)-(0,n)"
+UTIL ||--o{ LIVE : "anime\n(1,1)-(0,n)"
+UTIL ||--o{ LISTE : "crée\n(1,1)-(0,n)"
+CARNET ||--o{ LISTE : "référencé\n(0,n)-(0,n)"
+UTIL ||--o{ BLOC : "bloque\n(1,1)-(0,n)"
+
+@enduml

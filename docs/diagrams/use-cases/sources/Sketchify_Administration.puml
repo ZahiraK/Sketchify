@@ -1,0 +1,72 @@
+@startuml Sketchify_Administration
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+left to right direction
+title Administration & Modération
+
+actor "Administrateur" as AD
+
+rectangle "Modération Sociale" {
+  (Examiner avis suspects) as UC1
+  (Appliquer sanctions) as UC2
+  (Modérer commentaires) as UC3
+  usecase "Traiter signalements (comment_reports)" as UC4
+  (Examiner contenu signalé) as UC5
+}
+
+rectangle "Gestion Utilisateurs" {
+  (Rechercher utilisateur) as UC6
+  (Suspendre / bannir un compte) as UC7
+  usecase "Vérifier identité artiste (badge is_verified)" as UC8
+  (Voir tous les utilisateurs) as UC9
+}
+
+rectangle "Modération Contenu" {
+  (Approuver / rejeter carnet) as UC10
+  usecase "Masquer carnet (avec motif)" as UC11
+  usecase "File d'attente IA (retraitement pages)" as UC12
+  (Voir carnets en attente) as UC13
+}
+
+rectangle "Supervision" {
+  (Gérer frais marketplace) as UC14
+  (Voir statistiques plateforme) as UC15
+  (Suivre transactions & ventes) as UC16
+  (Générer rapports CSV) as UC17
+  (Traiter payouts artistes) as UC18
+  usecase "Configurer paramètres (maintenance, commissions)" as UC19
+}
+
+AD --> UC1
+AD --> UC2
+AD --> UC3
+AD --> UC4
+AD --> UC6
+AD --> UC7
+AD --> UC8
+AD --> UC9
+AD --> UC10
+AD --> UC11
+AD --> UC12
+AD --> UC13
+AD --> UC14
+AD --> UC15
+AD --> UC16
+AD --> UC17
+AD --> UC18
+AD --> UC19
+
+UC1 ..> UC2 : peut mener à
+UC4 ..> UC5 : <<include>>
+UC13 ..> UC5 : <<include>>
+
+note right of UC1
+  Détection avis suspects :
+  • Notation extrême (1 ou 5)
+  • Avis génériques
+  • Patterns suspects
+  • Vérification achat associé
+end note
+
+@enduml

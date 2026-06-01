@@ -1,0 +1,45 @@
+---
+title: MPD Module 2 — Marketplace (MySQL 8 / InnoDB)
+---
+erDiagram
+    users {
+        BIGINT id PK
+        DECIMAL_10_2 balance
+    }
+    sketchbooks {
+        BIGINT id PK
+        DECIMAL_8_2 price_personal
+        DECIMAL_8_2 price_commercial
+    }
+    purchases {
+        BIGINT id PK "AUTO_INCREMENT"
+        BIGINT buyer_id FK "NOT NULL"
+        BIGINT artist_id FK "NOT NULL"
+        BIGINT sketchbook_id FK "NOT NULL"
+        ENUM license_type "personal|commercial"
+        DECIMAL_8_2 amount_paid "NOT NULL"
+        CHAR_3 currency "DEFAULT usd"
+        VARCHAR_64 download_token UK
+        ENUM status "pending|completed|refunded"
+    }
+    payouts {
+        BIGINT id PK
+        BIGINT artist_id FK "NOT NULL"
+        DECIMAL_12_2 amount "NOT NULL"
+        VARCHAR_20 status
+        BIGINT admin_id FK "SET NULL"
+    }
+    reviews {
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        BIGINT sketchbook_id FK "NOT NULL"
+        TINYINT rating "1-5"
+        TEXT comment
+    }
+    users ||--o{ purchases : "FK buyer_id ON DELETE CASCADE"
+    users ||--o{ purchases : "FK artist_id ON DELETE CASCADE"
+    sketchbooks ||--o{ purchases : "FK sketchbook_id ON DELETE CASCADE"
+    users ||--o{ payouts : "FK artist_id ON DELETE CASCADE"
+    users ||--o{ payouts : "FK admin_id ON DELETE SET NULL"
+    users ||--o{ reviews : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ reviews : "FK sketchbook_id ON DELETE CASCADE"

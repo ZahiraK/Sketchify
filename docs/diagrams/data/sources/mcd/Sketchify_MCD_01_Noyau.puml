@@ -1,0 +1,52 @@
+@startuml Sketchify_MCD_01_Noyau
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+title MCD MERISE — Module 1 : Noyau
+
+entity "UTILISATEUR" as UTIL {
+  * identifiant
+  --
+  nom_utilisateur
+  email
+  est_artiste
+  plan_compte
+  solde
+}
+
+entity "CARNET" as CARNET {
+  * identifiant
+  --
+  titre
+  visibilite
+  statut_moderation
+  en_vente
+}
+
+entity "PAGE" as PAGE {
+  * identifiant
+  --
+  ordre
+  url_image
+  statut_ia
+}
+
+entity "JETON_EMAIL" as JETON {
+  * identifiant
+  --
+  code
+  date_expiration
+}
+
+entity "PARAMETRE" as PARAM {
+  * identifiant
+  --
+  cle
+  valeur
+}
+
+UTIL ||--o{ CARNET : "possède\n(1,1)-(0,n)"
+CARNET ||--|{ PAGE : "contient\n(1,1)-(1,n)"
+UTIL ||--o{ JETON : "vérifie\n(1,1)-(0,n)"
+
+@enduml

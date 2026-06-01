@@ -1,0 +1,45 @@
+---
+title: MPD Module 3 — Social (MySQL 8 / InnoDB)
+---
+erDiagram
+    users {
+        BIGINT id PK
+    }
+    sketchbooks {
+        BIGINT id PK
+    }
+    follows {
+        BIGINT follower_id PK_FK
+        BIGINT followed_id PK_FK
+    }
+    likes {
+        BIGINT user_id PK_FK
+        BIGINT sketchbook_id PK_FK
+    }
+    comments {
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        BIGINT sketchbook_id FK "NOT NULL"
+        TEXT body "NOT NULL"
+    }
+    comment_reports {
+        BIGINT id PK
+        BIGINT comment_id FK "NOT NULL"
+        BIGINT reporter_id FK "NOT NULL"
+        VARCHAR_20 status "DEFAULT pending"
+    }
+    notifications {
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        VARCHAR_100 type "NOT NULL"
+        JSON data "NOT NULL"
+    }
+    users ||--o{ follows : "FK follower_id ON DELETE CASCADE"
+    users ||--o{ follows : "FK followed_id ON DELETE CASCADE"
+    users ||--o{ likes : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ likes : "FK sketchbook_id ON DELETE CASCADE"
+    users ||--o{ comments : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ comments : "FK sketchbook_id ON DELETE CASCADE"
+    comments ||--o{ comment_reports : "FK comment_id ON DELETE CASCADE"
+    users ||--o{ comment_reports : "FK reporter_id ON DELETE CASCADE"
+    users ||--o{ notifications : "FK user_id ON DELETE CASCADE"
