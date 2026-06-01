@@ -2,6 +2,17 @@
 
 Ce dossier ne contient que des fichiers **`.md`** (documentation) et **`.png`** (figures UML).
 
+## Régénérer les PNG (accents UTF-8)
+
+```bash
+python docs/diagrams/generate_diagrams.py
+```
+
+- **MCD** = PlantUML, entités françaises (Figure 24)
+- **MLD** = Mermaid, tables SQL + FK (Figure 25, 4 vues)
+- **MPD** = Mermaid, types MySQL + `ON DELETE` (Figure 26)
+- Cas d'utilisation = PlantUML dans `use-cases/sources/`
+
 ## Ouvrir sur GitHub
 
 | Type | Fichier Markdown | Contenu |

@@ -1,18 +1,32 @@
 # Diagrammes de données — Sketchify
 
-## Markdown (documentation + aperçu GitHub)
+Trois niveaux MERISE **distincts** — ne pas confondre :
 
-| Fichier | Contenu |
-|---------|---------|
-| [MCD.md](./MCD.md) | Modèle Conceptuel MERISE · Mermaid |
-| [MLD.md](./MLD.md) | Modèle Logique (tables SQL) · Mermaid |
-| [MPD.md](./MPD.md) | Modèle Physique (SGBD, index, FK) · Mermaid · PNG |
-| [CLASSES.md](./CLASSES.md) | Diagramme de classes UML · Mermaid |
+| Niveau | Fichier | Style diagramme | PNG |
+|--------|---------|-------------------|-----|
+| **MCD** (conceptuel) | [MCD.md](./MCD.md) | Entités **françaises**, associations métier, cardinalités — **sans SQL** | `Sketchify_MCD.png` |
+| **MLD** (logique) | [MLD.md](./MLD.md) | Tables **`users`**, **`sketchbooks`…**, PK/FK logiques | `Sketchify_MLD_01..04_*.png` + global |
+| **MPD** (physique) | [MPD.md](./MPD.md) | Types MySQL, `NOT NULL`, **`ON DELETE CASCADE`**, index | `Sketchify_MPD.png` |
+| Classes UML | [CLASSES.md](./CLASSES.md) | Eloquent · Mermaid | — |
 
-Les blocs Mermaid s'affichent directement sur GitHub (MCD, MLD, Classes) ; MPD conserve un PNG export en fin de fichier.
+## Régénérer les PNG
 
-## PNG (figures pour Word)
+```bash
+python docs/diagrams/generate_diagrams.py
+```
 
-| Fichier | Contenu |
-|---------|---------|
-| `Sketchify_MPD.png` | MPD global |
+## Figures rapport PFE
+
+| Figure | Fichier |
+|--------|---------|
+| 24 — MCD MERISE | `Sketchify_MCD.png` |
+| 25 — MLD (4 vues) | `Sketchify_MLD_01_Noyau.png` … `04_Communication.png` |
+| 26 — MPD | `Sketchify_MPD.png` |
+
+## Sources éditables
+
+| Niveau | Dossier |
+|--------|---------|
+| MCD | [sources/mcd/](./sources/mcd/) (PlantUML) |
+| MLD | blocs Mermaid dans [MLD.md](./MLD.md) |
+| MPD | [sources/mpd/](./sources/mpd/) (Mermaid) |

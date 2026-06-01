@@ -173,81 +173,50 @@ Migration `2026_05_24_161910_add_indexes_for_performance.php` :
 
 ## 6. Schéma physique global
 
+> **Niveau physique** — types MySQL, `NOT NULL`, `ON DELETE CASCADE/SET NULL`, contraintes UK.  
+> Distinct du [MLD](./MLD.md) qui ne modélise que les tables et clés logiques.
+
+Source : [`sources/mpd/Sketchify_MPD.mmd`](./sources/mpd/Sketchify_MPD.mmd) · PNG : [`Sketchify_MPD.png`](./Sketchify_MPD.png)
+
 ```mermaid
 erDiagram
     users {
-        bigint id PK
-        varchar username UK
-        varchar email UK
-        tinyint is_artist
-        enum account_plan
-        decimal balance
+        BIGINT id PK "AUTO_INCREMENT"
+        VARCHAR username UK "NOT NULL"
+        VARCHAR email UK "NOT NULL"
+        TINYINT is_artist "DEFAULT 0"
+        ENUM account_plan "free|premium"
+        DECIMAL balance "DEFAULT 0"
     }
 
     sketchbooks {
-        bigint id PK
-        bigint user_id FK
-        enum visibility
-        enum review_status
-        decimal price_personal
+        BIGINT id PK
+        BIGINT user_id FK "NOT NULL"
+        VARCHAR title "NOT NULL"
+        ENUM visibility
+        ENUM review_status
+        DECIMAL price_personal
     }
 
     pages {
-        bigint id PK
-        bigint sketchbook_id FK
-        int order_index
-        varchar ai_status
+        BIGINT id PK
+        BIGINT sketchbook_id FK "NOT NULL"
+        INT order_index "NOT NULL"
+        ENUM ai_status
     }
 
     purchases {
-        bigint id PK
-        bigint buyer_id FK
-        bigint sketchbook_id FK
-        enum license_type
-        varchar download_token UK
+        BIGINT id PK
+        BIGINT buyer_id FK
+        BIGINT sketchbook_id FK
+        ENUM license_type
+        VARCHAR download_token UK
     }
 
-    payouts {
-        bigint id PK
-        bigint artist_id FK
-        decimal amount
-        varchar status
-    }
-
-    comments {
-        bigint id PK
-        bigint user_id FK
-        bigint sketchbook_id FK
-    }
-
-    conversations {
-        bigint id PK
-        bigint user_one_id FK
-        bigint user_two_id FK
-    }
-
-    messages {
-        bigint id PK
-        bigint conversation_id FK
-        bigint sender_id FK
-    }
-
-    live_sessions {
-        bigint id PK
-        bigint user_id FK
-        enum status
-    }
-
-    users ||--o{ sketchbooks : "CASCADE"
-    sketchbooks ||--o{ pages : "CASCADE"
-    users ||--o{ purchases : "CASCADE"
-    sketchbooks ||--o{ purchases : "CASCADE"
-    users ||--o{ payouts : "CASCADE"
-    users ||--o{ comments : "CASCADE"
-    sketchbooks ||--o{ comments : "CASCADE"
-    users ||--o{ conversations : "CASCADE"
-    conversations ||--o{ messages : "CASCADE"
-    users ||--o{ live_sessions : "CASCADE"
+    users ||--o{ sketchbooks : "FK user_id ON DELETE CASCADE"
+    sketchbooks ||--o{ pages : "FK sketchbook_id ON DELETE CASCADE"
+    users ||--o{ purchases : "FK buyer_id ON DELETE CASCADE"
+    sketchbooks ||--o{ purchases : "FK sketchbook_id ON DELETE CASCADE"
 ```
 
 ---

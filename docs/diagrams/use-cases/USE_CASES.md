@@ -83,3 +83,5 @@ Dashboard admin, gestion utilisateurs, modération carnets/commentaires, rapport
 |-----------------|-------------|
 | 5.1 — Vue globale | `Sketchify_Vue_Ensemble.png` |
 | Par acteur | `Sketchify_Visiteur_Inscription.png` … `Sketchify_Administration.png` |
+
+**Source éditable :** [sources/](./sources/) (PlantUML UTF-8) — régénérer avec `python ../generate_diagrams.py`

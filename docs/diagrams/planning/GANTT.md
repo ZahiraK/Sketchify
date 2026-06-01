@@ -26,11 +26,11 @@ gantt
     section Sprint 1 — Authentification & rôles
     Auth login / register / RBAC :done, s1t2, 2026-01-29, 2026-02-10
     Vérification email & reset password :done, s1t3, 2026-02-11, 2026-02-28
-    section Sprint 2 — OAuth Google & onboarding ar
+    section Sprint 2 — OAuth Google & onboarding artiste
     Google OAuth & routes protégées :done, s2t4, 2026-03-01, 2026-03-05
     Onboarding artiste (3 étapes) :done, s2t5, 2026-03-04, 2026-03-10
     Landing page publique :done, s2t6, 2026-03-11, 2026-03-15
-    section Sprint 3 — Studio artiste (CRUD carnets
+    section Sprint 3 — Studio artiste (CRUD carnets)
     API studio — CRUD sketchbooks & pages :done, s3t7, 2026-03-16, 2026-03-20
     Dashboard & liste carnets (frontend) :done, s3t8, 2026-03-18, 2026-03-24
     Wizard création carnet :done, s3t9, 2026-03-25, 2026-03-28
@@ -45,7 +45,7 @@ gantt
     Infrastructure marketplace :done, s5t16, 2026-04-16, 2026-04-22
     Stripe checkout & fulfillment :done, s5t17, 2026-04-23, 2026-05-10
     Intégration & tests marketplace :done, s5t18, 2026-05-11, 2026-05-23
-    section Sprint 6 — Admin, marketplace productio
+    section Sprint 6 — Admin, marketplace production
     Dashboard admin & modération :done, s6t19, 2026-05-24, 2026-05-26
     Marketplace production & seller hub :done, s6t20, 2026-05-24, 2026-05-27
     Gallery reader & plans API :done, s6t21, 2026-05-26, 2026-05-29

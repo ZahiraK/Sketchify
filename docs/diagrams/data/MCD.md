@@ -2,7 +2,8 @@
 
 Modèle Conceptuel de Données du projet Sketchify (22 entités métier).
 
-> Source : modèles Eloquent `backend/app/Models/` · migrations Laravel
+> Source : modèles Eloquent `backend/app/Models/` · migrations Laravel  
+> **Figure rapport (Fig. 24) :** [`Sketchify_MCD.png`](./Sketchify_MCD.png) · source PlantUML [`sources/mcd/`](./sources/mcd/)
 
 ---
 
@@ -28,50 +29,50 @@ Modèle Conceptuel de Données du projet Sketchify (22 entités métier).
 
 ### Diagramme
 
+> **Niveau conceptuel MERISE** — entités métier en français, associations nommées, **sans clés SQL ni types SGBD**.  
+> Figure PNG : [`Sketchify_MCD.png`](./Sketchify_MCD.png) (source PlantUML [`sources/mcd/`](./sources/mcd/))
+
 ```mermaid
 erDiagram
-    UTILISATEUR ||--o{ CARNET : possede
+    UTILISATEUR ||--o{ CARNET : possède
     CARNET ||--|{ PAGE : contient
-    UTILISATEUR ||--o{ JETON_EMAIL : verifie
+    UTILISATEUR ||--o{ JETON_EMAIL : vérifie
 
     UTILISATEUR {
-        bigint id PK
-        string username UK
-        string email UK
-        boolean is_artist
-        boolean is_admin
-        enum account_plan
-        decimal balance
+        identifiant
+        nom_utilisateur
+        email
+        est_artiste
+        plan_compte
+        solde
     }
 
     CARNET {
-        bigint id PK
-        bigint user_id FK
-        string title
-        enum visibility
-        enum review_status
-        boolean is_for_sale
-        json technique_tags
+        identifiant
+        titre
+        visibilite
+        statut_moderation
+        en_vente
+        tags_techniques
     }
 
     PAGE {
-        bigint id PK
-        bigint sketchbook_id FK
-        int order_index
-        string ai_status
+        identifiant
+        ordre
+        url_image
+        statut_ia
     }
 
     JETON_EMAIL {
-        bigint id PK
-        bigint user_id FK
-        string code
-        datetime expires_at
+        identifiant
+        code
+        date_expiration
     }
 
     PARAMETRE {
-        bigint id PK
-        string key UK
-        text value
+        identifiant
+        cle
+        valeur
     }
 ```
 
@@ -110,7 +111,7 @@ erDiagram
     CARNET ||--o{ ACHAT : est_vendu
     UTILISATEUR ||--o{ RETRAIT : demande
     UTILISATEUR ||--o{ RETRAIT : traite
-    UTILISATEUR ||--o{ AVIS : evalue
+    UTILISATEUR ||--o{ AVIS : évalue
     CARNET ||--o{ AVIS : recoit
 
     ACHAT {
@@ -166,7 +167,7 @@ erDiagram
     UTILISATEUR ||--o{ SUIVI : est_suivi
     UTILISATEUR ||--o{ LIKE : aime
     CARNET ||--o{ LIKE : recoit
-    UTILISATEUR ||--o{ COMMENTAIRE : ecrit
+    UTILISATEUR ||--o{ COMMENTAIRE : écrit
     CARNET ||--o{ COMMENTAIRE : a
     COMMENTAIRE ||--o{ SIGNALEMENT : signale
     UTILISATEUR ||--o{ SIGNALEMENT : reporte
@@ -219,9 +220,9 @@ erDiagram
     CONVERSATION ||--|{ MESSAGE : contient
     UTILISATEUR ||--o{ MESSAGE : envoie
     MESSAGE ||--o{ REACTION : a
-    UTILISATEUR ||--o{ REACTION : reagit
+    UTILISATEUR ||--o{ REACTION : réagit
     UTILISATEUR ||--o{ SESSION_LIVE : anime
-    UTILISATEUR ||--o{ LISTE_BIBLIOTHEQUE : cree
+    UTILISATEUR ||--o{ LISTE_BIBLIOTHEQUE : crée
     LISTE_BIBLIOTHEQUE ||--|{ ITEM_BIBLIOTHEQUE : contient
     CARNET ||--o{ ITEM_BIBLIOTHEQUE : reference
     UTILISATEUR ||--o{ BLOCAGE : bloque
@@ -255,11 +256,11 @@ erDiagram
 
 ```mermaid
 erDiagram
-    UTILISATEUR ||--o{ CARNET : possede
+    UTILISATEUR ||--o{ CARNET : possède
     CARNET ||--|{ PAGE : contient
     UTILISATEUR ||--o{ ACHAT : achete
     CARNET ||--o{ ACHAT : vendu
-    UTILISATEUR ||--o{ COMMENTAIRE : ecrit
+    UTILISATEUR ||--o{ COMMENTAIRE : écrit
     CARNET ||--o{ COMMENTAIRE : a
     UTILISATEUR ||--o{ CONVERSATION : chat
     CONVERSATION ||--|{ MESSAGE : messages

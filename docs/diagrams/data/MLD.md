@@ -7,6 +7,8 @@ Modèle Logique de Données — tables SQL, clés primaires (PK), étrangères (
 
 Le MLD est découpé en **4 vues modulaires** (Noyau · Marketplace · Social · Communication), alignées sur le [MCD](./MCD.md).
 
+> **Figures rapport (Fig. 25) :** `Sketchify_MLD_01_Noyau.png` … `Sketchify_MLD_04_Communication.png` · global : [`Sketchify_MLD.png`](./Sketchify_MLD.png)
+
 ---
 
 ## 1. Noyau — Utilisateur · Carnet · Page
@@ -120,6 +122,8 @@ Le MLD est découpé en **4 vues modulaires** (Noyau · Marketplace · Social ·
 | updated_at | TIMESTAMP | |
 
 ### Diagramme MLD — Noyau
+
+> **Niveau logique** — noms de tables SQL, colonnes PK/FK. Pas de types physiques ni `ON DELETE`.
 
 ```mermaid
 erDiagram
