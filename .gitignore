@@ -28,3 +28,6 @@ docs/diagrams/**/*.svg
 docs/diagrams/**/*.uml
 docs/diagrams/**/*.bat
 docs/diagrams/**/*.jar
+
+.env
+*.sqlite
