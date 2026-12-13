@@ -1,6 +1,11 @@
+<p align="center">
+  <img src="docs/assets/sketchify_logo.png" alt="Sketchify logo" width="200">
+</p>
+
 # Sketchify — Digital sketchbooks & artist marketplace
 
-![Sketchify screenshot](docs/screenshot.png)
+![Sketchify marketplace](docs/assets/marketplace.png)
+![Sketchify flipbook reader](docs/assets/reader.png)
 
 **Version:** 1.0 (MVP)
 **Stack:** React 19 · Vite · Laravel 12 · FastAPI · Gemini Vision · Stripe
