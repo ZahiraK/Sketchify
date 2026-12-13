@@ -31,3 +31,9 @@ docs/diagrams/**/*.jar
 
 .env
 *.sqlite
+
+node_modules/
+vendor/
+__pycache__/
+.venv/
+dist/
